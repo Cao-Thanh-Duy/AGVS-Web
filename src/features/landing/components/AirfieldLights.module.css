@@ -1,0 +1,18 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* mờ dần về phía chữ bên trái và mép dưới để giữ độ tương phản */
+  mask-image:
+    linear-gradient(100deg, transparent 8%, #000 42%), linear-gradient(to top, transparent, #000 25%);
+  mask-composite: intersect;
+  animation: lights-in 1.6s var(--ease-out) both;
+}
+
+@keyframes lights-in {
+  from {
+    opacity: 0;
+  }
+}

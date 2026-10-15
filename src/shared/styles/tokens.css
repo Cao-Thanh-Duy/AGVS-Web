@@ -1,0 +1,55 @@
+/*
+ * Design token AGVS — nguồn màu/chữ/khoảng cách DUY NHẤT.
+ * Landing dùng trực tiếp qua var(--…). MUI theme của Portal (CB-2.3) phải đọc lại đúng các giá trị này,
+ * không tự đặt màu mới. Muốn thêm token: thêm ở đây + ghi vào AGENTS.md mục "Phong cách giao diện".
+ */
+:root {
+  /* Màu nền: mặt đường sân đỗ ban đêm */
+  --c-tarmac: #090c11;
+  --c-tarmac-raised: #10151c;
+  --c-tarmac-line: rgba(233, 237, 242, 0.1);
+
+  /* Màu chữ */
+  --c-text: #e9edf2;
+  --c-text-muted: #8b95a5;
+
+  /* Màu đèn & biển báo sân bay (dùng có nghĩa, không trang trí) */
+  --c-sign-yellow: #ffc72c; /* biển chỉ hướng taxiway — CTA chính, điểm nhấn */
+  --c-sign-black: #0a0a0a; /* chữ trên nền vàng */
+  --c-light-green: #2ee59d; /* đèn tim đường lăn — trạng thái OK/đang chạy */
+  --c-light-blue: #4c7dff; /* đèn mép đường lăn — liên kết, thông tin */
+  --c-light-red: #ff4d4f; /* đèn dừng — lỗi */
+
+  /* Chữ — Be Vietnam Pro hỗ trợ đủ dấu tiếng Việt; mono chỉ dùng cho dữ liệu thật (version, SHA-256, toạ độ) */
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Thang chữ (tỉ lệ ~1.25) */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.3125rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: clamp(2rem, 4vw, 3rem);
+  --fs-3xl: clamp(2.5rem, 6vw, 4.75rem);
+
+  /* Khoảng cách theo lưới 4px */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;
+
+  /* Bo góc theo cấp: nút nhỏ < panel < khối lớn */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+
+  --page-max: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

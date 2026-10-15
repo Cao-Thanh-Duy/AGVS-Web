@@ -1,0 +1,7 @@
+# Nhóm dùng Windows: ép LF trong repo để Prettier/lint-staged không báo đổi cả file
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary

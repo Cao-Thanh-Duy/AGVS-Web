@@ -1,0 +1,97 @@
+.section {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--sp-24) var(--gutter);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: end;
+}
+
+.heading {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+
+.lead {
+  color: var(--c-text-muted);
+  max-width: 52ch;
+}
+
+.list {
+  margin-top: var(--sp-12);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--c-tarmac-line);
+}
+
+.vehicle {
+  padding: var(--sp-8) var(--sp-8) var(--sp-8) 0;
+}
+
+.vehicle + .vehicle {
+  padding-left: var(--sp-8);
+  border-left: 1px solid var(--c-tarmac-line);
+}
+
+.diagram {
+  width: 100%;
+  max-width: 340px;
+  color: var(--c-text-muted);
+}
+
+.accent {
+  stroke: var(--c-sign-yellow);
+  fill: var(--c-sign-yellow);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--c-text-muted);
+}
+
+.model {
+  margin-top: var(--sp-6);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.kind {
+  color: var(--c-sign-yellow);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.practice {
+  margin: var(--sp-4) 0 0;
+  padding-left: 1.1em;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  display: grid;
+  gap: var(--sp-1);
+}
+
+@media (max-width: 860px) {
+  .intro,
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .vehicle,
+  .vehicle + .vehicle {
+    padding: var(--sp-8) 0;
+    border-left: 0;
+  }
+
+  .vehicle + .vehicle {
+    border-top: 1px solid var(--c-tarmac-line);
+  }
+}

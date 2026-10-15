@@ -6,6 +6,9 @@ import { formatBytes, formatDate } from '@/shared/utils/format';
 import { useLatestLauncher } from '../api/landingApi';
 import type { LauncherRelease } from '../types';
 import styles from './DownloadSection.module.css';
+import { Eyebrow } from './Eyebrow';
+import { PillButton } from './PillButton';
+import { LineReveal, Reveal } from './Reveal';
 
 // Lấy từ SRS: bàn phím + tay cầm XInput bắt buộc hỗ trợ, vô lăng là tuỳ chọn
 const REQUIREMENTS = [
@@ -42,9 +45,15 @@ function Checksum({ value }: { value: string }) {
 function ReleaseDetails({ release }: { release: LauncherRelease }) {
   return (
     <>
-      <a className={styles.button} href={release.downloadUrl} download={release.fileName}>
-        Tải Launcher {release.version}
-      </a>
+      <div className={styles.versionRow}>
+        <div>
+          <p className={styles.metaLabel}>Bản mới nhất</p>
+          <p className={styles.version}>v{release.version}</p>
+        </div>
+        <PillButton variant="light" arrow="down" href={release.downloadUrl} download={release.fileName}>
+          Tải Launcher {release.version}
+        </PillButton>
+      </div>
       <dl className={styles.meta}>
         <div>
           <dt className={styles.metaLabel}>Phát hành</dt>
@@ -77,43 +86,52 @@ export function DownloadSection() {
 
   return (
     <section id="tai-launcher" className={styles.section} aria-labelledby="tai-launcher-title">
-      <div className={styles.card}>
-        <div className={styles.main}>
-          <h2 id="tai-launcher-title" className={styles.heading}>
-            Tải AGVS Launcher
-          </h2>
-          <p className={styles.lead}>
-            Launcher là cửa vào duy nhất: đăng nhập, tự tải bản mô phỏng mới nhất và mở bài tập cho bạn.
-          </p>
+      <div className="shell">
+        <Reveal>
+          <Eyebrow>Tải về</Eyebrow>
+        </Reveal>
+        <LineReveal
+          id="tai-launcher-title"
+          className={styles.heading}
+          delay={120}
+          lines={['Tải AGVS Launcher']}
+        />
+        <Reveal as="p" delay={200} className={styles.lead}>
+          Launcher là cửa vào duy nhất: đăng nhập, tự tải bản mô phỏng mới nhất và mở bài tập cho bạn.
+        </Reveal>
 
-          <div className={styles.release} aria-live="polite">
-            {isPending && <p className={styles.muted}>Đang lấy thông tin bản cài mới nhất…</p>}
-            {isError && (
-              <div className={styles.error}>
-                <p>
-                  {apiError?.code === 'NOT_FOUND'
-                    ? 'Chưa có bản Launcher nào được phát hành. Hỏi Instructor thời điểm mở tải.'
-                    : 'Không lấy được thông tin bản cài vì máy chủ không phản hồi.'}
-                </p>
-                <button type="button" className={styles.retry} onClick={() => void refetch()}>
-                  Thử lại
-                </button>
-              </div>
-            )}
-            {data && <ReleaseDetails release={data} />}
-          </div>
+        <div className={styles.grid}>
+          <Reveal y={40} className={styles.card}>
+            <div className={styles.release} aria-live="polite">
+              {isPending && <p className={styles.muted}>Đang lấy thông tin bản cài mới nhất…</p>}
+              {isError && (
+                <div className={styles.error}>
+                  <p>
+                    {apiError?.code === 'NOT_FOUND'
+                      ? 'Chưa có bản Launcher nào được phát hành. Hỏi Instructor thời điểm mở tải.'
+                      : 'Không lấy được thông tin bản cài vì máy chủ không phản hồi.'}
+                  </p>
+                  <button type="button" className={styles.retry} onClick={() => void refetch()}>
+                    Thử lại
+                  </button>
+                </div>
+              )}
+              {data && <ReleaseDetails release={data} />}
+            </div>
+          </Reveal>
+
+          <Reveal y={40} delay={120} className={styles.side}>
+            <h3 className={styles.sideHeading}>Máy của bạn cần có</h3>
+            <ul className={styles.reqs}>
+              {REQUIREMENTS.map((r, i) => (
+                <li key={r}>
+                  <span className={styles.reqIndex}>0{i + 1}</span>
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
-
-        <aside className={styles.side} aria-labelledby="yeu-cau-title">
-          <h3 id="yeu-cau-title" className={styles.sideHeading}>
-            Máy của bạn cần có
-          </h3>
-          <ul className={styles.reqs}>
-            {REQUIREMENTS.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </aside>
       </div>
     </section>
   );

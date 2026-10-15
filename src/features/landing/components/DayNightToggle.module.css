@@ -1,0 +1,71 @@
+/* Công tắc kính 2 nấc — cùng ngôn ngữ "liquid glass" với navbar */
+.toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -8px 16px -12px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 8px 24px -12px rgba(0, 0, 0, 0.3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Nút trượt: viên kính dày hơn, chạy sang nấc được chọn */
+.thumb {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc(50% - 0.25rem);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -2px 4px rgba(0, 0, 0, 0.06),
+    0 4px 12px -4px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.55s var(--ease-hover),
+    background 0.4s;
+}
+
+.toggle[data-mode='night'] .thumb {
+  transform: translateX(100%);
+  background: rgba(10, 10, 10, 0.85);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--r-pill);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.75); /* công tắc luôn nằm trên nền video tối */
+  transition: color 0.4s;
+}
+
+.option[aria-pressed='true'] {
+  color: var(--c-fg);
+}
+
+.toggle[data-mode='night'] .option[aria-pressed='true'] {
+  color: #fff;
+}
+
+.icon {
+  font-size: 0.9375rem;
+}

@@ -1,55 +1,60 @@
 /*
  * Design token AGVS — nguồn màu/chữ/khoảng cách DUY NHẤT.
- * Landing dùng trực tiếp qua var(--…). MUI theme của Portal (CB-2.3) phải đọc lại đúng các giá trị này,
- * không tự đặt màu mới. Muốn thêm token: thêm ở đây + ghi vào AGENTS.md mục "Phong cách giao diện".
+ * Phong cách "studio sáng": nền gần trắng, thẻ mực đen, 1 màu nhấn cam cháy.
+ * Kích thước dùng rem: trên landing, cỡ chữ gốc của <html> co giãn theo màn hình (xem global.css,
+ * html[data-adaptive]) nên mọi thứ tính bằng rem đều co giãn theo.
+ * Muốn thêm token: thêm ở đây + ghi vào AGENTS.md mục "Phong cách giao diện".
  */
 :root {
-  /* Màu nền: mặt đường sân đỗ ban đêm */
-  --c-tarmac: #090c11;
-  --c-tarmac-raised: #10151c;
-  --c-tarmac-line: rgba(233, 237, 242, 0.1);
+  /* Nền & chữ */
+  --c-bg: #ffffff;
+  --c-fg: #111111;
+  --c-ink: #0a0a0a; /* thẻ đen, nút chính, overlay */
+  --c-muted: #8d8d8d;
+  --c-subtle: #b6b6b6;
+  --c-line: #e6e5e2; /* đường kẻ mảnh */
+  --c-surface: #f1f0ee;
+  --c-surface-2: #e3e2df;
+  --c-hero: #c9c9c9;
 
-  /* Màu chữ */
-  --c-text: #e9edf2;
-  --c-text-muted: #8b95a5;
+  /* Điểm nhấn duy nhất */
+  --c-accent: #b15f2c;
+  --c-accent-from: #cf8047;
+  --c-accent-to: #97501f;
 
-  /* Màu đèn & biển báo sân bay (dùng có nghĩa, không trang trí) */
-  --c-sign-yellow: #ffc72c; /* biển chỉ hướng taxiway — CTA chính, điểm nhấn */
-  --c-sign-black: #0a0a0a; /* chữ trên nền vàng */
-  --c-light-green: #2ee59d; /* đèn tim đường lăn — trạng thái OK/đang chạy */
-  --c-light-blue: #4c7dff; /* đèn mép đường lăn — liên kết, thông tin */
-  --c-light-red: #ff4d4f; /* đèn dừng — lỗi */
+  /* Màu trạng thái — chỉ dùng khi mang nghĩa (OK / lỗi / thông tin), luôn kèm chữ */
+  --c-ok: #1f9d6b;
+  --c-error: #d64545;
+  --c-info: #3f6fe0;
+  /* Đèn sân bay trên nền thẻ đen (minh hoạ mô phỏng) */
+  --c-light-green: #2ee59d;
+  --c-light-blue: #4c7dff;
+  --c-light-amber: #ffc72c;
 
-  /* Chữ — Be Vietnam Pro hỗ trợ đủ dấu tiếng Việt; mono chỉ dùng cho dữ liệu thật (version, SHA-256, toạ độ) */
+  /* Chữ — Be Vietnam Pro đủ dấu tiếng Việt; mono chỉ cho dữ liệu thật (version, SHA-256, số đo) */
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Thang chữ (tỉ lệ ~1.25) */
-  --fs-xs: 0.8125rem;
-  --fs-sm: 0.9375rem;
-  --fs-md: 1.0625rem;
-  --fs-lg: 1.3125rem;
-  --fs-xl: 1.75rem;
-  --fs-2xl: clamp(2rem, 4vw, 3rem);
-  --fs-3xl: clamp(2.5rem, 6vw, 4.75rem);
+  /* Bo góc */
+  --r-pill: 9999px;
+  --r-card: 2rem;
+  --r-card-sm: 1.25rem;
+  --r-control: 0.875rem;
 
-  /* Khoảng cách theo lưới 4px */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-6: 24px;
-  --sp-8: 32px;
-  --sp-12: 48px;
-  --sp-16: 64px;
-  --sp-24: 96px;
+  --fs-watermark: 13rem;
+  --shell: 88rem;
+  --gutter: 1.25rem;
 
-  /* Bo góc theo cấp: nút nhỏ < panel < khối lớn */
-  --r-sm: 6px;
-  --r-md: 12px;
-  --r-lg: 20px;
-
-  --page-max: 1200px;
-  --gutter: clamp(16px, 4vw, 40px);
+  /* Đường cong chuyển động (thay cho spring) */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-line: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-word: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-hover: cubic-bezier(0.34, 1.5, 0.64, 1); /* hơi vượt đích → cảm giác lò xo */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem;
+  }
 }

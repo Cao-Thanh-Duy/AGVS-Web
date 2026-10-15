@@ -2,23 +2,29 @@
   min-height: 100svh;
   display: grid;
   place-content: center;
-  gap: var(--sp-4);
+  justify-items: center;
+  gap: 1rem;
   padding: var(--gutter);
   text-align: center;
 }
 
 .title {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-size: 2.25rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .message {
-  color: var(--c-text-muted);
+  color: rgba(17, 17, 17, 0.6);
   max-width: 48ch;
 }
 
 .link {
-  color: var(--c-sign-yellow);
-  font-weight: 600;
+  margin-top: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  color: #fff;
+  padding: 0.875rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
 }

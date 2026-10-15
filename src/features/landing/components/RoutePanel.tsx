@@ -79,7 +79,7 @@ export function RoutePanel() {
             height="14"
             rx="1.5"
             fill="#0a0a0a"
-            stroke="var(--c-sign-yellow)"
+            stroke="var(--c-light-amber)"
             strokeWidth="1.5"
           />
           <text x="9" y="11" textAnchor="middle" className={styles.signText}>

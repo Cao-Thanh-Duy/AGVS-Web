@@ -1,73 +1,72 @@
 .section {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--sp-16) var(--gutter) var(--sp-24);
+  background: var(--c-bg);
+  padding-block: 5rem;
+}
+
+.head {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .heading {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  max-width: 18ch;
+  composes: heading from './Section.module.css';
 }
 
 .lead {
-  margin-top: var(--sp-4);
-  color: var(--c-text-muted);
-  max-width: 60ch;
+  composes: lead from './Section.module.css';
+  align-self: end;
 }
 
-.matrix {
-  margin-top: var(--sp-12);
+.grid {
   display: grid;
-  gap: var(--sp-2);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 64px repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
-  align-items: center;
-}
-
-.colHead,
-.rowHead {
-  font-size: var(--fs-sm);
-  color: var(--c-text-muted);
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .tile {
   position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r-sm);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--c-tarmac-line);
-  /* mặt đường + vạch tim vàng ở nửa dưới, trời ở nửa trên */
+  border-radius: var(--r-card-sm);
+  /* trời ở nửa trên, mặt đường + vạch tim vàng ở nửa dưới */
   background:
     linear-gradient(
       to bottom,
       transparent 74%,
-      rgba(255, 199, 44, 0.7) 74%,
-      rgba(255, 199, 44, 0.7) 76%,
-      transparent 76%
+      rgba(214, 166, 64, 0.8) 74%,
+      rgba(214, 166, 64, 0.8) 75.5%,
+      transparent 75.5%
     ),
     linear-gradient(to bottom, var(--sky) 0 55%, var(--ground) 55%);
+  transition: transform 0.5s var(--ease-hover);
 }
 
 .tile[data-time='day'] {
-  --sky: #8fb4d6;
-  --ground: #5b636d;
+  --sky: #dfe6ec;
+  --ground: #c9c8c3;
 }
 
 .tile[data-time='night'] {
-  --sky: #0b1220;
+  --sky: #0b1018;
   --ground: #1a1f27;
 }
 
 .tile[data-weather='rain'][data-time='day'] {
-  --sky: #6f7c8a;
-  --ground: #424a54;
+  --sky: #b8c0c8;
+  --ground: #a9aaa6;
 }
 
 /* vệt mưa xiên */
@@ -75,7 +74,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(105deg, transparent 0 7px, rgba(220, 230, 245, 0.28) 7px 8px);
+  background: repeating-linear-gradient(105deg, transparent 0 7px, rgba(255, 255, 255, 0.35) 7px 8px);
 }
 
 /* sương: phủ trắng mờ, đậm dần về phía xa */
@@ -83,7 +82,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(210, 215, 222, 0.85), rgba(210, 215, 222, 0.35));
+  background: linear-gradient(to bottom, rgba(240, 240, 238, 0.9), rgba(240, 240, 238, 0.4));
 }
 
 .tile[data-time='night'][data-weather='fog']::after {
@@ -104,14 +103,39 @@
   filter: drop-shadow(0 0 4px var(--c-light-blue));
 }
 
-@media (max-width: 600px) {
-  .row {
-    grid-template-columns: 40px repeat(3, minmax(0, 1fr));
-    gap: var(--sp-1);
-  }
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
 
-  .colHead,
-  .rowHead {
-    font-size: var(--fs-xs);
+.index {
+  font-size: 0.75rem;
+  color: rgba(17, 17, 17, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .item:hover .tile {
+    transform: scale(1.02);
+  }
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: 7rem;
+  }
+  .head {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
   }
 }

@@ -29,10 +29,112 @@ releasedAt, notes[] }`. Khác `GET /releases/latest` (bản Unity, Launcher gọ
 
 - [ ] `.env.production` đang để `VITE_API_URL=/api` (giả định reverse proxy cùng domain) — đổi khi có domain.
 - [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
-- [ ] Bundle JS ~420 KB (chưa gzip). Khi thêm Portal: lazy-load route `/portal/*` để Landing không phải tải MUI.
+- [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
+      thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
+      render lại — xem `public/media/README.md`.
+- [ ] Bundle JS ~460 KB (chưa gzip, có Lenis). Khi thêm Portal: lazy-load route `/portal/*` để Landing không phải tải MUI.
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Trailer demo motion graphics + nút "Xem trailer"
+
+**Đã làm**: Trailer demo 21,8 s (bản ngày + đêm) mô tả đúng 5 chương bằng giao diện động trên nền footage: Giảng dạy
+(Instructor soạn & giao bài, con trỏ bấm "Giao"), Tìm hiểu (xe xoay 360°, nhãn bộ phận), Giới thiệu (thẻ F16D/F4D +
+số liệu đếm), Thực hành (tuyến đẩy lùi vẽ dần, HUD tốc độ/thời gian, cảnh báo), Xem kết quả (vòng điểm 92, chỉ số,
+dấu ĐẠT); có intro/outro và thanh tiến độ 5 chương. Dựng bằng `tools/trailer/{scene.html,render.mjs}`. Hero thêm nút
+"Xem trailer" → `TrailerModal` toàn màn hình (đổi bản ngày/đêm, Esc/bấm nền để đóng); nền hero đổi về footage sạch
+(`CLEAN=1`). Media: `public/media/videos/trailer/`, `images/trailer/`.
+**Quyết định**: Trailer nhiều chữ/bảng nên không làm nền sau tiêu đề hero mà mở riêng. puppeteer-core chỉ cài ở thư
+mục tạm khi dựng video, không thêm vào dependency của project.
+**Kiểm tra**: xem khung hình từng chương cả 2 bản; trên trang: mở trailer tự phát, khoá cuộn, Esc đóng và mở lại cuộn;
+lint/build sạch.
+**Ảnh hưởng AGENTS.md**: không.
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Trailer 5 chương
+
+**Đã làm**: Dựng lại cả 2 trailer (ngày + đêm, mỗi bản 15,6 s) theo 5 chương: Giảng dạy → Tìm hiểu → Giới thiệu →
+Thực hành → Xem kết quả. Chương cuối có bảng điểm minh hoạ (điểm đếm lên, vi phạm, thời gian). Tiêu đề chương to
+hơn; poster mới. Bỏ clip n4 khỏi nguồn.
+**Quyết định**: Không có công cụ sinh video AI dùng được ngay (plugin ManyMotions cần tài khoản riêng) → dựng bằng
+ffmpeg từ footage thật. Số liệu bảng điểm là minh hoạ, không lấy từ hệ thống.
+**Kiểm tra**: xem khung hình 5 chương của cả 2 bản (dấu tiếng Việt, bảng điểm), chạy trên trang; lint/build sạch.
+**Ảnh hưởng AGENTS.md**: không.
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Trailer hero ngày/đêm
+
+**Đã làm**: Dựng 2 trailer 1080p bằng ffmpeg từ 9 clip Pexels (`tools/build-hero-trailers.mjs`): ngày 14,6 s / 5,6 MB
+(xe kéo, nối towbar, đẩy lùi A320, phối hợp tổ lái), đêm 15,6 s / 4,5 MB (ca đêm, nối towbar, đẩy lùi, mưa, 6 điều
+kiện). Có chữ giới thiệu tiếng Việt hiện dần, zoom chậm, chuyển cảnh mờ, chỉnh màu, làm nét, lớp tối sau chữ.
+Thay vào `public/media/videos/hero/` (giữ tên file) + poster mới; README ghi nguồn từng clip.
+**Quyết định**: Chữ in vào video ở góc trên phải để không đè tiêu đề/thẻ của hero và vẫn dùng được khi chiếu riêng
+(slide bảo vệ). Clip nguồn (~105 MB) không đưa vào repo. Không ghi tên BLISS-FOX lên cảnh xe hãng khác.
+**Kiểm tra**: xem khung hình từng cảnh (dấu tiếng Việt đúng), chạy trên trang ở cả ngày/đêm; lint/build sạch.
+**Ảnh hưởng AGENTS.md**: không.
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Hero dùng video thật
+
+**Đã làm**: Thay cảnh SVG bằng 2 video Pexels (ngày: xe kéo towbar đẩy A320; đêm: đẩy lùi A340 có đèn) qua
+`HeroScene`; nút Ngày/Đêm vẫn lan vòng tròn. Chữ hero luôn trắng trên lớp tối, navbar luôn kính tối khi nằm trên
+hero. Bỏ dòng "Đồ án tốt nghiệp · 2026" ở hero, xoá `apronScene.ts`. Media gom vào `public/media/{images,videos}/`
+kèm `README.md` ghi nguồn/giấy phép; đường dẫn khai báo ở `src/shared/constants/media.ts`.
+**Quyết định**: Tự host (demo offline được) thay vì phát từ CDN Pexels. Chỉ phát video đang xem, dừng khi khuất màn
+hình; giảm chuyển động → chỉ hiện poster.
+**Kiểm tra**: lint/build sạch; chạy `dev:mock`, xem cả ngày/đêm (video đêm phát, video ngày tự dừng).
+**Ảnh hưởng AGENTS.md**: §4 (thêm `public/media`, `media.ts`), §8 (hero video).
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Quy tắc nhánh / commit / push
+
+**Đã làm**: Viết AGENTS.md §9 (nhánh, commit, push, PR & merge). Thêm hook `.husky/pre-push` chặn push lên `main`
+và chạy lint + typecheck trước khi push.
+**Quyết định**: `main` chỉ thay đổi qua PR do Cao Thành Duy merge; tác giả commit là tài khoản GitHub của thành
+viên (AI làm hộ thì commit dưới tên người giao việc). Remote hiện chưa có `main` — tạo `main` và bật Branch
+protection trên GitHub là việc của chủ repo.
+**Kiểm tra**: chạy thử hook với ref `refs/heads/main` → bị chặn; ref nhánh feature → qua lint + typecheck.
+**Ảnh hưởng AGENTS.md**: §9 viết lại.
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Navbar kính + nút Ngày/Đêm
+
+**Đã làm**: Navbar thành viên kính "liquid glass" cố định ở đầu trang (kính mờ + viền khúc xạ + vệt phản chiếu),
+tự đổi sang kính tối khi nằm trên hero ban đêm. Bỏ hiệu ứng rê chuột (`LiquidReveal`, canvas); thay bằng công tắc
+`DayNightToggle` ở chân hero — cảnh đêm lan ra theo vòng tròn từ vị trí nút, chữ hero chuyển trắng.
+Link `#id` tự xử lý để chừa chỗ cho navbar cố định.
+**Quyết định**: Kính làm bằng CSS thuần (backdrop-filter + box-shadow + mask), không dùng SVG displacement vì chỉ
+Chrome hỗ trợ. Trạng thái ngày/đêm đưa lên `LandingPage` để header biết khi nào cần kính tối.
+**Kiểm tra**: lint/build sạch; chạy `dev:mock`, bật/tắt đêm, cuộn qua hero (navbar về kính sáng), mobile 375px
+không cuộn ngang.
+**Ảnh hưởng AGENTS.md**: §8 (hero ngày/đêm bằng nút, quy tắc dùng kính chỉ cho navbar + công tắc, offset cuộn).
+
+### 2026-10-15 · CB-2.1 (bổ sung) · Đổi giao diện Landing sang phong cách "studio sáng"
+
+**Đã làm**
+
+- Giao diện Landing theo bản mẫu Lumora: nền trắng, thẻ mực đen, 1 màu nhấn cam cháy; lưới rem co giãn theo màn
+  hình; màn hình chờ đếm 000→100 rồi trượt lên; header trong suốt (trạng thái máy chủ + giờ) + menu toàn màn hình;
+  cuộn mượt bằng Lenis; tiêu đề hiện từng dòng / từng chữ, khối hiện dần khi cuộn tới, hover kiểu lò xo.
+- Hero (bản đầu, sau đổi sang video): cảnh SVG nhìn từ trên + hiệu ứng lộ
+  cảnh ban đêm (đèn tim đường lăn, đèn mép, đèn hàng hải). Thẻ nhỏ lật 3 bước bắt đầu.
+- Section mới theo bản mẫu: Giới thiệu (RoutePanel chuyển thành thẻ đen), dải 3 bước "Tải → Đăng nhập → Vào tập",
+  Phương tiện (thẻ đen), Điều kiện (6 ô), Chế độ (hàng tô nền khi rê), Con số (đếm theo cuộn), Tải về, footer đen.
+- Bỏ `AirfieldLights`, `GetStartedSign`, `Signs`, `shared/hooks/useScrollProgress`. Thêm `shared/hooks/useInView`,
+  `formatClock` / `formatLongDate` trong `format.ts`, favicon mới.
+
+**Quyết định**
+
+- Giữ CSS Modules + token, không thêm Tailwind/shadcn: mọi hiệu ứng đều tự viết, thêm Tailwind chỉ tăng cấu hình.
+- Spring của bản mẫu (react-spring) thay bằng CSS transition + `cubic-bezier` → không thêm thư viện animation.
+- Giữ Be Vietnam Pro thay cho Onest vì Onest không có bộ dấu tiếng Việt (ế, ợ… sẽ rơi sang font khác).
+- Lưới rem co giãn chỉ bật trên Landing (`html[data-adaptive]`) để Portal/MUI không bị ảnh hưởng.
+- Không làm form "Gửi yêu cầu" như bản mẫu (không có endpoint, form giả là sai). CTA chính là tải Launcher.
+
+**Kiểm tra**: `npm run lint` sạch · `npm run build` qua · chạy `dev:mock`, xem 1440px và 390px (không cuộn ngang),
+thử hiệu ứng hero, menu → cuộn tới section, tải dữ liệu Launcher từ Prism.
+
+**Ảnh hưởng AGENTS.md**: §2 (thêm Lenis, ghi chú không dùng Tailwind), §4 (thư mục `hooks/` trong feature), §8 viết
+lại toàn bộ (token, lưới rem, chuyển động, theme Portal đổi sang sáng).
+
+**Gợi ý cho người làm tiếp**: Portal (CB-2.3) dùng MUI light theme map từ token mới; không dùng lại màn hình chờ,
+Lenis hay `data-adaptive` trong Portal.
 
 ### 2026-10-15 · CB-2.1 · Khởi tạo code base + Landing page
 

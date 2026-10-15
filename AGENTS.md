@@ -39,7 +39,8 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 | HTTP          | axios — instance duy nhất `src/api/client.ts`                                | CB-2.2 thêm interceptor token/refresh                            |
 | Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                          | KHÔNG sửa tay file generated                                     |
 | Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                     |                                                                  |
-| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     |                                                                  |
+| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Không dùng Tailwind/shadcn: hiệu ứng tự viết, token đã đủ        |
+| Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                 | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`        |
 | Style Portal  | MUI (thêm ở CB-2.3), theme đọc từ cùng token                                 | Chưa cài                                                         |
 | Form          | react-hook-form + zod (thêm ở CB-2.3)                                        | Chưa cài                                                         |
 | Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource` | Không dùng Google Fonts CDN                                      |
@@ -73,19 +74,23 @@ src/
 ├─ features/<name>/        # MỖI tính năng một thư mục, tự chứa
 │  ├─ api/                 #   hàm gọi API + hook React Query của feature (<name>Api.ts)
 │  ├─ components/          #   component chỉ feature này dùng (+ .module.css cạnh bên)
+│  ├─ hooks/               #   hook/tiện ích riêng feature (landing: smoothScroll, introContext…)
 │  ├─ pages/               #   component gắn vào route
 │  ├─ types/               #   type riêng feature (alias từ Schema<'...'>)
 │  └─ index.ts             #   PUBLIC API — chỉ export những gì nơi khác được dùng
 ├─ shared/
 │  ├─ components/          # component dùng ≥ 2 feature
-│  ├─ hooks/               # hook chung (usePrefersReducedMotion, useScrollProgress…)
+│  ├─ hooks/               # hook chung (usePrefersReducedMotion, useInView…)
 │  ├─ utils/               # hàm thuần (format ngày/số vi-VN…)
-│  ├─ constants/           # env.ts, routes.ts
+│  ├─ constants/           # env.ts, routes.ts, media.ts (đường dẫn ảnh/video)
 │  └─ styles/              # tokens.css (design token), global.css
 ├─ types/
 │  ├─ generated/api.ts     # SINH TỰ ĐỘNG từ OpenAPI — cấm sửa tay
 │  └─ api.ts               # helper Schema<'TenSchema'>
 └─ main.tsx
+public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy phép: public/media/README.md
+├─ images/<khu-vực>/       #   .jpg/.webp/.png (gồm poster của video)
+└─ videos/<khu-vực>/       #   .mp4 không tiếng
 mock/openapi.yaml          # spec TẠM cho Prism đến khi Backend chốt (task 0.3)
 ```
 
@@ -128,47 +133,88 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 
 ## 8. Phong cách giao diện
 
-**Ý tưởng chung:** sân đỗ tàu bay ban đêm. Nền tối mặt đường, điểm nhấn là **màu biển báo vàng** và **màu đèn sân
-bay**. Mọi màu nhấn đều phải mang nghĩa giống ngoài sân bay thật.
+**Ý tưởng chung:** "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`) làm điểm nặng, **một** màu nhấn
+cam cháy (`--c-accent`). Hero là video thật cảnh đẩy lùi tàu bay (`HeroScene`): ban ngày mặc định, nút `DayNightToggle` chuyển sang video
+ban đêm. Chữ hero luôn trắng trên lớp tối; chỉ phát video đang xem, dừng khi hero khuất màn hình.
+Navbar là viên kính "liquid glass" cố định ở đầu trang — hiệu ứng kính **chỉ** dùng cho navbar và công tắc
+Ngày/Đêm, không rải sang thẻ/section khác.
 
-| Token                 | Giá trị               | Dùng cho                                            |
-| --------------------- | --------------------- | --------------------------------------------------- |
-| `--c-tarmac`          | `#090c11`             | nền trang                                           |
-| `--c-tarmac-raised`   | `#10151c`             | panel, thẻ, vùng nổi                                |
-| `--c-tarmac-line`     | 10% trắng             | đường kẻ, viền                                      |
-| `--c-text` / `-muted` | `#e9edf2` / `#8b95a5` | chữ chính / chữ phụ                                 |
-| `--c-sign-yellow`     | `#ffc72c`             | **chỉ** hành động chính (CTA), focus ring, biển báo |
-| `--c-light-green`     | `#2ee59d`             | trạng thái OK / đang chạy / hoàn thành              |
-| `--c-light-blue`      | `#4c7dff`             | thông tin, liên kết phụ                             |
-| `--c-light-red`       | `#ff4d4f`             | lỗi, vi phạm, nguy hiểm                             |
+| Token                                  | Giá trị                           | Dùng cho                                              |
+| -------------------------------------- | --------------------------------- | ----------------------------------------------------- |
+| `--c-bg` / `--c-fg`                    | `#ffffff` / `#111111`             | nền trang / chữ chính                                 |
+| `--c-ink`                              | `#0a0a0a`                         | thẻ đen, nút chính, overlay, footer                   |
+| `--c-surface` / `--c-surface-2`        | `#f1f0ee` / `#e3e2df`             | nền nhạt, nút phụ, thẻ phụ                            |
+| `--c-line`                             | `#e6e5e2`                         | đường kẻ mảnh                                         |
+| `--c-muted`                            | `#8d8d8d`                         | chữ phụ (hoặc rgba của `--c-fg`)                      |
+| `--c-accent` (+ `-from` / `-to`)       | `#b15f2c` (`#cf8047` / `#97501f`) | logo, focus ring, điểm nhấn nhỏ — không tô mảng lớn   |
+| `--c-ok` / `--c-error` / `--c-info`    | xanh lá / đỏ / xanh dương         | trạng thái (máy chủ, lỗi…), luôn kèm chữ              |
+| `--c-light-green` / `-blue` / `-amber` | màu đèn sân bay                   | CHỈ trong minh hoạ mô phỏng trên nền đen (RoutePanel) |
 
-- Mỗi màn hình **tối đa 1 nút vàng** (hành động chính). Nút phụ: viền mảnh, nền trong suốt.
-- Biển báo (`features/landing/components/Signs.tsx`): `LocationSign` (đen-viền vàng = "đang ở đâu"),
-  `SignArrow` + nền vàng chữ đen = biển chỉ hướng "đi hướng nào" (xem `GetStartedSign`). Chỉ dùng khi có nghĩa
-  vị trí/hướng, không làm nhãn trang trí.
-  Khi Portal cần dùng → chuyển `Signs` lên `shared/components`.
-- Chữ: Be Vietnam Pro cho mọi thứ (đủ dấu tiếng Việt). JetBrains Mono **chỉ** cho dữ liệu: version, mã, SHA-256,
-  toạ độ, số đo. Không viết HOA toàn bộ nhãn; dùng sentence case.
-- Thang chữ & khoảng cách: dùng biến `--fs-*`, `--sp-*` (lưới 4px). Bo góc theo cấp `--r-sm/md/lg`.
-- Chuyển động: chỉ 1 khoảnh khắc lớn mỗi trang (landing: vệt đèn hero + biển vàng phóng to khi cuộn). Không
-  fade-in từng section. Luôn tôn trọng `prefers-reduced-motion` (`usePrefersReducedMotion`). Canvas phải dừng
-  khi khuất màn hình.
-- Responsive: breakpoint 600 / 860 / 960px, không có cuộn ngang ở 360px. Lề ngang `--gutter`.
-- Truy cập: focus ring vàng có sẵn trong `global.css`; ảnh/SVG trang trí `aria-hidden`; trạng thái không chỉ
-  báo bằng màu (kèm chữ).
+- Kích thước tính bằng **rem**. Landing bật lưới co giãn (`useAdaptiveGrid` → `html[data-adaptive]`): cỡ chữ gốc
+  = 16px tại 1920 / 1440 / 1024 / 360px, co theo vw ở giữa, phóng to thêm trên 1920px. Portal không bật.
+- Breakpoint: 640 (sm) / 768 (md) / 1024 (lg). Khung nội dung: class global `.shell` (max `--shell` = 88rem).
+- Bo góc: `--r-pill`, thẻ `--r-card` (2rem), thẻ nhỏ `--r-card-sm`, control `--r-control`.
+- Thành phần dựng sẵn ở `features/landing/components`: `PillButton` (dark / light / outline, mũi tên right /
+  up-right / down), `Eyebrow`, `Reveal` / `LineReveal` / `WordReveal`, `Icons`, `DayNightToggle`. Kiểu chữ section
+  `composes` từ `Section.module.css`. Mỗi màn hình chỉ 1 hành động chính dạng nút có mũi tên.
+- Chữ: Be Vietnam Pro cho mọi thứ (Onest của bản mẫu không có bộ dấu tiếng Việt). JetBrains Mono **chỉ** cho dữ
+  liệu: version, mã, SHA-256, số đo. Nhãn meta nhỏ (≤ 0.75rem) được viết HOA + giãn chữ; còn lại sentence case.
+- Chuyển động: màn hình chờ đếm 000→100 rồi trượt lên; hero/header chỉ chạy sau đó (`useIntroReady`). Các khối hiện
+  dần một lần khi cuộn tới (`Reveal`), hover kiểu lò xo bằng `--ease-hover` và chỉ trong `@media (hover: hover)`.
+  Không dựa vào `transitionend` để đổi state (dùng hẹn giờ). Luôn tôn trọng `prefers-reduced-motion` (bỏ màn hình
+  chờ, tắt Lenis). Navbar cố định nên link `#id` cuộn chừa 4rem (`scrollToId` trong `smoothScroll.ts`).
+- Truy cập: link "Bỏ qua, tới nội dung chính"; focus ring cam trong `global.css`; ảnh/SVG trang trí `aria-hidden`;
+  số đếm động có kèm số cuối cho trình đọc màn hình; trạng thái không chỉ báo bằng màu.
+- Không cuộn ngang ở 360px. Thử ở 390px và 1440px.
 - Giọng văn: câu ngắn, động từ rõ, nói theo góc nhìn người dùng ("Tải Launcher", không "Submit"). Lỗi phải nói
   chuyện gì xảy ra + làm gì tiếp, không xin lỗi chung chung.
-- **Portal (CB-2.3):** dùng MUI dark theme, map palette từ bảng token trên (primary = sign-yellow, success =
-  light-green, error = light-red, info = light-blue, background = tarmac). Bảng dữ liệu ưu tiên dễ đọc hơn
-  hiệu ứng — không dùng canvas/hiệu ứng nền trong Portal.
+- **Portal (CB-2.3):** MUI light theme map từ token trên (primary = ink, secondary = accent, success = ok, error =
+  error, info = info, background = bg/surface, bo góc theo `--r-*`). Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng —
+  không dùng canvas, màn hình chờ hay Lenis trong Portal.
 
 ## 9. Git
 
-- Nhánh: `feature/<TASK-ID>-mo-ta-ngan` (vd `feature/CB-2.2-api-auth`). PR vào `main`, cần 1 người review.
-- Commit: `<type>(<TASK-ID>): mô tả` — type ∈ feat, fix, refactor, style, docs, chore, test.
-  Ví dụ: `feat(1.7): import Excel người dùng`.
-- Pre-commit tự chạy lint-staged. Không `--no-verify`.
-- Repo ép LF (`.gitattributes`). Trên Windows nên đặt `git config core.autocrlf false`.
+Repo: `https://github.com/Cao-Thanh-Duy/AGVS-Web` (private). Người duy nhất được merge vào `main`: **Cao Thành Duy**.
+
+### 9.1 Nhánh
+
+- `main` = bản đã duyệt. **Không ai push thẳng lên `main`** (kể cả AI Agent). `main` chỉ thay đổi qua PR do
+  Cao Thành Duy merge.
+- Mỗi task một nhánh, tách từ `main` mới nhất: `feature/<TASK-ID>-mo-ta-ngan` (vd `feature/CB-2.2-api-auth`).
+  Sửa lỗi gấp: `fix/<TASK-ID>-mo-ta-ngan`. Tên nhánh không dấu, kebab-case.
+- Task chưa merge thì commit tiếp vào chính nhánh của task đó, không mở nhánh mới cho cùng task.
+
+### 9.2 Commit
+
+- Định dạng: `<type>(<TASK-ID>): mô tả` — type ∈ feat, fix, refactor, style, docs, chore, test.
+  Ví dụ: `feat(1.7): import Excel người dùng`. Mô tả tiếng Việt, ngắn, nói việc đã làm.
+- **Tác giả commit là thành viên nhóm, dùng tài khoản GitHub của chính mình** (để GitHub hiện đúng avatar).
+  Đặt trong repo: `git config user.name "<Tên>"` + `git config user.email "<id>+<username>@users.noreply.github.com"`
+  (hoặc email đã xác minh trên GitHub). AI Agent làm hộ thì commit dưới tên người đang giao việc, không dùng tên
+  AI làm tác giả.
+- Pre-commit tự chạy lint-staged (eslint --fix + prettier). Không `--no-verify`.
+- Repo ép LF (`.gitattributes`). Trên Windows đặt `git config core.autocrlf false`.
+
+### 9.3 Push
+
+- Chỉ push nhánh của mình: `git push -u origin feature/<TASK-ID>-...`. Hook `.husky/pre-push` **chặn push lên
+  `main`** và chạy `npm run lint` + `npm run typecheck`; lỗi thì sửa rồi push lại, không bỏ qua hook.
+- Không `push --force` lên nhánh đã có người khác dùng/review. Cần dọn lịch sử nhánh của riêng mình thì dùng
+  `--force-with-lease`.
+- Trước khi push: `npm run build` qua, đã cập nhật `PROGRESS.md` (checklist §10).
+- Không commit/push file bí mật: `.env.*.local`, token, mật khẩu. `.env.development` / `.env.production` chỉ chứa
+  URL công khai.
+
+### 9.4 Pull Request & merge
+
+- Push xong → mở PR từ nhánh task vào `main`. Tiêu đề PR = dòng commit chính; mô tả ghi: đã làm gì, cách kiểm tra,
+  ảnh chụp màn hình nếu đổi giao diện, "Ảnh hưởng AGENTS.md".
+- **Chỉ Cao Thành Duy merge PR vào `main`.** Người khác (và AI Agent) chỉ tạo PR, trả lời review, sửa theo góp ý.
+- Merge kiểu squash để `main` mỗi task một commit. Merge xong xoá nhánh task trên GitHub.
+- `main` thay đổi khi nhánh mình chưa merge → cập nhật bằng `git pull --rebase origin main` (hoặc merge `main` vào
+  nhánh), xử lý xung đột ở nhánh mình, không xử lý trên `main`.
+- Nên bật Branch protection cho `main` trên GitHub (Settings → Branches): bắt buộc PR, không cho push thẳng,
+  chỉ Cao Thành Duy được merge — hook ở máy chỉ là lớp chặn thứ nhất.
 
 ## 10. Checklist trước khi báo xong
 

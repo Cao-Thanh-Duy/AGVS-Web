@@ -1,6 +1,19 @@
 // Định dạng theo vi-VN dùng chung toàn app
 const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+const timeFmt = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const longDateFmt = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** "21:41" */
+export function formatClock(d: Date): string {
+  return timeFmt.format(d);
+}
+
+/** "15 tháng 10, 2026" */
+export function formatLongDate(d: Date): string {
+  return longDateFmt.format(d);
+}
+
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d);

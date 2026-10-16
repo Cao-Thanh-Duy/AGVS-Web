@@ -20,12 +20,12 @@ npm run dev:mock   # Prism mock http://127.0.0.1:4010 + web http://localhost:517
 
 ## Trước khi code
 
-Đọc [`AGENTS.md`](./AGENTS.md) (quy tắc, kiến trúc, giao diện) và [`PROGRESS.md`](./PROGRESS.md) (tiến độ). Xong
-task thì cập nhật `PROGRESS.md`.
+Đọc hết thư mục [`Agent-Rules/`](./Agent-Rules/00_READ_FIRST.md) (quy tắc, kiến trúc, giao diện, Git, tiến độ). Nhánh làm việc tách từ
+`develop`; `main` là bản demo. Xong task thì cập nhật `Agent-Rules/03_PROGRESS.md`.
 
 ## Thêm một feature mới
 
 1. Tạo `src/features/<ten-feature>/{api,components,pages,types}` + `index.ts`.
 2. Hàm gọi API + hook React Query ở `api/<tenFeature>Api.ts`, dùng `http` từ `@/api/client`.
 3. Export page qua `index.ts`, khai báo route ở `src/app/router.tsx`.
-4. Ghi nhật ký vào `PROGRESS.md`.
+4. Ghi nhật ký vào `Agent-Rules/03_PROGRESS.md`.

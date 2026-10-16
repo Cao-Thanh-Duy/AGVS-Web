@@ -1,7 +1,7 @@
-# PROGRESS.md — Tiến độ AGVS-Web
+# 03_PROGRESS.md — Tiến độ AGVS-Web
 
 > Agent/thành viên: đọc mục **Đang mở** + 3 mục nhật ký mới nhất trước khi code. Xong việc thì thêm mục nhật ký
-> MỚI LÊN ĐẦU (dùng mẫu cuối file) và cập nhật bảng trạng thái. Đổi quy ước → sửa cả `AGENTS.md`.
+> MỚI LÊN ĐẦU (dùng mẫu cuối file) và cập nhật bảng trạng thái. Đổi quy ước → sửa file tương ứng trong `Agent-Rules/`.
 
 ## Trạng thái task Web
 
@@ -36,6 +36,16 @@ releasedAt, notes[] }`. Khác `GET /releases/latest` (bản Unity, Launcher gọ
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-16 · CB-2.1 (bổ sung) · Thư mục Agent-Rules + nhánh develop
+
+**Đã làm**: Gom file quy tắc vào `Agent-Rules/` (00_READ_FIRST, 01_PROJECT_RULES ← AGENTS.md cũ, 02_GIT_WORKFLOW ←
+§9 Git cũ, 03_PROGRESS ← PROGRESS.md cũ). Root chỉ còn `AGENTS.md` + `CLAUDE.md` dạng "cổng vào" bắt Agent đọc hết
+thư mục. Tạo nhánh `develop` từ `main`; hook pre-push chặn cả `main` và `develop`.
+**Quyết định**: Luồng `feature → develop → main`: `main` là bản demo, chỉ Cao Thành Duy merge từ `develop` sau khi
+kiểm tra (02 §5). Feature squash vào `develop`; `develop` → `main` dùng merge commit để 2 nhánh không lệch.
+**Kiểm tra**: hook với ref `main`/`develop` → bị chặn; nhánh `chore/…` → qua.
+**Ảnh hưởng Agent-Rules**: tạo thư mục; 01 §0, §9, §10 sửa; 02 mới.
 
 ### 2026-10-15 · CB-2.1 (bổ sung) · Trailer demo motion graphics + nút "Xem trailer"
 
@@ -180,6 +190,6 @@ nên `lazy` để Landing không phải tải code Portal.
 **Đã làm**: …
 **Quyết định**: … (vì sao chọn cách này)
 **Kiểm tra**: lint/build, chạy với mock/backend nào
-**Ảnh hưởng AGENTS.md**: không / mục §… đã sửa
+**Ảnh hưởng Agent-Rules**: không / file 01 §… / 02 đã sửa
 **Gợi ý cho người làm tiếp**: …
 ```

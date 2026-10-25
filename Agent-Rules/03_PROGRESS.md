@@ -17,13 +17,14 @@
 
 ## Đang mở
 
-### Cần chốt với Backend (task 0.3)
+### Hợp đồng API (task 0.3 — đã chốt, contract.4)
 
-- [ ] **`GET /launcher/releases/latest`** (public, không token) cho nút tải trên Landing. Web đang đề xuất trong
-      `mock/openapi.yaml` — schema `LauncherRelease { version, fileName, downloadUrl, sizeBytes, sha256, platform,
-releasedAt, notes[] }`. Khác `GET /releases/latest` (bản Unity, Launcher gọi có token).
-- [ ] **`GET /health`** public `{ status, version }` — Landing dùng để hiện chấm "Máy chủ hoạt động".
-- [ ] Khi có `openapi.yaml` chính thức ở AGVS-Backend `/docs`: thay `mock/openapi.yaml`, chạy `npm run gen:api`.
+- [x] `GET /launcher/releases/latest` (công khai, schema `LauncherRelease` giữ như mock) và `GET /health` `{ status, version }`
+      đã có ở Backend.
+- [ ] **Chuyển `npm run mock` + `npm run gen:api` sang `../AGVS-Backend/docs/api/openapi.yaml`**, bỏ `mock/openapi.yaml`;
+      thêm Vite proxy `/api` → `http://localhost:5000` (cookie `agvs_rt` cần cùng tên miền) — làm ở CB-2.2.
+- [ ] W-08 (soạn bài): bước 1 chọn xe chỉ để lọc kịch bản, **không gửi** `vehicleId`; thời tiết chọn **ở từng stage**
+      (`startWeatherPresetId` bắt buộc), không còn thời tiết mặc định của bài (SRS v6.5, contract.4).
 
 ### Việc kỹ thuật còn treo
 
@@ -36,6 +37,13 @@ releasedAt, notes[] }`. Khác `GET /releases/latest` (bản Unity, Launcher gọ
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
+
+**Đã làm**: 01 §1 (bỏ MongoDB, nguồn SRS v6.5 + hợp đồng chuẩn), §3, §5, §7 (hợp đồng chuẩn ở AGVS-Backend, mục Xác thực
+Portal: cookie `agvs_rt`, access token trong bộ nhớ, cùng tên miền / Vite proxy, khoá tài khoản, đổi mật khẩu); 03 mục hợp
+đồng API (đã chốt, việc còn lại cho CB-2.2 và W-08).
+**Ảnh hưởng Agent-Rules**: 01 §1, §2, §3, §5, §7; 03.
 
 ### 2026-10-16 · CB-2.1 (bổ sung) · Thư mục Agent-Rules + nhánh develop
 

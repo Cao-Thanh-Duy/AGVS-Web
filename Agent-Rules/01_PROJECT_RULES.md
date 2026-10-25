@@ -17,7 +17,9 @@
 
 AGVS (Airport Ground Vehicle Simulation System) — phần mềm mô phỏng đào tạo vận hành phương tiện mặt đất sân bay,
 2 xe: **BLISS-FOX F16D** (xe kéo đẩy tàu bay dùng towbar) và **BLISS-FOX F4D** (xe đầu kéo). Gồm 5 sản phẩm:
-Unity client · Launcher (Tauri) · **Web (repo này)** · Backend ASP.NET Core · CSDL PostgreSQL + MongoDB.
+Unity client · Launcher (Tauri) · **Web (repo này)** · Backend ASP.NET Core · CSDL PostgreSQL (không MongoDB).
+Nguồn nghiệp vụ: **SRS v6.5** (`AGVS_Material/Materials/Report_Main`), Use case v7, Conceptual ERD v2; hợp đồng API chuẩn:
+**`AGVS-Backend/docs/api/openapi.yaml`** (contract.4).
 
 Repo này có 2 phần:
 
@@ -36,7 +38,7 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 | UI            | React 19                                                                     |                                                                  |
 | Router        | React Router 8 (`createBrowserRouter`)                                       | import từ `react-router`, `RouterProvider` từ `react-router/dom` |
 | Server state  | TanStack Query 5                                                             | Mọi GET đi qua `useQuery`, không `useEffect + fetch`             |
-| HTTP          | axios — instance duy nhất `src/api/client.ts`                                | CB-2.2 thêm interceptor token/refresh                            |
+| HTTP          | axios — instance duy nhất `src/api/client.ts`                                | CB-2.2 thêm interceptor token/refresh (xem §7 Xác thực)          |
 | Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                          | KHÔNG sửa tay file generated                                     |
 | Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                     |                                                                  |
 | Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Không dùng Tailwind/shadcn: hiệu ứng tự viết, token đã đủ        |
@@ -55,7 +57,7 @@ npm install          # lần đầu (tự cài husky hook)
 npm run dev:mock     # Prism mock :4010 + Vite :5173 cùng lúc  ← dùng hằng ngày
 npm run dev          # chỉ Vite (khi đã có backend thật)
 npm run mock         # chỉ Prism
-npm run gen:api      # sinh lại type từ mock/openapi.yaml
+npm run gen:api      # sinh lại type từ spec (hiện trỏ mock/openapi.yaml — chuyển sang hợp đồng chính thức, xem 03)
 npm run lint         # phải 0 warning
 npm run build        # tsc -b + vite build
 npm run format       # prettier toàn repo
@@ -91,7 +93,7 @@ src/
 public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy phép: public/media/README.md
 ├─ images/<khu-vực>/       #   .jpg/.webp/.png (gồm poster của video)
 └─ videos/<khu-vực>/       #   .mp4 không tiếng
-mock/openapi.yaml          # spec TẠM cho Prism đến khi Backend chốt (task 0.3)
+mock/openapi.yaml          # spec TẠM cũ — đã có hợp đồng chính thức AGVS-Backend/docs/api/openapi.yaml, sẽ bỏ
 ```
 
 Tên feature dự kiến: `landing`, `auth`, `users`, `vehicles`, `scenarios`, `scoring-params`, `exercises`,
@@ -128,8 +130,24 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 - Lỗi chuẩn backend: `{ code, message, details[] }` → đọc bằng `toApiError(error)`; hiển thị thông báo theo
   `code` (AUTH_INVALID, VALIDATION_FAILED, NOT_FOUND…), không hiển thị message kỹ thuật thô.
 - Phân trang chuẩn: `?page=&pageSize=&sort=&q=` → `{ items, total, page, pageSize }`.
-- Đổi spec: sửa `mock/openapi.yaml` (hoặc thay bằng bản chính thức của Backend) → `npm run gen:api` → sửa chỗ
-  TypeScript báo lỗi. Prism trả đúng `example` trong spec (`--dynamic=false`) để màn hình ổn định khi demo.
+- **Hợp đồng chuẩn** là `AGVS-Backend/docs/api/openapi.yaml`: Prism mock và `npm run gen:api` đọc file này; Web không
+  tự sửa spec — thiếu field/endpoint thì ghi vào `03_PROGRESS.md` "Cần chốt với Backend". Prism trả đúng `example`
+  (`--dynamic=false`) để màn hình ổn định khi demo. Enum dạng `UPPER_SNAKE` (vai trò `ADMIN`, `TRAINING_MANAGER`,
+  `INSTRUCTOR`, `TRAINEE`).
+
+### Xác thực Portal (SRS v6.5 §3.2, BR-01, BR-02, BR-05)
+
+- `POST /auth/login { username, password, client: "portal" }`: chỉ ADMIN, TRAINING_MANAGER, INSTRUCTOR; TRAINEE nhận
+  403 `AUTH_ROLE_NOT_ALLOWED` (MSG-30). Lỗi khác: `AUTH_INVALID`, `AUTH_ACCOUNT_LOCKED` (details `lockedUntil`, khoá
+  15 phút sau 5 lần sai — đếm chung với Launcher), `AUTH_ACCOUNT_DISABLED`, `RATE_LIMITED`.
+- **Access token chỉ giữ trong bộ nhớ** (không `localStorage` / `sessionStorage`); hết 15 phút → interceptor gọi
+  `POST /auth/refresh` **không body**. **Refresh token nằm trong cookie `agvs_rt`** (HttpOnly, Secure, SameSite=Strict,
+  Path=/api/v1/auth) do Backend đặt — JS không đọc được; axios cần `withCredentials: true` cho nhóm `/auth`.
+- Web và API **cùng tên miền** (API dưới `/api`): dev dùng Vite proxy `/api` → `http://localhost:5000`, production
+  reverse proxy. Phiên tối đa 8 giờ, quá hạn → 401 → về `/login` (MSG-21).
+- `user.mustChangePassword` → bắt đổi mật khẩu trước (`PUT /me/password`, trả token mới cho phiên hiện tại). Quên mật
+  khẩu: không có tự khôi phục — Admin cấp mật khẩu tạm (W-03).
+- Phân quyền route theo vai trò (Table 7 SRS); UI chỉ ẩn / hiện, Backend mới là nơi kiểm quyền (BR-12).
 
 ## 8. Phong cách giao diện
 

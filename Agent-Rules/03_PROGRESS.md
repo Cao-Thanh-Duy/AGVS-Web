@@ -9,7 +9,7 @@
 | ------ | -------------------------------------------------- | ---------- | ---------------------------------- |
 | CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong    | 15/10                              |
 | CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ⏳ Chưa    | phụ thuộc 0.3 (openapi chính thức) |
-| CB-2.3 | Theme MUI, layout, component dùng chung            | ⏳ Chưa    | phụ thuộc 0.6 (wireframe)          |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ⏳ Chưa    | phụ thuộc 0.6 (wireframe)          |
 | CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa    |                                    |
 | 1.6    | Đăng nhập + layout theo vai trò                    | ⏳ Chưa    |                                    |
 | 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa    |                                    |
@@ -33,10 +33,17 @@
 - [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
       thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
       render lại — xem `public/media/README.md`.
-- [ ] Bundle JS ~460 KB (chưa gzip, có Lenis). Khi thêm Portal: lazy-load route `/portal/*` để Landing không phải tải MUI.
+- [ ] Bundle JS ~460 KB (chưa gzip, có Lenis). Khi thêm Portal: lazy-load route `/portal/*` để Landing không phải tải CSS/JS của Portal.
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-03 · CB-2.3 · Chốt UI Portal: Tailwind + shadcn/ui
+
+**Quyết định**: Portal dùng Tailwind CSS v4 + shadcn/ui giống AGVS_Launcher, bỏ kế hoạch MUI (chưa cài nên không phải
+gỡ). Web và Launcher cùng React 19 + TypeScript 5.9 + Vite 8 + React Router 8 + TanStack Query 5, nay chung cả lớp UI →
+dùng lại component, token và kinh nghiệm giữa hai repo. Landing giữ CSS Modules.
+**Ảnh hưởng Agent-Rules**: 01 §2 (Style Landing, Style Portal), §8 (Portal); 03 bảng trạng thái, việc treo bundle.
 
 ### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
 

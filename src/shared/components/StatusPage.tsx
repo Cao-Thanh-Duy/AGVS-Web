@@ -9,7 +9,7 @@ interface StatusPageProps {
   message: string;
 }
 
-/** Trang trạng thái đơn giản (404, đang xây dựng…). Portal sẽ có bản MUI riêng ở CB-2.3. */
+/** Trang trạng thái đơn giản (404, đang xây dựng…). Portal sẽ có bản shadcn/ui riêng ở CB-2.3. */
 export function StatusPage({ title, message }: StatusPageProps) {
   return (
     <main className={styles.page}>

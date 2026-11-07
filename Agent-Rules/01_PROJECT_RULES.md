@@ -41,9 +41,9 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 | HTTP          | axios — instance duy nhất `src/api/client.ts`                                | CB-2.2 thêm interceptor token/refresh (xem §7 Xác thực)          |
 | Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                          | KHÔNG sửa tay file generated                                     |
 | Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                     |                                                                  |
-| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Không dùng Tailwind/shadcn: hiệu ứng tự viết, token đã đủ        |
+| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ           |
 | Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                 | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`        |
-| Style Portal  | MUI (thêm ở CB-2.3), theme đọc từ cùng token                                 | Chưa cài                                                         |
+| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (thêm ở CB-2.3), giống AGVS_Launcher         | Chưa cài; chốt 03/11 — không dùng MUI, theme map từ cùng token   |
 | Form          | react-hook-form + zod (thêm ở CB-2.3)                                        | Chưa cài                                                         |
 | Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource` | Không dùng Google Fonts CDN                                      |
 | Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                            | pre-commit tự chạy eslint --fix + prettier                       |
@@ -186,9 +186,11 @@ Ngày/Đêm, không rải sang thẻ/section khác.
 - Không cuộn ngang ở 360px. Thử ở 390px và 1440px.
 - Giọng văn: câu ngắn, động từ rõ, nói theo góc nhìn người dùng ("Tải Launcher", không "Submit"). Lỗi phải nói
   chuyện gì xảy ra + làm gì tiếp, không xin lỗi chung chung.
-- **Portal (CB-2.3):** MUI light theme map từ token trên (primary = ink, secondary = accent, success = ok, error =
-  error, info = info, background = bg/surface, bo góc theo `--r-*`). Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng —
-  không dùng canvas, màn hình chờ hay Lenis trong Portal.
+- **Portal (CB-2.3):** Tailwind v4 + shadcn/ui như AGVS_Launcher (component trong `src/components/ui/`, `cn`,
+  `class-variance-authority`); biến theme của shadcn map từ token trên (primary = ink, accent = accent, success = ok,
+  destructive = error, info = info, background = bg/surface, `--radius` theo `--r-*`). Chỉ nạp Tailwind trong
+  route Portal để Landing không đổi. Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng — không dùng canvas, màn hình chờ hay
+  Lenis trong Portal.
 
 ## 9. Git
 

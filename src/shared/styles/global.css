@@ -13,7 +13,7 @@ html {
 
 /*
  * Lưới co giãn: cỡ chữ gốc = 16px tại các mốc thiết kế 1920 / 1440 / 1024 / 360px, ở giữa thì co theo vw.
- * Chỉ bật trên landing (LandingPage gắn data-adaptive) để Portal/MUI không bị co theo.
+ * Chỉ bật trên landing (LandingPage gắn data-adaptive) để Portal không bị co theo.
  * Trên 1920px, useAdaptiveGrid phóng to thêm bằng style inline.
  */
 @media (max-width: 1920px) {

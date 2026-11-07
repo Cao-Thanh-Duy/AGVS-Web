@@ -18,8 +18,10 @@
 AGVS (Airport Ground Vehicle Simulation System) — phần mềm mô phỏng đào tạo vận hành phương tiện mặt đất sân bay,
 2 xe: **BLISS-FOX F16D** (xe kéo đẩy tàu bay dùng towbar) và **BLISS-FOX F4D** (xe đầu kéo). Gồm 5 sản phẩm:
 Unity client · Launcher (Tauri) · **Web (repo này)** · Backend ASP.NET Core · CSDL PostgreSQL (không MongoDB).
-Nguồn nghiệp vụ: **SRS v6.5** (`AGVS_Material/Materials/Report_Main`), Use case v7, Conceptual ERD v2; hợp đồng API chuẩn:
-**`AGVS-Backend/docs/api/openapi.yaml`** (contract.4).
+Nguồn nghiệp vụ: **baseline v7.0** chốt với GVHD 07/11/2026 — phiếu đăng ký v7.0, SRS v7.0, SDD v7.0, Use case v7.0 (49 UC), ERD v7.0
+(bản sao PDF + text + sơ đồ: `AGVS-Backend/docs/reports`, `AGVS-Backend/docs/diagrams`; bản gốc `AGVS_Material/Materials/Report_Main`);
+hợp đồng API chuẩn: **`AGVS-Backend/docs/api/openapi.yaml`** (contract.6).
+Trạng thái bài tập trên Portal: Draft, Pending, Ready, Published, Returned, Retired; W-07 có Publish/Withdraw cho Training Manager.
 
 Repo này có 2 phần:
 
@@ -135,7 +137,7 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
   (`--dynamic=false`) để màn hình ổn định khi demo. Enum dạng `UPPER_SNAKE` (vai trò `ADMIN`, `TRAINING_MANAGER`,
   `INSTRUCTOR`, `TRAINEE`).
 
-### Xác thực Portal (SRS v6.5 §3.2, BR-01, BR-02, BR-05)
+### Xác thực Portal (SRS v7.0 §3.2, BR-01, BR-02, BR-05)
 
 - `POST /auth/login { username, password, client: "portal" }`: chỉ ADMIN, TRAINING_MANAGER, INSTRUCTOR; TRAINEE nhận
   403 `AUTH_ROLE_NOT_ALLOWED` (MSG-30). Lỗi khác: `AUTH_INVALID`, `AUTH_ACCOUNT_LOCKED` (details `lockedUntil`, khoá

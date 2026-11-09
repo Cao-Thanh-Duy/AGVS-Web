@@ -14,6 +14,9 @@ export const router = createBrowserRouter([
   {
     // Gốc chung /login + /portal/*: một AuthProvider, CSS Portal
     lazy: async () => ({ Component: (await portal()).PortalRoot }),
+    // Hiện trong lúc tải lười gốc này ở lần mở trang đầu (thiếu thì React Router cảnh báo trong console).
+    // Lúc này CSS Portal chưa tải nên không dùng class Tailwind.
+    hydrateFallbackElement: <div role="status" aria-label="Đang tải…" style={{ minHeight: '100dvh' }} />,
     children: [
       { path: ROUTES.login, lazy: async () => ({ Component: (await auth()).LoginPage }) },
       { path: `${ROUTES.portal}/*`, lazy: async () => ({ Component: (await portal()).PortalApp }) },

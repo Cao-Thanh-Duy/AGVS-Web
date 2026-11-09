@@ -58,7 +58,9 @@ không cuộn ngang, 1440px · backend giả mô phỏng cookie xoay vòng (máy
 khoá 12 phút, về đúng trang định mở, cookie HttpOnly Path=/api/v1/auth, storage rỗng, tải lại vẫn đăng nhập, 3 request
 hết hạn → 1 refresh, phiên bị thu hồi → MSG-21, đăng xuất xoá cookie, Backend tắt → MSG-19 · Backend .NET thật
 (develop, Postgres Docker) trên máy An: admin / manager / instructor đúng menu, trainee 403 → MSG-30, sai mật khẩu → MSG-01,
-tải lại giữ phiên (refresh 200), đăng xuất 204 → `/login`, console không lỗi JS.
+tải lại giữ phiên (refresh 200), đăng xuất 204 → `/login`, console không lỗi JS. Gốc lazy có `hydrateFallbackElement` (hết cảnh
+báo "No `HydrateFallback`" của React Router); refresh khi chưa đăng nhập trả 401 sau khi Backend sửa ở `fix/1.6-refresh-thieu-token-401`
+(trước đó 400), Web xử lý như nhau.
 **Ảnh hưởng Agent-Rules**: 01 §2, §3, §4, §7, §8; 03.
 **Gợi ý cho người làm tiếp**: màn hình mới → feature riêng, export page qua index, thay `ComingSoonPage` trong `PortalApp`;
 WEB-02 (#25) làm `mustChangePassword`, P-13, W-02.

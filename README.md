@@ -8,15 +8,15 @@ bay AGVS.
 ```bash
 nvm use            # Node 22
 npm install
-npm run dev:mock   # Prism mock http://127.0.0.1:4010 + web http://localhost:5173
+npm run dev:mock   # Prism mock http://127.0.0.1:4010 + web http://localhost:5173 (Portal: http://localhost:5173/login)
 ```
 
-| Lệnh              | Việc                                  |
-| ----------------- | ------------------------------------- |
-| `npm run dev`     | chỉ chạy web (khi đã có backend thật) |
-| `npm run build`   | kiểm tra type + build ra `dist/`      |
-| `npm run lint`    | ESLint, phải 0 warning                |
-| `npm run gen:api` | sinh type TypeScript từ OpenAPI       |
+| Lệnh              | Việc                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `npm run dev`     | web gọi Backend thật qua proxy `/api` → http://localhost:5000                           |
+| `npm run build`   | kiểm tra type + build ra `dist/`                                                        |
+| `npm run lint`    | ESLint, phải 0 warning                                                                  |
+| `npm run gen:api` | sinh type từ `../AGVS-Backend/docs/api/openapi.yaml` (clone AGVS-Backend cạnh repo này) |
 
 ## Trước khi code
 

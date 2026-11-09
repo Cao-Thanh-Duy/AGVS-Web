@@ -40,13 +40,13 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 | UI            | React 19                                                                     |                                                                  |
 | Router        | React Router 8 (`createBrowserRouter`)                                       | import từ `react-router`, `RouterProvider` từ `react-router/dom` |
 | Server state  | TanStack Query 5                                                             | Mọi GET đi qua `useQuery`, không `useEffect + fetch`             |
-| HTTP          | axios — instance duy nhất `src/api/client.ts`                                | CB-2.2 thêm interceptor token/refresh (xem §7 Xác thực)          |
+| HTTP          | axios — instance duy nhất `src/api/client.ts`                                | Gắn Bearer, refresh 1 lần khi 401 (xem §7 Xác thực)              |
 | Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                          | KHÔNG sửa tay file generated                                     |
 | Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                     |                                                                  |
 | Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ           |
 | Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                 | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`        |
-| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (thêm ở CB-2.3), giống AGVS_Launcher         | Chưa cài; chốt 03/11 — không dùng MUI, theme map từ cùng token   |
-| Form          | react-hook-form + zod (thêm ở CB-2.3)                                        | Chưa cài                                                         |
+| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (Radix, lucide-react), giống AGVS_Launcher   | Có từ WEB-01; chỉ nạp ở chunk Portal, xem §8                     |
+| Form          | react-hook-form + zod (`@hookform/resolvers`)                                | Field bọc bằng `shared/components/FormField`                     |
 | Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource` | Không dùng Google Fonts CDN                                      |
 | Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                            | pre-commit tự chạy eslint --fix + prettier                       |
 
@@ -56,17 +56,18 @@ Thêm thư viện mới: phải có lý do, ghi vào bảng trên + nhật ký P
 
 ```bash
 npm install          # lần đầu (tự cài husky hook)
-npm run dev:mock     # Prism mock :4010 + Vite :5173 cùng lúc  ← dùng hằng ngày
-npm run dev          # chỉ Vite (khi đã có backend thật)
+npm run dev:mock     # Prism mock :4010 + Vite :5173 (mode mock: proxy /api/v1 → Prism)  ← dùng khi Backend tắt
+npm run dev          # Vite, proxy /api → Backend thật http://localhost:5000 (đăng nhập thật, cookie agvs_rt)
 npm run mock         # chỉ Prism
-npm run gen:api      # sinh lại type từ spec (hiện trỏ mock/openapi.yaml — chuyển sang hợp đồng chính thức, xem 03)
+npm run gen:api      # sinh lại type từ ../AGVS-Backend/docs/api/openapi.yaml (clone AGVS-Backend cạnh repo này)
 npm run lint         # phải 0 warning
 npm run build        # tsc -b + vite build
 npm run format       # prettier toàn repo
 ```
 
-Biến môi trường: `.env.development` (mock), `.env.production`. Muốn trỏ backend thật trên máy mình → tạo
-`.env.development.local` (không commit). Biến mới: khai báo type ở `src/vite-env.d.ts` + `.env.example`, đọc
+Biến môi trường: `VITE_API_URL=/api/v1` ở mọi mode (`.env.development`, `.env.mock`, `.env.production`) — API luôn cùng
+tên miền với Web, Vite proxy chọn đích. Đổi đích proxy trên máy mình: `API_PROXY_TARGET` / `MOCK_PROXY_TARGET` trong
+`.env.development.local` (không commit; chỉ `vite.config.ts` đọc, không vào bundle). Biến mới: khai báo type ở `src/vite-env.d.ts` + `.env.example`, đọc
 qua `src/shared/constants/env.ts`. **Không đặt secret vào biến `VITE_*`** (bị bundle ra trình duyệt).
 
 ## 4. Cấu trúc thư mục
@@ -74,7 +75,8 @@ qua `src/shared/constants/env.ts`. **Không đặt secret vào biến `VITE_*`**
 ```
 src/
 ├─ app/                    # khởi động app: router.tsx (khai báo route), providers.tsx (QueryClient…)
-├─ api/                    # hạ tầng HTTP dùng chung: client.ts (axios, toApiError)
+├─ api/                    # hạ tầng HTTP dùng chung: client.ts (axios, token trong bộ nhớ, refresh, toApiError)
+├─ components/ui/          # primitive shadcn/ui (button, input, table, dialog…) — chỉ Portal dùng; file tên thường như shadcn
 ├─ features/<name>/        # MỖI tính năng một thư mục, tự chứa
 │  ├─ api/                 #   hàm gọi API + hook React Query của feature (<name>Api.ts)
 │  ├─ components/          #   component chỉ feature này dùng (+ .module.css cạnh bên)
@@ -87,7 +89,8 @@ src/
 │  ├─ hooks/               # hook chung (usePrefersReducedMotion, useInView…)
 │  ├─ utils/               # hàm thuần (format ngày/số vi-VN…)
 │  ├─ constants/           # env.ts, routes.ts, media.ts (đường dẫn ảnh/video)
-│  └─ styles/              # tokens.css (design token), global.css
+│  ├─ utils/cn.ts          # ghép class Tailwind (shadcn)
+│  └─ styles/              # tokens.css (design token), global.css, portal.css (Tailwind — chỉ chunk Portal)
 ├─ types/
 │  ├─ generated/api.ts     # SINH TỰ ĐỘNG từ OpenAPI — cấm sửa tay
 │  └─ api.ts               # helper Schema<'TenSchema'>
@@ -95,10 +98,10 @@ src/
 public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy phép: public/media/README.md
 ├─ images/<khu-vực>/       #   .jpg/.webp/.png (gồm poster của video)
 └─ videos/<khu-vực>/       #   .mp4 không tiếng
-mock/openapi.yaml          # spec TẠM cũ — đã có hợp đồng chính thức AGVS-Backend/docs/api/openapi.yaml, sẽ bỏ
 ```
 
-Tên feature dự kiến: `landing`, `auth`, `users`, `vehicles`, `scenarios`, `scoring-params`, `exercises`,
+Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
+trò `navigation.ts`, route con trong `PortalApp`). Dự kiến thêm: `users`, `vehicles`, `scenarios`, `scoring-params`, `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
 ## 5. Quy tắc phụ thuộc (ESLint đang ép)
@@ -150,6 +153,11 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 - `user.mustChangePassword` → bắt đổi mật khẩu trước (`PUT /me/password`, trả token mới cho phiên hiện tại). Quên mật
   khẩu: không có tự khôi phục — Admin cấp mật khẩu tạm (W-03).
 - Phân quyền route theo vai trò (Table 7 SRS); UI chỉ ẩn / hiện, Backend mới là nơi kiểm quyền (BR-12).
+- **Cài đặt (WEB-01):** `src/api/client.ts` giữ access token trong biến module; `refreshSession()` gộp mọi lời gọi
+  refresh đồng thời thành MỘT request (refresh token xoay vòng — gửi trùng bị coi là đánh cắp, Backend thu hồi mọi
+  phiên). Feature `auth`: `AuthProvider` khôi phục phiên bằng refresh khi tải trang; `RequireAuth roles={…}` chặn route;
+  lỗi đăng nhập ánh xạ theo `code` ở `features/auth/utils/authErrors.ts`. Màn hình Portal mới: thêm mục vào
+  `features/portal/navigation.ts` (nguồn vai trò cho cả menu và guard) rồi thay `ComingSoonPage` trong `PortalApp`.
 
 ## 8. Phong cách giao diện
 
@@ -191,7 +199,11 @@ Ngày/Đêm, không rải sang thẻ/section khác.
 - **Portal (CB-2.3):** Tailwind v4 + shadcn/ui như AGVS_Launcher (component trong `src/components/ui/`, `cn`,
   `class-variance-authority`); biến theme của shadcn map từ token trên (primary = ink, accent = accent, success = ok,
   destructive = error, info = info, background = bg/surface, `--radius` theo `--r-*`). Chỉ nạp Tailwind trong
-  route Portal để Landing không đổi. Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng — không dùng canvas, màn hình chờ hay
+  route Portal để Landing không đổi. **Cài đặt (WEB-01):** `src/shared/styles/portal.css` (không preflight; reset tối
+  thiểu chỉ dưới `html.portal`, class do `PortalRoot` gắn). Lệch tên so với shadcn gốc: `accent` của shadcn là màu nền
+  hover (surface); **màu cam nhấn dùng `brand`** (`text-brand`, `bg-brand`); thêm `success`, `info`. Reset phần tử của
+  `global.css` nằm trong `@layer reset` để class Tailwind thắng được; thứ tự layer khai báo đầu `portal.css`.
+  Component dùng chung Portal: `shared/components/{DataTable,FormField,ConfirmDialog}`, `features/portal` có `PageHeader`. Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng — không dùng canvas, màn hình chờ hay
   Lenis trong Portal.
 
 ## 9. Git

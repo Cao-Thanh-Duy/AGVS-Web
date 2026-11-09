@@ -5,15 +5,15 @@
 
 ## Trạng thái task Web
 
-| Task   | Nội dung                                           | Trạng thái | Ghi chú                            |
-| ------ | -------------------------------------------------- | ---------- | ---------------------------------- |
-| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong    | 15/10                              |
-| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ⏳ Chưa    | phụ thuộc 0.3 (openapi chính thức) |
-| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ⏳ Chưa    | phụ thuộc 0.6 (wireframe)          |
-| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa    |                                    |
-| 1.6    | Đăng nhập + layout theo vai trò                    | ⏳ Chưa    |                                    |
-| 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa    |                                    |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ⏳ Chưa    |                                    |
+| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                |
+| ------ | -------------------------------------------------- | ----------- | -------------------------------------- |
+| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                  |
+| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                     |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                     |
+| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                        |
+| 1.6    | Đăng nhập + layout theo vai trò                    | 🔄 Một phần | khung xong ở #24; W-01/W-02/P-13 ở #25 |
+| 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa     |                                        |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ⏳ Chưa     |                                        |
 
 ## Đang mở
 
@@ -21,22 +21,45 @@
 
 - [x] `GET /launcher/releases/latest` (công khai, schema `LauncherRelease` giữ như mock) và `GET /health` `{ status, version }`
       đã có ở Backend.
-- [ ] **Chuyển `npm run mock` + `npm run gen:api` sang `../AGVS-Backend/docs/api/openapi.yaml`**, bỏ `mock/openapi.yaml`;
-      thêm Vite proxy `/api` → `http://localhost:5000` (cookie `agvs_rt` cần cùng tên miền) — làm ở CB-2.2.
+- [x] `npm run mock` + `npm run gen:api` đọc `../AGVS-Backend/docs/api/openapi.yaml` (contract.7), đã bỏ `mock/openapi.yaml`;
+      Vite proxy `/api` → `http://localhost:5000` — WEB-01.
 - [ ] W-08 (soạn bài): bước 1 chọn xe chỉ để lọc kịch bản, **không gửi** `vehicleId`; thời tiết chọn **ở từng stage**
       (`startWeatherPresetId` bắt buộc), không còn thời tiết mặc định của bài (SRS v6.5, contract.4).
 
 ### Việc kỹ thuật còn treo
 
-- [ ] `.env.production` đang để `VITE_API_URL=/api` (giả định reverse proxy cùng domain) — đổi khi có domain.
+- [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
+- [ ] WEB-02 (#25): `mustChangePassword` → bắt đổi mật khẩu (MSG-20), P-13 hồ sơ, W-02 số liệu. WEB-01 chưa chặn cờ này.
 - [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
 - [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
       thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
       render lại — xem `public/media/README.md`.
-- [ ] Bundle JS ~460 KB (chưa gzip, có Lenis). Khi thêm Portal: lazy-load route `/portal/*` để Landing không phải tải CSS/JS của Portal.
+- [x] Bundle Landing giữ ~460 KB: `/login` + `/portal/*` lazy (chunk `portal` + `auth`, CSS Portal ~22 KB riêng) — WEB-01.
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · WEB-01 (#24) · Code base Portal: API client, đăng nhập, phân quyền, layout
+
+**Đã làm**: `gen:api` + `mock` đọc hợp đồng `../AGVS-Backend/docs/api/openapi.yaml`, xoá `mock/openapi.yaml`, sinh lại type.
+Vite proxy: `npm run dev` → `/api` tới Backend thật :5000; `npm run dev:mock` (mode `mock`) → `/api/v1` tới Prism; mọi mode
+`VITE_API_URL=/api/v1`. `src/api/client.ts`: access token trong bộ nhớ, gắn Bearer, 401 → refresh bằng cookie `agvs_rt`
+(một request dù nhiều 401 cùng lúc) rồi gửi lại, refresh hỏng → về `/login` với MSG-21; `isNetworkError`. Feature `auth`:
+`AuthProvider` (khôi phục phiên khi tải trang), `RequireAuth` theo vai trò, trang `/login` (MSG-01/02/03/19/30, xoá ô mật
+khẩu khi sai, khoá nút 5 giây khi mất mạng, chặn TRAINEE). Feature `portal`: layout sidebar theo vai trò (Table 7) + ngăn
+kéo trên di động, header hồ sơ / đăng xuất, trang tổng quan tạm, trang "đang xây dựng" cho W-03…W-15, 403, 404.
+Tailwind v4 + shadcn/ui (`src/components/ui`), react-hook-form + zod; dùng chung `DataTable`, `FormField`, `ConfirmDialog`.
+**Quyết định**: route `/login` (theo 01 §7) và `/portal/*` chung một gốc lazy `PortalRoot` (một `AuthProvider`, CSS Portal);
+không dùng preflight Tailwind, reset chỉ dưới `html.portal` để Landing không đổi; reset của `global.css` chuyển vào
+`@layer reset`. Vai trò của menu và route guard lấy từ một chỗ (`features/portal/navigation.ts`). Màu cam nhấn là `brand`
+vì `accent` của shadcn là màu hover. Đăng nhập lại sau khi hết phiên quay về đúng trang đang mở.
+**Kiểm tra**: lint 0 warning · build qua · Prism mock: menu Admin 3 mục, vào màn TM → không có quyền, 404, đăng xuất, 390px
+không cuộn ngang, 1440px · backend giả mô phỏng cookie xoay vòng (máy dựng không có dotnet/Docker): sai mật khẩu, trainee,
+khoá 12 phút, về đúng trang định mở, cookie HttpOnly Path=/api/v1/auth, storage rỗng, tải lại vẫn đăng nhập, 3 request
+hết hạn → 1 refresh, phiên bị thu hồi → MSG-21, đăng xuất xoá cookie, Backend tắt → MSG-19. **Chưa** thử với Backend .NET thật.
+**Ảnh hưởng Agent-Rules**: 01 §2, §3, §4, §7, §8; 03.
+**Gợi ý cho người làm tiếp**: màn hình mới → feature riêng, export page qua index, thay `ComingSoonPage` trong `PortalApp`;
+WEB-02 (#25) làm `mustChangePassword`, P-13, W-02.
 
 ### 2026-11-07 · 0.4 · Agent-Rules khớp baseline v7.0
 

@@ -1,0 +1,79 @@
+/*
+ * CSS của Portal: Tailwind v4 + theme shadcn/ui map từ tokens.css.
+ * Chỉ nạp trong chunk Portal (lazy, xem app/router.tsx) để Landing không tải và không đổi giao diện:
+ * - KHÔNG dùng preflight của Tailwind (reset toàn trang). Reset tối thiểu bên dưới chỉ áp khi <html class="portal">
+ *   (PortalRoot gắn class lúc mount) — Radix Dialog render ra <body> nên phải scope theo <html>, không theo div gốc.
+ * - Biến theme Tailwind nằm trong @layer theme; token trùng tên ở tokens.css (--font-sans, --ease-out) không có layer
+ *   nên vẫn thắng → Landing giữ nguyên giá trị của mình.
+ */
+/* Khai báo thứ tự layer trước: base phải đứng trước utilities, nếu không reset bên dưới sẽ đè class Tailwind */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Màu shadcn/ui → token AGVS (Agent-Rules 01 §8: primary = ink, accent = accent, success = ok, destructive = error…) */
+@theme inline {
+  --color-background: var(--c-bg);
+  --color-foreground: var(--c-fg);
+  --color-card: var(--c-bg);
+  --color-card-foreground: var(--c-fg);
+  --color-popover: var(--c-bg);
+  --color-popover-foreground: var(--c-fg);
+  --color-primary: var(--c-ink);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--c-surface);
+  --color-secondary-foreground: var(--c-fg);
+  --color-muted: var(--c-surface);
+  --color-muted-foreground: #6b6b6b; /* --c-muted (#8d8d8d) không đủ tương phản 4.5:1 cho chữ nhỏ trên nền trắng */
+  --color-accent: var(--c-surface);
+  --color-accent-foreground: var(--c-fg);
+  --color-brand: var(--c-accent);
+  --color-destructive: var(--c-error);
+  --color-success: var(--c-ok);
+  --color-info: var(--c-info);
+  --color-border: var(--c-line);
+  --color-input: var(--c-surface-2);
+  --color-ring: var(--c-accent);
+  --color-sidebar: var(--c-surface);
+  --color-sidebar-foreground: var(--c-fg);
+
+  --radius-sm: 0.5rem;
+  --radius-md: var(--r-control);
+  --radius-lg: var(--r-card-sm);
+  --radius-xl: var(--r-card);
+}
+
+@layer base {
+  html.portal *,
+  html.portal ::before,
+  html.portal ::after {
+    border: 0 solid var(--color-border);
+  }
+
+  html.portal body {
+    background: var(--color-background);
+    overflow-x: visible;
+  }
+
+  html.portal :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+    margin: 0;
+  }
+
+  html.portal :where(input, select, textarea, button) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  html.portal :where(table) {
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+
+  html.portal ::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 1;
+  }
+}

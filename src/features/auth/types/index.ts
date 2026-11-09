@@ -3,6 +3,7 @@ import type { Schema } from '@/types/api';
 export type UserProfile = Schema<'UserProfile'>;
 export type UserRole = Schema<'UserRole'>;
 export type LoginRequest = Schema<'LoginRequest'>;
+export type ChangePasswordRequest = Schema<'ChangePasswordRequest'>;
 /** Portal luôn gửi client = "portal"; rememberMe chỉ dành cho Launcher (BR-44). */
 export type LoginCredentials = Pick<LoginRequest, 'username' | 'password'>;
 

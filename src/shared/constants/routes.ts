@@ -3,7 +3,6 @@ export const ROUTES = {
   home: '/',
   login: '/login',
   portal: '/portal',
-  profile: '/portal/profile',
   users: '/portal/users',
   releases: '/portal/releases',
   auditLogs: '/portal/audit-logs',

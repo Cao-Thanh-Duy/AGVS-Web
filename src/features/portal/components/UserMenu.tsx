@@ -1,5 +1,4 @@
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -11,7 +10,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ROLE_LABELS, useAuth, useCurrentUser } from '@/features/auth';
-import { ROUTES } from '@/shared/constants/routes';
 
 /** "Nguyễn Văn An" → "NA" (chữ đầu họ + chữ đầu tên). */
 function initials(fullName: string): string {
@@ -21,7 +19,8 @@ function initials(fullName: string): string {
   return (first + last).toUpperCase() || '?';
 }
 
-export function UserMenu() {
+/** Menu tài khoản ở header: Hồ sơ mở P-13 (hộp thoại, SRS 3.2.3), Đăng xuất (3.2.2). */
+export function UserMenu({ onOpenProfile }: { onOpenProfile: () => void }) {
   const user = useCurrentUser();
   const { logout } = useAuth();
 
@@ -44,10 +43,8 @@ export function UserMenu() {
           <span className="block font-mono text-xs text-muted-foreground">{user.username}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link to={ROUTES.profile}>
-            <UserRound aria-hidden /> Hồ sơ
-          </Link>
+        <DropdownMenuItem onSelect={onOpenProfile}>
+          <UserRound aria-hidden /> Hồ sơ
         </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onSelect={() => void logout()}>
           <LogOut aria-hidden /> Đăng xuất

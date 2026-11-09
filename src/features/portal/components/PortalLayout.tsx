@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, Outlet } from 'react-router';
 
 import { Button } from '@/components/ui/button';
+import { ProfileDialog } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { SidebarNav } from './SidebarNav';
@@ -21,6 +22,7 @@ function Brand() {
 /** Khung Portal: sidebar theo vai trò (≥ lg), ngăn kéo menu trên màn hình nhỏ, header có hồ sơ + đăng xuất. */
 export function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[16rem_1fr]">
@@ -70,13 +72,16 @@ export function PortalLayout() {
             <Brand />
           </div>
           <div className="hidden lg:block" />
-          <UserMenu />
+          <UserMenu onOpenProfile={() => setProfileOpen(true)} />
         </header>
 
         <main id="portal-main" className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Tài khoản mustChangePassword: ProfileDialog tự mở và không đóng được (BR-05, MSG-20) */}
+      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
     </div>
   );
 }

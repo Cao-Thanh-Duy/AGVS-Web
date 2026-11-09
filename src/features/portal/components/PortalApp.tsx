@@ -23,7 +23,6 @@ export function PortalApp() {
       <Routes>
         <Route element={<PortalLayout />}>
           <Route index element={<PortalHomePage />} />
-          <Route path={relative(ROUTES.profile)} element={<ComingSoonPage title="Hồ sơ" screen="P-13" />} />
           {NAV_ITEMS.filter((i) => i.to !== ROUTES.portal).map((item) => (
             <Route
               key={item.to}

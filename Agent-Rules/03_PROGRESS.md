@@ -12,7 +12,7 @@
 | CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                          |
 | CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                             |
 | 1.6    | Đăng nhập + layout theo vai trò                    | 🔄 Một phần | khung xong ở #24; W-01/W-02/P-13 ở #25      |
-| 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa     |                                             |
+| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong     | W-03, P-06, P-07 ở WEB-03 #26 · 10/11       |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | 🔄 Một phần | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở #28 |
 
 ## Đang mở
@@ -48,6 +48,31 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · WEB-03 (#26) · W-03 người dùng, P-06 tạo / sửa, P-07 import, đổi vai trò
+
+**Đã làm**: Feature `users` (route `/portal/users`, chỉ ADMIN). W-03: bảng tài khoản phân trang 20 dòng, tìm theo họ tên /
+tên đăng nhập / email, lọc vai trò và trạng thái, sắp xếp (mới tạo, họ tên, tên đăng nhập, đăng nhập gần nhất); bộ lọc giữ trên
+URL; nhãn Đang khoá, Chờ đổi mật khẩu. Menu thao tác mỗi dòng: Sửa, Đổi vai trò, Cấp mật khẩu tạm, Vô hiệu hoá / Kích hoạt lại
+(xác nhận MSG-10). P-06 tạo: tên đăng nhập BR-04, họ tên 2–100, email, vai trò, mật khẩu khởi tạo BR-05 (MSG-24, nút tạo ngẫu
+nhiên); sửa: họ tên, email, trạng thái (tên đăng nhập, vai trò chỉ đọc). Trùng → MSG-08 đúng ô theo `details[].field`, form giữ
+nguyên. Admin đang hoạt động cuối cùng (422 `LAST_ADMIN`) → MSG-25. Đổi vai trò: chọn vai trò mới + lý do → xác nhận MSG-69.
+Mật khẩu tạm hiện một lần kèm hạn, có nút chép; đóng là mất. P-07: tải mẫu XLSX / CSV, chọn .csv / .xlsx ≤ 5 MB (kiểm trên
+trình duyệt, lỗi của cả file từ `details[field=file]` → MSG-28), xem trước từng dòng kèm lỗi, nút tạo khoá khi không có dòng
+hợp lệ (BR-31), xác nhận → MSG-32 và tải file kết quả CSV (họ tên, tên đăng nhập, mật khẩu khởi tạo). Thêm `formatDateTime`.
+**Quyết định**: Nhánh tách từ `feature/WEB-04-xe-kich-ban` (PR #36) để dùng lại `MessageDialog`, `describeApiError`, sonner…
+— merge sau #36. File kết quả import tạo ở trình duyệt vì API trả mật khẩu khởi tạo một lần trong JSON; CSV có BOM, chặn
+công thức Excel như `CsvText` của Backend. Upload gửi `multipart/form-data` ghi đè header JSON mặc định của `http` (nếu không
+axios đổi FormData thành JSON).
+**Kiểm tra**: lint 0 warning · build qua. Backend giả (Node, ngoài repo) dựng đúng hợp đồng /users: AR-10 tạo → MSG-09, có trong
+danh sách, Chờ đổi mật khẩu; AR-11 trùng tên đăng nhập (khác hoa thường) và trùng email → MSG-08 đúng ô, form còn mở; AR-12 vô
+hiệu hoá / đổi vai trò admin cuối → MSG-25; AR-13 mật khẩu tạm hiện một lần, đóng là mất, tài khoản hết khoá; AR-14 file 3 dòng
+đúng + 1 sai → xem trước đánh dấu dòng 5, tạo 3, MSG-32, file kết quả 3 dòng có BOM; AR-15 file .txt và sai tiêu đề → MSG-28,
+nút tạo bị khoá; AR-16 Giảng viên → Quản lý đào tạo hiện đúng câu MSG-69 rồi đổi trong bảng; tìm, lọc, sang trang 2, sửa và
+vô hiệu qua P-06, kích hoạt lại. Console chỉ có các mã 401/409/422/400 mong đợi. 390px không cuộn ngang, 1440px. **Chưa** chạy
+với Backend .NET thật (import XLSX thật, audit, thu hồi phiên khi đổi vai trò).
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `users`); 03.
+**Gợi ý cho người làm tiếp**: chạy lại AR-10..AR-16 với Backend thật; lần đăng nhập đầu bắt đổi mật khẩu là WEB-02 (#25, PR #35).
 
 ### 2026-11-10 · WEB-04 (#27) · W-04 Xe + P-08 bộ phận, W-05 kịch bản + P-09
 

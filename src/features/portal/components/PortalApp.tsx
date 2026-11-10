@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 
 import { RequireAuth } from '@/features/auth';
 import { ScenariosPage } from '@/features/scenarios';
+import { UsersPage } from '@/features/users';
 import { VehiclesPage } from '@/features/vehicles';
 import { ROUTES } from '@/shared/constants/routes';
 
@@ -20,6 +21,7 @@ const relative = (to: string) => to.slice(ROUTES.portal.length + 1);
 const PAGES: Partial<Record<string, ReactNode>> = {
   [ROUTES.vehicles]: <VehiclesPage />, // WEB-04
   [ROUTES.scenarios]: <ScenariosPage />, // WEB-04
+  [ROUTES.users]: <UsersPage />, // WEB-03
 };
 
 /** Route con của /portal/*. Vai trò của từng route lấy từ NAV_ITEMS (một nguồn với sidebar). */

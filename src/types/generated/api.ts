@@ -11,10 +11,292 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Trạng thái máy chủ (landing hiển thị chấm xanh/đỏ) */
+        /** Trạng thái máy chủ */
         get: operations["getHealth"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng nhập (Launcher hoặc Portal)
+         * @description `client = launcher` cho phép vai trò có CLIENT_ACCESS (TRAINEE, INSTRUCTOR, TRAINING_MANAGER);
+         *     `client = portal` cho phép vai trò có PORTAL_ACCESS (ADMIN, TRAINING_MANAGER, INSTRUCTOR) — BR-01, MSG-30.
+         *     5 lần sai trong 15 phút (đếm chung Portal + Launcher) khoá tài khoản 15 phút ở cả hai. Sai tên và sai mật khẩu
+         *     trả cùng một lỗi. `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05).
+         *
+         *     **Refresh token theo client**
+         *     - `portal`: KHÔNG trả trong body (`refreshToken = null`); Backend đặt cookie `agvs_rt`
+         *       (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`). Portal và API cùng tên miền (API dưới `/api`).
+         *     - `launcher`: trả trong body; Launcher chỉ lưu (Windows Credential Manager) khi `rememberMe = true` (BR-44).
+         *     - Một phiên Launcher / tài khoản (BR-43): đăng nhập Launcher ở máy khác → mọi refresh token `launcher` cũ (kèm
+         *       token Unity đổi từ vé của phiên đó) bị thu hồi; phiên cũ nhận 401 `AUTH_SESSION_REPLACED` (MSG-80).
+         *       Phiên Portal không bị ảnh hưởng.
+         */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đổi refresh token lấy cặp token mới
+         * @description Refresh token xoay vòng; gửi lại token đã bị thay → thu hồi mọi phiên của người dùng. Phiên tối đa 8 giờ kể từ lúc
+         *     đăng nhập (BR-02). Portal không gửi body — refresh token đi trong cookie `agvs_rt` và được đặt lại sau mỗi lần.
+         *     Launcher / Unity gửi `refreshToken` trong body.
+         */
+        post: operations["refreshToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng xuất (thu hồi refresh token)
+         * @description Portal gửi qua cookie `agvs_rt` (Backend xoá cookie); Launcher / Unity gửi trong body.
+         */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/launch-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launcher xin vé dùng một lần để mở Unity
+         * @description Launcher gọi ngay trước khi chạy Simulation Client và truyền vé qua tham số `--launch-ticket` (không truyền
+         *     access token qua dòng lệnh). Vé sống 60 giây, dùng được đúng một lần.
+         */
+        post: operations["createLaunchTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/exchange-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unity đổi vé lấy token */
+        post: operations["exchangeLaunchTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hồ sơ người dùng hiện tại */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi mật khẩu
+         * @description Thành công → thu hồi mọi token khác của người dùng (JWT cũ bị chặn, refresh token bị thu hồi), xoá cờ
+         *     mustChangePassword (MSG-09) và trả cặp token mới cho chính phiên đang gọi (Portal: refresh token trong cookie).
+         */
+        put: operations["changeMyPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách tài khoản (W-03) */
+        get: operations["listUsers"];
+        put?: never;
+        /** Tạo tài khoản (P-06) */
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết tài khoản */
+        get: operations["getUser"];
+        /**
+         * Sửa tài khoản (họ tên, email, trạng thái)
+         * @description Không sửa tên đăng nhập và vai trò ở đây; vai trò đổi qua `PUT /users/{userId}/role`.
+         */
+        put: operations["updateUser"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi vai trò (SRS 3.3.3)
+         * @description Thu hồi mọi token của tài khoản, có hiệu lực ở lần đăng nhập sau (BR-36). Không đổi được vai trò của admin cuối cùng (BR-07, `LAST_ADMIN`).
+         */
+        put: operations["assignUserRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cấp mật khẩu tạm (hiển thị một lần) */
+        post: operations["resetUserPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tải mẫu file import (fullName, userName, email) */
+        get: operations["downloadUserImportTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kiểm tra file import, chưa tạo tài khoản (SRS 3.3.2, BR-31) */
+        post: operations["previewUserImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/import/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xác nhận tạo các dòng hợp lệ của bản xem trước */
+        post: operations["confirmUserImport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28,11 +310,1216 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Bản cài Launcher mới nhất cho trang tải (public, không cần token)
-         * @description ĐỀ XUẤT từ phía Web — cần Backend xác nhận ở task 0.3. Khác với GET /releases/latest (bản Unity client, Launcher gọi kèm token): endpoint này phục vụ trang landing để Trainee tải bộ cài Launcher.
-         */
+        /** Bộ cài Launcher mới nhất cho trang tải (công khai) */
         get: operations["getLatestLauncherRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/launcher/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bản Launcher mới nhất cho tauri-plugin-updater (công khai, BR-45)
+         * @description Launcher gọi lúc khởi động, trước khi đăng nhập nên không cần token. Field theo định dạng của plugin, vì vậy
+         *     `pub_date` không viết camelCase. Plugin tự so phiên bản và kiểm tra chữ ký bằng public key trong Launcher.
+         */
+        get: operations["getLauncherUpdate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bản Simulation Client đang phát hành (Launcher kiểm tra cập nhật, SRS 3.8.1)
+         * @description `mandatory = true` và bản cài khác phiên bản → Launcher chặn nút Launch cho tới khi cập nhật xong (BR-03).
+         */
+        get: operations["getPublishedClientVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử bản phát hành Simulation Client và Launcher (W-15) */
+        get: operations["listClientReleases"];
+        put?: never;
+        /**
+         * Tải lên và phát hành bản mới (UC-04)
+         * @description Phiên bản phải lớn hơn bản đang phát hành của cùng ứng dụng (`VERSION_NOT_GREATER`, MSG-29); checksum SHA-256 tính khi tải lên. Bản Launcher bắt buộc có `signature` (BR-45).
+         */
+        post: operations["uploadClientRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-releases/{releaseId}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thu hồi bản đang phát hành, phát hành lại bản trước (UC-05) */
+        post: operations["rollBackClientRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nhật ký kiểm tra (W-14), mới nhất trước */
+        get: operations["listAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xuất CSV danh sách đã lọc */
+        get: operations["exportAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08) */
+        get: operations["listVehicles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết xe kèm bộ phận */
+        get: operations["getVehicle"];
+        /**
+         * Sửa thông tin xe (SRS 3.4.1)
+         * @description Mã, nhóm xe và asset 3D do nhóm phát triển đặt, chỉ đọc. Không có thao tác thêm xe.
+         */
+        put: operations["updateVehicle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ngừng dùng / dùng lại xe
+         * @description Phải còn ít nhất một xe ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27).
+         */
+        put: operations["setVehicleStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thêm bộ phận (SRS 3.4.2) */
+        post: operations["createVehicleComponent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/components/{componentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Sửa bộ phận */
+        put: operations["updateVehicleComponent"];
+        post?: never;
+        /** Xoá bộ phận */
+        delete: operations["deleteVehicleComponent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/syllabi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giáo trình tham chiếu (VJC-VJAA-M-095, M-096) */
+        get: operations["listSyllabi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Khu sân đỗ, tuyến, vị trí đỗ, điểm xuất phát, vùng tốc độ (chỉ đọc) */
+        get: operations["listMaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách kịch bản định sẵn (W-05; W-08 bước 2 lọc theo xe + nhóm) */
+        get: operations["listScenarios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scenarios/{scenarioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết kịch bản (mục tiêu, bước, lưu lượng sân đỗ, sự cố cho phép) */
+        get: operations["getScenario"];
+        /**
+         * Cấu hình kịch bản (SRS 3.4.3)
+         * @description Chỉ sửa phần không cần code client mới; không có thao tác thêm kịch bản (BR-09). Bản bài tập đã duyệt giữ ảnh chụp cũ (BR-20).
+         */
+        put: operations["updateScenario"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scenarios/{scenarioId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ngừng dùng / dùng lại kịch bản
+         * @description Kịch bản đang dùng trong bài READY hoặc PUBLISHED không ngừng dùng được (`IN_USE`, MSG-66).
+         */
+        put: operations["setScenarioStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weather-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Thời tiết dựng sẵn (W-06) */
+        get: operations["listWeatherPresets"];
+        put?: never;
+        /** Thêm thời tiết dựng sẵn (SRS 3.5.2) */
+        post: operations["createWeatherPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weather-presets/{presetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sửa / ngừng dùng thời tiết dựng sẵn
+         * @description Preset đang dùng trong bài READY hoặc PUBLISHED không ngừng dùng được (BR-33, `IN_USE`, MSG-65).
+         */
+        put: operations["updateWeatherPreset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/score-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quy tắc chấm điểm mặc định và giới hạn (SRS 3.5.3) */
+        get: operations["getScoreRules"];
+        /**
+         * Lưu quy tắc chấm điểm
+         * @description Va chạm với tàu bay hoặc người luôn CRITICAL (BR-16). Áp dụng cho phiên bản bài tạo sau thời điểm lưu.
+         */
+        put: operations["updateScoreRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/speed-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giới hạn tốc độ theo xe và vùng / trạng thái (SRS 3.5.4) */
+        get: operations["getSpeedLimits"];
+        /** Lưu giới hạn tốc độ */
+        put: operations["updateSpeedLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh mục sự cố cố định của Simulation Client (chỉ đọc) */
+        get: operations["listFaultCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách bài tập (W-07)
+         * @description Instructor thấy bài của mình và bài READY, PUBLISHED của mọi người (EXERCISE_VIEW_ALL); Training Manager thấy tất cả.
+         */
+        get: operations["listExercises"];
+        put?: never;
+        /** Tạo bài tập với phiên bản DRAFT đầu tiên (SRS 3.6.1, 3.6.2) */
+        post: operations["createExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{exerciseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết bài tập kèm phiên bản hiện tại và phiên bản đang soạn */
+        get: operations["getExercise"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{exerciseId}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Lưu bản nháp (Save draft trên W-08)
+         * @description Bản mới nhất là DRAFT → ghi đè bản đó. Là RETURNED, READY hoặc PUBLISHED → tạo phiên bản DRAFT kế tiếp (BR-20, MSG-53);
+         *     bản READY/PUBLISHED vẫn được giao cho tới khi bản mới được duyệt. PENDING → `INVALID_STATE`. Instructor chỉ sửa bài của
+         *     mình (BR-12); bài định sẵn chỉ đọc (BR-39).
+         */
+        put: operations["saveExerciseDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{exerciseId}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nhân bản một bài READY hoặc PUBLISHED thành bài DRAFT mới của tôi */
+        post: operations["duplicateExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{exerciseId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        /** Các phiên bản của bài (lịch sử duyệt) */
+        get: operations["listExerciseVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết một phiên bản (giai đoạn, quy tắc đánh giá, điều kiện hoàn thành) */
+        get: operations["getExerciseVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kiểm tra đủ điều kiện nộp (BR-23, BR-24) mà không đổi trạng thái */
+        post: operations["validateExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nộp phiên bản DRAFT để duyệt (SRS 3.6.3)
+         * @description DRAFT → PENDING; người nộp là Training Manager → READY ngay (BR-19). Thiếu nội dung → 422 `EXERCISE_INCOMPLETE` với details.
+         */
+        post: operations["submitExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duyệt hoặc trả lại phiên bản PENDING (SRS 3.6.4)
+         * @description APPROVE → READY (giao được cho lớp); RETURN → RETURNED, bắt buộc lý do ≥ 10 ký tự (MSG-51). Ghi người duyệt, thời gian, lý do; báo tác giả (BR-34).
+         */
+        post: operations["reviewExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đưa bài READY vào thư viện luyện tập (SRS 3.6.4, UC-49)
+         * @description READY → PUBLISHED (BR-19). Mọi học viên luyện được bài, không cần vào lớp (enrollment loại PRACTICE); bài vẫn giao được cho lớp. Không phải READY → 422 `INVALID_STATE`. Audit `EXERCISE_PUBLISHED`.
+         */
+        post: operations["publishExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rút bài khỏi thư viện luyện tập (SRS 3.6.4, UC-49)
+         * @description PUBLISHED → READY (BR-19). Bài giao cho lớp không đổi; kết quả luyện tập đã có vẫn giữ. Không phải PUBLISHED → 422 `INVALID_STATE`. Audit `EXERCISE_WITHDRAWN`.
+         */
+        post: operations["withdrawExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-versions/{versionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ngừng dùng một phiên bản READY hoặc PUBLISHED (đóng các bài giao đang mở, gỡ khỏi thư viện luyện tập, MSG-61) */
+        post: operations["retireExerciseVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercise-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hàng chờ duyệt (W-09) — các phiên bản PENDING, cũ nhất trước */
+        get: operations["listPendingReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lớp của tôi (Training Manager thấy mọi lớp) — W-10 */
+        get: operations["listClasses"];
+        put?: never;
+        /** Tạo lớp; mã lớp do hệ thống sinh (SRS 3.7.1) */
+        post: operations["createClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết lớp */
+        get: operations["getClass"];
+        /** Sửa tên, mô tả, mở / đóng việc tham gia bằng mã lớp */
+        put: operations["updateClass"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lưu trữ lớp (không xoá) */
+        post: operations["archiveClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/class-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sinh lại mã lớp (mã cũ hết hiệu lực) */
+        post: operations["regenerateClassCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        /** Học viên của lớp */
+        get: operations["listClassMembers"];
+        put?: never;
+        /**
+         * Thêm học viên theo danh sách tên đăng nhập (dán hoặc tìm)
+         * @description Tên không tồn tại hoặc không phải TRAINEE ACTIVE được báo và bỏ qua. Học viên mới nhận các bài giao đang mở của lớp (BR-25).
+         */
+        post: operations["addClassMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Bỏ học viên khỏi lớp (kết quả cũ giữ nguyên) */
+        delete: operations["removeClassMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các lớp tôi đã tham gia (P-15) */
+        get: operations["listMyClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/classes/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kiểm tra mã lớp, trả tên lớp và giảng viên (bước Check của P-15) */
+        post: operations["lookupClassCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/classes/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tham gia lớp bằng mã lớp (SRS 3.7.3, BR-40)
+         * @description Mã sai hoặc lớp đã đóng → `CLASS_CODE_INVALID` (MSG-77); đã là thành viên → `ALREADY_MEMBER` (MSG-78).
+         */
+        post: operations["joinClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        /** Bài đã giao cho lớp (W-11) */
+        get: operations["listClassAssignments"];
+        put?: never;
+        /**
+         * Giao bài READY hoặc PUBLISHED cho lớp (SRS 3.7.2)
+         * @description Giao đúng phiên bản READY/PUBLISHED hiện tại của bài (BR-26, MSG-55); tạo enrollment ASSIGNED cho mọi học viên của lớp.
+         */
+        post: operations["assignExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Đổi hạn nộp */
+        put: operations["updateAssignment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignmentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huỷ bài giao (ẩn với học viên, giữ các phiên đã ghi) */
+        post: operations["cancelAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gói nội dung đồng bộ khi Unity khởi động (Table 8
+         * @description Xe + bộ phận, bản đồ, giáo trình, kịch bản (mục tiêu, bước, lưu lượng sân đỗ, sự cố cho phép), thời tiết dựng sẵn,
+         *     quy tắc chấm điểm, giới hạn tốc độ, danh mục sự cố. Gửi `If-None-Match` với `contentVersion` đã lưu → `304`
+         *     khi không đổi; Unity dùng bản cache khi mất mạng.
+         */
+        get: operations["getClientContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bài tập của người dùng trong Unity (Table 8
+         * @description Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập định sẵn + các bài PUBLISHED của thư viện luyện tập, không cần vào lớp — UC-49; kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
+         *     trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài READY hoặc PUBLISHED để trình diễn) + `testRun` (phiên bản DRAFT,
+         *     RETURNED, READY của chính mình để chạy thử) — BR-30.
+         */
+        get: operations["getClientExercises"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng ký phiên IN_PROGRESS khi bấm Start (BR-41)
+         * @description `sessionId` do client sinh (UUID) và dùng lại cho heartbeat, telemetry và bản ghi cuối — gửi lại cùng id không
+         *     tạo trùng. **Mọi phiên đều gửi `exerciseVersionId`** — phiên học (LEARN) dùng bài học của kịch bản (purpose
+         *     LEARN, 1 stage); Backend tự tìm hoặc tạo enrollment đúng loại (LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO). Mất mạng lúc bắt đầu → bỏ
+         *     qua, nộp bản ghi sau (BR-32).
+         */
+        post: operations["startSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{sessionId}/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Heartbeat mỗi 30 giây kèm giai đoạn hiện tại (BR-41) */
+        post: operations["sendSessionHeartbeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{sessionId}/telemetry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi một lô telemetry (5 mẫu / giây) — lưu PostgreSQL (jsonb)
+         * @description Khoá duy nhất `sessionId + sequence`; gửi lại lô đã nhận trả `204` và không nhân đôi. Có thể gửi trong lúc chạy hoặc dồn lại sau khi kết thúc.
+         */
+        post: operations["uploadTelemetryBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nộp bản ghi phiên khi kết thúc (SRS 3.12.10, BR-17, BR-18a)
+         * @description Hoàn tất phiên IN_PROGRESS cùng `sessionId`, hoặc tạo mới khi phiên chạy offline. Backend kiểm tra phiên bản bài
+         *     và bài giao thuộc về người dùng, **chấm lại điểm trên server** từ sự kiện + quy tắc đánh giá (không tin điểm client),
+         *     lưu phiên, giai đoạn, bước, vi phạm và enrollment trong một transaction PostgreSQL; các lô telemetry lưu riêng theo `sessionId + sequence` (BR-18a, NFR-19). Phiên đã nhận thì bất biến: gửi lại
+         *     cùng `sessionId` trả `200` với kết quả đã có.
+         */
+        post: operations["submitSessionRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử tập của tôi (S-07) */
+        get: operations["getMyPracticeHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Chi tiết một phiên (S-06 chỉ đọc, W-13)
+         * @description Học viên chỉ xem phiên của mình; giảng viên xem phiên của học viên lớp mình; Training Manager xem tất cả (BR-11).
+         */
+        get: operations["getSessionDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{sessionId}/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        /** Đường đi (telemetry) của phiên để vẽ trên bản đồ W-13 */
+        get: operations["getSessionTrack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{sessionId}/comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Nhận xét của giảng viên (học viên thấy trong S-07) */
+        put: operations["commentSession"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/in-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Học viên đang tập (W-12) — phiên IN_PROGRESS của học viên các lớp của tôi */
+        get: operations["listInProgressSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kết quả học viên theo bài giao (W-12)
+         * @description Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39).
+         */
+        get: operations["listTraineeResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/results/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ô tóm tắt của W-12 (số học viên, tỉ lệ đạt, điểm TB, lỗi hay gặp) */
+        get: operations["getResultSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/results/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xuất PDF / CSV đúng các dòng đã lọc (tối đa 10.000 dòng, `EXPORT_TOO_LARGE`) */
+        get: operations["exportTraineeResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số liệu trang chủ Portal theo vai trò (W-02) */
+        get: operations["getDashboard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -45,39 +1532,1467 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ErrorResponse: {
+            /**
+             * @description Mã lỗi: các mã HTTP chung ở Agent-Rules 01 §6 hoặc `BusinessErrorCode`
+             * @example VALIDATION_FAILED
+             */
+            code: string;
+            /** @description Thông điệp tiếng Việt hiển thị được cho người dùng */
+            message: string;
+            details: components["schemas"]["ErrorDetail"][];
+        };
+        ErrorDetail: {
+            field: string;
+            message: string;
+        };
+        /**
+         * @description Mã lỗi nghiệp vụ (HTTP 422) — Web/Launcher/Unity ánh xạ sang MSG-xx tương ứng.
+         * @enum {string}
+         */
+        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "EXPORT_TOO_LARGE";
         HealthResponse: {
             /** @enum {string} */
             status: "ok" | "degraded";
+            /** @example 0.1.0 */
             version: string;
         };
+        PageMeta: {
+            /** @example 42 */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+        };
+        /** @enum {string} */
+        ActiveStatus: "ACTIVE" | "RETIRED";
+        /** @enum {string} */
+        AccountStatus: "ACTIVE" | "INACTIVE";
+        /** @enum {string} */
+        UserRole: "ADMIN" | "TRAINING_MANAGER" | "INSTRUCTOR" | "TRAINEE";
+        /**
+         * @description Giữ chữ thường như Backend CB-1.1 đang dùng.
+         * @enum {string}
+         */
+        AuthClient: "launcher" | "portal";
+        LoginRequest: {
+            /** @example trainee01 */
+            username: string;
+            /**
+             * Format: password
+             * @example Agvs@2026
+             */
+            password: string;
+            client: components["schemas"]["AuthClient"];
+            /**
+             * @description Chỉ Launcher — ô Ghi nhớ trên L-01 (BR-44); không đổi gì ở Backend ngoài ghi audit
+             * @default false
+             */
+            rememberMe: boolean;
+        };
+        /** @description Bỏ trống với Portal (dùng cookie agvs_rt). */
+        RefreshRequest: {
+            refreshToken?: string;
+        };
+        TokenResponse: {
+            /** @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock.signature */
+            accessToken: string;
+            /**
+             * @description Số giây access token còn hiệu lực
+             * @example 900
+             */
+            expiresIn: number;
+            /**
+             * @description null với client = portal (nằm trong cookie agvs_rt)
+             * @example 7c1f0d6e2b9a4f3c8d5e6a7b8c9d0e1f
+             */
+            refreshToken: string | null;
+            user: components["schemas"]["UserProfile"];
+        };
+        LaunchTicketResponse: {
+            /** @example lt_4f8c2a91d0b7 */
+            ticket: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        ExchangeTicketRequest: {
+            ticket: string;
+        };
+        UserProfile: {
+            /**
+             * Format: uuid
+             * @example 01926f3a-1b2c-7d3e-8f40-5a6b7c8d9e0f
+             */
+            id: string;
+            /** @example trainee01 */
+            username: string;
+            /** @example Nguyễn Văn A */
+            fullName: string;
+            /**
+             * Format: email
+             * @example trainee01@agvs.local
+             */
+            email?: string | null;
+            role: components["schemas"]["UserRole"];
+            /** @example false */
+            mustChangePassword: boolean;
+            /**
+             * @deprecated
+             * @description Cũ (CB-1.1) — học viên có thể ở nhiều lớp, dùng GET /me/classes
+             */
+            classCode?: string | null;
+            /** @deprecated */
+            className?: string | null;
+        };
+        ChangePasswordRequest: {
+            /** Format: password */
+            currentPassword: string;
+            /**
+             * Format: password
+             * @description BR-05: ≥ 8 ký tự, có chữ hoa, chữ thường, chữ số
+             */
+            newPassword: string;
+        };
+        User: {
+            /** Format: uuid */
+            id: string;
+            /** @example instructor01 */
+            username: string;
+            /** @example Trần Thị B */
+            fullName: string;
+            /**
+             * Format: email
+             * @example instructor01@agvs.local
+             */
+            email: string;
+            role: components["schemas"]["UserRole"];
+            status: components["schemas"]["AccountStatus"];
+            mustChangePassword: boolean;
+            /** Format: date-time */
+            lockedUntil?: string | null;
+            /** Format: date-time */
+            lastLoginAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Gửi lại khi sửa để phát hiện sửa đồng thời */
+            rowVersion: string;
+        };
+        UserPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["User"][];
+        };
+        CreateUserRequest: {
+            username: string;
+            fullName: string;
+            /** Format: email */
+            email: string;
+            role: components["schemas"]["UserRole"];
+            /** Format: password */
+            initialPassword: string;
+        };
+        UpdateUserRequest: {
+            fullName: string;
+            /** Format: email */
+            email: string;
+            status: components["schemas"]["AccountStatus"];
+            rowVersion: string;
+        };
+        AssignRoleRequest: {
+            role: components["schemas"]["UserRole"];
+            reason?: string;
+            rowVersion: string;
+        };
+        TemporaryPasswordResponse: {
+            /** @example Tmp-8K2q-91Za */
+            temporaryPassword: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        UserImportPreview: {
+            /**
+             * Format: uuid
+             * @description Hết hạn sau 30 phút
+             */
+            previewId: string;
+            /** @example 38 */
+            validCount: number;
+            /** @example 2 */
+            invalidCount: number;
+            rows: {
+                rowNumber: number;
+                fullName: string;
+                username: string;
+                email: string;
+                valid: boolean;
+                errors: components["schemas"]["ErrorDetail"][];
+            }[];
+        };
+        ConfirmUserImportRequest: {
+            /** Format: uuid */
+            previewId: string;
+        };
+        UserImportResult: {
+            createdCount: number;
+            accounts: {
+                username: string;
+                fullName: string;
+                initialPassword: string;
+            }[];
+        };
         LauncherRelease: {
-            /** @description semver */
+            /** @example 0.1.0 */
             version: string;
+            /** @example AGVS-Launcher_0.1.0_x64-setup.exe */
             fileName: string;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @example https://example.com/downloads/AGVS-Launcher_0.1.0_x64-setup.exe
+             */
             downloadUrl: string;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @example 8912345
+             */
             sizeBytes: number;
-            /** @description hex 64 ký tự để người dùng đối chiếu */
+            /** @example 3f2a9c4e1b7d8a06c5e4f3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a2918f7e6d */
             sha256: string;
             /** @enum {string} */
             platform: "windows-x64";
             /** Format: date-time */
             releasedAt: string;
+            /**
+             * @example [
+             *       "Đăng nhập bằng tài khoản do nhà trường cấp"
+             *     ]
+             */
             notes: string[];
         };
-        ErrorResponse: {
-            /** @example VALIDATION_FAILED */
+        /** @enum {string} */
+        ReleaseApp: "SIMULATOR" | "LAUNCHER";
+        LauncherUpdate: {
+            /** @example 0.2.0 */
+            version: string;
+            /** Format: uri */
+            url: string;
+            /** @description Chữ ký của gói cài */
+            signature: string;
+            notes?: string | null;
+            /** Format: date-time */
+            pub_date?: string;
+            /** @description true thì phải cài xong mới được đăng nhập (BR-45) */
+            mandatory: boolean;
+        };
+        ClientVersion: {
+            /** @example 1.0.0 */
+            version: string;
+            /** @example true */
+            mandatory: boolean;
+            /**
+             * Format: uri
+             * @example https://example.com/client/AGVS-Simulator_1.0.0.zip
+             */
+            downloadUrl: string;
+            /** @example 9a1c0f3e2b4d6a8c0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d */
+            sha256: string;
+            /**
+             * Format: int64
+             * @example 1873456123
+             */
+            sizeBytes: number;
+            releaseNotes?: string | null;
+            /** Format: date-time */
+            releasedAt: string;
+        };
+        ClientRelease: components["schemas"]["ClientVersion"] & {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PUBLISHED" | "WITHDRAWN" | "SUPERSEDED";
+            /** @example admin */
+            publishedBy: string;
+        };
+        ClientReleasePage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["ClientRelease"][];
+        };
+        /** @enum {string} */
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditLogEntry: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            userId?: string | null;
+            username?: string | null;
+            role?: components["schemas"]["UserRole"] | null;
+            action: components["schemas"]["AuditAction"];
+            /** @example EXERCISE */
+            targetType: string;
+            targetId?: string | null;
+            /** @description Chỉ Portal đọc; không chứa mật khẩu/token */
+            detail?: {
+                [key: string]: unknown;
+            };
+        };
+        AuditLogPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["AuditLogEntry"][];
+        };
+        /** @enum {string} */
+        VehicleCategory: "BAGGAGE_TRACTOR" | "TOWBAR_TUG";
+        Vehicle: {
+            /** Format: uuid */
+            id: string;
+            /** @example F16D */
             code: string;
-            message: string;
-            details: {
-                field?: string;
-                message?: string;
+            /** @example BLISS-FOX F16D */
+            name: string;
+            category: components["schemas"]["VehicleCategory"];
+            /** @example BLISS-FOX */
+            manufacturer?: string | null;
+            /**
+             * @description Khoá asset 3D trong client (chỉ đọc)
+             * @example vehicles/f16d
+             */
+            modelAssetKey: string;
+            /** @example VJC-VJAA-M-096 */
+            syllabusCode?: string;
+            status: components["schemas"]["ActiveStatus"];
+        };
+        SpecificationItem: {
+            /** @example Áp suất lốp */
+            label: string;
+            /**
+             * @description Hiển thị đúng như nhập (đơn vị là một phần giá trị)
+             * @example 8,27 bar (120 psi)
+             */
+            value: string;
+            /** @example 2.3.2.6 */
+            manualSection?: string | null;
+        };
+        VehicleComponent: components["schemas"]["VehicleComponentInput"] & {
+            /** Format: uuid */
+            id: string;
+        };
+        VehicleComponentInput: {
+            /** @example F16D-009 */
+            code?: string | null;
+            /** @example Bánh xe & lốp */
+            name: string;
+            /** @example Bốn góc xe */
+            location: string;
+            /** @enum {string} */
+            zone: "EXTERIOR" | "CABIN" | "EXTERNAL_EQUIPMENT";
+            function: string;
+            /** @description Cách dùng (rich text) */
+            operation?: string | null;
+            /** @description Kiểm tra trước ca */
+            inspection?: string | null;
+            safetyNote?: string | null;
+            /**
+             * @description Tên mesh trong model; duy nhất trong một xe
+             * @example Part_banh_xe
+             */
+            highlightKey: string;
+            displayOrder: number;
+        };
+        VehicleDetail: components["schemas"]["Vehicle"] & {
+            specifications: components["schemas"]["SpecificationItem"][];
+            guidelines?: string | null;
+            components: components["schemas"]["VehicleComponent"][];
+            rowVersion: string;
+        };
+        UpdateVehicleRequest: {
+            name: string;
+            manufacturer?: string | null;
+            specifications: components["schemas"]["SpecificationItem"][];
+            guidelines?: string | null;
+            rowVersion: string;
+        };
+        SetActiveStatusRequest: {
+            status: components["schemas"]["ActiveStatus"];
+        };
+        Syllabus: {
+            /** Format: uuid */
+            id: string;
+            /** @example VJC-VJAA-M-096 */
+            code: string;
+            /** @example Giáo trình huấn luyện ban đầu xe kéo đẩy tàu bay BLISS-FOX F16D */
+            title: string;
+            /** @example 01 */
+            issue: string;
+            /** @example 00 */
+            revision: string;
+            /** Format: date */
+            issueDate: string;
+        };
+        ApronMap: {
+            /** Format: uuid */
+            id: string;
+            /** @example APRON-01 */
+            code: string;
+            name: string;
+            routes: {
+                /** @example PB-01 */
+                code: string;
+                name: string;
+                standCodes?: string[];
+            }[];
+            /**
+             * @example [
+             *       "S1",
+             *       "S2",
+             *       "S3"
+             *     ]
+             */
+            stands: string[];
+            /**
+             * @example [
+             *       "GSE-PARK-01",
+             *       "ST-S2-NOSE"
+             *     ]
+             */
+            startPoints: string[];
+            speedZones: {
+                /** @example SERVICE_ROAD */
+                zoneCode: string;
+                /** @example 25 */
+                limitKmh: number;
             }[];
         };
+        /** @enum {string} */
+        ExerciseGroup: "VEHICLE_CHECK" | "BASIC_DRIVING" | "TRAILER_TRANSPORT" | "TOWBAR_CONNECTION" | "PUSHBACK";
+        ScenarioSummary: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description S01-F4D-…S10-F4D-… (F4D), S01-F16D-…S09-F16D-… (F16D), SRS Table 26
+             * @example S07-F16D-PushbackA320
+             */
+            code: string;
+            /** @example Đẩy lùi A320 theo tuyến PB-01 */
+            name: string;
+            exerciseGroup: components["schemas"]["ExerciseGroup"];
+            /** Format: uuid */
+            vehicleId: string;
+            /** @example F16D */
+            vehicleCode: string;
+            /** @example APRON-01 */
+            mapCode: string;
+            status: components["schemas"]["ActiveStatus"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        ObjectiveType: "REACH_ZONE" | "STOP_AT_LINE" | "PARK_IN_BOX" | "HITCH_TOWBAR" | "HITCH_DOLLY" | "FOLLOW_PATH" | "COMPLETE_STEPS";
+        /** @description Tham số có kiểu theo từng loại mục tiêu; field không dùng để null (Unity JsonUtility). */
+        ScenarioObjective: {
+            order: number;
+            type: components["schemas"]["ObjectiveType"];
+            /**
+             * @description Vùng / vạch / ô đỗ / tuyến đích
+             * @example ST-S2-NOSE
+             */
+            targetCode?: string | null;
+            /** @example 0.5 */
+            toleranceM?: number | null;
+            /** @example 5 */
+            maxSpeedKmh?: number | null;
+            /** @example 10 */
+            headingToleranceDeg?: number | null;
+        };
+        ScenarioStep: {
+            order: number;
+            objectiveOrder: number;
+            /** @example Bật đèn xoay cảnh báo trước khi tiếp cận tàu bay */
+            instruction: string;
+            /** @example M-096 7.2 */
+            manualReference?: string | null;
+            /** @example Dash_Switch_Beacon */
+            highlightKey?: string | null;
+            mandatory: boolean;
+            /**
+             * @description Mã kiểm tra mà client dùng để biết bước đã làm
+             * @example BEACON_ON
+             */
+            checkKey: string;
+        };
+        ScenarioFaultOption: {
+            faultCode: components["schemas"]["FaultCode"];
+            defaultTrigger: components["schemas"]["Trigger"];
+        };
+        Scenario: components["schemas"]["ScenarioSummary"] & {
+            description: string;
+            /** @example VJC-VJAA-M-096 */
+            syllabusCode: string;
+            /** @example 7.4 */
+            manualSection?: string | null;
+            /** @example 7-6 to 7-8 */
+            manualPages?: string | null;
+            /**
+             * @example [
+             *       "PB-01"
+             *     ]
+             */
+            routeCodes?: string[];
+            startPointCodes?: string[];
+            objectives: components["schemas"]["ScenarioObjective"][];
+            steps: components["schemas"]["ScenarioStep"][];
+            speedZones?: {
+                zoneCode: string;
+                limitKmh: number;
+            }[];
+            completionTolerances?: {
+                /** @example 0.5 */
+                positionM?: number;
+                /** @example 10 */
+                headingDeg?: number;
+            };
+            /** @description Thực thể tham gia (tàu bay ở stand, xe khác, nhân viên và tín hiệu) do đội phát triển đặt sẵn trong kịch bản; chỉ đọc, không có API sửa (BR-35) */
+            readonly apronTraffic: components["schemas"]["ApronTraffic"];
+            faultOptions: components["schemas"]["ScenarioFaultOption"][];
+            rowVersion: string;
+        };
+        UpdateScenarioRequest: {
+            description: string;
+            /** @description Chỉ sửa instruction và manualReference; thứ tự bước do nhóm phát triển đặt */
+            steps: {
+                order: number;
+                instruction: string;
+                manualReference?: string | null;
+            }[];
+            speedZones: {
+                zoneCode: string;
+                limitKmh: number;
+            }[];
+            completionTolerances?: {
+                positionM?: number;
+                headingDeg?: number;
+            };
+            faultOptions: components["schemas"]["ScenarioFaultOption"][];
+            rowVersion: string;
+        };
+        /** @enum {string} */
+        TrafficDensity: "NONE" | "LOW" | "MEDIUM" | "HIGH";
+        /** @description Thực thể tham gia của kịch bản, đặt sẵn cùng bản phát hành client; Portal chỉ hiển thị */
+        ApronTraffic: {
+            /** @example PB-01 */
+            routeCode: string;
+            stands: {
+                /** @example S2 */
+                standCode: string;
+                /** @enum {string} */
+                aircraft: "A320" | "EMPTY";
+            }[];
+            vehicleDensity: components["schemas"]["TrafficDensity"];
+            personnel: {
+                /** @enum {string} */
+                role: "MARSHALLER" | "HEADSET_OPERATOR" | "GROUND_STAFF";
+                /** @example ST-S2-WINGTIP-L */
+                positionCode: string;
+                actsAtStep?: number | null;
+            }[];
+        };
+        /** @enum {string} */
+        WeatherKind: "CLEAR" | "RAIN" | "FOG";
+        /** @enum {string} */
+        WeatherIntensity: "LIGHT" | "MODERATE" | "HEAVY";
+        WeatherPresetInput: {
+            /** @example Mưa to */
+            name: string;
+            weather: components["schemas"]["WeatherKind"];
+            /** @description Bỏ trống khi CLEAR */
+            intensity?: components["schemas"]["WeatherIntensity"] | null;
+            /** @example 800 */
+            visibilityM: number;
+            /** @example 0.65 */
+            surfaceFriction: number;
+            status: components["schemas"]["ActiveStatus"];
+        };
+        WeatherPreset: components["schemas"]["WeatherPresetInput"] & {
+            /** Format: uuid */
+            id: string;
+        };
+        /** @enum {string} */
+        MistakeType: "COLLISION" | "OVERSPEED" | "ROUTE_DEVIATION" | "STEP_SKIPPED" | "STEP_OUT_OF_ORDER" | "WRONG_STOP_POSITION" | "EMERGENCY_REACTION_SLOW" | "TIME_LIMIT_EXCEEDED" | "RESTRICTED_AREA";
+        /** @enum {string} */
+        Severity: "MINOR" | "MAJOR" | "CRITICAL";
+        ScoringSettings: {
+            rules: {
+                mistakeType: components["schemas"]["MistakeType"];
+                /** @example 10 */
+                defaultPenalty: number;
+                /** @example 5 */
+                minPenalty: number;
+                /** @example 30 */
+                maxPenalty: number;
+                /** @example false */
+                critical: boolean;
+            }[];
+            passThreshold: {
+                /** @example 80 */
+                default: number;
+                /** @example 50 */
+                min: number;
+                /** @example 100 */
+                max: number;
+            };
+            timeLimitMin: {
+                /** @example 15 */
+                default: number;
+                /** @example 1 */
+                min: number;
+                /** @example 120 */
+                max: number;
+            };
+        };
+        SpeedLimitSettings: {
+            limits: {
+                /** @example F16D */
+                vehicleCode: string;
+                /** @enum {string} */
+                zoneOrState: "SERVICE_ROAD" | "NEAR_AIRCRAFT" | "TOWBAR_APPROACH" | "PUSHBACK" | "UNLADEN" | "LADEN";
+                /** @example 5 */
+                limitKmh: number;
+                /**
+                 * @description Mục giáo trình hoặc "prototype value"
+                 * @example M-096 7.4
+                 */
+                source: string;
+            }[];
+            /** @example 2 */
+            overspeedToleranceSec: number;
+        };
+        /** @enum {string} */
+        FaultCode: "BRAKE_FAILURE" | "SHEAR_PIN_SHEARED" | "TOWBAR_DISCONNECTION" | "OBSTACLE_ON_ROUTE" | "PERSON_ON_ROUTE" | "WARNING_LIGHT";
+        FaultDefinition: {
+            code: components["schemas"]["FaultCode"];
+            /** @example Gãy chốt an toàn towbar */
+            name: string;
+            /** @example Dừng khẩn cấp */
+            expectedReaction: string;
+            /**
+             * @example [
+             *       "F16D"
+             *     ]
+             */
+            vehicleCodes?: string[];
+        };
+        /** @enum {string} */
+        TriggerKind: "TIME_SINCE_STAGE_START" | "ROUTE_POSITION" | "STEP_REACHED";
+        Trigger: {
+            kind: components["schemas"]["TriggerKind"];
+            /** @example 45 */
+            seconds?: number | null;
+            /** @example PB-01-BEND-2 */
+            routePositionCode?: string | null;
+            stepOrder?: number | null;
+        };
+        /** @enum {string} */
+        TimeOfDay: "DAY" | "NIGHT";
+        /** @enum {string} */
+        ExerciseVersionStatus: "DRAFT" | "PENDING" | "READY" | "PUBLISHED" | "RETURNED" | "RETIRED";
+        EvaluationRule: {
+            /** @enum {string} */
+            kind: "MISTAKE" | "COMPLETION";
+            /** @description Bắt buộc khi kind = MISTAKE */
+            mistakeType?: components["schemas"]["MistakeType"] | null;
+            /** @example SPEED_ABOVE_LIMIT */
+            triggerEvent: string;
+            /** @enum {string} */
+            detectionMethod: "THRESHOLD" | "DURATION" | "ZONE" | "STEP" | "CONTACT" | "REACTION_TIME" | "POSITION";
+            /** @example 5 */
+            thresholdValue?: number | null;
+            /** @example 2 */
+            durationSec?: number | null;
+            zoneCode?: string | null;
+            stepOrder?: number | null;
+            severity: components["schemas"]["Severity"];
+            /** @example 10 */
+            penalty: number;
+            /** @example Vượt quá 5 km/h khi tiếp cận tàu bay */
+            feedbackMessage: string;
+            /**
+             * @description Mục giáo trình hoặc "prototype value" (BR-24)
+             * @example M-096 7.2
+             */
+            source: string;
+        };
+        CompletionCondition: {
+            /** @enum {string} */
+            type: "STEP_SEQUENCE" | "ROUTE_FOLLOWED" | "FINAL_POSITION" | "SAFETY_CONDITION" | "WITHIN_TIME_LIMIT";
+            targetCode?: string | null;
+            toleranceM?: number | null;
+            /** @example PARKING_BRAKE_ON */
+            safetyCheckKey?: string | null;
+            feedbackWhenMissed: string;
+        };
+        ExerciseStageInput: {
+            stageNumber: number;
+            /** Format: uuid */
+            scenarioId: string;
+            startPointCode?: string | null;
+            engineRunningAtStart?: boolean | null;
+            /** @enum {string|null} */
+            attachedAtStart?: "NONE" | "DOLLY" | "TOWBAR" | "TOWBAR_AND_AIRCRAFT" | null;
+            /** @example PB-01 */
+            routeCode: string;
+            endPointCode?: string | null;
+            requiredStepOrders: number[];
+            fault?: {
+                faultCode: components["schemas"]["FaultCode"];
+                trigger: components["schemas"]["Trigger"];
+            } | null;
+            /**
+             * Format: uuid
+             * @description Thời tiết lúc bắt đầu stage (bắt buộc — không còn thời tiết mặc định của phiên bản, BR-21)
+             */
+            startWeatherPresetId: string;
+            weatherChange?: {
+                /** Format: uuid */
+                presetId: string;
+                trigger: components["schemas"]["Trigger"];
+            } | null;
+            rules: components["schemas"]["EvaluationRule"][];
+            completionConditions: components["schemas"]["CompletionCondition"][];
+        };
+        /** @description Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH). */
+        ExerciseVersionInput: {
+            /** @example Đẩy lùi A320 ban đêm */
+            name: string;
+            learningObjective: string;
+            /** @example VJC-VJAA-M-096 mục 7.4 */
+            referenceProcedure: string;
+            timeOfDay: components["schemas"]["TimeOfDay"];
+            /** @example 15 */
+            timeLimitMin: number;
+            /** @example 5 */
+            speedLimitKmh: number;
+            /** @example 80 */
+            passThreshold: number;
+            stages: components["schemas"]["ExerciseStageInput"][];
+            /** @description Bắt buộc khi lưu đè bản nháp đã có */
+            rowVersion?: string | null;
+        };
+        ExerciseVersionSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            exerciseId: string;
+            exerciseName?: string;
+            /** @example 2 */
+            versionNumber: number;
+            status: components["schemas"]["ExerciseVersionStatus"];
+            /** @example instructor01 */
+            authorUsername?: string;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            reviewedBy?: string | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            returnReason?: string | null;
+            /** Format: date-time */
+            retiredAt?: string | null;
+        };
+        ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"];
+        ExerciseVersionPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["ExerciseVersionSummary"][];
+        };
+        ExerciseSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @example EX-0012 */
+            code: string;
+            name: string;
+            /**
+             * @description Suy ra từ kịch bản các stage (không lưu ở Exercise)
+             * @example F16D
+             */
+            vehicleCode: string;
+            purpose: components["schemas"]["ExercisePurpose"];
+            isPredefined: boolean;
+            ownerUsername: string;
+            /** @description Trạng thái phiên bản mới nhất */
+            status: components["schemas"]["ExerciseVersionStatus"];
+            /** Format: uuid */
+            currentApprovedVersionId?: string | null;
+            /** @example 3 */
+            stageCount?: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExerciseDetail: components["schemas"]["ExerciseSummary"] & {
+            currentApprovedVersion?: components["schemas"]["ExerciseVersion"] | null;
+            latestVersion?: components["schemas"]["ExerciseVersion"];
+        };
+        ExercisePage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["ExerciseSummary"][];
+        };
+        ExerciseValidationResult: {
+            valid: boolean;
+            problems: components["schemas"]["ErrorDetail"][];
+        };
+        ReviewDecisionRequest: {
+            /** @enum {string} */
+            decision: "APPROVE" | "RETURN";
+            /** @description Bắt buộc khi RETURN */
+            reason?: string;
+        };
+        /** @enum {string} */
+        ClassStatus: "ACTIVE" | "ARCHIVED";
+        ClassInput: {
+            /** @example K18 - F16D - Ca sáng */
+            name: string;
+            description?: string | null;
+            /** @default true */
+            joiningOpen: boolean;
+            rowVersion?: string | null;
+        };
+        TrainingClass: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string | null;
+            /** @example K7Q2M9 */
+            classCode: string;
+            joiningOpen: boolean;
+            status: components["schemas"]["ClassStatus"];
+            instructorUsername: string;
+            memberCount: number;
+            openAssignmentCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            rowVersion: string;
+        };
+        ClassPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["TrainingClass"][];
+        };
+        ClassMember: {
+            /** Format: uuid */
+            userId: string;
+            username: string;
+            fullName: string;
+            /** Format: date-time */
+            joinedAt: string;
+            /** @description Tên đăng nhập của giảng viên */
+            addedBy: string;
+        };
+        AddMembersResult: {
+            added: string[];
+            skipped: components["schemas"]["ErrorDetail"][];
+        };
+        ClassCodeRequest: {
+            /**
+             * @description Không phân biệt hoa thường
+             * @example K7Q2M9
+             */
+            classCode: string;
+        };
+        ClassInfo: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            instructorName: string;
+            /** Format: date-time */
+            joinedAt?: string | null;
+        };
+        /** @enum {string} */
+        AssignmentStatus: "OPEN" | "CANCELLED";
+        AssignExerciseRequest: {
+            /**
+             * Format: uuid
+             * @description Giao phiên bản READY/PUBLISHED hiện tại của bài
+             */
+            exerciseId: string;
+            /** Format: date-time */
+            dueAt?: string | null;
+        };
+        Assignment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            exerciseId: string;
+            exerciseName: string;
+            /** Format: uuid */
+            exerciseVersionId: string;
+            versionNumber: number;
+            /** Format: date-time */
+            dueAt?: string | null;
+            status: components["schemas"]["AssignmentStatus"];
+            assignedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            traineeCount: number;
+            passedCount: number;
+        };
+        ClientContentPackage: {
+            /**
+             * @description Đổi khi bất kỳ nội dung nào đổi
+             * @example c-20261025-0807
+             */
+            contentVersion: string;
+            /** Format: date-time */
+            generatedAt: string;
+            vehicles: components["schemas"]["VehicleDetail"][];
+            maps: components["schemas"]["ApronMap"][];
+            syllabi: components["schemas"]["Syllabus"][];
+            scenarios: components["schemas"]["Scenario"][];
+            weatherPresets: components["schemas"]["WeatherPreset"][];
+            scoring: components["schemas"]["ScoringSettings"];
+            speedLimits: components["schemas"]["SpeedLimitSettings"];
+            faults: components["schemas"]["FaultDefinition"][];
+        };
+        /** @enum {string} */
+        EnrollmentType: "LEARN" | "PRACTICE" | "ASSIGNED" | "TEST_RUN" | "DEMO";
+        /**
+         * @description LEARN = 19 bài học (mỗi kịch bản 1 bài, 1 stage) · PRACTICE = 10 bài luyện tập định sẵn · CUSTOM = bài giảng viên / TM soạn
+         * @enum {string}
+         */
+        ExercisePurpose: "LEARN" | "PRACTICE" | "CUSTOM";
+        /** @enum {string} */
+        EnrollmentStatus: "NOT_STARTED" | "PASSED" | "NOT_PASSED";
+        EnrollmentInfo: {
+            /**
+             * Format: uuid
+             * @description Trống khi chưa từng chạy (tạo ở lần chạy đầu)
+             */
+            enrollmentId?: string | null;
+            type: components["schemas"]["EnrollmentType"];
+            status: components["schemas"]["EnrollmentStatus"];
+            /** @example 3 */
+            attemptCount: number;
+            /** @example 86 */
+            bestScore?: number | null;
+            /** Format: date-time */
+            passedAt?: string | null;
+            /** @default false */
+            late: boolean;
+            /** Format: date-time */
+            lastAttemptAt?: string | null;
+        };
+        ClientExercise: {
+            /** Format: uuid */
+            exerciseId: string;
+            exerciseName: string;
+            /** Format: uuid */
+            assignmentId?: string | null;
+            className?: string | null;
+            /** Format: date-time */
+            dueAt?: string | null;
+            version: components["schemas"]["ExerciseVersion"];
+            enrollment: components["schemas"]["EnrollmentInfo"];
+        };
+        ClientExerciseDelivery: {
+            /** @description Mọi vai trò — 19 bài học của thư viện kịch bản (S-09) */
+            learn: components["schemas"]["ClientExercise"][];
+            /** @description TRAINEE */
+            predefined: components["schemas"]["ClientExercise"][];
+            /** @description TRAINEE */
+            assigned: components["schemas"]["ClientExercise"][];
+            /** @description INSTRUCTOR / TRAINING_MANAGER */
+            demo: components["schemas"]["ClientExercise"][];
+            /** @description INSTRUCTOR / TRAINING_MANAGER */
+            testRun: components["schemas"]["ClientExercise"][];
+        };
+        /** @enum {string} */
+        SessionMode: "LEARN" | "PRACTICE" | "ASSIGNED" | "TEST_RUN" | "DEMO";
+        /** @enum {string} */
+        SessionOutcome: "IN_PROGRESS" | "PASSED" | "FAILED" | "ABORTED" | "COMPLETED";
+        StartSessionRequest: {
+            /** Format: uuid */
+            sessionId: string;
+            mode: components["schemas"]["SessionMode"];
+            /**
+             * Format: uuid
+             * @description Mọi mode — mode LEARN dùng phiên bản của bài học
+             */
+            exerciseVersionId: string;
+            /**
+             * Format: uuid
+             * @description Bắt buộc khi mode = ASSIGNED
+             */
+            assignmentId?: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            timeOfDay: components["schemas"]["TimeOfDay"];
+            /** Format: uuid */
+            weatherPresetId?: string | null;
+            /** @example 1.0.0 */
+            clientVersion: string;
+        };
+        SessionStarted: {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            enrollmentId?: string | null;
+            mode: components["schemas"]["SessionMode"];
+            outcome: components["schemas"]["SessionOutcome"];
+            /**
+             * @description Bài giao đã quá hạn (MSG-58)
+             * @default false
+             */
+            late: boolean;
+        };
+        SessionHeartbeat: {
+            /** Format: date-time */
+            sentAt: string;
+            currentStage: number;
+            elapsedSec?: number;
+        };
+        /** @description Khớp TelemetrySample của Unity (TelemetryBuffer.cs). */
+        TelemetrySample: {
+            /**
+             * @description Giây kể từ lúc bắt đầu phiên
+             * @example 12.4
+             */
+            t: number;
+            /**
+             * @description Toạ độ sân đỗ
+             * @example 24.29
+             */
+            x: number;
+            /**
+             * @description Toạ độ sân đỗ
+             * @example 15.52
+             */
+            z: number;
+            /**
+             * @description Độ
+             * @example 182.5
+             */
+            heading: number;
+            /** @example 4.8 */
+            speedKmh: number;
+        };
+        /** @description Đổi tên field so với Unity hiện tại: `attemptId` → `sessionId`. */
+        TelemetryBatch: {
+            /** Format: uuid */
+            sessionId: string;
+            /** @description Tăng dần từ 0; gửi trùng bị bỏ qua */
+            sequence: number;
+            samples: components["schemas"]["TelemetrySample"][];
+        };
+        StepProgressRecord: {
+            stepOrder: number;
+            /** @enum {string} */
+            state: "DONE_IN_ORDER" | "DONE_OUT_OF_ORDER" | "SKIPPED" | "EXPLAINED";
+            performedAtSec?: number | null;
+        };
+        /** @description Chi tiết có kiểu, field không dùng để null. */
+        ViolationRecord: {
+            /** @example 74.2 */
+            atSec: number;
+            x?: number | null;
+            z?: number | null;
+            mistakeType: components["schemas"]["MistakeType"];
+            severity: components["schemas"]["Severity"];
+            /** @description Vị trí quy tắc trong stage.rules; -1 cho phiên học */
+            ruleIndex: number;
+            /** @description Điểm trừ client tự tính (chỉ để hiển thị) */
+            provisionalPenalty?: number | null;
+            /** @example A320_NOSE_GEAR */
+            collisionObject?: string | null;
+            speedKmh?: number | null;
+            deviationM?: number | null;
+            reactionTimeSec?: number | null;
+            stepOrder?: number | null;
+        };
+        SessionStageRecord: {
+            stageNumber: number;
+            /** Format: uuid */
+            scenarioId?: string | null;
+            faultInjected?: components["schemas"]["FaultCode"] | null;
+            faultTriggeredAtSec?: number | null;
+            /** Format: uuid */
+            weatherPresetId?: string | null;
+            weatherChangedAtSec?: number | null;
+            /** @description Chỉ số các điều kiện hoàn thành đã đạt */
+            completionMet?: number[];
+            provisionalScore?: number | null;
+            steps: components["schemas"]["StepProgressRecord"][];
+            violations: components["schemas"]["ViolationRecord"][];
+        };
+        SessionRecord: {
+            /** Format: uuid */
+            sessionId: string;
+            mode: components["schemas"]["SessionMode"];
+            /** Format: uuid */
+            exerciseVersionId: string;
+            /** Format: uuid */
+            assignmentId?: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** @enum {string} */
+            endReason: "COMPLETED" | "CRITICAL_MISTAKE" | "TIME_LIMIT" | "LEFT" | "LOGGED_OUT";
+            /** @default false */
+            startedOffline: boolean;
+            timeOfDay: components["schemas"]["TimeOfDay"];
+            /** Format: uuid */
+            weatherPresetId?: string | null;
+            reactionTimeSec?: number | null;
+            /** @description Chỉ để đối chiếu; Backend tự chấm lại */
+            provisionalScore?: number | null;
+            clientVersion: string;
+            /** @description Số lô telemetry đã/ sẽ gửi — Backend dùng để biết track đã đủ chưa */
+            telemetryBatchCount: number;
+            stages: components["schemas"]["SessionStageRecord"][];
+        };
+        StageResult: {
+            stageNumber: number;
+            /** @example 90 */
+            score: number;
+            /** @enum {string} */
+            outcome: "PASSED" | "FAILED";
+        };
+        /** @description Kết quả chính thức sau khi Backend chấm lại (BR-17); thay cho điểm tạm của client trên S-06. */
+        SessionResult: {
+            /** Format: uuid */
+            sessionId: string;
+            outcome: components["schemas"]["SessionOutcome"];
+            /** @example 86 */
+            score: number;
+            /** @default false */
+            late: boolean;
+            stages: components["schemas"]["StageResult"][];
+            /** @description Trống với phiên học */
+            enrollment: components["schemas"]["EnrollmentInfo"] | null;
+        };
+        SessionSummary: {
+            /** Format: uuid */
+            sessionId: string;
+            mode: components["schemas"]["SessionMode"];
+            traineeUsername?: string;
+            exerciseName?: string | null;
+            scenarioCode?: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: string | null;
+            outcome: components["schemas"]["SessionOutcome"];
+            score: number | null;
+            late: boolean;
+            instructorComment?: string | null;
+        };
+        SessionDetail: components["schemas"]["SessionSummary"] & {
+            timeOfDay?: components["schemas"]["TimeOfDay"];
+            weatherPresetName?: string | null;
+            reactionTimeSec?: number | null;
+            clientVersion?: string;
+            /** Format: uuid */
+            exerciseVersionId?: string | null;
+            stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"])[];
+        };
+        InProgressSession: {
+            /** Format: uuid */
+            sessionId: string;
+            traineeUsername: string;
+            traineeName?: string;
+            mode: components["schemas"]["SessionMode"];
+            exerciseName?: string | null;
+            scenarioCode?: string | null;
+            currentStage: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            lastHeartbeatAt: string;
+        };
+        PracticeHistory: {
+            learnedScenarios: {
+                scenarioCode: string;
+                scenarioName: string;
+                runCount: number;
+                bestScore?: number | null;
+                /** Format: date-time */
+                lastRunAt?: string | null;
+            }[];
+            practice: components["schemas"]["ClientExercise"][];
+            assigned: components["schemas"]["ClientExercise"][];
+            sessions: components["schemas"]["SessionSummary"][];
+        };
+        TraineeResult: {
+            /** Format: uuid */
+            traineeId: string;
+            traineeUsername: string;
+            traineeName: string;
+            className: string;
+            /** Format: uuid */
+            exerciseId: string;
+            exerciseName: string;
+            /** Format: uuid */
+            assignmentId: string;
+            status: components["schemas"]["EnrollmentStatus"];
+            attemptCount: number;
+            bestScore?: number | null;
+            late: boolean;
+            /** Format: date-time */
+            lastAttemptAt?: string | null;
+            frequentMistakes?: components["schemas"]["MistakeType"][];
+        };
+        TraineeResultPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["TraineeResult"][];
+        };
+        ResultSummary: {
+            /** @example 32 */
+            traineeCount: number;
+            /** @example 78.5 */
+            averageScore: number | null;
+            passRateByExercise: {
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseName: string;
+                /** @example 0.72 */
+                passRate: number;
+            }[];
+            frequentMistakes: {
+                mistakeType: components["schemas"]["MistakeType"];
+                count: number;
+            }[];
+        };
+        /** @description Ô hiển thị tuỳ vai trò; ô không thuộc vai trò để null. */
+        Dashboard: {
+            role: components["schemas"]["UserRole"];
+            /** @description ADMIN */
+            activeUserCount?: number | null;
+            /** @description ADMIN */
+            publishedClientVersion?: string | null;
+            /** @description TRAINING_MANAGER */
+            pendingReviewCount?: number | null;
+            /** @description INSTRUCTOR / TRAINING_MANAGER */
+            myDraftCount?: number | null;
+            myReturnedCount?: number | null;
+            myClassCount?: number | null;
+            openAssignmentCount?: number | null;
+            inProgressSessionCount?: number | null;
+            recentSessions?: components["schemas"]["SessionSummary"][];
+        };
     };
-    responses: never;
-    parameters: never;
+    responses: {
+        /** @description Dữ liệu không hợp lệ (`VALIDATION_FAILED`) — details liệt kê từng field */
+        ValidationFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "VALIDATION_FAILED",
+                 *       "message": "Dữ liệu không hợp lệ",
+                 *       "details": [
+                 *         {
+                 *           "field": "username",
+                 *           "message": "Tên đăng nhập dài 4–32 ký tự"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Sai tên đăng nhập hoặc mật khẩu (`AUTH_INVALID`, MSG-01) */
+        AuthInvalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "AUTH_INVALID",
+                 *       "message": "Sai tên đăng nhập hoặc mật khẩu",
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Thiếu hoặc hết hạn access token (`AUTH_REQUIRED`, MSG-21), hoặc phiên Launcher đã bị thay bởi lần đăng nhập ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80, BR-43) */
+        AuthRequired: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "AUTH_REQUIRED",
+                 *       "message": "Phiên đăng nhập đã hết hạn",
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Refresh token sai, hết hạn hoặc đã dùng (`AUTH_REFRESH_INVALID`); bị thu hồi do đăng nhập Launcher ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80) */
+        AuthRefreshInvalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "AUTH_REFRESH_INVALID",
+                 *       "message": "Phiên đăng nhập không còn hiệu lực",
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description `AUTH_ROLE_NOT_ALLOWED` (MSG-30, sai ứng dụng cho vai trò) · `AUTH_ACCOUNT_DISABLED` (MSG-02) ·
+         *     `AUTH_ACCOUNT_LOCKED` (MSG-03, details có `lockedUntil`)
+         */
+        AuthForbiddenAccount: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "AUTH_ACCOUNT_LOCKED",
+                 *       "message": "Tài khoản tạm khoá do đăng nhập sai nhiều lần",
+                 *       "details": [
+                 *         {
+                 *           "field": "lockedUntil",
+                 *           "message": "2026-10-25T08:15:00Z"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Không đủ quyền với tài nguyên (`FORBIDDEN`, MSG-30) */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "FORBIDDEN",
+                 *       "message": "Bạn không có quyền thực hiện thao tác này",
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Không tìm thấy (`NOT_FOUND`) */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "NOT_FOUND",
+                 *       "message": "Không tìm thấy dữ liệu",
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Trùng tên / mã / email (`DUPLICATE`, MSG-08) */
+        Duplicate: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "DUPLICATE",
+                 *       "message": "Giá trị đã tồn tại",
+                 *       "details": [
+                 *         {
+                 *           "field": "name",
+                 *           "message": "Tên đã được dùng"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Bản ghi đã bị người khác sửa — `rowVersion` lệch (`CONCURRENT_EDIT`, MSG-26) */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "CONCURRENT_EDIT",
+                 *       "message": "Dữ liệu đã được người khác thay đổi",
+                 *       "hãy tải lại": null,
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description Vi phạm quy tắc nghiệp vụ; `code` là một trong `BusinessErrorCode` (vd. `LAST_ADMIN`, `IN_USE`,
+         *     `INVALID_STATE`, `EXERCISE_INCOMPLETE`, `EXERCISE_NOT_READY`, `CLASS_CODE_INVALID`, `ALREADY_MEMBER`).
+         */
+        BusinessRule: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "EXERCISE_INCOMPLETE",
+                 *       "message": "Bài tập chưa đủ nội dung để nộp",
+                 *       "details": [
+                 *         {
+                 *           "field": "stages[0].completionConditions",
+                 *           "message": "Cần ít nhất một điều kiện hoàn thành"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Quá 10 lần đăng nhập / phút / IP (`RATE_LIMITED`) */
+        RateLimited: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "RATE_LIMITED",
+                 *       "message": "Thao tác quá nhanh",
+                 *       "hãy thử lại sau": null,
+                 *       "details": []
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+    };
+    parameters: {
+        Page: number;
+        PageSize: number;
+        /** @description Danh sách field, dấu - là giảm dần (vd. `-createdAt,name`) */
+        Sort: string;
+        /** @description Từ khoá tìm kiếm */
+        Q: string;
+        From: string;
+        To: string;
+        UserId: string;
+        VehicleId: string;
+        ScenarioId: string;
+        ExerciseId: string;
+        VersionId: string;
+        ClassId: string;
+        AssignmentId: string;
+        /** @description UUID do client sinh */
+        SessionId: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -99,15 +3014,440 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "status": "ok",
-                     *       "version": "0.1.0"
-                     *     }
-                     */
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Đăng nhập thành công */
+            200: {
+                headers: {
+                    /** @description Chỉ với client = portal — `agvs_rt=<refresh>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth` */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["AuthInvalid"];
+            403: components["responses"]["AuthForbiddenAccount"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    refreshToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description Chỉ Portal */
+                agvs_rt?: string;
+            };
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            401: components["responses"]["AuthRefreshInvalid"];
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                agvs_rt?: string;
+            };
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã đăng xuất */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createLaunchTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vé đã tạo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchTicketResponse"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    exchangeLaunchTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Vé sai, hết hạn hoặc đã dùng (`AUTH_TICKET_INVALID`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "AUTH_TICKET_INVALID",
+                     *       "message": "Vé mở mô phỏng không hợp lệ hoặc đã hết hạn",
+                     *       "details": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+        };
+    };
+    changeMyPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã đổi mật khẩu — token mới của phiên hiện tại */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["AuthInvalid"];
+        };
+    };
+    listUsers: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Danh sách field, dấu - là giảm dần (vd. `-createdAt,name`) */
+                sort?: components["parameters"]["Sort"];
+                /** @description Từ khoá tìm kiếm */
+                q?: components["parameters"]["Q"];
+                role?: components["schemas"]["UserRole"];
+                status?: components["schemas"]["AccountStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPage"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã tạo; tài khoản phải đổi mật khẩu ở lần đăng nhập đầu (BR-05) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    assignUserRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    resetUserPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mật khẩu tạm; người dùng phải đổi ở lần đăng nhập sau */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryPasswordResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    downloadUserImportTemplate: {
+        parameters: {
+            query?: {
+                format?: "CSV" | "XLSX";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File mẫu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    previewUserImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description .csv hoặc .xlsx, tối đa 5 MB và 2.000 dòng
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Kết quả kiểm tra từng dòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserImportPreview"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    confirmUserImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmUserImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Kết quả kèm mật khẩu khởi tạo (chỉ trả một lần) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserImportResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getLatestLauncherRelease: {
@@ -125,38 +3465,1881 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "version": "0.1.0",
-                     *       "fileName": "AGVS-Launcher_0.1.0_x64-setup.exe",
-                     *       "downloadUrl": "https://example.com/downloads/AGVS-Launcher_0.1.0_x64-setup.exe",
-                     *       "sizeBytes": 8912345,
-                     *       "sha256": "3f2a9c4e1b7d8a06c5e4f3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a2918f7e6d",
-                     *       "platform": "windows-x64",
-                     *       "releasedAt": "2026-10-15T08:00:00Z",
-                     *       "notes": [
-                     *         "Đăng nhập bằng tài khoản do Instructor cấp",
-                     *         "Tự kiểm tra và tải bản mô phỏng mới nhất"
-                     *       ]
-                     *     }
-                     */
                     "application/json": components["schemas"]["LauncherRelease"];
                 };
             };
-            /** @description Chưa có bản phát hành */
-            404: {
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getLauncherUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Có bản Launcher đã ký đang phát hành */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "Chưa có bản phát hành Launcher",
-                     *       "details": []
-                     *     }
-                     */
+                    "application/json": components["schemas"]["LauncherUpdate"];
+                };
+            };
+            /** @description Chưa có bản Launcher đã ký nào */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublishedClientVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientVersion"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listClientReleases: {
+        parameters: {
+            query?: {
+                app?: components["schemas"]["ReleaseApp"];
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientReleasePage"];
+                };
+            };
+        };
+    };
+    uploadClientRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @default SIMULATOR */
+                    app?: components["schemas"]["ReleaseApp"];
+                    /** @example 1.2.0 */
+                    version: string;
+                    /** Format: binary */
+                    package: string;
+                    /** @description Nội dung file .sig do `tauri signer` tạo; bắt buộc khi app = LAUNCHER */
+                    signature?: string;
+                    /** @default false */
+                    mandatory?: boolean;
+                    releaseNotes?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Đã phát hành */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRelease"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    rollBackClientRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bản trước được phát hành lại */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRelease"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    listAuditLogs: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: number;
+                userId?: string;
+                action?: components["schemas"]["AuditAction"];
+                targetType?: string;
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogPage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    exportAuditLogs: {
+        parameters: {
+            query?: {
+                userId?: string;
+                action?: components["schemas"]["AuditAction"];
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    listVehicles: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ActiveStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vehicle"][];
+                };
+            };
+        };
+    };
+    getVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVehicleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    setVehicleStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vehicle"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    createVehicleComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleComponentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleComponent"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    updateVehicleComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleComponentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleComponent"];
+                };
+            };
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    deleteVehicleComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xoá */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listSyllabi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Syllabus"][];
+                };
+            };
+        };
+    };
+    listMaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApronMap"][];
+                };
+            };
+        };
+    };
+    listScenarios: {
+        parameters: {
+            query?: {
+                vehicleId?: string;
+                exerciseGroup?: components["schemas"]["ExerciseGroup"];
+                status?: components["schemas"]["ActiveStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSummary"][];
+                };
+            };
+        };
+    };
+    getScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scenario"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scenario"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    setScenarioStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSummary"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    listWeatherPresets: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ActiveStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherPreset"][];
+                };
+            };
+        };
+    };
+    createWeatherPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeatherPresetInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherPreset"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    updateWeatherPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeatherPresetInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherPreset"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    getScoreRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettings"];
+                };
+            };
+        };
+    };
+    updateScoreRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettings"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    getSpeedLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeedLimitSettings"];
+                };
+            };
+        };
+    };
+    updateSpeedLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeedLimitSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeedLimitSettings"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    listFaultCatalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultDefinition"][];
+                };
+            };
+        };
+    };
+    listExercises: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Danh sách field, dấu - là giảm dần (vd. `-createdAt,name`) */
+                sort?: components["parameters"]["Sort"];
+                /** @description Từ khoá tìm kiếm */
+                q?: components["parameters"]["Q"];
+                vehicleId?: string;
+                status?: components["schemas"]["ExerciseVersionStatus"];
+                /** @description Chỉ bài do tôi tạo */
+                mine?: boolean;
+                predefined?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExercisePage"];
+                };
+            };
+        };
+    };
+    createExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseVersionInput"];
+            };
+        };
+        responses: {
+            /** @description Đã tạo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Duplicate"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    getExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveExerciseDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseVersionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersion"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    duplicateExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    listExerciseVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"][];
+                };
+            };
+        };
+    };
+    getExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersion"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    validateExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả kiểm tra; `valid = false` kèm danh sách thiếu (MSG-49) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseValidationResult"];
+                };
+            };
+        };
+    };
+    submitExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Ghi chú cho người duyệt */
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    reviewExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    publishExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    withdrawExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    retireExerciseVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionSummary"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    listPendingReviews: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseVersionPage"];
+                };
+            };
+        };
+    };
+    listClasses: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Từ khoá tìm kiếm */
+                q?: components["parameters"]["Q"];
+                status?: components["schemas"]["ClassStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassPage"];
+                };
+            };
+        };
+    };
+    createClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    getClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    archiveClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+        };
+    };
+    regenerateClassCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+        };
+    };
+    listClassMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassMember"][];
+                };
+            };
+        };
+    };
+    addClassMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    usernames: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Tóm tắt (MSG-32) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddMembersResult"];
+                };
+            };
+        };
+    };
+    removeClassMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã bỏ */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassInfo"][];
+                };
+            };
+        };
+    };
+    lookupClassCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassInfo"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    joinClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã tham gia */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassInfo"];
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    listClassAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"][];
+                };
+            };
+        };
+    };
+    assignExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignExerciseRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã giao (MSG-56) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    updateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    dueAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+        };
+    };
+    cancelAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+        };
+    };
+    getClientContent: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-None-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    /** @description Bằng contentVersion */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientContentPackage"];
+                };
+            };
+            /** @description Không đổi so với bản đã có */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthRequired"];
+        };
+    };
+    getClientExercises: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientExerciseDelivery"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+        };
+    };
+    startSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã đăng ký từ trước với cùng sessionId (gửi lại) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionStarted"];
+                };
+            };
+            /** @description Phiên đã đăng ký */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionStarted"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    sendSessionHeartbeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionHeartbeat"];
+            };
+        };
+        responses: {
+            /** @description Đã nhận */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    uploadTelemetryBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelemetryBatch"];
+            };
+        };
+        responses: {
+            /** @description Đã nhận (hoặc đã có từ trước) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitSessionRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionRecord"];
+            };
+        };
+        responses: {
+            /** @description Đã nhận từ trước (gửi lại) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResult"];
+                };
+            };
+            /** @description Đã nhận và chấm */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResult"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            403: components["responses"]["Forbidden"];
+            /** @description Bản ghi bị từ chối (`SESSION_REJECTED`, MSG-47) — client giữ bản ghi cục bộ để hỗ trợ */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getMyPracticeHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeHistory"];
+                };
+            };
+        };
+    };
+    getSessionDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getSessionTrack: {
+        parameters: {
+            query?: {
+                /** @description Lấy 1 mẫu mỗi N mẫu (giảm tải khi vẽ) */
+                everyNth?: number;
+            };
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        sessionId: string;
+                        samples: components["schemas"]["TelemetrySample"][];
+                    };
+                };
+            };
+        };
+    };
+    commentSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID do client sinh */
+                sessionId: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    comment: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummary"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listInProgressSessions: {
+        parameters: {
+            query?: {
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InProgressSession"][];
+                };
+            };
+        };
+    };
+    listTraineeResults: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Danh sách field, dấu - là giảm dần (vd. `-createdAt,name`) */
+                sort?: components["parameters"]["Sort"];
+                classId?: string;
+                traineeId?: string;
+                exerciseId?: string;
+                outcome?: components["schemas"]["EnrollmentStatus"];
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraineeResultPage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    getResultSummary: {
+        parameters: {
+            query?: {
+                classId?: string;
+                exerciseId?: string;
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultSummary"];
+                };
+            };
+        };
+    };
+    exportTraineeResults: {
+        parameters: {
+            query: {
+                format: "PDF" | "CSV";
+                classId?: string;
+                traineeId?: string;
+                exerciseId?: string;
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
+                };
+            };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
         };

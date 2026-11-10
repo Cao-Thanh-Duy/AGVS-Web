@@ -5,15 +5,15 @@
 
 ## Trạng thái task Web
 
-| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                |
-| ------ | -------------------------------------------------- | ----------- | -------------------------------------- |
-| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                  |
-| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                     |
-| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                     |
-| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                        |
-| 1.6    | Đăng nhập + layout theo vai trò                    | 🔄 Một phần | khung xong ở #24; W-01/W-02/P-13 ở #25 |
-| 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa     |                                        |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ⏳ Chưa     |                                        |
+| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                     |
+| ------ | -------------------------------------------------- | ----------- | ------------------------------------------- |
+| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                       |
+| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                          |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                          |
+| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                             |
+| 1.6    | Đăng nhập + layout theo vai trò                    | 🔄 Một phần | khung xong ở #24; W-01/W-02/P-13 ở #25      |
+| 1.7    | Quản lý người dùng + import Excel                  | ⏳ Chưa     |                                             |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | 🔄 Một phần | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở #28 |
 
 ## Đang mở
 
@@ -25,6 +25,16 @@
       Vite proxy `/api` → `http://localhost:5000` — WEB-01.
 - [ ] W-08 (soạn bài): bước 1 chọn xe chỉ để lọc kịch bản, **không gửi** `vehicleId`; thời tiết chọn **ở từng stage**
       (`startWeatherPresetId` bắt buộc), không còn thời tiết mặc định của bài (SRS v6.5, contract.4).
+
+### Cần chốt với Backend (WEB-04)
+
+- [ ] W-05: SRS 3.4.3 có cột "số bài tập dựng trên kịch bản", `ScenarioSummary` chưa có field (vd. `exerciseCount`) → cột
+      chưa làm. Hiện chỉ biết khi bấm Ngừng dùng (422 `IN_USE`, `details[field=count]`).
+- [ ] P-08: SRS 3.4.2 muốn đánh dấu highlight key không có trong model 3D, nhưng hợp đồng không có danh sách mesh của
+      model → Portal chỉ cảnh báo khi key mới / đổi (không kiểm được). Cần danh sách mesh (vd. trong `VehicleDetail`) nếu
+      muốn đánh dấu từng dòng.
+- [ ] P-09: vùng tốc độ lấy trần từ `GET /maps` (`speedZones` theo xe + vùng); Backend cũng kiểm. Nếu W-06 sửa giới hạn
+      hệ thống thì `/maps` có đổi theo không — cần xác nhận cùng nguồn với `/speed-limits`.
 
 ### Việc kỹ thuật còn treo
 
@@ -38,6 +48,35 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · WEB-04 (#27) · W-04 Xe + P-08 bộ phận, W-05 kịch bản + P-09
+
+**Đã làm**: Sinh lại type từ hợp đồng mới (Backend develop 6c132c6). Feature `vehicles`: W-04 chọn xe, tab Thông tin (mã,
+nhóm, asset 3D, giáo trình chỉ đọc; tên, hãng, bảng thông số key-value có đơn vị + mục giáo trình, hướng dẫn), Ngừng dùng
+(xác nhận MSG-10; xe cuối cùng đang dùng → MSG-27, chặn ngay trên Portal và xử lý cả 422 `LAST_ACTIVE_VEHICLE`) / Dùng lại;
+tab Bộ phận + P-08 thêm / sửa / xoá, trùng highlight key → MSG-08 (kiểm trên form, không phân biệt hoa thường, và 409
+`DUPLICATE`), cảnh báo khi highlight key mới / đổi vì Portal không đọc được model 3D. Feature `scenarios`: W-05 lọc theo xe /
+nhóm / trạng thái (giữ trên URL), không có nút thêm kịch bản, chỉ Sửa / Sự cố / Ngừng dùng / Dùng lại; P-09 sửa mô tả, câu
+hướng dẫn + mục giáo trình của từng bước, giới hạn vùng tốc độ (trần = giới hạn hệ thống của xe ở `/maps`, MSG-07), dung sai
+hoàn thành; thông tin cố định, mục tiêu và thực thể tham gia chỉ đọc (BR-09, BR-35); hộp Sự cố chọn trong danh mục `/faults`
+theo xe, trigger mặc định + thời gian phản ứng (1–120 giây); bỏ sự cố đang dùng → 422 `IN_USE` báo tên sự cố; ngừng dùng
+kịch bản đang dùng → MSG-66 kèm số bài (`details[field=count]`). Lưu xong toast MSG-09. Dùng chung: `MessageDialog`,
+`StateBox`, `ActiveStatusBadge`, `apiErrors` (`describeApiError`, `fieldErrors`), `ui/{textarea,native-select,tabs,sonner}`.
+`PortalApp` có bảng `PAGES` thay `ComingSoonPage`.
+**Quyết định**: Thêm `sonner` (MSG-09 là toast, Portal chưa có) và `@radix-ui/react-tabs` (tab Thông tin / Bộ phận) — đều là
+mảnh chuẩn của shadcn/ui. Ô chọn dùng `<select>` gốc (danh sách ngắn). Hai form (Sửa, Sự cố) cùng gọi `PUT /scenarios/{id}`:
+mỗi form chỉ thay phần của nó, phần còn lại gửi lại y nguyên kèm `rowVersion`; 409 `CONCURRENT_EDIT` báo mở lại.
+**Kiểm tra**: lint 0 warning · build qua · prettier sạch. Docker Desktop trên máy An không khởi động được (engine treo) nên
+chưa chạy được Backend thật; thử bằng mock API tạm (Node, ngoài repo) dựng đúng hợp đồng và mã lỗi: VS-01 lưu → MSG-09,
+tên trống → MSG-06; VS-02 ngừng F4D rồi F16D → MSG-27; VS-03 thêm bộ phận, bảng 2 → 3 dòng; VS-04 trùng key → MSG-08, form
+giữ; VS-05 sửa câu hướng dẫn + dung sai → MSG-09, mở lại thấy giá trị mới; VS-06 vùng đẩy lùi 10 km/h (trần 5) → MSG-07;
+VS-07 ngừng dùng S07 → MSG-66 "2 bài", vẫn Đang dùng; VS-08 không có nút thêm kịch bản, hàng chỉ Sửa / Sự cố / Ngừng dùng;
+bộ lọc xe / nhóm / trạng thái; hộp Sự cố: bỏ sự cố đang dùng → báo `IN_USE`, thiếu bước / phản ứng 200 giây → lỗi, lưu
+trigger theo bước. Console chỉ có 2 dòng 422 mong đợi. 390px và 1440px không cuộn ngang. **Chưa** chạy lại VS-01..08 với
+Backend thật (audit VEHICLE_SAVED / SCENARIO_SAVED, client nhận dữ liệu mới, BR-20 giữ ảnh chụp bài đã duyệt).
+**Ảnh hưởng Agent-Rules**: 01 §2 (sonner, tabs), §4 (feature `vehicles`, `scenarios`, `PAGES`), §8 (component dùng chung); 03.
+**Gợi ý cho người làm tiếp**: chạy lại VS-01..08 với Backend thật khi có Docker; WEB-05 (#28, W-06) dùng lại `useVehicles`,
+`ActiveStatusBadge`, `describeApiError`; các mục "Cần chốt với Backend (WEB-04)" ở trên.
 
 ### 2026-11-09 · WEB-01 (#24) · Code base Portal: API client, đăng nhập, phân quyền, layout
 

@@ -425,7 +425,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Xuất CSV danh sách đã lọc */
+        /**
+         * Xuất CSV danh sách đã lọc
+         * @description UTF-8 có BOM, cùng bộ lọc và thứ tự với danh sách; ô bắt đầu bằng = + - @ được chặn công thức Excel. Quá 50.000 dòng → 422 `EXPORT_TOO_LARGE` (MSG-48).
+         */
         get: operations["exportAuditLogs"];
         put?: never;
         post?: never;
@@ -1952,10 +1955,14 @@ export interface components {
              */
             startPoints: string[];
             speedZones: {
+                /** @example F16D */
+                vehicleCode: string;
                 /** @example SERVICE_ROAD */
                 zoneCode: string;
                 /** @example 25 */
                 limitKmh: number;
+                /** @example M-096 §2.5.4 */
+                source?: string | null;
             }[];
         };
         /** @enum {string} */
@@ -2018,6 +2025,11 @@ export interface components {
         ScenarioFaultOption: {
             faultCode: components["schemas"]["FaultCode"];
             defaultTrigger: components["schemas"]["Trigger"];
+            /**
+             * @description Thời gian phản ứng tối đa (giây); bỏ trống khi lưu = 5
+             * @example 5
+             */
+            maxReactionSec?: number | null;
         };
         Scenario: components["schemas"]["ScenarioSummary"] & {
             description: string;
@@ -2047,7 +2059,7 @@ export interface components {
                 headingDeg?: number;
             };
             /** @description Thực thể tham gia (tàu bay ở stand, xe khác, nhân viên và tín hiệu) do đội phát triển đặt sẵn trong kịch bản; chỉ đọc, không có API sửa (BR-35) */
-            readonly apronTraffic: components["schemas"]["ApronTraffic"];
+            readonly apronTraffic: components["schemas"]["ApronTraffic"] | null;
             faultOptions: components["schemas"]["ScenarioFaultOption"][];
             rowVersion: string;
         };
@@ -2111,8 +2123,11 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
-        /** @enum {string} */
-        MistakeType: "COLLISION" | "OVERSPEED" | "ROUTE_DEVIATION" | "STEP_SKIPPED" | "STEP_OUT_OF_ORDER" | "WRONG_STOP_POSITION" | "EMERGENCY_REACTION_SLOW" | "TIME_LIMIT_EXCEEDED" | "RESTRICTED_AREA";
+        /**
+         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16)
+         * @enum {string}
+         */
+        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT";
         /** @enum {string} */
         Severity: "MINOR" | "MAJOR" | "CRITICAL";
         ScoringSettings: {
@@ -2161,8 +2176,11 @@ export interface components {
             /** @example 2 */
             overspeedToleranceSec: number;
         };
-        /** @enum {string} */
-        FaultCode: "BRAKE_FAILURE" | "SHEAR_PIN_SHEARED" | "TOWBAR_DISCONNECTION" | "OBSTACLE_ON_ROUTE" | "PERSON_ON_ROUTE" | "WARNING_LIGHT";
+        /**
+         * @description Danh mục sự cố cố định của Simulation Client (SRS Table 26/27, BR-10)
+         * @enum {string}
+         */
+        FaultCode: "BRAKE_FAILURE" | "OBSTACLE" | "WARNING_LIGHT" | "GROUND_CONTROL_STOP" | "TOWBAR_DISCONNECTED" | "SHEAR_PIN_SHEARED" | "HEADSET_LOST";
         FaultDefinition: {
             code: components["schemas"]["FaultCode"];
             /** @example Gãy chốt an toàn towbar */
@@ -2191,8 +2209,11 @@ export interface components {
         /** @enum {string} */
         ExerciseVersionStatus: "DRAFT" | "PENDING" | "READY" | "PUBLISHED" | "RETURNED" | "RETIRED";
         EvaluationRule: {
-            /** @enum {string} */
-            kind: "MISTAKE" | "COMPLETION";
+            /**
+             * @description MISTAKE: lỗi theo score_rules; REACTION: phản ứng với sự cố (evaluation_rules.kind). Điều kiện hoàn thành nằm ở completionConditions
+             * @enum {string}
+             */
+            kind: "MISTAKE" | "REACTION";
             /** @description Bắt buộc khi kind = MISTAKE */
             mistakeType?: components["schemas"]["MistakeType"] | null;
             /** @example SPEED_ABOVE_LIMIT */
@@ -2394,8 +2415,11 @@ export interface components {
             /** Format: date-time */
             joinedAt?: string | null;
         };
-        /** @enum {string} */
-        AssignmentStatus: "OPEN" | "CANCELLED";
+        /**
+         * @description CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)
+         * @enum {string}
+         */
+        AssignmentStatus: "OPEN" | "CANCELLED" | "CLOSED";
         AssignExerciseRequest: {
             /**
              * Format: uuid
@@ -2427,8 +2451,8 @@ export interface components {
         };
         ClientContentPackage: {
             /**
-             * @description Đổi khi bất kỳ nội dung nào đổi
-             * @example c-20261025-0807
+             * @description Hash nội dung (không gồm generatedAt) — đổi khi và chỉ khi nội dung đổi
+             * @example c-9f2a61c04b7d3e18
              */
             contentVersion: string;
             /** Format: date-time */
@@ -2449,8 +2473,11 @@ export interface components {
          * @enum {string}
          */
         ExercisePurpose: "LEARN" | "PRACTICE" | "CUSTOM";
-        /** @enum {string} */
-        EnrollmentStatus: "NOT_STARTED" | "PASSED" | "NOT_PASSED";
+        /**
+         * @description COMPLETED: chỉ enrollment LEARN sau lượt học hoàn thành (BR-29)
+         * @enum {string}
+         */
+        EnrollmentStatus: "NOT_STARTED" | "PASSED" | "NOT_PASSED" | "COMPLETED";
         EnrollmentInfo: {
             /**
              * Format: uuid
@@ -3638,6 +3665,7 @@ export interface operations {
             query?: {
                 userId?: string;
                 action?: components["schemas"]["AuditAction"];
+                targetType?: string;
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };
@@ -3656,6 +3684,8 @@ export interface operations {
                     "text/csv": string;
                 };
             };
+            400: components["responses"]["ValidationFailed"];
+            422: components["responses"]["BusinessRule"];
         };
     };
     listVehicles: {

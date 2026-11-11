@@ -1,6 +1,10 @@
+import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 
 import { RequireAuth } from '@/features/auth';
+import { ScenariosPage } from '@/features/scenarios';
+import { UsersPage } from '@/features/users';
+import { VehiclesPage } from '@/features/vehicles';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { NAV_ITEMS } from '../navigation';
@@ -13,10 +17,14 @@ import { PortalLayout } from './PortalLayout';
 /** Đường dẫn con, tương đối với /portal (vd. "/portal/users" → "users"). */
 const relative = (to: string) => to.slice(ROUTES.portal.length + 1);
 
-/**
- * Route con của /portal/*. Vai trò của từng route lấy từ NAV_ITEMS (một nguồn với sidebar).
- * Task WEB-xx: thay ComingSoonPage bằng page của feature tương ứng.
- */
+/** Màn hình đã làm, theo route của menu. Task WEB-xx: thêm một dòng ở đây thay cho ComingSoonPage. */
+const PAGES: Partial<Record<string, ReactNode>> = {
+  [ROUTES.vehicles]: <VehiclesPage />, // WEB-04
+  [ROUTES.scenarios]: <ScenariosPage />, // WEB-04
+  [ROUTES.users]: <UsersPage />, // WEB-03
+};
+
+/** Route con của /portal/*. Vai trò của từng route lấy từ NAV_ITEMS (một nguồn với sidebar). */
 export function PortalApp() {
   return (
     <RequireAuth>
@@ -29,7 +37,7 @@ export function PortalApp() {
               path={`${relative(item.to)}/*`}
               element={
                 <RequireAuth roles={item.roles}>
-                  <ComingSoonPage title={item.label} screen={item.screen} />
+                  {PAGES[item.to] ?? <ComingSoonPage title={item.label} screen={item.screen} />}
                 </RequireAuth>
               }
             />

@@ -34,21 +34,22 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 
 ## 2. Công nghệ
 
-| Mảng          | Dùng                                                                         | Ghi chú                                                          |
-| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Build         | Vite 8, TypeScript 5.9 `strict` + `noUncheckedIndexedAccess`                 | Node ≥ 22 (`.nvmrc`)                                             |
-| UI            | React 19                                                                     |                                                                  |
-| Router        | React Router 8 (`createBrowserRouter`)                                       | import từ `react-router`, `RouterProvider` từ `react-router/dom` |
-| Server state  | TanStack Query 5                                                             | Mọi GET đi qua `useQuery`, không `useEffect + fetch`             |
-| HTTP          | axios — instance duy nhất `src/api/client.ts`                                | Gắn Bearer, refresh 1 lần khi 401 (xem §7 Xác thực)              |
-| Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                          | KHÔNG sửa tay file generated                                     |
-| Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                     |                                                                  |
-| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                     | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ           |
-| Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                 | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`        |
-| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (Radix, lucide-react), giống AGVS_Launcher   | Có từ WEB-01; chỉ nạp ở chunk Portal, xem §8                     |
-| Form          | react-hook-form + zod (`@hookform/resolvers`)                                | Field bọc bằng `shared/components/FormField`                     |
-| Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource` | Không dùng Google Fonts CDN                                      |
-| Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                            | pre-commit tự chạy eslint --fix + prettier                       |
+| Mảng          | Dùng                                                                           | Ghi chú                                                                             |
+| ------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Build         | Vite 8, TypeScript 5.9 `strict` + `noUncheckedIndexedAccess`                   | Node ≥ 22 (`.nvmrc`)                                                                |
+| UI            | React 19                                                                       |                                                                                     |
+| Router        | React Router 8 (`createBrowserRouter`)                                         | import từ `react-router`, `RouterProvider` từ `react-router/dom`                    |
+| Server state  | TanStack Query 5                                                               | Mọi GET đi qua `useQuery`, không `useEffect + fetch`                                |
+| HTTP          | axios — instance duy nhất `src/api/client.ts`                                  | Gắn Bearer, refresh 1 lần khi 401 (xem §7 Xác thực)                                 |
+| Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                            | KHÔNG sửa tay file generated                                                        |
+| Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                       |                                                                                     |
+| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                       | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ                              |
+| Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                   | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`                           |
+| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (Radix, lucide-react), giống AGVS_Launcher     | Có từ WEB-01; chỉ nạp ở chunk Portal, xem §8                                        |
+| Form          | react-hook-form + zod (`@hookform/resolvers`)                                  | Field bọc bằng `shared/components/FormField`                                        |
+| Toast / Tabs  | sonner (`components/ui/sonner`), `@radix-ui/react-tabs` (`components/ui/tabs`) | Có từ WEB-04; toast MSG-09 gọi `toast.success(...)`, `<Toaster>` gắn ở `PortalRoot` |
+| Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource`   | Không dùng Google Fonts CDN                                                         |
+| Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                              | pre-commit tự chạy eslint --fix + prettier                                          |
 
 Thêm thư viện mới: phải có lý do, ghi vào bảng trên + nhật ký PROGRESS. Ưu tiên thứ đã có.
 
@@ -101,7 +102,9 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 ```
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
-trò `navigation.ts`, route con trong `PortalApp`). Dự kiến thêm: `users`, `vehicles`, `scenarios`, `scoring-params`, `exercises`,
+trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm).
+Dự kiến thêm: `scoring-params`, `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
 ## 5. Quy tắc phụ thuộc (ESLint đang ép)
@@ -204,7 +207,9 @@ Ngày/Đêm, không rải sang thẻ/section khác.
   thiểu chỉ dưới `html.portal`, class do `PortalRoot` gắn). Lệch tên so với shadcn gốc: `accent` của shadcn là màu nền
   hover (surface); **màu cam nhấn dùng `brand`** (`text-brand`, `bg-brand`); thêm `success`, `info`. Reset phần tử của
   `global.css` nằm trong `@layer reset` để class Tailwind thắng được; thứ tự layer khai báo đầu `portal.css`.
-  Component dùng chung Portal: `shared/components/{DataTable,FormField,ConfirmDialog}`, `features/portal` có `PageHeader`. Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng — không dùng canvas, màn hình chờ hay
+  Component dùng chung Portal: `shared/components/{DataTable,FormField,ConfirmDialog,MessageDialog,StateBox,ActiveStatusBadge}`,
+  `components/ui/{textarea,native-select,tabs,sonner}`, `features/portal` có `PageHeader`. Lỗi API → câu báo:
+  `shared/utils/apiErrors` (`describeApiError`, `fieldErrors` đặt lỗi `details[]` vào đúng ô của react-hook-form). Bảng dữ liệu ưu tiên dễ đọc hơn hiệu ứng — không dùng canvas, màn hình chờ hay
   Lenis trong Portal.
 
 ## 9. Git

@@ -103,8 +103,8 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
 trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
-`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm).
-Dự kiến thêm: `scoring-params`, `exercises`,
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ).
+Dự kiến thêm: `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
 ## 5. Quy tắc phụ thuộc (ESLint đang ép)

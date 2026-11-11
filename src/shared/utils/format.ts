@@ -30,3 +30,18 @@ export function formatBytes(bytes: number): string {
   }
   return `${value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} ${units[i]}`;
 }
+
+const dateTimeFmt = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** "10/11/2026 14:05" */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d);
+}

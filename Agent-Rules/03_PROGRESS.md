@@ -102,6 +102,7 @@ Backend thật (audit VEHICLE_SAVED / SCENARIO_SAVED, client nhận dữ liệu 
 **Ảnh hưởng Agent-Rules**: 01 §2 (sonner, tabs), §4 (feature `vehicles`, `scenarios`, `PAGES`), §8 (component dùng chung); 03.
 **Gợi ý cho người làm tiếp**: chạy lại VS-01..08 với Backend thật khi có Docker; WEB-05 (#28, W-06) dùng lại `useVehicles`,
 `ActiveStatusBadge`, `describeApiError`; các mục "Cần chốt với Backend (WEB-04)" ở trên.
+
 ### 2026-11-09 · WEB-02 (#25) · W-01 đăng nhập, W-02 trang chủ, P-13 hồ sơ + đổi mật khẩu
 
 **Đã làm**: P-13 là hộp thoại `ProfileDialog` (feature `auth`) mở từ "Hồ sơ" ở header: họ tên, tên đăng nhập, email, vai

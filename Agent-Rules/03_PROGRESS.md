@@ -11,7 +11,7 @@
 | CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                          |
 | CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                          |
 | CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                             |
-| 1.6    | Đăng nhập + layout theo vai trò                    | 🔄 Một phần | khung xong ở #24; W-01/W-02/P-13 ở #25      |
+| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong     | #24 khung, #25 W-01/W-02/P-13 · 11/11       |
 | 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong     | W-03, P-06, P-07 ở WEB-03 #26 · 10/11       |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | 🔄 Một phần | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở #28 |
 
@@ -39,7 +39,7 @@
 ### Việc kỹ thuật còn treo
 
 - [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
-- [ ] WEB-02 (#25): `mustChangePassword` → bắt đổi mật khẩu (MSG-20), P-13 hồ sơ, W-02 số liệu. WEB-01 chưa chặn cờ này.
+- [ ] W-02: ô số liệu đang hiện "—"; WEB-12 (#33) gọi `GET /dashboard` và điền theo key ở `features/portal/dashboardTiles.ts`.
 - [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
 - [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
       thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
@@ -102,6 +102,22 @@ Backend thật (audit VEHICLE_SAVED / SCENARIO_SAVED, client nhận dữ liệu 
 **Ảnh hưởng Agent-Rules**: 01 §2 (sonner, tabs), §4 (feature `vehicles`, `scenarios`, `PAGES`), §8 (component dùng chung); 03.
 **Gợi ý cho người làm tiếp**: chạy lại VS-01..08 với Backend thật khi có Docker; WEB-05 (#28, W-06) dùng lại `useVehicles`,
 `ActiveStatusBadge`, `describeApiError`; các mục "Cần chốt với Backend (WEB-04)" ở trên.
+### 2026-11-09 · WEB-02 (#25) · W-01 đăng nhập, W-02 trang chủ, P-13 hồ sơ + đổi mật khẩu
+
+**Đã làm**: P-13 là hộp thoại `ProfileDialog` (feature `auth`) mở từ "Hồ sơ" ở header: họ tên, tên đăng nhập, email, vai
+trò (chỉ xem) + đổi mật khẩu (`PUT /me/password`, nhận token mới cho phiên hiện tại). Kiểm tra BR-05 giống Backend (≥ 8 ký
+tự, có chữ và số — MSG-24), nhập lại phải khớp, mật khẩu mới khác mật khẩu cũ; sai mật khẩu hiện tại → MSG-01; thành công →
+MSG-09. `mustChangePassword` → hộp thoại tự mở, hiện MSG-20, không đóng được (Esc, bấm nền, nút X đều bị chặn), chỉ có Lưu
+hoặc Đăng xuất. W-02: ô số liệu theo vai trò (khớp schema `Dashboard`, giá trị "—" chờ WEB-12) + lối tắt; 2 cột ở 390px.
+Bỏ route `/portal/profile`.
+W-01 (MSG-01/02/03/19/30, xoá ô mật khẩu, khoá nút 5 giây) đã làm ở WEB-01.
+**Quyết định**: P-13 là pop-up theo SRS 3.2.3 ("The pop-up opens with the profile"), không phải trang riêng. Thông báo lỗi
+field của `VALIDATION_FAILED` dùng message tiếng Việt Backend trả theo field.
+**Kiểm tra**: lint 0 warning · build qua · backend giả: tài khoản mustChangePassword → hộp bắt buộc, Esc không đóng; bỏ
+trống / mật khẩu yếu / không khớp báo đúng ô; sai mật khẩu hiện tại → MSG-01; đổi xong → MSG-09, đóng được, mở lại từ header;
+đăng xuất từ hộp bắt buộc → `/login`; W-02 manager 390px không cuộn ngang; console không cảnh báo.
+**Ảnh hưởng Agent-Rules**: 01 §7; 03.
+**Gợi ý cho người làm tiếp**: WEB-12 thêm `dashboardApi` + `useQuery` và thay "—" trong `PortalHomePage`.
 
 ### 2026-11-09 · WEB-01 (#24) · Code base Portal: API client, đăng nhập, phân quyền, layout
 

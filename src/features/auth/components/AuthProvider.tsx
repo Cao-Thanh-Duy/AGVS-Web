@@ -70,6 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOutLocally('loggedOut');
   }, [signOutLocally]);
 
-  const value = useMemo(() => ({ state, login, logout }), [state, login, logout]);
+  const changePassword = useCallback<AuthContextValue['changePassword']>(async (body) => {
+    const { user } = await authApi.changePassword(body);
+    setState({ status: 'authenticated', user });
+  }, []);
+
+  const value = useMemo(
+    () => ({ state, login, logout, changePassword }),
+    [state, login, logout, changePassword],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }

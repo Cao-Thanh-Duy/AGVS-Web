@@ -159,7 +159,8 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 - **Cài đặt (WEB-01):** `src/api/client.ts` giữ access token trong biến module; `refreshSession()` gộp mọi lời gọi
   refresh đồng thời thành MỘT request (refresh token xoay vòng — gửi trùng bị coi là đánh cắp, Backend thu hồi mọi
   phiên). Feature `auth`: `AuthProvider` khôi phục phiên bằng refresh khi tải trang; `RequireAuth roles={…}` chặn route;
-  lỗi đăng nhập ánh xạ theo `code` ở `features/auth/utils/authErrors.ts`. Màn hình Portal mới: thêm mục vào
+  lỗi đăng nhập ánh xạ theo `code` ở `features/auth/utils/authErrors.ts`. P-13 là hộp thoại `ProfileDialog` (mở từ
+  header); `mustChangePassword` làm hộp thoại tự mở và không đóng được tới khi đổi xong (WEB-02). Màn hình Portal mới: thêm mục vào
   `features/portal/navigation.ts` (nguồn vai trò cho cả menu và guard) rồi thay `ComingSoonPage` trong `PortalApp`.
 
 ## 8. Phong cách giao diện

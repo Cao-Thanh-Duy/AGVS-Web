@@ -1,6 +1,6 @@
 import { http, refreshSession, setAccessToken, type TokenResponse } from '@/api/client';
 
-import type { LoginCredentials, LoginRequest, UserProfile } from '../types';
+import type { ChangePasswordRequest, LoginCredentials, LoginRequest, UserProfile } from '../types';
 
 // Nhóm /auth cần withCredentials để trình duyệt gửi / nhận cookie agvs_rt (Path=/api/v1/auth)
 const authConfig = { withCredentials: true, skipAuthRefresh: true } as const;
@@ -27,6 +27,16 @@ export async function logout(): Promise<void> {
   } finally {
     setAccessToken(null);
   }
+}
+
+/**
+ * P-13 đổi mật khẩu: Backend thu hồi mọi token khác và trả cặp token mới cho chính phiên này (Portal: refresh trong
+ * cookie). skipAuthRefresh vì 401 ở đây nghĩa là sai mật khẩu hiện tại (AUTH_INVALID), không phải hết phiên.
+ */
+export async function changePassword(body: ChangePasswordRequest): Promise<TokenResponse> {
+  const { data } = await http.put<TokenResponse>('/me/password', body, authConfig);
+  setAccessToken(data.accessToken);
+  return data;
 }
 
 export async function getMe(): Promise<UserProfile> {

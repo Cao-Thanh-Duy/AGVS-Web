@@ -63,3 +63,30 @@ export function describeLoginError(error: unknown): LoginErrorView {
       return { message: 'Đăng nhập không thành công. Thử lại sau ít phút.', network: false, fields };
   }
 }
+
+export const MSG_20 = 'Bạn cần đặt mật khẩu mới trước khi tiếp tục.';
+export const MSG_24 = 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ cái và chữ số.';
+
+/** Lỗi đổi mật khẩu (P-13): sai mật khẩu hiện tại → MSG-01; không đạt BR-05 → MSG-24 theo field. */
+export function describeChangePasswordError(error: unknown): {
+  message: string;
+  fields: Record<string, string>;
+} {
+  if (isNetworkError(error)) return { message: MSG_19, fields: {} };
+  const api = toApiError(error);
+  const fields: Record<string, string> = {};
+  switch (api?.code) {
+    case 'AUTH_INVALID':
+      return {
+        message: 'Mật khẩu hiện tại không đúng. Vui lòng thử lại.',
+        fields: { currentPassword: 'Sai mật khẩu.' },
+      };
+    case 'VALIDATION_FAILED':
+      for (const d of api.details) fields[d.field] = d.message; // message của Backend đã là câu tiếng Việt theo từng field
+      return { message: 'Kiểm tra lại các ô mật khẩu.', fields };
+    case 'AUTH_REQUIRED':
+      return { message: MSG_21, fields };
+    default:
+      return { message: 'Chưa đổi được mật khẩu. Thử lại sau ít phút.', fields };
+  }
+}

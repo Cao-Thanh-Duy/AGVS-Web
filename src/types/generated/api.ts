@@ -1469,7 +1469,7 @@ export interface paths {
         };
         /**
          * Kết quả học viên theo bài giao (W-12)
-         * @description Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39).
+         * @description Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39). Mỗi dòng = một học viên × một bài giao (bài giao đã huỷ bị bỏ). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ). `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
          */
         get: operations["listTraineeResults"];
         put?: never;
@@ -1487,7 +1487,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ô tóm tắt của W-12 (số học viên, tỉ lệ đạt, điểm TB, lỗi hay gặp) */
+        /**
+         * Ô tóm tắt của W-12 (số học viên, tỉ lệ đạt, điểm TB, lỗi hay gặp)
+         * @description Cùng bộ lọc với `/results`; điểm trung bình là trung bình điểm cao nhất của các dòng có điểm, lỗi hay gặp là 5 loại nhiều nhất.
+         */
         get: operations["getResultSummary"];
         put?: never;
         post?: never;
@@ -2709,7 +2712,24 @@ export interface components {
             clientVersion?: string;
             /** Format: uuid */
             exerciseVersionId?: string | null;
-            stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"])[];
+            stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
+                /** @example S07-F16D-PushbackA320 */
+                scenarioCode?: string | null;
+                violations?: components["schemas"]["SessionViolation"][];
+            })[];
+        };
+        /** @description Vi phạm đã lưu của một phiên (W-13, S-06). `ruleIndex` = thứ tự quy tắc của stage (0-based), −1 khi lấy điểm trừ mặc định của score_rules. */
+        SessionViolation: components["schemas"]["ViolationRecord"] & {
+            /**
+             * @description Điểm trừ chính thức do Backend tính (BR-17)
+             * @example 10
+             */
+            penalty: number;
+            /**
+             * @description Lời nhắc của quy tắc chấm
+             * @example Quá 5 km/h khi đẩy
+             */
+            feedbackMessage?: string | null;
         };
         InProgressSession: {
             /** Format: uuid */
@@ -5304,7 +5324,9 @@ export interface operations {
         parameters: {
             query?: {
                 classId?: string;
+                traineeId?: string;
                 exerciseId?: string;
+                outcome?: components["schemas"]["EnrollmentStatus"];
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };
@@ -5332,6 +5354,7 @@ export interface operations {
                 classId?: string;
                 traineeId?: string;
                 exerciseId?: string;
+                outcome?: components["schemas"]["EnrollmentStatus"];
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };

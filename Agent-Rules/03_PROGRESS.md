@@ -40,7 +40,7 @@
 ### Việc kỹ thuật còn treo
 
 - [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
-- [ ] W-02: ô số liệu đang hiện "—"; WEB-12 (#33) gọi `GET /dashboard` và điền theo key ở `features/portal/dashboardTiles.ts`.
+- [x] W-02: ô số liệu, bài bị trả lại và phiên gần đây đã gọi `GET /dashboard` — WEB-10 (#33).
 - [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
 - [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
       thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
@@ -49,6 +49,26 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-12 · WEB-10 (#33, một phần) · W-02 số liệu trang chủ, W-14 nhật ký hệ thống
+
+**Đã làm**: W-02: `useDashboard` (feature `portal`) điền ô số liệu theo vai trò từ `GET /dashboard` (khoá trong `dashboardTiles.ts`); thông báo bài tập bị trả lại kèm lối tắt (MSG-52); danh sách phiên tập gần đây mở W-13.
+W-14 (feature `audit`, route `/portal/audit-logs`, chỉ Admin): bảng nhật ký 50 dòng / trang, lọc người thực hiện, hành động (27 hành động có nhãn tiếng Việt), loại đối tượng, khoảng ngày (to < from → MSG-31, quá 12 tháng → MSG-07; mặc định Backend lấy 7 ngày), Chi tiết (JSON, không chứa mật khẩu / token theo Backend), Xuất CSV theo đúng bộ lọc (422 `EXPORT_TOO_LARGE` → MSG-48).
+**Chưa làm — W-15 (bản phát hành)**: Backend chưa có `POST /client-releases`, `GET /client-releases`, rollback (chờ upload MinIO, xem "Việc còn treo" ở AGVS-Backend). Làm khi Backend có API để thử được với dữ liệu thật; hợp đồng đã có trong openapi.yaml.
+**Quyết định**: `useUsers` export từ feature `users` cho bộ lọc người thực hiện. Ô "Loại đối tượng" là ô chữ (hợp đồng chưa liệt kê danh sách loại).
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): RS-01 số liệu, MSG-52, mở phiên từ W-02, Instructor bị chặn khỏi W-14, RS-11 phân trang + lọc + chi tiết, MSG-31, MSG-07, RS-12 xuất CSV gửi đúng bộ lọc, MSG-48, 390px không cuộn ngang W-02 và W-14. **Chưa** chạy với Backend .NET thật.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `audit`); 03.
+
+### 2026-11-12 · WEB-09 (#32) · W-12 kết quả học viên + xuất file, W-13 chi tiết phiên + nhận xét
+
+**Đã làm**: Sinh lại type từ contract.14. Feature `results` (route `/portal/results`, `/sessions/:id`; Training Manager + Instructor). W-12: bộ lọc lớp, học viên (theo thành viên của lớp đã chọn), bài, kết quả, khoảng ngày (to < from báo lỗi và khoá xuất), sắp xếp; bộ lọc giữ trên URL.
+Ô tổng hợp (số học viên, điểm trung bình, tỉ lệ đạt theo bài, lỗi hay gặp), bảng kết quả phân trang (nhãn Đạt / Chưa đạt / Nộp trễ), bảng "Đang tập" làm mới 30 giây (BR-41), Xuất CSV / PDF theo đúng bộ lọc (422 `EXPORT_TOO_LARGE` đọc từ thân Blob).
+W-13: thông tin phiên, điểm từng giai đoạn, dòng thời gian lỗi lọc theo mức độ (điểm trừ và lời nhắc do Backend tính), đường chạy vẽ SVG kèm điểm vi phạm theo bộ lọc, nhận xét ≤ 1.000 ký tự (để trống = xoá).
+**Quyết định**: `saveBlob` chuyển lên `shared/utils/files.ts` (users re-export). Đường chạy lấy `everyNth=5`. Type sinh ra làm mất `penalty` khi giao hai kiểu mảng `violations` nên ép về `SessionViolation[]` ở một chỗ.
+**Cần chốt với Backend**: `TraineeResult` không có `sessionId` nên dòng W-12 chưa mở được W-13; hiện W-13 mở từ bảng "Đang tập" (và từ phiên gần đây ở W-02 khi làm WEB-10). Đề xuất thêm `lastSessionId` vào `TraineeResult`.
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): lọc, ô tổng hợp, khoảng ngày sai, xuất CSV / PDF tải đúng file và gửi from / to ISO, W-13 điểm / timeline / lọc mức độ / bản đồ, nhận xét lưu và còn sau tải lại, quá 1.000 ký tự, phiên lạ báo lỗi, 390px không cuộn ngang. **Chưa** chạy với Backend .NET thật (nội dung CSV / PDF).
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `results`); 03.
+**Gợi ý cho người làm tiếp**: WEB-10 dùng `recentSessions` của `/dashboard` để mở `/portal/results/sessions/:id`.
 
 ### 2026-11-12 · WEB-08 (#31) · W-10 lớp học, P-11 tạo / sửa lớp, W-11 chi tiết lớp + giao bài, P-12 giao bài
 

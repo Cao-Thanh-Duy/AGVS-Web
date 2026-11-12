@@ -1,0 +1,251 @@
+import { Download } from 'lucide-react';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { toast } from 'sonner';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { useClasses, useMembers } from '@/features/classes';
+import { useAssignableExercises } from '@/features/exercises';
+import { PageHeader } from '@/features/portal';
+import { MISTAKE_LABELS } from '@/features/simulation-settings';
+import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
+import { FormField } from '@/shared/components/FormField';
+import { describeApiError } from '@/shared/utils/apiErrors';
+import { saveBlob } from '@/shared/utils/files';
+import { formatDateTime } from '@/shared/utils/format';
+
+import { exportResults, useResults } from '../api/resultsApi';
+import { InProgressPanel } from '../components/InProgressPanel';
+import { SummaryTiles } from '../components/SummaryTiles';
+import { ENROLLMENT_LABELS, type EnrollmentStatus, type ResultFilters, type TraineeResult } from '../types';
+import { blobErrorCode } from '../utils/blobError';
+
+const SORTS: Record<string, string> = {
+  '-lastAttemptAt': 'Lần làm gần nhất',
+  traineeName: 'Họ tên học viên',
+  className: 'Lớp',
+  exerciseName: 'Bài tập',
+  '-bestScore': 'Điểm cao nhất',
+  '-attemptCount': 'Số lần làm',
+};
+
+/** Ngày (yyyy-mm-dd) → đầu / cuối ngày theo giờ máy, đổi sang ISO UTC. */
+const dayStart = (d: string) => new Date(`${d}T00:00:00`).toISOString();
+const dayEnd = (d: string) => new Date(`${d}T23:59:59.999`).toISOString();
+
+/** W-12 Trainee Results (SRS 3.13.2): mỗi dòng = học viên × bài giao. */
+export function ResultsPage() {
+  const [params, setParams] = useSearchParams();
+  const [exporting, setExporting] = useState<'CSV' | 'PDF' | null>(null);
+  const classId = params.get('classId') ?? undefined;
+  const fromDay = params.get('from') ?? '';
+  const toDay = params.get('to') ?? '';
+  const filters: ResultFilters = {
+    classId,
+    traineeId: params.get('traineeId') ?? undefined,
+    exerciseId: params.get('exerciseId') ?? undefined,
+    outcome: (params.get('outcome') as EnrollmentStatus | null) ?? undefined,
+    from: fromDay ? dayStart(fromDay) : undefined,
+    to: toDay ? dayEnd(toDay) : undefined,
+  };
+  const sort = params.get('sort') ?? '-lastAttemptAt';
+  const page = Number(params.get('page') ?? 1) || 1;
+  const invalidRange = Boolean(fromDay && toDay && toDay < fromDay);
+
+  const classes = useClasses({ page: 1, pageSize: 100 });
+  const members = useMembers(classId ?? '');
+  const exercises = useAssignableExercises();
+  const results = useResults({ ...(invalidRange ? {} : filters), page, pageSize: 20, sort });
+
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key === 'classId') next.delete('traineeId'); // học viên thuộc lớp đã chọn
+    if (key !== 'page') next.delete('page');
+    setParams(next, { replace: true });
+  }
+
+  async function runExport(format: 'CSV' | 'PDF') {
+    setExporting(format);
+    try {
+      const blob = await exportResults(format, filters);
+      saveBlob(blob, `ket-qua-hoc-vien.${format === 'CSV' ? 'csv' : 'pdf'}`);
+      toast.success('Đã xuất file.');
+    } catch (err) {
+      const code = await blobErrorCode(err);
+      toast.error(
+        code === 'EXPORT_TOO_LARGE'
+          ? 'Quá nhiều dòng để xuất (tối đa 10.000). Thu hẹp bộ lọc rồi thử lại.'
+          : describeApiError(err),
+      );
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  const columns: DataTableColumn<TraineeResult>[] = [
+    {
+      key: 'trainee',
+      header: 'Học viên',
+      cell: (r) => (
+        <div className="grid gap-0.5">
+          <span className="font-medium">{r.traineeName}</span>
+          <span className="font-mono text-xs text-muted-foreground">{r.traineeUsername}</span>
+        </div>
+      ),
+    },
+    { key: 'class', header: 'Lớp', cell: (r) => r.className, className: 'hidden md:table-cell' },
+    { key: 'exercise', header: 'Bài tập', cell: (r) => r.exerciseName },
+    {
+      key: 'status',
+      header: 'Kết quả',
+      cell: (r) => (
+        <div className="flex flex-wrap items-center gap-1">
+          <Badge variant={r.status === 'PASSED' ? 'default' : 'secondary'}>
+            {ENROLLMENT_LABELS[r.status]}
+          </Badge>
+          {r.late ? <Badge variant="outline">Nộp trễ</Badge> : null}
+        </div>
+      ),
+    },
+    { key: 'best', header: 'Điểm cao nhất', cell: (r) => r.bestScore ?? '—', className: 'w-28' },
+    { key: 'count', header: 'Số lần', cell: (r) => r.attemptCount, className: 'hidden w-20 sm:table-cell' },
+    {
+      key: 'last',
+      header: 'Lần làm gần nhất',
+      cell: (r) => (r.lastAttemptAt ? formatDateTime(r.lastAttemptAt) : '—'),
+      className: 'hidden lg:table-cell',
+    },
+    {
+      key: 'mistakes',
+      header: 'Lỗi hay gặp',
+      cell: (r) =>
+        r.frequentMistakes?.length ? r.frequentMistakes.map((m) => MISTAKE_LABELS[m]).join(', ') : '—',
+      className: 'hidden xl:table-cell',
+    },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        screen="W-12"
+        title="Kết quả học viên"
+        description="Kết quả các bài đã giao, theo học viên."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              disabled={exporting !== null || invalidRange}
+              onClick={() => void runExport('CSV')}
+            >
+              <Download aria-hidden /> Xuất CSV
+            </Button>
+            <Button
+              variant="outline"
+              disabled={exporting !== null || invalidRange}
+              onClick={() => void runExport('PDF')}
+            >
+              <Download aria-hidden /> Xuất PDF
+            </Button>
+          </>
+        }
+      />
+      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()}>
+        <FormField id="rs-class" label="Lớp">
+          <NativeSelect value={classId ?? ''} onChange={(e) => setParam('classId', e.target.value)}>
+            <option value="">Tất cả lớp</option>
+            {classes.data?.items.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField
+          id="rs-trainee"
+          label="Học viên"
+          hint={classId ? undefined : 'Chọn lớp để lọc theo học viên.'}
+        >
+          <NativeSelect
+            value={filters.traineeId ?? ''}
+            disabled={!classId}
+            onChange={(e) => setParam('traineeId', e.target.value)}
+          >
+            <option value="">Tất cả học viên</option>
+            {members.data?.map((m) => (
+              <option key={m.userId} value={m.userId}>
+                {m.fullName}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField id="rs-exercise" label="Bài tập">
+          <NativeSelect
+            value={filters.exerciseId ?? ''}
+            onChange={(e) => setParam('exerciseId', e.target.value)}
+          >
+            <option value="">Tất cả bài</option>
+            {exercises.exercises.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField id="rs-outcome" label="Kết quả">
+          <NativeSelect value={filters.outcome ?? ''} onChange={(e) => setParam('outcome', e.target.value)}>
+            <option value="">Tất cả</option>
+            {(Object.keys(ENROLLMENT_LABELS) as EnrollmentStatus[]).map((s) => (
+              <option key={s} value={s}>
+                {ENROLLMENT_LABELS[s]}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField id="rs-from" label="Từ ngày">
+          <Input type="date" value={fromDay} onChange={(e) => setParam('from', e.target.value)} />
+        </FormField>
+        <FormField
+          id="rs-to"
+          label="Đến ngày"
+          error={invalidRange ? 'Ngày kết thúc phải sau ngày bắt đầu.' : undefined}
+        >
+          <Input type="date" value={toDay} onChange={(e) => setParam('to', e.target.value)} />
+        </FormField>
+        <FormField id="rs-sort" label="Sắp xếp">
+          <NativeSelect value={sort} onChange={(e) => setParam('sort', e.target.value)}>
+            {Object.entries(SORTS).map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+      </form>
+      <InProgressPanel classId={classId} />
+      <SummaryTiles filters={invalidRange ? { classId } : filters} />
+      <DataTable
+        columns={columns}
+        rows={results.data?.items}
+        getRowId={(r) => `${r.traineeId}-${r.assignmentId}`}
+        loading={results.isPending}
+        error={results.isError ? describeApiError(results.error) : null}
+        emptyMessage="Không có kết quả nào khớp bộ lọc."
+        pagination={
+          results.data
+            ? {
+                page: results.data.page,
+                pageSize: results.data.pageSize,
+                total: results.data.total,
+                onPageChange: (p) => setParam('page', String(p)),
+              }
+            : undefined
+        }
+      />
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 
+import { AuditLogPage } from '@/features/audit';
 import { RequireAuth } from '@/features/auth';
 import { ClassesRoutes } from '@/features/classes';
 import { ExercisesRoutes, ReviewsPage } from '@/features/exercises';
@@ -30,6 +31,7 @@ const PAGES: Partial<Record<string, ReactNode>> = {
   [ROUTES.reviews]: <ReviewsPage />, // WEB-07
   [ROUTES.classes]: <ClassesRoutes />, // WEB-08
   [ROUTES.results]: <ResultsRoutes />, // WEB-09
+  [ROUTES.auditLogs]: <AuditLogPage />, // WEB-10
   [ROUTES.users]: <UsersPage />, // WEB-03
 };
 

@@ -4,8 +4,8 @@ import type { Schema } from '@/types/api';
 type Dashboard = Schema<'Dashboard'>;
 
 export interface DashboardTile {
-  /** Field của schema Dashboard (GET /dashboard) — WEB-12 điền số liệu theo key này. */
-  key: Exclude<keyof Dashboard, 'role'>;
+  /** Field của schema Dashboard (GET /dashboard) — W-02 điền số liệu theo key này. */
+  key: Exclude<keyof Dashboard, 'role' | 'recentSessions'>;
   label: string;
 }
 

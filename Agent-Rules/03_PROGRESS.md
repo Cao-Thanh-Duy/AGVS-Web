@@ -40,7 +40,7 @@
 ### Việc kỹ thuật còn treo
 
 - [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
-- [ ] W-02: ô số liệu đang hiện "—"; WEB-12 (#33) gọi `GET /dashboard` và điền theo key ở `features/portal/dashboardTiles.ts`.
+- [x] W-02: ô số liệu, bài bị trả lại và phiên gần đây đã gọi `GET /dashboard` — WEB-10 (#33).
 - [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
 - [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
       thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
@@ -49,6 +49,15 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-12 · WEB-10 (#33, một phần) · W-02 số liệu trang chủ, W-14 nhật ký hệ thống
+
+**Đã làm**: W-02: `useDashboard` (feature `portal`) điền ô số liệu theo vai trò từ `GET /dashboard` (khoá trong `dashboardTiles.ts`); thông báo bài tập bị trả lại kèm lối tắt (MSG-52); danh sách phiên tập gần đây mở W-13.
+W-14 (feature `audit`, route `/portal/audit-logs`, chỉ Admin): bảng nhật ký 50 dòng / trang, lọc người thực hiện, hành động (27 hành động có nhãn tiếng Việt), loại đối tượng, khoảng ngày (to < from → MSG-31, quá 12 tháng → MSG-07; mặc định Backend lấy 7 ngày), Chi tiết (JSON, không chứa mật khẩu / token theo Backend), Xuất CSV theo đúng bộ lọc (422 `EXPORT_TOO_LARGE` → MSG-48).
+**Chưa làm — W-15 (bản phát hành)**: Backend chưa có `POST /client-releases`, `GET /client-releases`, rollback (chờ upload MinIO, xem "Việc còn treo" ở AGVS-Backend). Làm khi Backend có API để thử được với dữ liệu thật; hợp đồng đã có trong openapi.yaml.
+**Quyết định**: `useUsers` export từ feature `users` cho bộ lọc người thực hiện. Ô "Loại đối tượng" là ô chữ (hợp đồng chưa liệt kê danh sách loại).
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): RS-01 số liệu, MSG-52, mở phiên từ W-02, Instructor bị chặn khỏi W-14, RS-11 phân trang + lọc + chi tiết, MSG-31, MSG-07, RS-12 xuất CSV gửi đúng bộ lọc, MSG-48, 390px không cuộn ngang W-02 và W-14. **Chưa** chạy với Backend .NET thật.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `audit`); 03.
 
 ### 2026-11-12 · WEB-09 (#32) · W-12 kết quả học viên + xuất file, W-13 chi tiết phiên + nhận xét
 

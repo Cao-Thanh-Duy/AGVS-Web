@@ -9,12 +9,17 @@ import type {
   ExerciseValidationResult,
   ExerciseVersion,
   ExerciseVersionInput,
+  ExerciseVersionPage,
+  ExerciseVersionSummary,
 } from '../types';
 
 export const exercisesKeys = {
   all: ['exercises'] as const,
   list: (filters: ExerciseFilters) => ['exercises', 'list', filters] as const,
   detail: (id: string) => ['exercises', 'detail', id] as const,
+  reviews: (page: number) => ['exercises', 'reviews', page] as const,
+  version: (id: string) => ['exercises', 'version', id] as const,
+  versions: (exerciseId: string) => ['exercises', 'versions', exerciseId] as const,
 };
 
 export function useExercises(filters: ExerciseFilters) {
@@ -77,6 +82,71 @@ export function useSubmitVersion() {
   return useMutation({
     mutationFn: async ({ versionId, note }: { versionId: string; note?: string }) =>
       (await http.post(`/exercise-versions/${versionId}/submit`, note ? { note } : {})).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** W-09: phiên bản PENDING, cũ nhất trước. */
+export function useReviewQueue(page: number) {
+  return useQuery({
+    queryKey: exercisesKeys.reviews(page),
+    queryFn: async () =>
+      (await http.get<ExerciseVersionPage>('/exercise-reviews', { params: { page, pageSize: 20 } })).data,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useVersion(id: string | undefined) {
+  return useQuery({
+    queryKey: exercisesKeys.version(id ?? ''),
+    queryFn: async () => (await http.get<ExerciseVersion>(`/exercise-versions/${id ?? ''}`)).data,
+    enabled: Boolean(id),
+  });
+}
+
+export function useVersionList(exerciseId: string | undefined) {
+  return useQuery({
+    queryKey: exercisesKeys.versions(exerciseId ?? ''),
+    queryFn: async () =>
+      (
+        await http.get<ExerciseVersionPage>(`/exercises/${exerciseId ?? ''}/versions`, {
+          params: { pageSize: 100 },
+        })
+      ).data.items,
+    enabled: Boolean(exerciseId),
+  });
+}
+
+export function useReviewVersion() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({
+      versionId,
+      decision,
+      reason,
+    }: {
+      versionId: string;
+      decision: 'APPROVE' | 'RETURN';
+      reason?: string;
+    }) =>
+      (
+        await http.post<ExerciseVersionSummary>(`/exercise-versions/${versionId}/review`, {
+          decision,
+          reason,
+        })
+      ).data,
+    onSuccess: invalidate,
+  });
+}
+
+export type LifecycleAction = 'publish' | 'withdraw' | 'retire';
+
+/** Publish (READY → PUBLISHED), Withdraw (PUBLISHED → READY), Retire (→ RETIRED) — chỉ Training Manager. */
+export function useLifecycle() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ versionId, action }: { versionId: string; action: LifecycleAction }) =>
+      (await http.post<ExerciseVersionSummary>(`/exercise-versions/${versionId}/${action}`, {})).data,
     onSuccess: invalidate,
   });
 }

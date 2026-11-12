@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
 
@@ -149,4 +149,20 @@ export function useLifecycle() {
       (await http.post<ExerciseVersionSummary>(`/exercise-versions/${versionId}/${action}`, {})).data,
     onSuccess: invalidate,
   });
+}
+
+/** Bài giao được cho lớp: phiên bản hiện hành READY hoặc PUBLISHED (W-11, SRS 3.7.2). */
+export function useAssignableExercises() {
+  const results = useQueries({
+    queries: (['READY', 'PUBLISHED'] as const).map((status) => ({
+      queryKey: exercisesKeys.list({ page: 1, pageSize: 100, status }),
+      queryFn: async () =>
+        (await http.get<ExercisePage>('/exercises', { params: { page: 1, pageSize: 100, status } })).data,
+    })),
+  });
+  return {
+    isPending: results.some((r) => r.isPending),
+    error: results.find((r) => r.error)?.error ?? null,
+    exercises: results.flatMap((r) => r.data?.items ?? []).sort((a, b) => a.name.localeCompare(b.name)),
+  };
 }

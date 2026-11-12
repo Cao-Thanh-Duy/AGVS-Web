@@ -50,6 +50,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-12 · WEB-08 (#31) · W-10 lớp học, P-11 tạo / sửa lớp, W-11 chi tiết lớp + giao bài, P-12 giao bài
+
+**Đã làm**: Feature `classes` (route `/portal/classes`, `/:id`; Training Manager + Instructor). W-10: bảng lớp phân trang, tìm theo tên, lọc trạng thái (giữ trên URL), Tạo lớp, Sửa, Mở lớp. P-11: tên lớp (MSG-06, MSG-07, trùng → MSG-08), mô tả, mở / đóng nhận thành viên; tạo xong vào thẳng chi tiết lớp.
+W-11: mã lớp lớn kèm Chép mã và Tạo mã mới (xác nhận, mã cũ hết hiệu lực), Lưu trữ lớp (xác nhận, khoá mọi nút sửa); bảng học viên với Thêm học viên (dán danh sách, tách theo dòng / phẩy / chấm phẩy, tối đa 500; kết quả MSG-32 kèm lý do từng tên bị bỏ qua) và Xoá khỏi lớp;
+bảng bài đã giao (hạn nộp, đạt / học viên, trạng thái). P-12 Giao bài: chọn bài READY / PUBLISHED, hạn nộp tuỳ chọn phải ở tương lai (MSG-31); `CLASS_EMPTY`, `EXERCISE_NOT_READY` (MSG-55), `DUPLICATE` hiện đúng ô; Đổi hạn; Huỷ giao có xác nhận.
+**Quyết định**: chi tiết lớp là trang riêng thay vì hộp thoại vì có hai bảng. `useAssignableExercises` (feature `exercises`, export qua index) gộp hai truy vấn READY + PUBLISHED. Nhánh tách từ `feature/WEB-07-duyet-bai`, merge sau #40 – #42.
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): CL tạo / trùng tên / rỗng, MSG-32 (2 thêm, 1 bỏ qua), hạn quá khứ, giao, đổi hạn, huỷ, xoá học viên, mã mới, lưu trữ, lọc; 390px không cuộn ngang. **Chưa** chạy với Backend .NET thật.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `classes`); 03.
+**Gợi ý cho người làm tiếp**: tìm học viên theo tên (thay vì dán tên đăng nhập) cần endpoint danh sách học viên mà vai trò Instructor được gọi; hợp đồng hiện chưa có.
+
 ### 2026-11-12 · WEB-07 (#30, #23) · W-09 hàng chờ duyệt, P-10 duyệt bài, Publish / Withdraw / Retire
 
 **Đã làm**: Trong feature `exercises`. W-09 (`/portal/reviews`, chỉ Training Manager): bảng bài PENDING cũ nhất trước (`GET /exercise-reviews`), phân trang, nút Xem xét. P-10 là hộp thoại: thông tin bài, từng giai đoạn

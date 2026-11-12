@@ -1,0 +1,135 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { http } from '@/api/client';
+
+import type {
+  AddMembersResult,
+  Assignment,
+  ClassInput,
+  ClassMember,
+  ClassPage,
+  ClassStatus,
+  TrainingClass,
+} from '../types';
+
+export interface ClassFilters {
+  page: number;
+  pageSize: number;
+  q?: string;
+  status?: ClassStatus;
+}
+
+export const classesKeys = {
+  all: ['classes'] as const,
+  list: (f: ClassFilters) => ['classes', 'list', f] as const,
+  detail: (id: string) => ['classes', 'detail', id] as const,
+  members: (id: string) => ['classes', 'members', id] as const,
+  assignments: (id: string) => ['classes', 'assignments', id] as const,
+};
+
+export function useClasses(filters: ClassFilters) {
+  return useQuery({
+    queryKey: classesKeys.list(filters),
+    queryFn: async () => (await http.get<ClassPage>('/classes', { params: filters })).data,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useClass(id: string) {
+  return useQuery({
+    queryKey: classesKeys.detail(id),
+    queryFn: async () => (await http.get<TrainingClass>(`/classes/${id}`)).data,
+  });
+}
+
+export function useMembers(id: string) {
+  return useQuery({
+    queryKey: classesKeys.members(id),
+    queryFn: async () => (await http.get<ClassMember[]>(`/classes/${id}/members`)).data,
+  });
+}
+
+export function useAssignments(id: string) {
+  return useQuery({
+    queryKey: classesKeys.assignments(id),
+    queryFn: async () => (await http.get<Assignment[]>(`/classes/${id}/assignments`)).data,
+  });
+}
+
+function useInvalidate() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: classesKeys.all });
+}
+
+export function useSaveClass() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ id, body }: { id?: string; body: ClassInput }) =>
+      id
+        ? (await http.put<TrainingClass>(`/classes/${id}`, body)).data
+        : (await http.post<TrainingClass>('/classes', body)).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** Lưu trữ lớp hoặc tạo lại mã lớp (mã cũ hết hiệu lực). */
+export function useClassAction() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ id, action }: { id: string; action: 'archive' | 'class-code' }) =>
+      (await http.post<TrainingClass>(`/classes/${id}/${action}`, {})).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useAddMembers() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ id, usernames }: { id: string; usernames: string[] }) =>
+      (await http.post<AddMembersResult>(`/classes/${id}/members`, { usernames })).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useRemoveMember() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ id, userId }: { id: string; userId: string }) => {
+      await http.delete(`/classes/${id}/members/${userId}`);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useAssignExercise() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({
+      classId,
+      exerciseId,
+      dueAt,
+    }: {
+      classId: string;
+      exerciseId: string;
+      dueAt: string | null;
+    }) => (await http.post<Assignment>(`/classes/${classId}/assignments`, { exerciseId, dueAt })).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateAssignment() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ id, dueAt }: { id: string; dueAt: string | null }) =>
+      (await http.put<Assignment>(`/assignments/${id}`, { dueAt })).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useCancelAssignment() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (id: string) => (await http.post<Assignment>(`/assignments/${id}/cancel`)).data,
+    onSuccess: invalidate,
+  });
+}

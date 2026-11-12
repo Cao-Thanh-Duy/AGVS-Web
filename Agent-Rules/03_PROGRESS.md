@@ -5,15 +5,16 @@
 
 ## Trạng thái task Web
 
-| Task   | Nội dung                                           | Trạng thái | Ghi chú                                                    |
-| ------ | -------------------------------------------------- | ---------- | ---------------------------------------------------------- |
-| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong    | 15/10                                                      |
-| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong    | WEB-01 #24 · 09/11                                         |
-| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong    | WEB-01 #24 · 09/11                                         |
-| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa    |                                                            |
-| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong    | #24 khung, #25 W-01/W-02/P-13 · 11/11                      |
-| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong    | W-03, P-06, P-07 ở WEB-03 #26 · 10/11                      |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ✅ Xong    | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở WEB-05 #28 · 12/11 |
+| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                                    |
+| ------ | -------------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                                      |
+| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                                         |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                                         |
+| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                                            |
+| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong     | #24 khung, #25 W-01/W-02/P-13 · 11/11                      |
+| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong     | W-03, P-06, P-07 ở WEB-03 #26 · 10/11                      |
+| 1.9    | Bài tập: danh sách W-07, soạn bài W-08 (5 bước)    | 🔄 Một phần | WEB-06 #29 · 12/11; còn W-09/P-10, Publish/Withdraw (#30)  |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ✅ Xong     | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở WEB-05 #28 · 12/11 |
 
 ## Đang mở
 
@@ -48,6 +49,23 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-12 · WEB-06 (#29) · W-07 danh sách bài tập, W-08 soạn bài 5 bước
+
+**Đã làm**: Feature `exercises` (route `/portal/exercises`, `/new`, `/:id/edit`; Training Manager + Instructor). W-07: bảng bài tập phân trang, tìm theo tên / mã, lọc xe và trạng thái (giữ trên URL),
+Tạo bài tập, Sửa / Xem, Nhân bản (BR-39; bài định sẵn chỉ Xem + Nhân bản). W-08 năm bước: (1) tên, xe, mục tiêu, quy trình tham chiếu — xe chỉ để lọc kịch bản, không gửi lên; (2) chọn kịch bản ACTIVE của xe
+theo nhóm bài, xem trước tuyến / bước / sự cố rồi thêm, mỗi giai đoạn chỉnh điểm xuất phát, động cơ, đang kéo, tuyến, bước bắt buộc, sự cố + trigger, thời tiết bắt đầu và đổi thời tiết giữa chừng, sắp thứ tự bằng
+nút lên / xuống; (3) ban ngày / đêm, thời gian, giới hạn tốc độ (trần = vùng cao nhất của các kịch bản đã chọn), ngưỡng đạt; (4) quy tắc chấm điểm và điều kiện hoàn thành từng giai đoạn, điểm trừ nằm trong khoảng
+của score_rules, quy tắc va chạm tàu bay khoá (BR-16); (5) xem lại, kết quả kiểm tra MSG-49 của Backend. Lưu nháp tạo bài ở lần đầu (`POST /exercises`) rồi `PUT /exercises/{id}/draft` kèm `rowVersion`;
+bản READY / PUBLISHED / RETURNED lưu thành phiên bản nháp mới (BR-20); bài PENDING hoặc của người khác chỉ xem. Nộp duyệt kiểm tra `validate` trước, hỏi xác nhận, toast MSG-50.
+Lỗi Backend: `DUPLICATE` → MSG-08 ở bước 1, `CONCURRENT_EDIT`, `INVALID_STATE`, `STAGES_VEHICLE_MISMATCH` → MSG-71, `VALIDATION_FAILED` nhảy về đúng bước.
+**Quyết định**: thay kéo thả bằng nút lên / xuống (dễ dùng bàn phím, không thêm thư viện). Form dựng sau khi dữ liệu nạp xong (không đồng bộ state bằng effect) và giữ nguyên khi lưu lần đầu để không mất bước đang đứng.
+Chưa làm: Publish / Withdraw / Retire, duyệt bài (W-09, P-10) — task #30.
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo) dựng đúng hợp đồng: W-07 hiện bài định sẵn (Xem + Nhân bản); EM-02 MSG-06; EM-03 MSG-71; EM-04 / EM-06 MSG-64; EM-05 MSG-54;
+EM-01 tạo → lưu nháp MSG-09 → nộp MSG-50 → Chờ duyệt; bài chờ duyệt chỉ xem; EM-07 MSG-08; WF-01 nhân bản bài định sẵn rồi nộp thiếu quy tắc → MSG-49 liệt kê; 390px không cuộn ngang ở các bước 1, 2, 4.
+**Chưa** chạy với Backend .NET thật (ranh giới khoảng, BR-20 snapshot).
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `exercises`); 03.
+**Gợi ý cho người làm tiếp**: #30 thêm màn duyệt W-09 / P-10 và nút Publish / Withdraw dùng `exercisesKeys` và `ExerciseVersion` từ feature này.
 
 ### 2026-11-12 · WEB-05 (#28) · W-06 cấu hình mô phỏng: thời tiết, quy tắc chấm điểm, giới hạn tốc độ
 

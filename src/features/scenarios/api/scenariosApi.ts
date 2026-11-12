@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
 
@@ -32,6 +32,17 @@ export function useScenario(id: string | undefined) {
     queryKey: scenariosKeys.detail(id ?? ''),
     queryFn: async () => (await http.get<Scenario>(`/scenarios/${id ?? ''}`)).data,
     enabled: Boolean(id),
+  });
+}
+
+/** Chi tiết nhiều kịch bản cùng lúc (W-08 cần tuyến, bước, sự cố của các kịch bản đã chọn). */
+export function useScenarioDetails(ids: readonly string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: scenariosKeys.detail(id),
+      queryFn: async () => (await http.get<Scenario>(`/scenarios/${id}`)).data,
+      staleTime: 60_000,
+    })),
   });
 }
 

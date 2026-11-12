@@ -103,7 +103,7 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
 trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
-`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài 5 bước, W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`).
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài 5 bước, W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`).
 Dự kiến thêm: `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 

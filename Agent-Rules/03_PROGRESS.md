@@ -50,6 +50,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-12 · WEB-09 (#32) · W-12 kết quả học viên + xuất file, W-13 chi tiết phiên + nhận xét
+
+**Đã làm**: Sinh lại type từ contract.14. Feature `results` (route `/portal/results`, `/sessions/:id`; Training Manager + Instructor). W-12: bộ lọc lớp, học viên (theo thành viên của lớp đã chọn), bài, kết quả, khoảng ngày (to < from báo lỗi và khoá xuất), sắp xếp; bộ lọc giữ trên URL.
+Ô tổng hợp (số học viên, điểm trung bình, tỉ lệ đạt theo bài, lỗi hay gặp), bảng kết quả phân trang (nhãn Đạt / Chưa đạt / Nộp trễ), bảng "Đang tập" làm mới 30 giây (BR-41), Xuất CSV / PDF theo đúng bộ lọc (422 `EXPORT_TOO_LARGE` đọc từ thân Blob).
+W-13: thông tin phiên, điểm từng giai đoạn, dòng thời gian lỗi lọc theo mức độ (điểm trừ và lời nhắc do Backend tính), đường chạy vẽ SVG kèm điểm vi phạm theo bộ lọc, nhận xét ≤ 1.000 ký tự (để trống = xoá).
+**Quyết định**: `saveBlob` chuyển lên `shared/utils/files.ts` (users re-export). Đường chạy lấy `everyNth=5`. Type sinh ra làm mất `penalty` khi giao hai kiểu mảng `violations` nên ép về `SessionViolation[]` ở một chỗ.
+**Cần chốt với Backend**: `TraineeResult` không có `sessionId` nên dòng W-12 chưa mở được W-13; hiện W-13 mở từ bảng "Đang tập" (và từ phiên gần đây ở W-02 khi làm WEB-10). Đề xuất thêm `lastSessionId` vào `TraineeResult`.
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): lọc, ô tổng hợp, khoảng ngày sai, xuất CSV / PDF tải đúng file và gửi from / to ISO, W-13 điểm / timeline / lọc mức độ / bản đồ, nhận xét lưu và còn sau tải lại, quá 1.000 ký tự, phiên lạ báo lỗi, 390px không cuộn ngang. **Chưa** chạy với Backend .NET thật (nội dung CSV / PDF).
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `results`); 03.
+**Gợi ý cho người làm tiếp**: WEB-10 dùng `recentSessions` của `/dashboard` để mở `/portal/results/sessions/:id`.
+
 ### 2026-11-12 · WEB-08 (#31) · W-10 lớp học, P-11 tạo / sửa lớp, W-11 chi tiết lớp + giao bài, P-12 giao bài
 
 **Đã làm**: Feature `classes` (route `/portal/classes`, `/:id`; Training Manager + Instructor). W-10: bảng lớp phân trang, tìm theo tên, lọc trạng thái (giữ trên URL), Tạo lớp, Sửa, Mở lớp. P-11: tên lớp (MSG-06, MSG-07, trùng → MSG-08), mô tả, mở / đóng nhận thành viên; tạo xong vào thẳng chi tiết lớp.

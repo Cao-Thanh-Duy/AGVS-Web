@@ -1,15 +1,4 @@
-/** Lưu Blob thành file trên máy người dùng (tải mẫu import, file kết quả import). */
-export function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  // trình duyệt cần URL còn sống tới khi bắt đầu tải
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export { saveBlob } from '@/shared/utils/files';
 
 /** Ô CSV: bọc ngoặc kép, chặn công thức Excel (ô bắt đầu = + - @) như CsvText của Backend. */
 function csvCell(value: string): string {

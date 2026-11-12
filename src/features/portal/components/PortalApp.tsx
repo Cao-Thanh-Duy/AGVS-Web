@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 
 import { RequireAuth } from '@/features/auth';
 import { ScenariosPage } from '@/features/scenarios';
+import { SimulationSettingsPage } from '@/features/simulation-settings';
 import { UsersPage } from '@/features/users';
 import { VehiclesPage } from '@/features/vehicles';
 import { ROUTES } from '@/shared/constants/routes';
@@ -21,6 +22,7 @@ const relative = (to: string) => to.slice(ROUTES.portal.length + 1);
 const PAGES: Partial<Record<string, ReactNode>> = {
   [ROUTES.vehicles]: <VehiclesPage />, // WEB-04
   [ROUTES.scenarios]: <ScenariosPage />, // WEB-04
+  [ROUTES.simulationSettings]: <SimulationSettingsPage />, // WEB-05
   [ROUTES.users]: <UsersPage />, // WEB-03
 };
 

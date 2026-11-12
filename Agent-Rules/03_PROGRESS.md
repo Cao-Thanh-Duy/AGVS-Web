@@ -5,15 +5,15 @@
 
 ## Trạng thái task Web
 
-| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                     |
-| ------ | -------------------------------------------------- | ----------- | ------------------------------------------- |
-| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                       |
-| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                          |
-| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                          |
-| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                             |
-| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong     | #24 khung, #25 W-01/W-02/P-13 · 11/11       |
-| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong     | W-03, P-06, P-07 ở WEB-03 #26 · 10/11       |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | 🔄 Một phần | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở #28 |
+| Task   | Nội dung                                           | Trạng thái | Ghi chú                                                    |
+| ------ | -------------------------------------------------- | ---------- | ---------------------------------------------------------- |
+| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong    | 15/10                                                      |
+| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong    | WEB-01 #24 · 09/11                                         |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong    | WEB-01 #24 · 09/11                                         |
+| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa    |                                                            |
+| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong    | #24 khung, #25 W-01/W-02/P-13 · 11/11                      |
+| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong    | W-03, P-06, P-07 ở WEB-03 #26 · 10/11                      |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ✅ Xong    | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở WEB-05 #28 · 12/11 |
 
 ## Đang mở
 
@@ -48,6 +48,24 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-12 · WEB-05 (#28) · W-06 cấu hình mô phỏng: thời tiết, quy tắc chấm điểm, giới hạn tốc độ
+
+**Đã làm**: Feature `simulation-settings` (route `/portal/simulation-settings`, chỉ Training Manager), 3 tab giữ trên URL (`?tab=`).
+Thời tiết (SRS 3.5.2): bảng preset, thêm / sửa (tên duy nhất MSG-08 đúng ô, tầm nhìn 50–10.000 m và ma sát 0,30–1,00 MSG-07, mưa / sương bắt buộc
+cường độ, trời quang không có), ngừng dùng / dùng lại; preset đang dùng trong bài READY / PUBLISHED → 422 `IN_USE` hiện MSG-65 kèm số bài (`details[field=count]`).
+Quy tắc chấm điểm (3.5.3): 15 loại lỗi với điểm trừ mặc định, tối thiểu, tối đa, cờ nghiêm trọng (va chạm tàu bay / người luôn bật, BR-16), ngưỡng đạt và giới hạn
+thời gian (mặc định / tối thiểu / tối đa); kiểm tra 0 ≤ tối thiểu ≤ mặc định ≤ tối đa ≤ 100 trước khi gửi (MSG-07), nút Lưu chỉ bật khi có thay đổi.
+Giới hạn tốc độ (3.5.4): bảng theo xe và vùng, giới hạn 1–40 km/h (MSG-07), nguồn giáo trình bắt buộc (MSG-06), dung sai quá tốc 1–5 giây; lưu xong làm mới danh sách kịch bản
+vì Backend hạ vùng tốc độ riêng của kịch bản. Lỗi `VALIDATION_FAILED` của Backend đặt đúng ô. Sửa `DataTable` (`min-w-0`) để bảng rộng cuộn trong khung ở 390px.
+**Quyết định**: dùng ô nhập dạng chuỗi rồi đổi sang số khi gửi (cho phép nhập "0,8" kiểu Việt Nam). Ô nghiêm trọng của va chạm tàu bay không đăng ký với form
+vì react-hook-form coi ô disabled là `undefined`, làm nút Lưu luôn bật. Dùng lại cùng `PUT /weather-presets/{id}` cho ngừng dùng (hợp đồng không có endpoint riêng).
+**Kiểm tra**: lint 0 warning · build qua · format sạch. Backend giả (Node, ngoài repo) dựng đúng hợp đồng: RS-05 thêm preset → MSG-09 và có trong bảng, trùng tên → MSG-08;
+RS-06 tầm nhìn 20 m / ma sát 1,20 → MSG-07; RS-07 ngừng dùng preset đang dùng → MSG-65 "2 bài", vẫn Đang dùng; RS-08 đổi điểm trừ quá tốc 15 → MSG-09, giữ sau tải lại;
+RS-09 tối thiểu 30 > tối đa 20 → MSG-07; RS-10 đổi giới hạn đẩy lùi 4 km/h + nguồn → MSG-09; 41 km/h, thiếu nguồn, dung sai 9 → báo đúng ô; 390px không cuộn ngang cả 3 tab;
+audit giả ghi PRESET_SAVED, SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED. W-03 chạy lại 33/33. **Chưa** chạy với Backend .NET thật (audit thật, ranh giới khoảng do Backend kiểm).
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `simulation-settings`); 03.
+**Gợi ý cho người làm tiếp**: WEB-06 (#29, W-07/W-08) dùng `useWeatherPresets` (lọc ACTIVE) và khoảng điểm trừ từ `useScoreRules` để kiểm tra BR-24 / MSG-64; chưa export từ `index.ts`, thêm khi cần.
 
 ### 2026-11-10 · WEB-03 (#26) · W-03 người dùng, P-06 tạo / sửa, P-07 import, đổi vai trò
 

@@ -1,0 +1,309 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { LoaderCircle, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { useFieldArray, useForm, type FieldPath } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { FormField } from '@/shared/components/FormField';
+import { StateBox } from '@/shared/components/StateBox';
+import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
+
+import { useScoreRules, useUpdateScoreRules } from '../api/settingsApi';
+import { MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
+
+const isInt = (s: string, lo: number, hi: number) => {
+  const n = Number(s);
+  return s.trim() !== '' && Number.isInteger(n) && n >= lo && n <= hi;
+};
+const intField = (label: string, lo: number, hi: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, `Ô ${label} là bắt buộc.`) // MSG-06
+    .refine((s) => s === '' || isInt(s, lo, hi), `${label} phải là số nguyên từ ${lo} đến ${hi}.`); // MSG-07
+
+const rangeSchema = (label: string, lo: number, hi: number) =>
+  z
+    .object({
+      default: intField(`${label} mặc định`, lo, hi),
+      min: intField(`${label} tối thiểu`, lo, hi),
+      max: intField(`${label} tối đa`, lo, hi),
+    })
+    .superRefine((v, ctx) => {
+      if (![v.default, v.min, v.max].every((s) => isInt(s, lo, hi))) return;
+      const [d, mn, mx] = [Number(v.default), Number(v.min), Number(v.max)];
+      if (mn > mx)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['min'],
+          message: `${label}: tối thiểu không được lớn hơn tối đa.`,
+        });
+      else if (d < mn || d > mx)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['default'],
+          message: `${label} mặc định phải nằm giữa tối thiểu và tối đa.`,
+        });
+    });
+
+const ruleSchema = z
+  .object({
+    mistakeType: z.string(),
+    defaultPenalty: intField('Điểm trừ mặc định', 0, 100),
+    minPenalty: intField('Điểm trừ tối thiểu', 0, 100),
+    maxPenalty: intField('Điểm trừ tối đa', 0, 100),
+    critical: z.boolean(),
+  })
+  .superRefine((v, ctx) => {
+    if (![v.defaultPenalty, v.minPenalty, v.maxPenalty].every((s) => isInt(s, 0, 100))) return;
+    const [d, mn, mx] = [Number(v.defaultPenalty), Number(v.minPenalty), Number(v.maxPenalty)];
+    if (mn > mx)
+      ctx.addIssue({ code: 'custom', path: ['minPenalty'], message: 'Tối thiểu không được lớn hơn tối đa.' }); // MSG-07
+    else if (d < mn || d > mx)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['defaultPenalty'],
+        message: 'Mặc định phải nằm giữa tối thiểu và tối đa.',
+      });
+  });
+
+const schema = z.object({
+  rules: z.array(ruleSchema),
+  passThreshold: rangeSchema('Ngưỡng đạt', 0, 100),
+  timeLimitMin: rangeSchema('Giới hạn thời gian', 1, 120),
+});
+type FormValues = z.infer<typeof schema>;
+
+const toStrings = (r: { default: number; min: number; max: number }) => ({
+  default: String(r.default),
+  min: String(r.min),
+  max: String(r.max),
+});
+const toNumbers = (r: { default: string; min: string; max: string }) => ({
+  default: Number(r.default),
+  min: Number(r.min),
+  max: Number(r.max),
+});
+
+const labelOf = (t: string) => MISTAKE_LABELS[t as MistakeType] ?? t;
+
+/** W-06 tab Scoring rules (SRS 3.5.3): điểm trừ mặc định + khoảng cho phép, ngưỡng đạt, giới hạn thời gian. */
+export function ScoringTab() {
+  const query = useScoreRules();
+  if (query.isPending)
+    return (
+      <StateBox>
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải quy tắc chấm điểm…
+      </StateBox>
+    );
+  if (query.isError)
+    return (
+      <StateBox tone="error">
+        {describeApiError(query.error)}
+        <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+          <RotateCcw aria-hidden /> Thử lại
+        </Button>
+      </StateBox>
+    );
+  // key theo thời điểm dữ liệu mới → form dựng lại từ bản Backend vừa trả
+  return <ScoringForm key={query.dataUpdatedAt} settings={query.data} />;
+}
+
+function ScoringForm({ settings }: { settings: ScoringSettings }) {
+  const update = useUpdateScoreRules();
+  const [formError, setFormError] = useState<string | null>(null);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isDirty },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      rules: settings.rules.map((r) => ({
+        mistakeType: r.mistakeType,
+        defaultPenalty: String(r.defaultPenalty),
+        minPenalty: String(r.minPenalty),
+        maxPenalty: String(r.maxPenalty),
+        critical: r.critical,
+      })),
+      passThreshold: toStrings(settings.passThreshold),
+      timeLimitMin: toStrings(settings.timeLimitMin),
+    },
+  });
+  const { fields } = useFieldArray({ control, name: 'rules' });
+
+  const onSubmit = handleSubmit(async (v) => {
+    setFormError(null);
+    try {
+      await update.mutateAsync({
+        rules: v.rules.map((r) => ({
+          mistakeType: r.mistakeType as MistakeType,
+          defaultPenalty: Number(r.defaultPenalty),
+          minPenalty: Number(r.minPenalty),
+          maxPenalty: Number(r.maxPenalty),
+          // va chạm tàu bay / người luôn CRITICAL (BR-16)
+          critical: r.mistakeType === 'COLLISION_CRITICAL' ? true : r.critical,
+        })),
+        passThreshold: toNumbers(v.passThreshold),
+        timeLimitMin: toNumbers(v.timeLimitMin),
+      });
+      toast.success('Đã lưu thành công.'); // MSG-09
+    } catch (error) {
+      for (const [field, message] of Object.entries(fieldErrors(error))) {
+        setError(field as FieldPath<FormValues>, { message });
+      }
+      setFormError(describeApiError(error));
+    }
+  });
+
+  const cellError = (message?: string) =>
+    message ? (
+      <p role="alert" className="mt-1 text-xs text-destructive">
+        {message}
+      </p>
+    ) : null;
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+      <p className="max-w-prose text-sm text-muted-foreground">
+        Điểm trừ mặc định và khoảng cho phép khi soạn bài. Giá trị mới áp dụng cho phiên bản bài tạo sau khi
+        lưu; bài đã duyệt không đổi. Va chạm tàu bay hoặc người luôn là lỗi nghiêm trọng.
+      </p>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <RangeFields
+          title="Ngưỡng đạt (điểm)"
+          prefix="passThreshold"
+          register={register}
+          errors={errors.passThreshold}
+        />
+        <RangeFields
+          title="Giới hạn thời gian (phút)"
+          prefix="timeLimitMin"
+          register={register}
+          errors={errors.timeLimitMin}
+        />
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <Table>
+          <caption className="sr-only">Quy tắc chấm điểm theo loại lỗi</caption>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Loại lỗi</TableHead>
+              <TableHead className="w-32">Mặc định</TableHead>
+              <TableHead className="w-32">Tối thiểu</TableHead>
+              <TableHead className="w-32">Tối đa</TableHead>
+              <TableHead className="w-28">Nghiêm trọng</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fields.map((f, i) => {
+              const e = errors.rules?.[i];
+              const name = labelOf(f.mistakeType);
+              const locked = f.mistakeType === 'COLLISION_CRITICAL';
+              return (
+                <TableRow key={f.id} className="align-top">
+                  <TableCell>
+                    <span className="font-medium">{name}</span>
+                    <span className="block font-mono text-xs text-muted-foreground">{f.mistakeType}</span>
+                  </TableCell>
+                  {(
+                    [
+                      ['defaultPenalty', 'mặc định'],
+                      ['minPenalty', 'tối thiểu'],
+                      ['maxPenalty', 'tối đa'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <TableCell key={key}>
+                      <Input
+                        {...register(`rules.${i}.${key}`)}
+                        inputMode="numeric"
+                        aria-label={`Điểm trừ ${label} – ${name}`}
+                        aria-invalid={e?.[key] ? true : undefined}
+                        className="w-24 font-mono"
+                      />
+                      {cellError(e?.[key]?.message)}
+                    </TableCell>
+                  ))}
+                  <TableCell>
+                    {locked ? (
+                      // luôn bật (BR-16): không đăng ký với form vì ô disabled làm RHF coi giá trị là undefined
+                      <input
+                        type="checkbox"
+                        checked
+                        disabled
+                        readOnly
+                        aria-label={`Lỗi nghiêm trọng – ${name}`}
+                        className="mt-2 size-4 cursor-not-allowed accent-primary"
+                      />
+                    ) : (
+                      <input
+                        type="checkbox"
+                        {...register(`rules.${i}.critical`)}
+                        aria-label={`Lỗi nghiêm trọng – ${name}`}
+                        className="mt-2 size-4 cursor-pointer accent-primary"
+                      />
+                    )}
+                    {locked ? <span className="ml-2 text-xs text-muted-foreground">luôn bật</span> : null}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+
+      {formError ? (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {formError}
+        </p>
+      ) : null}
+      <div>
+        <Button type="submit" disabled={update.isPending || !isDirty}>
+          {update.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
+          Lưu quy tắc chấm điểm
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+type RangeKey = 'passThreshold' | 'timeLimitMin';
+
+function RangeFields({
+  title,
+  prefix,
+  register,
+  errors,
+}: {
+  title: string;
+  prefix: RangeKey;
+  register: ReturnType<typeof useForm<FormValues>>['register'];
+  errors?: Partial<Record<'default' | 'min' | 'max', { message?: string }>>;
+}) {
+  return (
+    <fieldset className="grid gap-3 rounded-lg border border-border p-4">
+      <legend className="px-1 text-sm font-medium">{title}</legend>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {(
+          [
+            ['default', 'Mặc định'],
+            ['min', 'Tối thiểu'],
+            ['max', 'Tối đa'],
+          ] as const
+        ).map(([key, label]) => (
+          <FormField key={key} id={`${prefix}-${key}`} label={label} error={errors?.[key]?.message}>
+            <Input {...register(`${prefix}.${key}`)} inputMode="numeric" className="font-mono" />
+          </FormField>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

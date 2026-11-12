@@ -8,15 +8,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useCurrentUser } from '@/features/auth';
 import { PageHeader } from '@/features/portal';
 import { useVehicles } from '@/features/vehicles';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
 
-import { useDuplicateExercise, useExercises } from '../api/exercisesApi';
+import { useDuplicateExercise, useExercises, useLifecycle, type LifecycleAction } from '../api/exercisesApi';
 import {
   STATUS_LABELS,
   type ExerciseFilters,
@@ -42,6 +44,9 @@ export function ExercisesPage() {
   const list = useExercises(filters);
   const vehicles = useVehicles();
   const duplicate = useDuplicateExercise();
+  const lifecycle = useLifecycle();
+  const isManager = useCurrentUser().role === 'TRAINING_MANAGER';
+  const [pending, setPending] = useState<{ exercise: ExerciseSummary; action: LifecycleAction } | null>(null);
 
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -60,6 +65,50 @@ export function ExercisesPage() {
       toast.error(
         toApiError(error)?.code === 'DUPLICATE' ? 'Đã có bài tập tên này.' : describeApiError(error),
       );
+    }
+  }
+
+  const COPY: Record<
+    LifecycleAction,
+    { title: string; confirm: string; done: string; text: (n: string) => string }
+  > = {
+    publish: {
+      title: 'Đăng bài vào thư viện luyện tập?',
+      confirm: 'Đăng bài',
+      done: 'Đã đăng bài tập.',
+      text: (n) => `Mọi học viên sẽ luyện được “${n}” mà không cần vào lớp.`,
+    },
+    withdraw: {
+      title: 'Rút bài khỏi thư viện luyện tập?',
+      confirm: 'Rút bài',
+      done: 'Đã rút bài về trạng thái sẵn sàng giao.',
+      text: (n) => `Học viên không còn tự luyện “${n}” được nữa. Bài vẫn giao được cho lớp.`,
+    },
+    retire: {
+      title: 'Ngừng dùng bài tập?',
+      confirm: 'Ngừng dùng',
+      done: 'Đã ngừng dùng bài tập.',
+      // MSG-61: ngừng dùng đóng các bài giao còn mở
+      text: (n) =>
+        `“${n}” sẽ không giao hay luyện được nữa, và các bài giao còn mở của bài này sẽ bị đóng. Học viên đã làm vẫn giữ kết quả.`,
+    },
+  };
+
+  async function runLifecycle() {
+    if (!pending) return;
+    const { exercise, action } = pending;
+    const versionId = exercise.currentApprovedVersionId;
+    if (!versionId) return;
+    try {
+      await lifecycle.mutateAsync({ versionId, action });
+      toast.success(COPY[action].done);
+    } catch (error) {
+      toast.error(
+        toApiError(error)?.code === 'INVALID_STATE'
+          ? 'Trạng thái bài đã thay đổi. Tải lại danh sách rồi thử lại.'
+          : describeApiError(error),
+      );
+      throw error;
     }
   }
 
@@ -118,6 +167,25 @@ export function ExercisesPage() {
           >
             <Pencil aria-hidden /> {e.isPredefined ? 'Xem' : 'Sửa'}
           </Button>
+          {isManager && !e.isPredefined && e.currentApprovedVersionId
+            ? [
+                e.status === 'READY' ? (['publish', 'Đăng bài'] as const) : null,
+                e.status === 'PUBLISHED' ? (['withdraw', 'Rút bài'] as const) : null,
+                e.status === 'READY' || e.status === 'PUBLISHED' ? (['retire', 'Ngừng dùng'] as const) : null,
+              ].map((a) =>
+                a ? (
+                  <Button
+                    key={a[0]}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setPending({ exercise: e, action: a[0] })}
+                    aria-label={`${a[1]} ${e.code}`}
+                  >
+                    {a[1]}
+                  </Button>
+                ) : null,
+              )
+            : null}
           <Button
             variant="ghost"
             size="sm"
@@ -199,6 +267,15 @@ export function ExercisesPage() {
               }
             : undefined
         }
+      />
+      <ConfirmDialog
+        open={pending !== null}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={pending ? COPY[pending.action].title : ''}
+        description={pending ? COPY[pending.action].text(pending.exercise.name) : ''}
+        confirmLabel={pending ? COPY[pending.action].confirm : ''}
+        destructive={pending?.action === 'retire'}
+        onConfirm={runLifecycle}
       />
     </>
   );

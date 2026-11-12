@@ -291,6 +291,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
         }
       />
 
+      {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
+        <div
+          role="note"
+          className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
+        >
+          <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
+          <p>{detail.latestVersion.returnReason}</p>
+        </div>
+      ) : null}
       <ol className="mb-6 flex flex-wrap gap-2" aria-label="Các bước">
         {STEPS.map((label, i) => (
           <li key={label}>

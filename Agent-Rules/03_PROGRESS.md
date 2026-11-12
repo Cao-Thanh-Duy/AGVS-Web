@@ -5,16 +5,16 @@
 
 ## Trạng thái task Web
 
-| Task   | Nội dung                                           | Trạng thái  | Ghi chú                                                    |
-| ------ | -------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong     | 15/10                                                      |
-| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong     | WEB-01 #24 · 09/11                                         |
-| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong     | WEB-01 #24 · 09/11                                         |
-| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa     |                                                            |
-| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong     | #24 khung, #25 W-01/W-02/P-13 · 11/11                      |
-| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong     | W-03, P-06, P-07 ở WEB-03 #26 · 10/11                      |
-| 1.9    | Bài tập: danh sách W-07, soạn bài W-08 (5 bước)    | 🔄 Một phần | WEB-06 #29 · 12/11; còn W-09/P-10, Publish/Withdraw (#30)  |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ✅ Xong     | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở WEB-05 #28 · 12/11 |
+| Task   | Nội dung                                           | Trạng thái | Ghi chú                                                           |
+| ------ | -------------------------------------------------- | ---------- | ----------------------------------------------------------------- |
+| CB-2.1 | Khởi tạo, cấu trúc thư mục, tooling + Landing page | ✅ Xong    | 15/10                                                             |
+| CB-2.2 | Lớp gọi API, xác thực, phân quyền route            | ✅ Xong    | WEB-01 #24 · 09/11                                                |
+| CB-2.3 | Tailwind + shadcn/ui, layout, component dùng chung | ✅ Xong    | WEB-01 #24 · 09/11                                                |
+| CB-2.4 | Trang CRUD mẫu (Vehicles)                          | ⏳ Chưa    |                                                                   |
+| 1.6    | Đăng nhập + layout theo vai trò                    | ✅ Xong    | #24 khung, #25 W-01/W-02/P-13 · 11/11                             |
+| 1.7    | Quản lý người dùng + import Excel                  | ✅ Xong    | W-03, P-06, P-07 ở WEB-03 #26 · 10/11                             |
+| 1.9    | Bài tập: danh sách W-07, soạn bài W-08 (5 bước)    | ✅ Xong    | W-07/W-08 ở WEB-06 #29, W-09/P-10 + vòng đời ở WEB-07 #30 · 12/11 |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm           | ✅ Xong    | W-04, W-05 ở WEB-04 #27 · 10/11; W-06 ở WEB-05 #28 · 12/11        |
 
 ## Đang mở
 
@@ -49,6 +49,20 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-12 · WEB-07 (#30, #23) · W-09 hàng chờ duyệt, P-10 duyệt bài, Publish / Withdraw / Retire
+
+**Đã làm**: Trong feature `exercises`. W-09 (`/portal/reviews`, chỉ Training Manager): bảng bài PENDING cũ nhất trước (`GET /exercise-reviews`), phân trang, nút Xem xét. P-10 là hộp thoại: thông tin bài, từng giai đoạn
+(kịch bản, tuyến, giáo trình, sự cố), bảng quy tắc chấm điểm và điều kiện hoàn thành, khối "Thay đổi so với bản trước" (so với phiên bản liền trước: tên, mục tiêu, môi trường, số giai đoạn, kịch bản, tuyến, thời tiết,
+sự cố, điểm trừ từng quy tắc; bản đầu tiên báo không có bản trước). Duyệt → READY; Trả lại cần lý do ≥ 10 ký tự (MSG-51); bài đã được quyết định trước đó (422 `INVALID_STATE`) báo đóng hộp thoại để tải lại.
+W-07: Training Manager có Đăng bài (READY → PUBLISHED), Rút bài (PUBLISHED → READY), Ngừng dùng (READY / PUBLISHED → RETIRED) kèm hộp xác nhận; Ngừng dùng cảnh báo sẽ đóng các bài giao còn mở (MSG-61). Bài định sẵn không có các nút này.
+Tác giả mở bài bị trả lại thấy khung lý do ở đầu W-08 (MSG-52).
+**Quyết định**: dùng `currentApprovedVersionId` của danh sách làm đích Publish / Withdraw / Retire (không phải tải chi tiết từng bài). MSG-61 hiện như cảnh báo trong hộp xác nhận vì hợp đồng không có lỗi riêng khi còn bài giao (Backend tự đóng).
+Chưa làm: thông báo cho tác giả ở W-02 (MSG-52 mới chỉ ở W-08; `Dashboard` chưa có số bài bị trả lại — thuộc WEB-10 #33), nút "Chạy thử trong Unity".
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): W-09 hiện 2 bài; P-10 hiện thay đổi thời gian và điểm trừ so với v1; EM-08 duyệt; EM-09 lý do ngắn → MSG-51; EM-10 trả lại; hàng chờ rỗng; Publish → Withdraw → Retire
+đủ toast và trạng thái; bài định sẵn không có nút; Giảng viên không thấy menu và nút, vào `/reviews` bị chặn, thấy lý do trả lại ở W-08; 390px không cuộn ngang. W-07/W-08 (#29) chạy lại 25/25. **Chưa** chạy với Backend .NET thật.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+**Gợi ý cho người làm tiếp**: WEB-10 (#33) thêm số bài bị trả lại / chờ duyệt vào W-02 từ `/dashboard`.
 
 ### 2026-11-12 · WEB-06 (#29) · W-07 danh sách bài tập, W-08 soạn bài 5 bước
 

@@ -50,11 +50,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-16 · WEB-10 (#33, phần còn lại) · W-15 bản phát hành: danh sách, phát hành bản mới, thu hồi
+
+**Đã làm**: Sinh lại type từ contract.15. Feature `releases` (route `/portal/releases`, chỉ Admin). W-15: bảng lịch sử Simulation Client và Launcher (lọc ứng dụng giữ trên URL, phân trang 20), phiên bản và SHA-256 chữ mono, nhãn Đang phát hành / Đã thay bằng bản mới / Đã thu hồi, Bắt buộc, Chưa ký (Launcher), link tải gói, nút chép SHA-256.
+Phát hành bản mới (UC-04): chọn ứng dụng, phiên bản X.Y.Z, gói cài, file `.sig` (bắt buộc với Launcher, BR-45), ghi chú mỗi ý một dòng, bắt buộc cập nhật; gửi multipart kèm thanh tiến độ, đang tải thì không đóng được hộp thoại; `VERSION_NOT_GREATER` → MSG-29 ở ô Phiên bản. Thu hồi (UC-05) bản đang phát hành có xác nhận; `NO_PREVIOUS_RELEASE`, `INVALID_STATE` báo bằng toast.
+**Quyết định**: upload không đặt timeout (gói Simulator cỡ GB). Chữ ký đọc nội dung file `.sig` trên trình duyệt rồi gửi dạng chuỗi như hợp đồng.
+**Kiểm tra**: lint 0 warning · build · format sạch. Backend .NET thật (nhánh BE-07, PR AGVS-Backend #134): danh sách 4 bản; bỏ trống → lỗi đúng ô; 1.0.0 (không lớn hơn) → MSG-29; 1.1.0 + ghi chú → phát hành, 1.0.0 thành Đã thay; thu hồi 1.1.0 → 1.0.0 phát hành lại; thu hồi Launcher 0.1.0 (một bản) → báo không có bản trước, hộp xác nhận còn mở; Launcher thiếu `.sig` → báo đúng ô; 390px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `releases`); 03.
+
 ### 2026-11-12 · WEB-10 (#33, một phần) · W-02 số liệu trang chủ, W-14 nhật ký hệ thống
 
 **Đã làm**: W-02: `useDashboard` (feature `portal`) điền ô số liệu theo vai trò từ `GET /dashboard` (khoá trong `dashboardTiles.ts`); thông báo bài tập bị trả lại kèm lối tắt (MSG-52); danh sách phiên tập gần đây mở W-13.
 W-14 (feature `audit`, route `/portal/audit-logs`, chỉ Admin): bảng nhật ký 50 dòng / trang, lọc người thực hiện, hành động (27 hành động có nhãn tiếng Việt), loại đối tượng, khoảng ngày (to < from → MSG-31, quá 12 tháng → MSG-07; mặc định Backend lấy 7 ngày), Chi tiết (JSON, không chứa mật khẩu / token theo Backend), Xuất CSV theo đúng bộ lọc (422 `EXPORT_TOO_LARGE` → MSG-48).
-**Chưa làm — W-15 (bản phát hành)**: Backend chưa có `POST /client-releases`, `GET /client-releases`, rollback (chờ upload MinIO, xem "Việc còn treo" ở AGVS-Backend). Làm khi Backend có API để thử được với dữ liệu thật; hợp đồng đã có trong openapi.yaml.
+**Chưa làm — W-15 (bản phát hành)**: làm ngày 16/11 khi Backend có API (BE-07).
 **Quyết định**: `useUsers` export từ feature `users` cho bộ lọc người thực hiện. Ô "Loại đối tượng" là ô chữ (hợp đồng chưa liệt kê danh sách loại).
 **Kiểm tra**: lint 0 warning · build · format sạch. Backend giả (Node, ngoài repo): RS-01 số liệu, MSG-52, mở phiên từ W-02, Instructor bị chặn khỏi W-14, RS-11 phân trang + lọc + chi tiết, MSG-31, MSG-07, RS-12 xuất CSV gửi đúng bộ lọc, MSG-48, 390px không cuộn ngang W-02 và W-14. **Chưa** chạy với Backend .NET thật.
 **Ảnh hưởng Agent-Rules**: 01 §4 (feature `audit`); 03.

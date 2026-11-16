@@ -401,6 +401,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/downloads/{app}/{version}/{fileName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tải gói cài của bản phát hành (công khai, hỗ trợ Range để tải tiếp — LCH-02)
+         * @description `downloadUrl` của ClientVersion / ClientRelease / LauncherUpdate trỏ tới đây. `app` = simulator | launcher.
+         */
+        get: operations["downloadReleasePackage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit-logs": {
         parameters: {
             query?: never;
@@ -1812,10 +1832,15 @@ export interface components {
         ClientRelease: components["schemas"]["ClientVersion"] & {
             /** Format: uuid */
             id: string;
+            app: components["schemas"]["ReleaseApp"];
             /** @enum {string} */
             status: "PUBLISHED" | "WITHDRAWN" | "SUPERSEDED";
             /** @example admin */
             publishedBy: string;
+            /** @example AGVS-Simulator_1.0.0.zip */
+            fileName: string;
+            /** @description Có chữ ký (bắt buộc với LAUNCHER, BR-45) */
+            signed: boolean;
         };
         ClientReleasePage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ClientRelease"][];
@@ -3649,6 +3674,44 @@ export interface operations {
                 };
             };
             422: components["responses"]["BusinessRule"];
+        };
+    };
+    downloadReleasePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app: string;
+                version: string;
+                fileName: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gói cài */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Một đoạn gói (Range) */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Không có gói */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listAuditLogs: {

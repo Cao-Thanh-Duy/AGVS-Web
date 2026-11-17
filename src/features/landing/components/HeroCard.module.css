@@ -26,6 +26,12 @@
   color: var(--c-accent-from);
 }
 
+/* logo Launcher (ô navy có sẵn trong ảnh) gần kín ô — các bước đều nói về Launcher */
+.launcher {
+  font-size: 4.25rem;
+  border-radius: 20%;
+}
+
 .panel {
   flex: 1;
   min-width: 0;

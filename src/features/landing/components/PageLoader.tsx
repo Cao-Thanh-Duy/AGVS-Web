@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import { SimulationLogo } from '@/shared/components/BrandLogos';
+
 import { lockScroll, unlockScroll } from '../hooks/smoothScroll';
-import { LogoMark } from './Icons';
 import styles from './PageLoader.module.css';
 
 const FILL_MS = 1300;
@@ -46,7 +47,7 @@ export function PageLoader({ onDone }: { onDone: () => void }) {
     >
       <div className={styles.center}>
         <p className={styles.brand}>
-          <LogoMark className={styles.mark} />
+          <SimulationLogo className={styles.mark} />
           AGVS
         </p>
         <p className={styles.tagline}>Tập trước khi ra sân đỗ thật.</p>

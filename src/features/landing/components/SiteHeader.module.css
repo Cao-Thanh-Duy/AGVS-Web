@@ -94,9 +94,10 @@
   transition: transform 0.45s var(--ease-hover);
 }
 
+/* logo cùng màu chữ "AGVS": trắng trên nền tối (hero), đen khi thanh chuyển sang nền sáng */
 .mark {
-  font-size: 1.25rem;
-  color: var(--c-accent);
+  font-size: 1.875rem;
+  color: currentColor;
 }
 
 .nav {
@@ -289,10 +290,6 @@
 
 .header[data-tone='dark'] .bar::after {
   opacity: 0.15;
-}
-
-.header[data-tone='dark'] .mark {
-  color: var(--c-accent-from);
 }
 
 .header[data-tone='dark'] .chip,

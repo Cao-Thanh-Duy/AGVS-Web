@@ -171,6 +171,12 @@ ban đêm. Chữ hero luôn trắng trên lớp tối; chỉ phát video đang x
 Navbar là viên kính "liquid glass" cố định ở đầu trang — hiệu ứng kính **chỉ** dùng cho navbar và công tắc
 Ngày/Đêm, không rải sang thẻ/section khác.
 
+**Hai logo** (`shared/components/BrandLogos.tsx`, Duy 17/11): `SimulationLogo` — logo AGVS của hệ thống và bản mô phỏng (SVG một
+màu theo `currentColor`, cỡ 1em; từ `AGVS_Material/AGVS_Image/Logo/04_AGVS_Icon_Black_OnLight`) cho navbar, menu, footer, màn
+tải, Portal, trang đăng nhập Portal; favicon là bản `02_AGVS_Icon_OnNavy_Background`. `LauncherLogo` — logo riêng của AGVS
+Launcher (`MEDIA.brand.launcher`, ảnh 256 px, cùng file với Launcher) chỉ đặt ở chỗ nói về Launcher (ghi chú đăng nhập ở hero,
+thẻ các bước tải / đăng nhập / vào tập, khu tải Launcher). Không vẽ logo khác.
+
 | Token                                  | Giá trị                           | Dùng cho                                              |
 | -------------------------------------- | --------------------------------- | ----------------------------------------------------- |
 | `--c-bg` / `--c-fg`                    | `#ffffff` / `#111111`             | nền trang / chữ chính                                 |

@@ -5,6 +5,7 @@ import { Link, Outlet } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { ProfileDialog } from '@/features/auth';
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { SidebarNav } from './SidebarNav';
@@ -13,7 +14,7 @@ import { UserMenu } from './UserMenu';
 function Brand() {
   return (
     <Link to={ROUTES.portal} className="flex items-center gap-2 px-3 font-semibold">
-      <span className="size-2.5 rounded-full bg-brand" aria-hidden />
+      <SimulationLogo className="size-6 text-brand" />
       AGVS Portal
     </Link>
   );

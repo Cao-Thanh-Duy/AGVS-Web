@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { ROUTES } from '@/shared/constants/routes';
 
-import { LogoMark } from './Icons';
 import { NAV_ITEMS } from './nav';
 import { PillButton } from './PillButton';
 import { LineReveal } from './Reveal';
@@ -26,7 +26,7 @@ export function SiteFooter() {
         <div className={styles.columns}>
           <div>
             <p className={styles.brand}>
-              <LogoMark className={styles.mark} />
+              <SimulationLogo className={styles.mark} />
               AGVS
             </p>
             <p className={styles.tagline}>Hệ thống mô phỏng phương tiện mặt đất sân bay.</p>

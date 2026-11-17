@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
+import { LauncherLogo } from '@/shared/components/BrandLogos';
+
 import styles from './HeroCard.module.css';
-import { ArrowRight, LogoMark } from './Icons';
+import { ArrowRight } from './Icons';
 
 // 3 bước bắt đầu — trình tự thật nên đánh số
 const STEPS = [
@@ -21,7 +23,7 @@ export function HeroCard() {
     <div className={styles.card}>
       <div className={styles.row}>
         <button type="button" className={styles.tile} onClick={() => go(1)} aria-label="Bước tiếp theo">
-          <LogoMark />
+          <LauncherLogo className={styles.launcher} />
         </button>
         <div className={styles.panel}>
           <div className={styles.slot} aria-live="polite">

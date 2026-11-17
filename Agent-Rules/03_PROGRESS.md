@@ -50,6 +50,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-17 · WEB-LOGO · Dùng hai logo thật: AGVS (hệ thống / mô phỏng) và Launcher
+
+**Đã làm**: `shared/components/BrandLogos.tsx`: `SimulationLogo` (3 path từ SVG logo AGVS gốc, `currentColor`, 1em) thay `LogoMark`
+(hình máy bay vẽ tạm) ở navbar, menu, footer, màn tải; Portal (thay chấm màu) và trang đăng nhập Portal có logo AGVS; favicon đổi
+sang logo AGVS trên nền navy. `LauncherLogo` (ảnh `MEDIA.brand.launcher`, cùng file với Launcher) ở ghi chú "Đăng nhập bằng tài
+khoản do Instructor cấp" và ô các bước ở hero. Bỏ `LogoMark`.
+**Quyết định**: logo AGVS cho mọi chỗ đại diện hệ thống, logo Launcher chỉ ở chỗ nói về Launcher. Khu tải Launcher
+(`DownloadSection.tsx`) chưa gắn logo Launcher vì file đang có thay đổi chưa commit của Duy.
+**Kiểm tra**: lint 0 warning, build; ảnh Edge chạy ẩn 1440×900: landing (navbar, ghi chú, ô các bước), màn tải, đăng nhập Portal.
+**Ảnh hưởng Agent-Rules**: 01 §8 (hai logo); 03.
+
 ### 2026-11-16 · WEB-10 (#33, phần còn lại) · W-15 bản phát hành: danh sách, phát hành bản mới, thu hồi
 
 **Đã làm**: Sinh lại type từ contract.15. Feature `releases` (route `/portal/releases`, chỉ Admin). W-15: bảng lịch sử Simulation Client và Launcher (lọc ứng dụng giữ trên URL, phân trang 20), phiên bản và SHA-256 chữ mono, nhãn Đang phát hành / Đã thay bằng bản mới / Đã thu hồi, Bắt buộc, Chưa ký (Launcher), link tải gói, nút chép SHA-256.

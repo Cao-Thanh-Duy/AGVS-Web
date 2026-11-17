@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { formatClock } from '@/shared/utils/format';
 
 import { useHealth } from '../api/landingApi';
 import { useClock } from '../hooks/useClock';
 import { useIntroReady } from '../hooks/introContext';
-import { LogoMark, MenuIcon } from './Icons';
+import { MenuIcon } from './Icons';
 import { NAV_ITEMS } from './nav';
 import styles from './SiteHeader.module.css';
 
@@ -67,7 +68,7 @@ export function SiteHeader({ onOpenMenu }: SiteHeaderProps) {
       <div className={`shell ${styles.inner}`}>
         <div className={styles.bar}>
           <a href="#top" className={styles.brand} aria-label="AGVS — về đầu trang">
-            <LogoMark className={styles.mark} />
+            <SimulationLogo className={styles.mark} />
             AGVS
           </a>
 

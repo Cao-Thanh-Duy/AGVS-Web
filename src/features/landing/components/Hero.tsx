@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState, type CSSProperties } from 'react';
 
+import { LauncherLogo } from '@/shared/components/BrandLogos';
+
 import { useIntroReady } from '../hooks/introContext';
 import { DayNightToggle, type SceneMode } from './DayNightToggle';
 import { Eyebrow } from './Eyebrow';
 import styles from './Hero.module.css';
 import { HeroCard } from './HeroCard';
 import { HeroScene } from './HeroScene';
-import { CircleDot, LogoMark, PlayIcon } from './Icons';
+import { CircleDot, PlayIcon } from './Icons';
 import { PillButton } from './PillButton';
 import { LineReveal, Reveal } from './Reveal';
 import { TrailerModal } from './TrailerModal';
@@ -65,7 +67,7 @@ export function Hero({ mode, onModeChange }: HeroProps) {
             lines={['Tập kéo đẩy tàu bay', 'an toàn, trước khi', 'ra sân đỗ thật.']}
           />
           <Reveal gate={ready} delay={650} className={styles.note}>
-            <LogoMark className={styles.noteMark} />
+            <LauncherLogo className={styles.noteMark} />
             Đăng nhập bằng tài khoản do Instructor cấp
           </Reveal>
           <Reveal gate={ready} delay={750} className={styles.ctas}>

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { FormField } from '@/shared/components/FormField';
 import { ROUTES } from '@/shared/constants/routes';
 
@@ -75,7 +76,10 @@ export function LoginPage() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-secondary px-4 py-10">
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader>
-          <p className="text-xs font-semibold tracking-widest text-brand uppercase">AGVS Portal</p>
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-brand uppercase">
+            <SimulationLogo className="size-5" />
+            AGVS Portal
+          </p>
           <CardTitle className="text-2xl">Đăng nhập</CardTitle>
           <CardDescription>Dành cho quản trị viên, quản lý đào tạo và giảng viên.</CardDescription>
         </CardHeader>

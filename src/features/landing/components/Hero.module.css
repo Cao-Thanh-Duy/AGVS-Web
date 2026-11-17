@@ -97,9 +97,11 @@
   color: rgb(var(--ink) / 0.7);
 }
 
+/* logo Launcher: đăng nhập ở Launcher bằng tài khoản Instructor cấp */
 .noteMark {
-  font-size: 1.125rem;
-  color: var(--c-accent-from);
+  flex: none;
+  font-size: 1.75rem;
+  border-radius: 20%;
 }
 
 .ctas {

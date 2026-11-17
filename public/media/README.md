@@ -14,6 +14,12 @@ media/
 - Giữ nhẹ: ảnh ≤ 300 KB, video nền ≤ 7 MB.
 - Chỉ dùng media có giấy phép rõ ràng; ghi nguồn vào bảng dưới.
 
+## Logo Launcher — `images/brand/launcher-logo.png`
+
+Logo riêng của AGVS Launcher (ảnh Duy gửi 17/11, tách nền trắng theo khung bo góc), 256 px, góc trong suốt. Cùng file với
+`AGVS_Laucher/public/media/images/brand/launcher-logo.png`; đổi logo thì chép đè cả hai. Logo AGVS của hệ thống là SVG trong code
+(`SimulationLogo`), không có file ảnh ở đây.
+
 ## Nền hero — `videos/hero/apron-{day,night}.mp4`
 
 Footage sạch (không chữ), 15,6 s, 1080p: `CLEAN=1 node tools/build-hero-trailers.mjs <srcDir> <outDir>` — ghép cảnh,

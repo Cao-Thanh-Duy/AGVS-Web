@@ -10,11 +10,10 @@ import { Eyebrow } from './Eyebrow';
 import { PillButton } from './PillButton';
 import { LineReveal, Reveal } from './Reveal';
 
-// Lấy từ SRS: bàn phím + tay cầm XInput bắt buộc hỗ trợ, vô lăng là tuỳ chọn
+// Lấy từ SRS (NFR-03): chỉ hỗ trợ bàn phím và chuột
 const REQUIREMENTS = [
   'Windows 10 hoặc 11, 64-bit',
-  'Bàn phím, hoặc tay cầm chuẩn Xbox (XInput)',
-  'Vô lăng và bàn đạp: không bắt buộc, cắm vào là dùng được',
+  'Bàn phím và chuột',
   'Kết nối mạng khi đăng nhập và cập nhật',
 ];
 

@@ -50,6 +50,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · WEB-LANDING · Yêu cầu máy trên landing: bàn phím và chuột
+
+**Đã làm**: phần Tải Launcher của landing ghi "Bàn phím và chuột" thay cho tay cầm Xbox (XInput) và vô lăng — đúng SRS NFR-03 (chỉ bàn phím + chuột). Bản build này đưa lên VPS: landing ở `https://agvs.hisoft.vn`, Portal ở `https://agvs-portal.hisoft.vn` (Backend PR #139).
+**Kiểm tra**: eslint + prettier sạch; `npm run build` thành công (dist 22 MB).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-17 · WEB-LOGO · Dùng hai logo thật: AGVS (hệ thống / mô phỏng) và Launcher
 
 **Đã làm**: `shared/components/BrandLogos.tsx`: `SimulationLogo` (3 path từ SVG logo AGVS gốc, `currentColor`, 1em) thay `LogoMark`

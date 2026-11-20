@@ -31,7 +31,9 @@ const num = (src, key, def) => {
   return m ? Number(m[1]) : def;
 };
 const color = (src, key) => {
-  const m = new RegExp(`- ${key}: \\{r: ([-0-9.eE]+), g: ([-0-9.eE]+), b: ([-0-9.eE]+), a: ([-0-9.eE]+)\\}`).exec(src);
+  const m = new RegExp(
+    `- ${key}: \\{r: ([-0-9.eE]+), g: ([-0-9.eE]+), b: ([-0-9.eE]+), a: ([-0-9.eE]+)\\}`,
+  ).exec(src);
   return m ? m.slice(1, 5).map(Number) : null;
 };
 const texture = (src, key) => {
@@ -61,7 +63,9 @@ const srcDir = path.join(vehicleDir, 'Src');
 for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []) {
   if (!f.endsWith('.fbx.meta')) continue;
   const meta = fs.readFileSync(path.join(srcDir, f), 'utf8');
-  for (const m of meta.matchAll(/type: UnityEngine:Material[\s\S]*?name: (.+)\n\s*second: \{fileID: \d+, guid: ([0-9a-f]{32})/g)) {
+  for (const m of meta.matchAll(
+    /type: UnityEngine:Material[\s\S]*?name: (.+)\n\s*second: \{fileID: \d+, guid: ([0-9a-f]{32})/g,
+  )) {
     const matPath = matFiles.get(m[2]);
     if (matPath) remap[m[1].trim()] = path.basename(matPath, '.mat');
   }
@@ -69,4 +73,6 @@ for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []) {
 
 fs.writeFileSync(outFile, JSON.stringify({ materials: result, remap }, null, 2));
 const withTex = Object.values(result).filter((m) => m.baseMap).length;
-console.log(`${Object.keys(result).length} vật liệu (${withTex} có texture), ${Object.keys(remap).length} remap → ${outFile}`);
+console.log(
+  `${Object.keys(result).length} vật liệu (${withTex} có texture), ${Object.keys(remap).length} remap → ${outFile}`,
+);

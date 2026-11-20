@@ -6,10 +6,11 @@ Phục vụ nguyên trạng tại `/media/...` (không qua bundler). Đường d
 ```
 media/
 ├─ images/<khu-vực>/   # .jpg / .webp / .png (ảnh nền, poster video, ảnh minh hoạ)
-└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng)
+├─ models/             # .glb (model 3D nén Draco, giải nén bằng public/draco/)
+└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng) — hiện chưa dùng
 ```
 
-- `<khu-vực>` = nơi dùng: `hero`, `vehicles`, … Tên file kebab-case, mô tả nội dung (`apron-night.mp4`).
+- `<khu-vực>` = nơi dùng: `vehicles`, `brand`, … Tên file kebab-case, mô tả nội dung (`f16d-front-34.webp`).
 - Video nền nào cũng cần một poster cùng tên trong `images/` (hiện khi video chưa tải / người dùng giảm chuyển động).
 - Giữ nhẹ: ảnh ≤ 300 KB, video nền ≤ 7 MB.
 - Chỉ dùng media có giấy phép rõ ràng; ghi nguồn vào bảng dưới.
@@ -20,36 +21,32 @@ Logo riêng của AGVS Launcher (ảnh Duy gửi 17/11, tách nền trắng theo
 `AGVS_Laucher/public/media/images/brand/launcher-logo.png`; đổi logo thì chép đè cả hai. Logo AGVS của hệ thống là SVG trong code
 (`SimulationLogo`), không có file ảnh ở đây.
 
-## Nền hero — `videos/hero/apron-{day,night}.mp4`
+## Ảnh thật 2 xe — `images/vehicles/`
 
-Footage sạch (không chữ), 15,6 s, 1080p: `CLEAN=1 node tools/build-hero-trailers.mjs <srcDir> <outDir>` — ghép cảnh,
-zoom chậm, chuyển cảnh mờ, chỉnh màu, làm nét. Bỏ `CLEAN=1` để ra bản có chữ giới thiệu in vào video.
+Ảnh đội xe Vietjet (thư mục `AGVS_Material/AGVS_Image/Image_Ref`), đổi sang WebP bằng ffmpeg (chất lượng 80–82, rộng tối đa
+1200–1400 px, mỗi ảnh 120–160 KB):
 
-## Trailer demo — `videos/trailer/trailer-{day,night}.mp4`
+| File                                                                        | Nguồn                                                                                   | Ghi chú                                                    |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `f16d-front-34.webp`, `f16d-front.webp`, `f16d-side.webp`, `f16d-rear.webp` | `05_goc_cheo_phia_truoc`, `01_mat_truoc`, `03_hong_cabin_ben_phai`, `02_mat_sau` (.png) | BLISS-FOX F16D (F1-150), đã tách nền, giữ kênh alpha       |
+| `f4d-side.webp`                                                             | `Blissfox.jpg`                                                                          | BLISS-FOX F4D nhìn ngang, còn nền bãi đỗ — đặt trong khung |
 
-21,8 s, 1080p, mở bằng nút "Xem trailer" ở hero. Motion graphics vẽ bằng HTML (`tools/trailer/scene.html`) chồng lên
-footage, render bằng `tools/trailer/render.mjs` (Edge headless qua puppeteer-core + ffmpeg):
-
+```bash
+ffmpeg -i 05_goc_cheo_phia_truoc.png -vf "scale='min(1400,iw)':-2" -c:v libwebp -quality 82 -pix_fmt yuva420p f16d-front-34.webp
 ```
-node tools/trailer/render.mjs <day|night> <srcDir> <out.mp4> <thư mục có node_modules/puppeteer-core>
+
+## Model 3D — `models/f16d.glb`, `models/f4d.glb`
+
+Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file
+`.mat` URP (màu, texture màu, kim loại, độ bóng, trong suốt). Texture tối đa 1024 px WebP, mesh nén Draco: F16D 3,5 MB
+(~352 nghìn tam giác), F4D 1,8 MB (~202 nghìn). Giải nén Draco bằng `public/draco/` (chép từ `three/examples/jsm/libs/draco/gltf`,
+tự host để chạy offline, không gọi CDN).
+
+```bash
+# 1. trích vật liệu Unity → JSON
+node tools/vehicles-3d/unity-materials.mjs ../AGVS-Simulation/AGVS-Simuation-Unity/Assets/_AGVS/Art/Models/Vehicles/F16D F16D.materials.json
+# 2. Blender (4+) xuất GLB: <fbx> <json> <out.glb> [max_texture=1024] [ratio=1.0 — < 1 thì giảm tam giác]
+blender -b -P tools/vehicles-3d/build_glb.py -- <Unity>/Vehicles/F16D/Src/F16D.fbx F16D.materials.json public/media/models/f16d.glb 1024 1.0
 ```
 
-Intro AGVS → **01 Giảng dạy** (Instructor soạn & giao bài) → **02 Tìm hiểu** (xe xoay 360°, nhãn bộ phận) →
-**03 Giới thiệu** (thẻ F16D / F4D + số liệu) → **04 Thực hành** (tuyến đẩy lùi + HUD + cảnh báo) → **05 Xem kết quả**
-(vòng điểm, chỉ số, dấu ĐẠT) → outro "Tải AGVS Launcher". Số liệu trong trailer là minh hoạ. Mở `scene.html` trực tiếp
-trên trình duyệt + gọi `render(giây)` trong console để xem từng khung khi sửa.
-
-Poster: khung hình giây 2,2 (hero) / 0,9 (trailer).
-
-## Nguồn footage (tất cả: Pexels License — dùng miễn phí, không bắt buộc ghi nguồn)
-
-| Bản  | Tên nguồn trong script | Clip Pexels                                                                             |
-| ---- | ---------------------- | --------------------------------------------------------------------------------------- |
-| Ngày | d1                     | https://www.pexels.com/video/person-connecting-a-plane-on-a-truck-9511633/              |
-| Ngày | d2                     | https://www.pexels.com/video/commercial-airplane-in-close-up-9511724/                   |
-| Ngày | d3                     | https://www.pexels.com/video/towing-airplane-at-airport-11451049/                       |
-| Ngày | d4                     | https://www.pexels.com/video/towing-airplane-on-tarmac-11450835/                        |
-| Ngày | d5                     | https://www.pexels.com/video/airplane-and-airport-vehicle-on-tarmac-11451050/           |
-| Đêm  | n1                     | https://www.pexels.com/video/airbus-a320-ground-crew-at-night-airport-scene-39117898/   |
-| Đêm  | n2                     | https://www.pexels.com/video/a-pushback-tractor-pushing-a-plane-at-an-airport-11491951/ |
-| Đêm  | n3                     | https://www.pexels.com/video/lufthansa-airplane-at-night-on-wet-tarmac-34218917/        |
+Model Unity đổi (thêm bộ phận, sửa vật liệu) thì chạy lại 2 lệnh trên.

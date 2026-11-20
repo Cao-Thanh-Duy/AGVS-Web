@@ -1,13 +1,19 @@
+.page {
+  background: var(--lp-bg);
+  color: var(--lp-fg);
+}
+
 .skip {
   position: fixed;
   left: 1rem;
   top: 1rem;
   z-index: 130;
   border-radius: var(--r-control);
-  background: var(--c-ink);
+  background: var(--lp-accent);
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
-  color: #fff;
+  font-weight: 600;
+  color: var(--lp-on-accent);
   transform: translateY(-200%);
 }
 

@@ -5,17 +5,22 @@ export const MEDIA = {
   brand: {
     launcher: '/media/images/brand/launcher-logo.png',
   },
-  // Nền hero: footage sạch, không chữ
-  hero: {
-    day: { video: '/media/videos/hero/apron-day.mp4', poster: '/media/images/hero/apron-day.jpg' },
-    night: { video: '/media/videos/hero/apron-night.mp4', poster: '/media/images/hero/apron-night.jpg' },
+  // Model 3D xuất từ project Unity (tools/vehicles-3d), nén Draco — giải nén bằng /draco/ (tự host, chạy offline)
+  models: {
+    f16d: '/media/models/f16d.glb',
+    f4d: '/media/models/f4d.glb',
   },
-  // Trailer demo 5 chương (Giảng dạy → Xem kết quả), mở bằng nút "Xem trailer"
-  trailer: {
-    day: { video: '/media/videos/trailer/trailer-day.mp4', poster: '/media/images/trailer/trailer-day.jpg' },
-    night: {
-      video: '/media/videos/trailer/trailer-night.mp4',
-      poster: '/media/images/trailer/trailer-night.jpg',
+  dracoDecoder: '/draco/',
+  // Ảnh thật 2 xe (đội xe Vietjet). F16D đã tách nền (4 góc); F4D chụp hông, còn nền bãi đỗ
+  vehicles: {
+    f16d: {
+      front34: '/media/images/vehicles/f16d-front-34.webp',
+      front: '/media/images/vehicles/f16d-front.webp',
+      side: '/media/images/vehicles/f16d-side.webp',
+      rear: '/media/images/vehicles/f16d-rear.webp',
+    },
+    f4d: {
+      side: '/media/images/vehicles/f4d-side.webp',
     },
   },
 } as const;

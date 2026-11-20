@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
+import { LauncherLogo } from '@/shared/components/BrandLogos';
+
 import { toApiError } from '@/api/client';
 import { formatBytes, formatDate } from '@/shared/utils/format';
 
 import { useLatestLauncher } from '../api/landingApi';
 import type { LauncherRelease } from '../types';
 import styles from './DownloadSection.module.css';
-import { Eyebrow } from './Eyebrow';
 import { PillButton } from './PillButton';
 import { LineReveal, Reveal } from './Reveal';
 
@@ -49,7 +50,7 @@ function ReleaseDetails({ release }: { release: LauncherRelease }) {
           <p className={styles.metaLabel}>Bản mới nhất</p>
           <p className={styles.version}>v{release.version}</p>
         </div>
-        <PillButton variant="light" arrow="down" href={release.downloadUrl} download={release.fileName}>
+        <PillButton variant="accent" arrow="down" href={release.downloadUrl} download={release.fileName}>
           Tải Launcher {release.version}
         </PillButton>
       </div>
@@ -87,7 +88,7 @@ export function DownloadSection() {
     <section id="tai-launcher" className={styles.section} aria-labelledby="tai-launcher-title">
       <div className="shell">
         <Reveal>
-          <Eyebrow>Tải về</Eyebrow>
+          <p className={styles.eyebrow}>Tải về</p>
         </Reveal>
         <LineReveal
           id="tai-launcher-title"
@@ -101,6 +102,7 @@ export function DownloadSection() {
 
         <div className={styles.grid}>
           <Reveal y={40} className={styles.card}>
+            <LauncherLogo className={styles.logo} />
             <div className={styles.release} aria-live="polite">
               {isPending && <p className={styles.muted}>Đang lấy thông tin bản cài mới nhất…</p>}
               {isError && (

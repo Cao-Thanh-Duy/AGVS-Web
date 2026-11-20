@@ -34,22 +34,23 @@ Trainee **không** vào Portal (bị từ chối ở bước đăng nhập — t
 
 ## 2. Công nghệ
 
-| Mảng          | Dùng                                                                           | Ghi chú                                                                             |
-| ------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Build         | Vite 8, TypeScript 5.9 `strict` + `noUncheckedIndexedAccess`                   | Node ≥ 22 (`.nvmrc`)                                                                |
-| UI            | React 19                                                                       |                                                                                     |
-| Router        | React Router 8 (`createBrowserRouter`)                                         | import từ `react-router`, `RouterProvider` từ `react-router/dom`                    |
-| Server state  | TanStack Query 5                                                               | Mọi GET đi qua `useQuery`, không `useEffect + fetch`                                |
-| HTTP          | axios — instance duy nhất `src/api/client.ts`                                  | Gắn Bearer, refresh 1 lần khi 401 (xem §7 Xác thực)                                 |
-| Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                            | KHÔNG sửa tay file generated                                                        |
-| Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                       |                                                                                     |
-| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                       | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ                              |
-| Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                   | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`                           |
-| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (Radix, lucide-react), giống AGVS_Launcher     | Có từ WEB-01; chỉ nạp ở chunk Portal, xem §8                                        |
-| Form          | react-hook-form + zod (`@hookform/resolvers`)                                  | Field bọc bằng `shared/components/FormField`                                        |
-| Toast / Tabs  | sonner (`components/ui/sonner`), `@radix-ui/react-tabs` (`components/ui/tabs`) | Có từ WEB-04; toast MSG-09 gọi `toast.success(...)`, `<Toaster>` gắn ở `PortalRoot` |
-| Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource`   | Không dùng Google Fonts CDN                                                         |
-| Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                              | pre-commit tự chạy eslint --fix + prettier                                          |
+| Mảng          | Dùng                                                                           | Ghi chú                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Build         | Vite 8, TypeScript 5.9 `strict` + `noUncheckedIndexedAccess`                   | Node ≥ 22 (`.nvmrc`)                                                                                              |
+| UI            | React 19                                                                       |                                                                                                                   |
+| Router        | React Router 8 (`createBrowserRouter`)                                         | import từ `react-router`, `RouterProvider` từ `react-router/dom`                                                  |
+| Server state  | TanStack Query 5                                                               | Mọi GET đi qua `useQuery`, không `useEffect + fetch`                                                              |
+| HTTP          | axios — instance duy nhất `src/api/client.ts`                                  | Gắn Bearer, refresh 1 lần khi 401 (xem §7 Xác thực)                                                               |
+| Kiểu API      | `openapi-typescript` → `src/types/generated/api.ts`                            | KHÔNG sửa tay file generated                                                                                      |
+| Mock API      | Prism (`@stoplight/prism-cli`) cổng 4010                                       |                                                                                                                   |
+| Style Landing | CSS Modules + token CSS (`src/shared/styles/tokens.css`)                       | Landing giữ CSS Modules: hiệu ứng tự viết, token đã đủ                                                            |
+| Cuộn mượt     | Lenis (`features/landing/hooks/smoothScroll.ts`, 1 instance)                   | Chỉ landing; khoá cuộn qua `lockScroll/unlockScroll(key)`                                                         |
+| 3D            | three 0.177 + @react-three/fiber 9 + @react-three/drei 10 (MIT)                | Chỉ khung 3D ở hero landing (`VehicleStage`, chunk lazy riêng); model GLB Draco, giải nén `public/draco/` tự host |
+| Style Portal  | **Tailwind CSS v4 + shadcn/ui** (Radix, lucide-react), giống AGVS_Launcher     | Có từ WEB-01; chỉ nạp ở chunk Portal, xem §8                                                                      |
+| Form          | react-hook-form + zod (`@hookform/resolvers`)                                  | Field bọc bằng `shared/components/FormField`                                                                      |
+| Toast / Tabs  | sonner (`components/ui/sonner`), `@radix-ui/react-tabs` (`components/ui/tabs`) | Có từ WEB-04; toast MSG-09 gọi `toast.success(...)`, `<Toaster>` gắn ở `PortalRoot`                               |
+| Font          | Be Vietnam Pro (chữ), JetBrains Mono (dữ liệu) — self-host qua `@fontsource`   | Không dùng Google Fonts CDN                                                                                       |
+| Chất lượng    | ESLint 10 (flat), Prettier 3, husky + lint-staged                              | pre-commit tự chạy eslint --fix + prettier                                                                        |
 
 Thêm thư viện mới: phải có lý do, ghi vào bảng trên + nhật ký PROGRESS. Ưu tiên thứ đã có.
 
@@ -165,11 +166,16 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 
 ## 8. Phong cách giao diện
 
-**Ý tưởng chung:** "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`) làm điểm nặng, **một** màu nhấn
-cam cháy (`--c-accent`). Hero là video thật cảnh đẩy lùi tàu bay (`HeroScene`): ban ngày mặc định, nút `DayNightToggle` chuyển sang video
-ban đêm. Chữ hero luôn trắng trên lớp tối; chỉ phát video đang xem, dừng khi hero khuất màn hình.
-Navbar là viên kính "liquid glass" cố định ở đầu trang — hiệu ứng kính **chỉ** dùng cho navbar và công tắc
-Ngày/Đêm, không rải sang thẻ/section khác.
+**Landing (WEB-LANDING-V2, Duy 20/11):** nền gần đen, chữ trắng, **một** màu nhấn **vàng an toàn** (như sọc cảnh báo trên xe).
+Token `--lp-*` trong `tokens.css`, chỉ bật khi `LandingPage` gắn `html[data-landing]` (trong phạm vi đó `--c-bg` / `--c-fg` /
+`--c-accent` cũng đổi theo để body, focus ring, ::selection tối). Hero: tiêu đề + khung **3D** (`VehicleStage`: model Unity GLB,
+xoay chậm, kéo để xoay, vòng sáng vàng dưới gầm, đổi F16D / F4D); ảnh thật làm poster lúc chờ, màn < 768px chỉ tải 3D khi bấm,
+WebGL lỗi thì giữ ảnh. Mục Phương tiện dùng **ảnh thật** 2 xe (F16D 4 góc tách nền, F4D trong khung), trôi nhẹ theo cuộn. Chữ
+phụ dùng `--lp-muted` (8:1), `--lp-subtle` chỉ trang trí. Màu cảnh minh hoạ trong `Conditions` (bầu trời, mặt đường) là màu
+minh hoạ riêng, không dùng ngoài đó. Dữ liệu 2 xe ở `features/landing/vehicles.ts` (theo baseline v7.0: 19 kịch bản, 10 bài
+luyện tập).
+
+**Portal** giữ ý tưởng "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`), **một** màu nhấn cam cháy (`--c-accent`):
 
 **Hai logo** (`shared/components/BrandLogos.tsx`, Duy 17/11): `SimulationLogo` — logo AGVS của hệ thống và bản mô phỏng (SVG một
 màu theo `currentColor`, cỡ 1em; từ `AGVS_Material/AGVS_Image/Logo/04_AGVS_Icon_Black_OnLight`) cho navbar, menu, footer, màn
@@ -192,16 +198,17 @@ thẻ các bước tải / đăng nhập / vào tập, khu tải Launcher). Khô
   = 16px tại 1920 / 1440 / 1024 / 360px, co theo vw ở giữa, phóng to thêm trên 1920px. Portal không bật.
 - Breakpoint: 640 (sm) / 768 (md) / 1024 (lg). Khung nội dung: class global `.shell` (max `--shell` = 88rem).
 - Bo góc: `--r-pill`, thẻ `--r-card` (2rem), thẻ nhỏ `--r-card-sm`, control `--r-control`.
-- Thành phần dựng sẵn ở `features/landing/components`: `PillButton` (dark / light / outline, mũi tên right /
-  up-right / down), `Eyebrow`, `Reveal` / `LineReveal` / `WordReveal`, `Icons`, `DayNightToggle`. Kiểu chữ section
-  `composes` từ `Section.module.css`. Mỗi màn hình chỉ 1 hành động chính dạng nút có mũi tên.
+- Thành phần dựng sẵn ở `features/landing/components`: `PillButton` (accent / light / ghost, mũi tên right /
+  up-right / down), `Reveal` / `LineReveal` / `WordReveal`, `Icons`, `VehicleStage`. Kiểu chữ section (eyebrow, title, lead)
+  `composes` từ `Section.module.css`. Mỗi màn hình chỉ 1 hành động chính dạng nút vàng có mũi tên.
 - Chữ: Be Vietnam Pro cho mọi thứ (Onest của bản mẫu không có bộ dấu tiếng Việt). JetBrains Mono **chỉ** cho dữ
   liệu: version, mã, SHA-256, số đo. Nhãn meta nhỏ (≤ 0.75rem) được viết HOA + giãn chữ; còn lại sentence case.
-- Chuyển động: màn hình chờ đếm 000→100 rồi trượt lên; hero/header chỉ chạy sau đó (`useIntroReady`). Các khối hiện
-  dần một lần khi cuộn tới (`Reveal`), hover kiểu lò xo bằng `--ease-hover` và chỉ trong `@media (hover: hover)`.
-  Không dựa vào `transitionend` để đổi state (dùng hẹn giờ). Luôn tôn trọng `prefers-reduced-motion` (bỏ màn hình
-  chờ, tắt Lenis). Navbar cố định nên link `#id` cuộn chừa 4rem (`scrollToId` trong `smoothScroll.ts`).
-- Truy cập: link "Bỏ qua, tới nội dung chính"; focus ring cam trong `global.css`; ảnh/SVG trang trí `aria-hidden`;
+- Chuyển động: không còn màn hình chờ; các khối hiện dần một lần khi cuộn tới (`Reveal` — bọc ngoài, hiệu ứng hover đặt ở
+  phần tử bên trong để hai `transform` không giành nhau), hover bằng `--ease-hover` và chỉ trong `@media (hover: hover)`.
+  Nền chuyển động nhẹ (lưới, quầng sáng trôi, dải sọc cảnh báo + chữ chạy, mưa / sương / sao ở Điều kiện). Khung 3D dừng vẽ
+  khi khuất màn hình. Không dựa vào `transitionend` để đổi state (dùng hẹn giờ). Luôn tôn trọng `prefers-reduced-motion`
+  (tắt Lenis, tắt mọi animation lặp, 3D không tự xoay). Navbar cố định nên link `#id` cuộn chừa 4rem (`scrollToId`).
+- Truy cập: link "Bỏ qua, tới nội dung chính"; focus ring theo `--c-accent` trong `global.css` (vàng trên landing, cam ở Portal); ảnh/SVG trang trí `aria-hidden`;
   số đếm động có kèm số cuối cho trình đọc màn hình; trạng thái không chỉ báo bằng màu.
 - Không cuộn ngang ở 360px. Thử ở 390px và 1440px.
 - Giọng văn: câu ngắn, động từ rõ, nói theo góc nhìn người dùng ("Tải Launcher", không "Submit"). Lỗi phải nói

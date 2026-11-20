@@ -6,7 +6,8 @@ import styles from './PillButton.module.css';
 type Arrow = 'right' | 'up-right' | 'down';
 
 interface PillButtonProps {
-  variant?: 'dark' | 'light' | 'outline';
+  /** accent = hành động chính (vàng, mỗi màn một nút) · light = nút trắng · ghost = viền mảnh */
+  variant?: 'accent' | 'light' | 'ghost';
   arrow?: Arrow;
   href?: string;
   download?: string;
@@ -19,7 +20,7 @@ const ICONS = { right: ArrowRight, 'up-right': ArrowUpRight, down: ArrowDown } a
 
 /** Nút bo tròn: có href → thẻ <a>, không có → <button>. */
 export function PillButton({
-  variant = 'dark',
+  variant = 'accent',
   arrow,
   href,
   download,

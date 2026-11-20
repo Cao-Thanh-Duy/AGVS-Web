@@ -4,7 +4,7 @@
   z-index: 115;
   display: flex;
   flex-direction: column;
-  background: var(--c-ink);
+  background: var(--lp-bg);
   color: #fff;
   opacity: 0;
   transition: opacity 0.4s var(--ease-out);

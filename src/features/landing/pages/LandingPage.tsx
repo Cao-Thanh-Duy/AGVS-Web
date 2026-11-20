@@ -1,59 +1,62 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
-
-import { About } from '../components/About';
+import { Activities } from '../components/Activities';
 import { Conditions } from '../components/Conditions';
-import type { SceneMode } from '../components/DayNightToggle';
 import { DownloadSection } from '../components/DownloadSection';
 import { Hero } from '../components/Hero';
-import { Modes } from '../components/Modes';
 import { NavMenu } from '../components/NavMenu';
-import { PageLoader } from '../components/PageLoader';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { Stats } from '../components/Stats';
-import { StepsBand } from '../components/StepsBand';
+import { Steps } from '../components/Steps';
 import { Vehicles } from '../components/Vehicles';
-import { IntroContext } from '../hooks/introContext';
-import { initSmoothScroll } from '../hooks/smoothScroll';
+import { initSmoothScroll, scrollToId } from '../hooks/smoothScroll';
 import { useAdaptiveGrid } from '../hooks/useAdaptiveGrid';
+import type { VehicleId } from '../vehicles';
 import styles from './LandingPage.module.css';
+
+/** Bật bảng màu tối của landing (tokens.css: html[data-landing]); rời trang thì trả về để Portal giữ nền sáng. */
+function useLandingTheme() {
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute('data-landing', '');
+    return () => html.removeAttribute('data-landing');
+  }, []);
+}
 
 /** Trang công khai: giới thiệu AGVS + nơi Trainee tải Launcher. Không cần đăng nhập. */
 export function LandingPage() {
-  const reducedMotion = usePrefersReducedMotion();
-  // Giảm chuyển động → bỏ qua màn hình chờ
-  const [ready, setReady] = useState(reducedMotion);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Ngày/đêm của hero
-  const [sceneMode, setSceneMode] = useState<SceneMode>('day');
-
-  const finishIntro = useCallback(() => setReady(true), []);
+  const [vehicle, setVehicle] = useState<VehicleId>('f16d');
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
+  useLandingTheme();
   useAdaptiveGrid();
   useEffect(() => initSmoothScroll(), []);
 
+  // "Xem mô hình 3D" ở mục Phương tiện → về hero, đổi xe trong khung 3D
+  const view3d = useCallback((id: VehicleId) => {
+    setVehicle(id);
+    scrollToId('top', 0);
+  }, []);
+
   return (
-    <IntroContext value={ready}>
+    <div className={styles.page}>
       <a href="#noi-dung" className={styles.skip}>
         Bỏ qua, tới nội dung chính
       </a>
-      {!ready && <PageLoader onDone={finishIntro} />}
       <SiteHeader onOpenMenu={() => setMenuOpen(true)} />
       <main id="noi-dung">
-        <Hero mode={sceneMode} onModeChange={setSceneMode} />
-        <About />
-        <StepsBand />
-        <Vehicles />
-        <Conditions />
-        <Modes />
+        <Hero vehicle={vehicle} onVehicleChange={setVehicle} />
+        <Vehicles onView3d={view3d} />
+        <Activities />
         <Stats />
+        <Conditions />
+        <Steps />
         <DownloadSection />
       </main>
       <SiteFooter />
       {menuOpen && <NavMenu onClose={closeMenu} />}
-    </IntroContext>
+    </div>
   );
 }

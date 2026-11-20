@@ -41,14 +41,34 @@
 
 - [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
 - [x] W-02: ô số liệu, bài bị trả lại và phiên gần đây đã gọi `GET /dashboard` — WEB-10 (#33).
-- [ ] Landing chưa có ảnh render xe thật; đang dùng sơ đồ SVG nét đơn. Có ảnh từ Unity thì thêm vào `Vehicles`.
-- [ ] Nền hero + trailer đang dùng footage Pexels (xe kéo hãng khác) và giao diện minh hoạ tự vẽ. Khi có màn hình
-      thật từ Unity/Portal: thay bảng giả trong `tools/trailer/scene.html` (hoặc chèn cảnh quay Unity làm nền) rồi
-      render lại — xem `public/media/README.md`.
+- [x] Landing có ảnh thật 2 xe + model 3D từ Unity; bỏ video hero / trailer Pexels (xe hãng khác) — WEB-LANDING-V2 (20/11).
+      `tools/build-hero-trailers.mjs`, `tools/trailer/` không còn dùng (giữ lại để tham khảo).
 - [x] Bundle Landing giữ ~460 KB: `/login` + `/portal/*` lazy (chunk `portal` + `auth`, CSS Portal ~22 KB riêng) — WEB-01.
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-20 · WEB-LANDING-V2 · Landing thiết kế lại: nền tối + vàng, 3D hai xe, ảnh thật
+
+**Đã làm** (Duy 20/11: thiết kế lại, dùng ảnh thật 2 xe, hiệu ứng / animation, tương phản cao, đơn giản hiện đại; làm 3D luôn; chọn nền tối + vàng, chỉ landing):
+
+- Bảng màu tối `--lp-*` (tokens.css, phạm vi `html[data-landing]`), Portal không đổi.
+- Hero: tiêu đề 3 dòng, CTA vàng, số liệu nhanh; khung **3D** `VehicleStage` (three + @react-three/fiber + drei, chunk lazy 989 KB / 270 KB gzip): model **xuất từ chính FBX của Unity** (khớp 100 % vật liệu URP), xoay chậm, kéo để xoay, vòng sáng vàng, bóng đổ, ánh sáng dựng bằng Lightformer (không tải HDR); đổi F16D / F4D; poster ảnh thật lúc chờ; màn < 768 px bấm mới tải; WebGL lỗi giữ ảnh; dừng vẽ khi khuất. Dải sọc cảnh báo chạy + chữ chạy dưới hero.
+- Phương tiện: ảnh thật (F16D 4 góc tách nền có nút đổi góc, F4D trong khung), trôi theo cuộn; thông số, 9 / 10 bài học theo mã G-0n / T-0n, giáo trình; "Xem mô hình 3D" đưa về hero và đổi xe.
+- Hoạt động (Tìm hiểu xe, Học quy trình, Luyện tập, Bài được giao), dải số vàng đếm lên (2 xe, 19 kịch bản, 10 bài luyện tập, 6 điều kiện), Điều kiện (6 ô có cảnh CSS động: mưa, sương, sao), Bắt đầu (3 bước, đường nối tự kẻ), Tải về, header (trong suốt → nền mờ khi cuộn, nút Portal + Tải Launcher), footer.
+- Nội dung sửa theo baseline v7.0 (bỏ "12 kịch bản", "Thử thách", "Lái tự do", "A321").
+- Bỏ màn hình chờ, công tắc ngày / đêm, trailer, video hero Pexels (−20 MB media); xoá component cũ (About, StepsBand, Modes, HeroCard, HeroScene, RoutePanel, DayNightToggle, PageLoader, TrailerModal, Eyebrow, introContext).
+- `tools/vehicles-3d/` (trích vật liệu Unity + script Blender xuất GLB), README media ghi nguồn ảnh / model.
+
+**Quyết định**: model lấy từ Unity thay vì dựng mới (đúng xe trong bản mô phỏng). Draco decoder tự host. Không dùng `Environment preset` của drei (tải HDR từ CDN).
+**Kiểm tra**: typecheck, lint 0 warning, build. Ảnh Edge chạy ẩn (SwiftShader) bản build 1440 × 900 và 390 × 844: hero F16D / F4D 3D hiện đúng texture, mọi mục; không cuộn ngang ở 390 px; console chỉ có 502 của `/api` (máy không chạy Backend). Chưa thử trên máy yếu / điện thoại thật.
+**Ảnh hưởng Agent-Rules**: 01 §2 (thư viện 3D), §8 (phong cách landing); 03.
+
+### 2026-11-20 · WEB-LANDING · Yêu cầu máy trên landing: bàn phím và chuột
+
+**Đã làm**: phần Tải Launcher của landing ghi "Bàn phím và chuột" thay cho tay cầm Xbox (XInput) và vô lăng — đúng SRS NFR-03 (chỉ bàn phím + chuột). Bản build này đưa lên VPS: landing ở `https://agvs.hisoft.vn`, Portal ở `https://agvs-portal.hisoft.vn` (Backend PR #139).
+**Kiểm tra**: eslint + prettier sạch; `npm run build` thành công (dist 22 MB).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-17 · WEB-LOGO · Dùng hai logo thật: AGVS (hệ thống / mô phỏng) và Launcher
 

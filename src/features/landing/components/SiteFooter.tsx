@@ -18,7 +18,7 @@ export function SiteFooter() {
             stagger={100}
             lines={['Sẵn sàng ra sân đỗ?', 'Tải Launcher và bắt đầu.']}
           />
-          <PillButton variant="light" arrow="down" href="#tai-launcher">
+          <PillButton variant="accent" arrow="down" href="#tai-launcher">
             Tải Launcher
           </PillButton>
         </div>

@@ -1,119 +1,191 @@
-import { useCallback, useRef, useState, type CSSProperties } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { LauncherLogo } from '@/shared/components/BrandLogos';
+import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 
-import { useIntroReady } from '../hooks/introContext';
-import { DayNightToggle, type SceneMode } from './DayNightToggle';
-import { Eyebrow } from './Eyebrow';
+import { VEHICLE_BY_ID, VEHICLE_POSTER, VEHICLES, type VehicleId } from '../vehicles';
 import styles from './Hero.module.css';
-import { HeroCard } from './HeroCard';
-import { HeroScene } from './HeroScene';
-import { CircleDot, PlayIcon } from './Icons';
 import { PillButton } from './PillButton';
 import { LineReveal, Reveal } from './Reveal';
-import { TrailerModal } from './TrailerModal';
 
-const FLEET = ['BLISS-FOX F16D', 'BLISS-FOX F4D', 'Airbus A320', 'Airbus A321'] as const;
+// three.js nặng (~800 KB): tách chunk riêng, chỉ nạp khi cần vẽ 3D
+const VehicleStage = lazy(() => import('./VehicleStage').then((m) => ({ default: m.VehicleStage })));
 
-interface HeroProps {
-  mode: SceneMode;
-  onModeChange: (mode: SceneMode) => void;
+const QUICK_STATS = [
+  { value: '19', label: 'kịch bản' },
+  { value: '10', label: 'bài luyện tập' },
+  { value: '6', label: 'điều kiện thời tiết' },
+] as const;
+
+const TICKER = [
+  'Đẩy lùi A320',
+  'Nối cần kéo',
+  'Kéo dolly',
+  'Xe nâng ULD',
+  'Moóc GPU',
+  'Ban ngày',
+  'Ban đêm',
+  'Mưa',
+  'Sương mù',
+];
+
+/** WebGL lỗi (máy cũ, driver) → quay về ảnh thật thay vì trắng khung. Error boundary bắt buộc là class. */
+class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
-export function Hero({ mode, onModeChange }: HeroProps) {
-  const ready = useIntroReady();
-  const heroRef = useRef<HTMLElement>(null);
-  // Tâm vòng tròn lan ra = vị trí nút vừa bấm, để cảnh đêm "tràn" ra từ chính nút đó
-  const [origin, setOrigin] = useState({ x: '50%', y: '100%' });
-  const [trailerOpen, setTrailerOpen] = useState(false);
-  const closeTrailer = useCallback(() => setTrailerOpen(false), []);
+/** true khi phần tử đang trên màn hình (bật / tắt liên tục, khác useInView chỉ một lần). */
+function useVisible<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e?.isIntersecting ?? false));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, visible] as const;
+}
 
-  const changeMode = (next: SceneMode, from: DOMRect) => {
-    const hero = heroRef.current?.getBoundingClientRect();
-    if (hero) {
-      setOrigin({
-        x: `${from.left + from.width / 2 - hero.left}px`,
-        y: `${from.top + from.height / 2 - hero.top}px`,
-      });
-    }
-    onModeChange(next);
-  };
+interface HeroProps {
+  vehicle: VehicleId;
+  onVehicleChange: (id: VehicleId) => void;
+}
+
+export function Hero({ vehicle, onVehicleChange }: HeroProps) {
+  const reducedMotion = usePrefersReducedMotion();
+  const [stageRef, visible] = useVisible<HTMLDivElement>();
+  // Màn hình nhỏ không tự tải 3D (model vài MB) — người dùng bấm "Xem mô hình 3D"
+  const [want3d, setWant3d] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  const [loaded, setLoaded] = useState<Partial<Record<VehicleId, boolean>>>({});
+  const markReady = useCallback(() => setLoaded((s) => ({ ...s, [vehicle]: true })), [vehicle]);
+  const info = VEHICLE_BY_ID[vehicle];
+  const ready = want3d && loaded[vehicle];
+
+  const poster = <img className={styles.poster} src={VEHICLE_POSTER[vehicle]} alt={`Ảnh xe ${info.model}`} />;
 
   return (
-    <section
-      ref={heroRef}
-      id="top"
-      className={styles.hero}
-      data-mode={mode}
-      style={{ '--ox': origin.x, '--oy': origin.y } as CSSProperties}
-    >
-      <HeroScene mode={mode} />
-      <div className={styles.vignette} aria-hidden="true" />
-      <Reveal gate={ready} delay={300} y={20} className={styles.watermark} aria-hidden>
-        AGVS
-      </Reveal>
+    <section id="top" className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.grid} aria-hidden="true" />
+      <div className={styles.glow} aria-hidden="true" />
 
-      <div className={`shell ${styles.grid}`}>
-        <div className={styles.left}>
-          <Reveal gate={ready} delay={200} y={10}>
-            <Eyebrow tone="light">Mô phỏng đào tạo sân đỗ</Eyebrow>
+      <div className={`shell ${styles.inner}`}>
+        <div className={styles.copy}>
+          <Reveal y={10}>
+            <p className={styles.eyebrow}>
+              <span className={styles.pulse} aria-hidden="true" />
+              Mô phỏng đào tạo sân đỗ
+            </p>
           </Reveal>
           <LineReveal
             as="h1"
+            id="hero-title"
             className={styles.title}
-            gate={ready}
-            delay={250}
-            stagger={120}
-            lines={['Tập kéo đẩy tàu bay', 'an toàn, trước khi', 'ra sân đỗ thật.']}
+            delay={80}
+            stagger={110}
+            lines={['Lái xe sân đỗ', 'thành thạo', 'trước khi ra sân thật.']}
           />
-          <Reveal gate={ready} delay={650} className={styles.note}>
-            <LauncherLogo className={styles.noteMark} />
-            Đăng nhập bằng tài khoản do Instructor cấp
+          <Reveal as="p" delay={420} className={styles.lead}>
+            Học viên tập kéo đẩy tàu bay A320 và kéo đoàn dolly trên sân đỗ Tân Sơn Nhất mô phỏng, theo đúng
+            quy trình trong giáo trình, được chấm điểm sau mỗi lượt.
           </Reveal>
-          <Reveal gate={ready} delay={750} className={styles.ctas}>
-            <PillButton variant="light" arrow="down" href="#tai-launcher">
-              Tải Launcher cho Windows
+          <Reveal delay={520} className={styles.ctas}>
+            <PillButton variant="accent" arrow="down" href="#tai-launcher">
+              Tải Launcher
             </PillButton>
-            <PillButton variant="outline" href="#bat-dau" className={styles.outline}>
-              Xem cách bắt đầu
+            <PillButton variant="ghost" href="#phuong-tien">
+              Xem hai phương tiện
             </PillButton>
-            <button type="button" className={styles.play} onClick={() => setTrailerOpen(true)}>
-              <span className={styles.playIcon}>
-                <PlayIcon />
-              </span>
-              <span>
-                Xem trailer
-                <small>22 giây · 5 chương</small>
-              </span>
-            </button>
+          </Reveal>
+          <Reveal as="div" delay={620} className={styles.stats}>
+            <dl>
+              {QUICK_STATS.map((s) => (
+                <div key={s.label}>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </div>
 
-        <div className={styles.right}>
-          <Reveal gate={ready} delay={400} y={16} scale={0.96} className={styles.cardWrap}>
-            <HeroCard />
-          </Reveal>
-          <Reveal gate={ready} delay={550} y={14} className={styles.fleet}>
-            <p className={styles.fleetLabel}>Luyện tập trên</p>
-            <ul className={styles.fleetList}>
-              {FLEET.map((name) => (
-                <li key={name}>
-                  <CircleDot className={styles.fleetIcon} />
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
+        <Reveal delay={200} y={24} scale={0.97} className={styles.stageWrap}>
+          <div ref={stageRef} className={styles.stage} data-ready={ready || undefined}>
+            <p className={styles.stageTag}>
+              <span>Mô hình 3D</span>
+              <span className={styles.stageHint}>
+                {ready ? 'Kéo để xoay' : want3d ? 'Đang tải…' : 'Ảnh thật'}
+              </span>
+            </p>
+
+            {/* Ảnh thật hiện trong lúc chờ 3D, mờ dần khi model sẵn sàng */}
+            <div className={styles.posterLayer} aria-hidden={ready || undefined}>
+              {poster}
+            </div>
+
+            {want3d ? (
+              <div className={styles.canvas}>
+                <StageBoundary fallback={null}>
+                  <Suspense fallback={null}>
+                    <VehicleStage
+                      vehicle={vehicle}
+                      active={visible}
+                      reducedMotion={reducedMotion}
+                      onReady={markReady}
+                    />
+                  </Suspense>
+                </StageBoundary>
+              </div>
+            ) : (
+              <button type="button" className={styles.load3d} onClick={() => setWant3d(true)}>
+                Xem mô hình 3D
+              </button>
+            )}
+
+            <div className={styles.stageFoot}>
+              <div className={styles.switch} role="group" aria-label="Chọn xe">
+                {VEHICLES.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    aria-pressed={v.id === vehicle}
+                    className={styles.switchBtn}
+                    onClick={() => onVehicleChange(v.id)}
+                  >
+                    {v.short}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.stageInfo} aria-live="polite">
+                <p className={styles.stageModel}>{info.model}</p>
+                <p className={styles.stageKind}>{info.kind}</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
-      <Reveal gate={ready} delay={900} y={0} className={`shell ${styles.status}`}>
-        <DayNightToggle mode={mode} onChange={changeMode} />
-        <span className={styles.scroll}>
-          Cuộn để xem <span aria-hidden="true">↓</span>
-        </span>
-      </Reveal>
-      {trailerOpen && <TrailerModal initialMode={mode} onClose={closeTrailer} />}
+      {/* Dải sọc cảnh báo + chữ chạy: chuyển động nền, không mang thông tin riêng */}
+      <div className={styles.ticker} aria-hidden="true">
+        <div className={styles.stripe} />
+        <div className={styles.marquee}>
+          {[0, 1].map((k) => (
+            <span key={k} className={styles.marqueeTrack}>
+              {TICKER.map((t) => (
+                <span key={t} className={styles.marqueeItem}>
+                  {t}
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

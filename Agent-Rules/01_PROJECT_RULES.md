@@ -169,10 +169,12 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 **Landing (WEB-LANDING-V2, Duy 20/11):** nền gần đen, chữ trắng, **một** màu nhấn **vàng an toàn** (như sọc cảnh báo trên xe).
 Token `--lp-*` trong `tokens.css`, chỉ bật khi `LandingPage` gắn `html[data-landing]` (trong phạm vi đó `--c-bg` / `--c-fg` /
 `--c-accent` cũng đổi theo để body, focus ring, ::selection tối). Hero: tiêu đề + khung **3D** (`VehicleStage`: model Unity GLB,
-xoay chậm, kéo để xoay, vòng sáng vàng dưới gầm, đổi F16D / F4D); ảnh thật làm poster lúc chờ, màn < 768px chỉ tải 3D khi bấm,
-WebGL lỗi thì giữ ảnh. Mục Phương tiện dùng **ảnh thật** 2 xe (F16D 4 góc tách nền, F4D trong khung), trôi nhẹ theo cuộn. Chữ
-phụ dùng `--lp-muted` (8:1), `--lp-subtle` chỉ trang trí. Màu cảnh minh hoạ trong `Conditions` (bầu trời, mặt đường) là màu
-minh hoạ riêng, không dùng ngoài đó. Dữ liệu 2 xe ở `features/landing/vehicles.ts` (theo baseline v7.0: 19 kịch bản, 10 bài
+xoay chậm, kéo để xoay, vòng sáng vàng dưới gầm, đổi F16D / F4D; texture 2048 có lọc dị hướng, độ nét tới 2×); ảnh chụp trong Unity làm poster lúc chờ, màn < 768px chỉ tải 3D khi
+bấm, WebGL lỗi thì giữ ảnh. Ảnh / clip trên landing **chụp, quay trong bản mô phỏng Unity** (Duy 22/11), không dùng ảnh đội xe thật hay
+footage ngoài: mục Phương tiện 2 xe tách nền có nút chọn góc (F16D 4 góc, F4D 2 góc), trôi nhẹ theo cuộn; mục Điều kiện mỗi thẻ một clip
+lặp quay trên cùng tuyến (`MEDIA.conditions`, chỉ phát khi thẻ hiện trên màn hình, giảm chuyển động thì ảnh tĩnh). Mục Tải về không hiện
+SHA-256 (Launcher tự kiểm gói khi cập nhật). Chữ
+phụ dùng `--lp-muted` (8:1), `--lp-subtle` chỉ trang trí. Dữ liệu 2 xe ở `features/landing/vehicles.ts` (theo baseline v7.0: 19 kịch bản, 10 bài
 luyện tập).
 
 **Portal** giữ ý tưởng "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`), **một** màu nhấn cam cháy (`--c-accent`):

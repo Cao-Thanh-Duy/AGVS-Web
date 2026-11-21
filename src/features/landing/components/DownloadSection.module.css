@@ -120,31 +120,6 @@
   word-break: break-all;
 }
 
-.checksum {
-  margin-top: 1.5rem;
-}
-
-.hashRow {
-  margin-top: 0.5rem;
-  display: flex;
-  gap: 0.5rem;
-  align-items: stretch;
-}
-
-.hash {
-  flex: 1;
-  min-width: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--r-control);
-  background: var(--lp-bg);
-  border: 1px solid var(--lp-line);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--lp-muted);
-  overflow-wrap: anywhere;
-}
-
-.copy,
 .retry {
   padding: 0 1.1rem;
   border-radius: var(--r-control);
@@ -160,7 +135,6 @@
 }
 
 @media (hover: hover) {
-  .copy:hover,
   .retry:hover {
     border-color: var(--lp-accent);
   }

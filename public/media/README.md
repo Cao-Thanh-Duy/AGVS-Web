@@ -7,12 +7,12 @@ Phục vụ nguyên trạng tại `/media/...` (không qua bundler). Đường d
 media/
 ├─ images/<khu-vực>/   # .jpg / .webp / .png (ảnh nền, poster video, ảnh minh hoạ)
 ├─ models/             # .glb (model 3D nén Draco, giải nén bằng public/draco/)
-└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng) — hiện chưa dùng
+└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng) — conditions/: clip 6 điều kiện
 ```
 
 - `<khu-vực>` = nơi dùng: `vehicles`, `brand`, … Tên file kebab-case, mô tả nội dung (`f16d-front-34.webp`).
 - Video nền nào cũng cần một poster cùng tên trong `images/` (hiện khi video chưa tải / người dùng giảm chuyển động).
-- Giữ nhẹ: ảnh ≤ 300 KB, video nền ≤ 7 MB.
+- Giữ nhẹ: ảnh ≤ 300 KB, video nền ≤ 7 MB, clip trong thẻ ≤ 500 KB.
 - Chỉ dùng media có giấy phép rõ ràng; ghi nguồn vào bảng dưới.
 
 ## Logo Launcher — `images/brand/launcher-logo.png`
@@ -21,32 +21,46 @@ Logo riêng của AGVS Launcher (ảnh Duy gửi 17/11, tách nền trắng theo
 `AGVS_Laucher/public/media/images/brand/launcher-logo.png`; đổi logo thì chép đè cả hai. Logo AGVS của hệ thống là SVG trong code
 (`SimulationLogo`), không có file ảnh ở đây.
 
-## Ảnh thật 2 xe — `images/vehicles/`
+## Ảnh 2 xe — `images/vehicles/`
 
-Ảnh đội xe Vietjet (thư mục `AGVS_Material/AGVS_Image/Image_Ref`), đổi sang WebP bằng ffmpeg (chất lượng 80–82, rộng tối đa
-1200–1400 px, mỗi ảnh 120–160 KB):
+Chụp trong bản mô phỏng Unity (22/11), không dùng ảnh đội xe thật nữa: xe đặt ở cảnh lái thử `Apron_F16D_Drive` / `Apron_F4D_Drive`,
+camera riêng chỉ vẽ lớp của xe, nền trong suốt, 3200 × 2400, ánh sáng ban ngày của sân đỗ. Cắt sát xe theo kênh alpha (chừa 2,5 %),
+thu về rộng tối đa 1400 px, WebP chất lượng 85 có alpha (40 – 130 KB mỗi ảnh).
 
-| File                                                                        | Nguồn                                                                                   | Ghi chú                                                    |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `f16d-front-34.webp`, `f16d-front.webp`, `f16d-side.webp`, `f16d-rear.webp` | `05_goc_cheo_phia_truoc`, `01_mat_truoc`, `03_hong_cabin_ben_phai`, `02_mat_sau` (.png) | BLISS-FOX F16D (F1-150), đã tách nền, giữ kênh alpha       |
-| `f4d-side.webp`                                                             | `Blissfox.jpg`                                                                          | BLISS-FOX F4D nhìn ngang, còn nền bãi đỗ — đặt trong khung |
+| File                                                                        | Góc                                          |
+| --------------------------------------------------------------------------- | -------------------------------------------- |
+| `f16d-front-34.webp`, `f16d-front.webp`, `f16d-side.webp`, `f16d-rear.webp` | BLISS-FOX F16D: chéo trước, trước, hông, sau |
+| `f4d-front-34.webp`, `f4d-side.webp`                                        | BLISS-FOX F4D: chéo trước, hông              |
 
 ```bash
-ffmpeg -i 05_goc_cheo_phia_truoc.png -vf "scale='min(1400,iw)':-2" -c:v libwebp -quality 82 -pix_fmt yuva420p f16d-front-34.webp
+# tìm khung cắt trên kênh alpha, rồi cắt + chừa lề + xuất WebP có alpha
+ffmpeg -loop 1 -t 0.3 -framerate 10 -i xe.png -vf "alphaextract,format=gray,cropdetect=limit=8:round=2:reset=0" -f null -
+ffmpeg -i xe.png -vf "crop=W:H:X:Y,pad=W2:H2:PX:PY:color=0x00000000,scale='min(1400,iw)':-2:flags=lanczos" -c:v libwebp -quality 85 -pix_fmt yuva420p xe.webp
+```
+
+## Clip 6 điều kiện — `videos/conditions/` + poster `images/conditions/`
+
+Quay trong Unity (22/11) ở cảnh `Apron_F16D_Towing`: camera sau lưng F16D nhìn về mũi A320 ở cửa ống lồng, trượt nhẹ 2,3 m trong 4 s;
+thời tiết đặt bằng `ApronWeatherController.Apply` (ngày / đêm × quang / mưa / sương mù), đèn pha + đèn xoay bật khi đêm, mưa, sương.
+Mỗi khung 1280 × 720 ở 24 khung / giây (`Time.captureFramerate`). Ghép bằng ffmpeg: 0,5 s đầu hoà vào cuối nên lặp không giật (3,5 s),
+960 × 540 H.264 CRF 25, không tiếng, `+faststart` (230 – 420 KB mỗi clip). Poster = khung giữa clip, WebP 80 (23 – 40 KB).
+
+```bash
+ffmpeg -framerate 24 -i f%03d.png -filter_complex "[0]split[a][b];[a]trim=start=0.5,setpts=PTS-STARTPTS[s1];[b]trim=end=0.5,setpts=PTS-STARTPTS[s2];[s1][s2]xfade=transition=fade:duration=0.5:offset=3.0,scale=960:540:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 25 -movflags +faststart -an day-rain.mp4
 ```
 
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 
 Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file
-`.mat` URP (màu, texture màu, kim loại, độ bóng, trong suốt). Texture tối đa 1024 px WebP, mesh nén Draco: F16D 3,5 MB
-(~352 nghìn tam giác), F4D 1,8 MB (~202 nghìn). Giải nén Draco bằng `public/draco/` (chép từ `three/examples/jsm/libs/draco/gltf`,
+`.mat` URP (màu, texture màu, kim loại, độ bóng, trong suốt). Texture tối đa 2048 px WebP chất lượng 90, mesh nén Draco lượng tử hoá vị trí 16 / pháp tuyến 12 / UV 14 bit
+(22/11, Duy: tăng chất lượng model): F16D 6,4 MB (~352 nghìn tam giác), F4D 2,4 MB (~202 nghìn). Giải nén Draco bằng `public/draco/` (chép từ `three/examples/jsm/libs/draco/gltf`,
 tự host để chạy offline, không gọi CDN).
 
 ```bash
 # 1. trích vật liệu Unity → JSON
 node tools/vehicles-3d/unity-materials.mjs ../AGVS-Simulation/AGVS-Simuation-Unity/Assets/_AGVS/Art/Models/Vehicles/F16D F16D.materials.json
-# 2. Blender (4+) xuất GLB: <fbx> <json> <out.glb> [max_texture=1024] [ratio=1.0 — < 1 thì giảm tam giác]
-blender -b -P tools/vehicles-3d/build_glb.py -- <Unity>/Vehicles/F16D/Src/F16D.fbx F16D.materials.json public/media/models/f16d.glb 1024 1.0
+# 2. Blender (4+) xuất GLB: <fbx> <json> <out.glb> [max_texture=2048] [ratio=1.0 — < 1 thì giảm tam giác]
+blender -b -P tools/vehicles-3d/build_glb.py -- <Unity>/Vehicles/F16D/Src/F16D.fbx F16D.materials.json public/media/models/f16d.glb 2048 1.0
 ```
 
 Model Unity đổi (thêm bộ phận, sửa vật liệu) thì chạy lại 2 lệnh trên.

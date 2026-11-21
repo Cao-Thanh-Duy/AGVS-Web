@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { LauncherLogo } from '@/shared/components/BrandLogos';
 
 import { toApiError } from '@/api/client';
@@ -17,30 +15,6 @@ const REQUIREMENTS = [
   'Bàn phím và chuột',
   'Kết nối mạng khi đăng nhập và cập nhật',
 ];
-
-function Checksum({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard bị chặn (http không bảo mật / quyền trình duyệt) → người dùng tự bôi đen chép
-    }
-  };
-  return (
-    <div className={styles.checksum}>
-      <span className={styles.metaLabel}>SHA-256 để đối chiếu file tải về</span>
-      <div className={styles.hashRow}>
-        <code className={styles.hash}>{value}</code>
-        <button type="button" className={styles.copy} onClick={copy}>
-          {copied ? 'Đã chép' : 'Chép'}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function ReleaseDetails({ release }: { release: LauncherRelease }) {
   return (
@@ -68,7 +42,6 @@ function ReleaseDetails({ release }: { release: LauncherRelease }) {
           <dd className={styles.mono}>{release.fileName}</dd>
         </div>
       </dl>
-      <Checksum value={release.sha256} />
       {release.notes.length > 0 && (
         <ul className={styles.notes}>
           {release.notes.map((n) => (

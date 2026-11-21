@@ -1,3 +1,8 @@
+import { useEffect, useRef } from 'react';
+
+import { MEDIA } from '@/shared/constants/media';
+import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
+
 import styles from './Conditions.module.css';
 import { LineReveal, Reveal } from './Reveal';
 
@@ -36,6 +41,46 @@ const CONDITIONS = [
   { time: 'night', weather: 'fog', label: 'Đêm · sương mù', note: 'Khó nhất: tầm nhìn còn vài chục mét.' },
 ] as const;
 
+type ConditionKey = keyof typeof MEDIA.conditions;
+
+/**
+ * Clip quay trong Unity của một điều kiện. Chỉ tải + phát khi thẻ vào màn hình (6 clip ~1,8 MB), ra khỏi màn hình thì dừng;
+ * người dùng bật giảm chuyển động chỉ thấy ảnh tĩnh.
+ */
+function ConditionClip({ id }: { id: ConditionKey }) {
+  const media = MEDIA.conditions[id];
+  const reducedMotion = usePrefersReducedMotion();
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || reducedMotion) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) void video.play().catch(() => undefined);
+        else video.pause();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, [reducedMotion]);
+
+  if (reducedMotion) return <img className={styles.clip} src={media.poster} alt="" loading="lazy" />;
+  return (
+    <video
+      ref={ref}
+      className={styles.clip}
+      src={media.video}
+      poster={media.poster}
+      muted
+      loop
+      playsInline
+      preload="none"
+    />
+  );
+}
+
 export function Conditions() {
   return (
     <section id="dieu-kien" className={styles.section} aria-labelledby="dieu-kien-title">
@@ -59,17 +104,8 @@ export function Conditions() {
           {CONDITIONS.map((c, i) => (
             <Reveal key={c.label} as="li" delay={(i % 3) * 80} y={30} className={styles.item}>
               <div className={styles.tile}>
-                <div className={styles.scene} data-time={c.time} data-weather={c.weather} aria-hidden="true">
-                  <span className={styles.orb} />
-                  {c.time === 'night' && <span className={styles.stars} />}
-                  {c.weather === 'rain' && <span className={styles.rain} />}
-                  {c.weather === 'fog' && (
-                    <>
-                      <span className={styles.fog} />
-                      <span className={styles.fog} data-layer="2" />
-                    </>
-                  )}
-                  <span className={styles.ground} />
+                <div className={styles.scene} aria-hidden="true">
+                  <ConditionClip id={`${c.time}-${c.weather}`} />
                 </div>
                 <div className={styles.body}>
                   <h3 className={styles.label}>{c.label}</h3>

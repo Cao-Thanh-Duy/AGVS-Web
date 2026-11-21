@@ -8,12 +8,25 @@ import { ArrowUpRight } from './Icons';
 import { LineReveal, Reveal } from './Reveal';
 import styles from './Vehicles.module.css';
 
-const F16D_ANGLES = [
-  { id: 'front34', label: 'Chéo trước', src: MEDIA.vehicles.f16d.front34 },
-  { id: 'front', label: 'Trước', src: MEDIA.vehicles.f16d.front },
-  { id: 'side', label: 'Hông', src: MEDIA.vehicles.f16d.side },
-  { id: 'rear', label: 'Sau', src: MEDIA.vehicles.f16d.rear },
-] as const;
+interface Angle {
+  id: string;
+  label: string;
+  src: string;
+}
+
+// Ảnh chụp trong bản mô phỏng Unity, tách nền (public/media/README.md)
+const ANGLES: Record<VehicleId, readonly Angle[]> = {
+  f16d: [
+    { id: 'front34', label: 'Chéo trước', src: MEDIA.vehicles.f16d.front34 },
+    { id: 'front', label: 'Trước', src: MEDIA.vehicles.f16d.front },
+    { id: 'side', label: 'Hông', src: MEDIA.vehicles.f16d.side },
+    { id: 'rear', label: 'Sau', src: MEDIA.vehicles.f16d.rear },
+  ],
+  f4d: [
+    { id: 'front34', label: 'Chéo trước', src: MEDIA.vehicles.f4d.front34 },
+    { id: 'side', label: 'Hông', src: MEDIA.vehicles.f4d.side },
+  ],
+};
 
 /**
  * Ghi tiến độ cuộn của phần tử vào biến CSS --p (−1 khi vừa vào đáy màn hình → 1 khi ra khỏi đỉnh).
@@ -47,16 +60,17 @@ function useScrollVar<T extends HTMLElement>(disabled: boolean) {
   return ref;
 }
 
-function F16DMedia() {
-  const [angle, setAngle] = useState<(typeof F16D_ANGLES)[number]['id']>('front34');
+function VehicleMedia({ v }: { v: VehicleInfo }) {
+  const angles = ANGLES[v.id];
+  const [angle, setAngle] = useState(angles[0]?.id ?? '');
   return (
     <>
       <div className={styles.photos}>
-        {F16D_ANGLES.map((a) => (
+        {angles.map((a) => (
           <img
             key={a.id}
             src={a.src}
-            alt={a.id === angle ? `Xe BLISS-FOX F16D, góc ${a.label.toLowerCase()}` : ''}
+            alt={a.id === angle ? `Xe ${v.model}, góc ${a.label.toLowerCase()}` : ''}
             aria-hidden={a.id !== angle || undefined}
             className={styles.cutout}
             data-active={a.id === angle || undefined}
@@ -65,7 +79,7 @@ function F16DMedia() {
         ))}
       </div>
       <div className={styles.angles} role="group" aria-label="Góc chụp">
-        {F16D_ANGLES.map((a) => (
+        {angles.map((a) => (
           <button
             key={a.id}
             type="button"
@@ -78,18 +92,6 @@ function F16DMedia() {
         ))}
       </div>
     </>
-  );
-}
-
-function F4DMedia() {
-  return (
-    <div className={styles.framed}>
-      <img
-        src={MEDIA.vehicles.f4d.side}
-        alt="Xe đầu kéo BLISS-FOX F4D nhìn ngang, đỗ trên sân"
-        loading="lazy"
-      />
-    </div>
   );
 }
 
@@ -113,7 +115,7 @@ function VehicleRow({
             0{index + 1}
           </span>
           <div className={styles.halo} aria-hidden="true" />
-          {v.id === 'f16d' ? <F16DMedia /> : <F4DMedia />}
+          <VehicleMedia v={v} />
         </div>
       </Reveal>
 

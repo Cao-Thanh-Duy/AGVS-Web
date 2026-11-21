@@ -1,5 +1,5 @@
 # Xuất model xe của Unity sang GLB nhẹ cho landing (Blender 4+ / 5):
-#   blender -b -P tools/vehicles-3d/build_glb.py -- <xe.fbx> <xe.materials.json> <out.glb> [max_texture=1024] [ratio=1.0]
+#   blender -b -P tools/vehicles-3d/build_glb.py -- <xe.fbx> <xe.materials.json> <out.glb> [max_texture=2048] [ratio=1.0]
 # - Vật liệu dựng lại từ JSON do unity-materials.mjs trích (màu, texture màu, kim loại, độ bóng, trong suốt, phát sáng).
 # - Texture thu về tối đa max_texture px, lưu WebP; mesh nén Draco; ratio < 1 thì giảm tam giác (Decimate).
 # - Đưa xe về gốc toạ độ: tâm đáy ở (0, 0, 0), đầu xe hướng +Z của glTF (cùng hướng trong Unity).
@@ -12,7 +12,7 @@ import bpy
 
 args = sys.argv[sys.argv.index("--") + 1:]
 fbx_path, mat_json, out_path = args[0], args[1], args[2]
-max_tex = int(args[3]) if len(args) > 3 else 1024
+max_tex = int(args[3]) if len(args) > 3 else 2048
 ratio = float(args[4]) if len(args) > 4 else 1.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -135,8 +135,13 @@ bpy.ops.export_scene.gltf(
     export_format="GLB",
     export_apply=True,
     export_image_format="WEBP",
+    export_image_quality=90,
     export_draco_mesh_compression_enable=True,
     export_draco_mesh_compression_level=7,
+    # Lượng tử hoá cao hơn mặc định (14 / 10 / 12): bề mặt cong không gợn, chữ / logo trên texture không lệch UV
+    export_draco_position_quantization=16,
+    export_draco_normal_quantization=12,
+    export_draco_texcoord_quantization=14,
     export_yup=True,
 )
 print("Đã xuất", out_path, os.path.getsize(out_path) // 1024, "KB")

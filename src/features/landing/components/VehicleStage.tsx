@@ -1,7 +1,14 @@
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Box3, type Group, type Mesh, type MeshBasicMaterial, Vector3 } from 'three';
+import {
+  Box3,
+  type Group,
+  type Mesh,
+  type MeshBasicMaterial,
+  type MeshStandardMaterial,
+  Vector3,
+} from 'three';
 
 import { MEDIA } from '@/shared/constants/media';
 
@@ -26,6 +33,7 @@ interface VehicleStageProps {
 function VehicleModel({ vehicle, onReady }: { vehicle: VehicleId; onReady: () => void }) {
   const { scene } = useGLTF(MEDIA.models[vehicle], MEDIA.dracoDecoder);
   const group = useRef<Group>(null);
+  const maxAnisotropy = useThree((s) => s.gl.capabilities.getMaxAnisotropy());
 
   // Đặt xe đứng trên mặt đất, tâm ở gốc, kích thước chuẩn hoá. Tính một lần cho mỗi model.
   const { scale, offset } = useMemo(() => {
@@ -38,10 +46,20 @@ function VehicleModel({ vehicle, onReady }: { vehicle: VehicleId; onReady: () =>
 
   useEffect(() => {
     scene.traverse((o) => {
-      if ((o as Mesh).isMesh) (o as Mesh).castShadow = true;
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = true;
+      // Texture 2048 px nhìn nghiêng (chữ, logo trên thân xe) không nhoè: bật lọc dị hướng tối đa của GPU
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        const map = (m as MeshStandardMaterial).map;
+        if (map && map.anisotropy !== maxAnisotropy) {
+          map.anisotropy = maxAnisotropy;
+          map.needsUpdate = true;
+        }
+      }
     });
     onReady();
-  }, [scene, onReady]);
+  }, [scene, onReady, maxAnisotropy]);
 
   // Đổi xe: thu nhỏ rồi nở ra thay vì bật cái một
   useEffect(() => {
@@ -83,7 +101,7 @@ function GroundRing({ reducedMotion }: { reducedMotion: boolean }) {
 export function VehicleStage({ vehicle, active, reducedMotion, onReady }: VehicleStageProps) {
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[1, 2]}
       camera={{ position: [6.2, 2.5, 6.6], fov: 30, near: 0.1, far: 60 }}
       frameloop={active ? 'always' : 'never'}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -92,7 +110,7 @@ export function VehicleStage({ vehicle, active, reducedMotion, onReady }: Vehicl
       <directionalLight position={[5, 8, 4]} intensity={1.6} />
       <directionalLight position={[-6, 3, -4]} intensity={0.5} color="#9fb4ff" />
       {/* Môi trường phản chiếu dựng bằng tấm sáng — không tải HDR từ mạng */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={512} frames={1}>
         <Lightformer
           form="rect"
           intensity={3}
@@ -121,7 +139,7 @@ export function VehicleStage({ vehicle, active, reducedMotion, onReady }: Vehicl
         <VehicleModel key={vehicle} vehicle={vehicle} onReady={onReady} />
       </Suspense>
       <GroundRing reducedMotion={reducedMotion} />
-      <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.6} far={4} resolution={512} />
+      <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.6} far={4} resolution={1024} />
 
       <OrbitControls
         target={[0, 0.9, 0]}

@@ -48,6 +48,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-22 · WEB-MEDIA-UNITY · Ảnh và clip landing lấy từ Unity, bỏ SHA ở Tải về, model 3D nét hơn
+
+**Đã làm** (nhánh `feature/WEB-MEDIA-UNITY-anh-unity-3d-net`; Duy 22/11: đổi các ảnh, mở Unity chụp và lấy các anim trong Unity; phần tải bỏ mã SHA; model 3D tăng chất lượng)
+
+- **Ảnh 2 xe**: chụp trong Unity (cảnh lái thử F16D / F4D), nền trong suốt, cắt sát, WebP 1400 px — F16D chéo trước / trước / hông / sau, F4D chéo trước / hông. Thay ảnh đội xe thật. F4D bỏ khung ảnh nền bãi đỗ, dùng cùng kiểu tách nền + nút chọn góc như F16D (`Vehicles.tsx` `VehicleMedia`). Đầu trang: nhãn chờ 3D "Ảnh thật" → "Ảnh mô phỏng".
+- **Mục Điều kiện**: 6 hình vẽ CSS (mặt trời / trăng, mưa rơi, sương trôi) thay bằng 6 clip quay trong Unity trên cùng tuyến đẩy lùi A320 (`Apron_F16D_Towing`, `ApronWeatherController.Apply`, đèn pha + đèn xoay khi đêm / mưa / sương), 3,5 s lặp liền, 960 × 540, 230 – 420 KB; poster WebP. `ConditionClip`: chỉ phát khi thẻ hiện trên màn hình (IntersectionObserver), `preload="none"`, giảm chuyển động thì ảnh tĩnh. Bỏ CSS cảnh minh hoạ.
+- **Tải về**: bỏ khối "SHA-256 để đối chiếu file tải về" + nút Chép (Launcher tự kiểm gói khi cập nhật). Trường `sha256` của API giữ nguyên.
+- **Model 3D**: dựng lại `f16d.glb` / `f4d.glb` từ FBX Unity bằng Blender 5.2 — texture 2048 px (cũ 1024) WebP 90, Draco lượng tử hoá vị trí 16 / pháp tuyến 12 / UV 14 bit (cũ 14 / 10 / 12): F16D 3,5 → 6,4 MB, F4D 1,8 → 2,4 MB, giữ đủ tam giác. `VehicleStage`: lọc dị hướng tối đa cho texture, độ nét tới 2×, môi trường phản chiếu 512, bóng 1024. `build_glb.py` mặc định 2048.
+- `MEDIA` thêm `vehicles.f4d.front34`, `conditions`; `public/media/README.md` ghi cách chụp / quay / xuất.
+
+**Kiểm tra**: `npm run lint`, `npm run build` sạch; trình duyệt 1440 × 900 (bản mock): 6 clip đang phát (`paused=false`, 960 px), Phương tiện 2 xe tách nền + nút góc, Tải về không còn SHA, model 3D mới nạp ("Kéo để xoay"), console không lỗi.
+**Chưa kiểm**: màn điện thoại; tốc độ tải model 6,4 MB trên mạng chậm (vẫn có ảnh chờ).
+**Ảnh hưởng Agent-Rules**: 01 §8 (landing: media lấy từ Unity, Điều kiện dùng clip, không hiện SHA); 03.
+
 ### 2026-11-20 · WEB-LANDING-V2 · Landing thiết kế lại: nền tối + vàng, 3D hai xe, ảnh thật
 
 **Đã làm** (Duy 20/11: thiết kế lại, dùng ảnh thật 2 xe, hiệu ứng / animation, tương phản cao, đơn giản hiện đại; làm 3D luôn; chọn nền tối + vàng, chỉ landing):

@@ -11,7 +11,7 @@ export const MEDIA = {
     f4d: '/media/models/f4d.glb',
   },
   dracoDecoder: '/draco/',
-  // Ảnh thật 2 xe (đội xe Vietjet). F16D đã tách nền (4 góc); F4D chụp hông, còn nền bãi đỗ
+  // Ảnh 2 xe chụp trong bản mô phỏng Unity, tách nền (nền trong suốt)
   vehicles: {
     f16d: {
       front34: '/media/images/vehicles/f16d-front-34.webp',
@@ -21,6 +21,34 @@ export const MEDIA = {
     },
     f4d: {
       side: '/media/images/vehicles/f4d-side.webp',
+      front34: '/media/images/vehicles/f4d-front-34.webp',
+    },
+  },
+  // Clip 6 điều kiện quay trong Unity trên cùng tuyến đẩy lùi A320 (3,5 s lặp liền), poster = khung giữa clip
+  conditions: {
+    'day-clear': {
+      video: '/media/videos/conditions/day-clear.mp4',
+      poster: '/media/images/conditions/day-clear.webp',
+    },
+    'day-rain': {
+      video: '/media/videos/conditions/day-rain.mp4',
+      poster: '/media/images/conditions/day-rain.webp',
+    },
+    'day-fog': {
+      video: '/media/videos/conditions/day-fog.mp4',
+      poster: '/media/images/conditions/day-fog.webp',
+    },
+    'night-clear': {
+      video: '/media/videos/conditions/night-clear.mp4',
+      poster: '/media/images/conditions/night-clear.webp',
+    },
+    'night-rain': {
+      video: '/media/videos/conditions/night-rain.mp4',
+      poster: '/media/images/conditions/night-rain.webp',
+    },
+    'night-fog': {
+      video: '/media/videos/conditions/night-fog.mp4',
+      poster: '/media/images/conditions/night-fog.webp',
     },
   },
 } as const;

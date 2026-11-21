@@ -120,11 +120,11 @@ export function Hero({ vehicle, onVehicleChange }: HeroProps) {
             <p className={styles.stageTag}>
               <span>Mô hình 3D</span>
               <span className={styles.stageHint}>
-                {ready ? 'Kéo để xoay' : want3d ? 'Đang tải…' : 'Ảnh thật'}
+                {ready ? 'Kéo để xoay' : want3d ? 'Đang tải…' : 'Ảnh mô phỏng'}
               </span>
             </p>
 
-            {/* Ảnh thật hiện trong lúc chờ 3D, mờ dần khi model sẵn sàng */}
+            {/* Ảnh chụp từ bản mô phỏng hiện trong lúc chờ 3D, mờ dần khi model sẵn sàng */}
             <div className={styles.posterLayer} aria-hidden={ready || undefined}>
               {poster}
             </div>

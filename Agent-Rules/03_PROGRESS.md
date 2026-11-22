@@ -49,6 +49,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-22 · WEB-LANDING-V4 · Gọn landing: bảng cấu hình máy, Cảnh quay xếp dọc, bỏ Giảng viên và dải số liệu
+
+**Đã làm** (nhánh `feature/WEB-LANDING-V4-gon-faq-canh-quay`; Duy 22/11, 5 ảnh + góp ý thêm)
+
+- **Hỏi đáp ▸ Máy tính cần cấu hình thế nào?**: bảng Tối thiểu / Khuyến nghị (Hệ điều hành, CPU, RAM, Card đồ hoạ, Ổ đĩa, Màn hình, Mức đồ hoạ), dòng nào khác giữa laptop và máy bàn thì ghi cả hai; số liệu chép đúng `AGVS_Laucher/src/features/help/components/SystemRequirements.tsx`. Màn < 640 px mỗi mục một khối có nhãn. Lưu ý card tích hợp để dưới bảng.
+- **Hỏi đáp** (Duy): quên mật khẩu → liên hệ Admin hoặc khôi phục qua Gmail; tay cầm / vô lăng và macOS → hiện chưa có, dự kiến trong các bản sau; bỏ câu "Điểm được chấm thế nào?" (còn 8 câu).
+- **Cảnh quay**: bỏ nút chọn F16D / F4D — F16D (kéo đẩy tàu bay) ở trên, cuộn xuống tới F4D (chở hàng bằng đoàn dolly); mỗi xe có tiêu đề, khung clip và 3 cảnh riêng (`VehicleScenes`), mỗi khung chỉ tải / phát clip khi hiện trên màn hình.
+- **Bỏ mục Giảng viên** (`Instructors`, ảnh `images/portal`, `MEDIA.portal`) và **dải số liệu** (`Stats`: 2 xe, 19 kịch bản, 10 bài luyện tập, 6 điều kiện); điều hướng còn 6 mục.
+
+**Kiểm tra**: `npm run lint`, `npm run build` sạch; trình duyệt 1440 × 900: bảng cấu hình, Cảnh quay F16D rồi F4D (clip F4D phát khi cuộn tới), điều hướng không còn Giảng viên; 390 × 844: bảng thành khối, không cuộn ngang. Console chỉ có 502 của `/api` (không chạy Backend).
+**Chưa kiểm**: điện thoại thật; khôi phục mật khẩu qua Gmail mới chỉ ghi trên landing — Backend / Launcher chưa có chức năng này.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-22 · WEB-LANDING-V3 · Clip nền đầu trang, ảnh Hoạt động, mục Giảng viên, Hỏi đáp
 
 **Đã làm** (nhánh `feature/WEB-LANDING-V3-hero-hoat-dong-portal-faq`, tách từ WEB-SCENES — merge sau PR #54; Duy 22/11 làm theo đề xuất)

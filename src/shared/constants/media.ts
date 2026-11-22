@@ -32,12 +32,6 @@ export const MEDIA = {
     practice: media('/media/images/activities/luyen-tap.webp'),
     assigned: media('/media/images/activities/bai-duoc-giao.webp'),
   },
-  // Ảnh chụp Portal (bản mock, dữ liệu mẫu) cho mục Giảng viên (1800 px)
-  portal: {
-    stages: media('/media/images/portal/soan-bai-giai-doan.webp'),
-    rules: media('/media/images/portal/soan-bai-quy-tac.webp'),
-    results: media('/media/images/portal/ket-qua-hoc-vien.webp'),
-  },
   // Ảnh 2 xe chụp trong bản mô phỏng Unity, tách nền (nền trong suốt)
   vehicles: {
     f16d: {

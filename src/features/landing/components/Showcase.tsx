@@ -64,12 +64,35 @@ const SCENES: Record<VehicleId, { label: string; job: string; scenes: readonly S
 const ORDER: readonly VehicleId[] = ['f16d', 'f4d'];
 
 /**
- * Cảnh quay trong bản mô phỏng: chọn xe, 3 cảnh mỗi xe. Clip chính chỉ tải khi mục hiện trên màn hình, hết clip tự sang cảnh
- * kế tiếp; giảm chuyển động thì chỉ có ảnh tĩnh và không tự chuyển.
+ * Cảnh quay trong bản mô phỏng: F16D ở trên, cuộn xuống tới F4D — mỗi xe một khung clip + 3 cảnh. Clip chỉ tải khi khung hiện trên
+ * màn hình, hết clip tự sang cảnh kế tiếp; giảm chuyển động thì chỉ có ảnh tĩnh và không tự chuyển.
  */
 export function Showcase() {
+  return (
+    <section id="canh-quay" className={styles.section} aria-labelledby="canh-quay-title">
+      <div className="shell">
+        <div>
+          <Reveal>
+            <p className={styles.eyebrow}>Trong mô phỏng</p>
+          </Reveal>
+          <LineReveal
+            id="canh-quay-title"
+            className={styles.title}
+            delay={100}
+            stagger={100}
+            lines={['Kéo đẩy và chở hàng,', 'quay ngay trong bản mô phỏng.']}
+          />
+        </div>
+        {ORDER.map((id) => (
+          <VehicleScenes key={id} vehicle={id} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function VehicleScenes({ vehicle }: { vehicle: VehicleId }) {
   const reducedMotion = usePrefersReducedMotion();
-  const [vehicle, setVehicle] = useState<VehicleId>('f16d');
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -79,6 +102,7 @@ export function Showcase() {
   const group = SCENES[vehicle];
   const scene = group.scenes[index] ?? group.scenes[0];
   const media = scene ? MEDIA.scenes[scene.id] : undefined;
+  const titleId = `canh-quay-${vehicle}`;
 
   // chỉ phát khi khung hiện trên màn hình
   useEffect(() => {
@@ -96,109 +120,79 @@ export function Showcase() {
     if (!video || reducedMotion) return;
     if (visible) void video.play().catch(() => undefined);
     else video.pause();
-  }, [visible, reducedMotion, vehicle, index]);
+  }, [visible, reducedMotion, index]);
 
-  const choose = (v: VehicleId, i: number) => {
-    setVehicle(v);
+  const choose = (i: number) => {
     setIndex(i);
     setProgress(0);
   };
 
-  const next = () => choose(vehicle, (index + 1) % group.scenes.length);
-
   return (
-    <section id="canh-quay" className={styles.section} aria-labelledby="canh-quay-title">
-      <div className="shell">
-        <div className={styles.head}>
-          <div>
-            <Reveal>
-              <p className={styles.eyebrow}>Trong mô phỏng</p>
-            </Reveal>
-            <LineReveal
-              id="canh-quay-title"
-              className={styles.title}
-              delay={100}
-              stagger={100}
-              lines={['Kéo đẩy và chở hàng,', 'quay ngay trong bản mô phỏng.']}
-            />
-          </div>
-          <Reveal delay={200}>
-            <div className={styles.tabs} role="tablist" aria-label="Chọn xe">
-              {ORDER.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={id === vehicle}
-                  className={styles.tab}
-                  onClick={() => choose(id, 0)}
-                >
-                  <span className={styles.tabModel}>{SCENES[id].label}</span>
-                  <span className={styles.tabJob}>{SCENES[id].job}</span>
-                </button>
+    <div className={styles.vehicle} aria-labelledby={titleId}>
+      <Reveal>
+        <h3 id={titleId} className={styles.vehicleHead}>
+          <span className={styles.vehicleModel}>{group.label}</span>
+          <span className={styles.vehicleJob}>{group.job}</span>
+        </h3>
+      </Reveal>
+
+      <Reveal delay={100} y={30}>
+        <div ref={stageRef} className={styles.stage}>
+          <div className={styles.frame}>
+            {media &&
+              (reducedMotion ? (
+                <img className={styles.clip} src={media.poster} alt="" />
+              ) : (
+                <video
+                  key={scene?.id}
+                  ref={videoRef}
+                  className={styles.clip}
+                  src={visible ? media.video : undefined}
+                  poster={media.poster}
+                  muted
+                  playsInline
+                  preload="none"
+                  onTimeUpdate={(e) => {
+                    const v = e.currentTarget;
+                    if (v.duration) setProgress(v.currentTime / v.duration);
+                  }}
+                  onEnded={() => choose((index + 1) % group.scenes.length)}
+                />
               ))}
-            </div>
-          </Reveal>
-        </div>
-
-        <Reveal delay={150} y={30}>
-          <div ref={stageRef} className={styles.stage}>
-            <div className={styles.frame}>
-              {media &&
-                (reducedMotion ? (
-                  <img className={styles.clip} src={media.poster} alt="" />
-                ) : (
-                  <video
-                    key={scene?.id}
-                    ref={videoRef}
-                    className={styles.clip}
-                    src={visible ? media.video : undefined}
-                    poster={media.poster}
-                    muted
-                    playsInline
-                    preload="none"
-                    onTimeUpdate={(e) => {
-                      const v = e.currentTarget;
-                      if (v.duration) setProgress(v.currentTime / v.duration);
-                    }}
-                    onEnded={next}
-                  />
-                ))}
-              <div className={styles.shade} aria-hidden="true" />
-            </div>
-            <div className={styles.caption} aria-live="polite">
-              <span className={styles.badge}>Quay trong Unity · {group.label}</span>
-              <h3 className={styles.sceneTitle}>{scene?.title}</h3>
-              <p className={styles.sceneNote}>{scene?.note}</p>
-            </div>
+            <div className={styles.shade} aria-hidden="true" />
           </div>
-        </Reveal>
+          <div className={styles.caption} aria-live="polite">
+            <span className={styles.badge}>Quay trong Unity · {group.label}</span>
+            <p className={styles.sceneTitle}>{scene?.title}</p>
+            <p className={styles.sceneNote}>{scene?.note}</p>
+          </div>
+        </div>
+      </Reveal>
 
-        <ul className={styles.thumbs}>
-          {group.scenes.map((s, i) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                className={styles.thumb}
-                aria-current={i === index || undefined}
-                onClick={() => choose(vehicle, i)}
-              >
-                <img src={MEDIA.scenes[s.id].thumb} alt="" loading="lazy" className={styles.thumbImg} />
-                <span className={styles.thumbText}>
-                  <span className={styles.thumbNum}>{String(i + 1).padStart(2, '0')}</span>
-                  {s.title}
-                </span>
-                <span className={styles.bar} aria-hidden="true">
-                  <span
-                    className={styles.barFill}
-                    style={{ transform: `scaleX(${i === index ? (reducedMotion ? 1 : progress) : 0})` }}
-                  />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      <ul className={styles.thumbs}>
+        {group.scenes.map((s, i) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              className={styles.thumb}
+              aria-current={i === index || undefined}
+              onClick={() => choose(i)}
+            >
+              <img src={MEDIA.scenes[s.id].thumb} alt="" loading="lazy" className={styles.thumbImg} />
+              <span className={styles.thumbText}>
+                <span className={styles.thumbNum}>{String(i + 1).padStart(2, '0')}</span>
+                {s.title}
+              </span>
+              <span className={styles.bar} aria-hidden="true">
+                <span
+                  className={styles.barFill}
+                  style={{ transform: `scaleX(${i === index ? (reducedMotion ? 1 : progress) : 0})` }}
+                />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -1,16 +1,45 @@
 import styles from './Faq.module.css';
 import { LineReveal, Reveal } from './Reveal';
 
-// Câu hỏi hay gặp — cấu hình máy lấy theo trang Hướng dẫn của Launcher (AGVS_Laucher, LCH-04)
-const QUESTIONS: readonly { q: string; a: readonly string[] }[] = [
+interface SpecRow {
+  label: string;
+  min: readonly string[];
+  rec: readonly string[];
+}
+
+// Cấu hình máy chép đúng trang Hướng dẫn của Launcher (AGVS_Laucher SystemRequirements.tsx, LCH-04): Tối thiểu / Khuyến nghị,
+// dòng nào khác nhau giữa laptop và máy bàn thì ghi cả hai. Sửa ở Launcher thì sửa cả ở đây.
+const SPECS: readonly SpecRow[] = [
+  { label: 'Hệ điều hành', min: ['Windows 10 64-bit (22H2)'], rec: ['Windows 11 64-bit'] },
+  {
+    label: 'CPU',
+    min: ['Laptop: Core i5-10300H / Ryzen 5 4600H', 'Máy bàn: Core i5-8400 / Ryzen 5 2600'],
+    rec: ['Laptop: Core i7-12700H / Ryzen 7 6800H', 'Máy bàn: Core i5-12400F / Ryzen 5 5600'],
+  },
+  { label: 'RAM', min: ['8 GB'], rec: ['16 GB'] },
+  {
+    label: 'Card đồ hoạ',
+    min: ['Laptop: GTX 1650 4 GB / RX 5500M', 'Máy bàn: GTX 1050 Ti 4 GB / RX 570 4 GB'],
+    rec: ['Laptop: RTX 3050 Ti 4 GB trở lên', 'Máy bàn: RTX 3060 / RX 6600 (8 GB)'],
+  },
+  { label: 'Ổ đĩa', min: ['5 GB trống, nên là SSD'], rec: ['10 GB trống trên SSD NVMe'] },
+  { label: 'Màn hình', min: ['1366 × 768'], rec: ['1920 × 1080'] },
+  { label: 'Mức đồ hoạ', min: ['Thấp · ~30 khung hình/giây'], rec: ['Cao · từ 60 khung hình/giây'] },
+];
+
+interface Question {
+  q: string;
+  a: readonly string[];
+  specs?: readonly SpecRow[];
+  note?: string;
+}
+
+const QUESTIONS: readonly Question[] = [
   {
     q: 'Máy tính cần cấu hình thế nào?',
-    a: [
-      'Windows 10 hoặc 11 bản 64-bit, có card đồ hoạ rời.',
-      'Tối thiểu: CPU Core i5-10300H / Ryzen 5 4600H (laptop) hoặc Core i5-8400 / Ryzen 5 2600 (máy bàn), RAM 8 GB, card GTX 1650 hoặc GTX 1050 Ti 4 GB, 5 GB ổ trống — chạy ở mức đồ hoạ Thấp.',
-      'Khuyến nghị: RAM 16 GB, card RTX 3050 Ti / RTX 3060 trở lên, 10 GB trống trên SSD, màn hình 1920 × 1080 — mượt ở mức đồ hoạ Cao.',
-      'Card đồ hoạ tích hợp (Intel UHD, Iris Xe, Radeon Graphics) chưa được hỗ trợ chính thức.',
-    ],
+    a: ['Chạy trên Windows, cần card đồ hoạ rời.'],
+    specs: SPECS,
+    note: 'Card đồ hoạ tích hợp (Intel UHD, Iris Xe, Radeon Graphics) chưa được hỗ trợ chính thức.',
   },
   {
     q: 'Laptop chạy bị giật thì làm gì?',
@@ -36,24 +65,23 @@ const QUESTIONS: readonly { q: string; a: readonly string[] }[] = [
   },
   {
     q: 'Quên mật khẩu thì sao?',
-    a: ['Không có tự khôi phục mật khẩu. Liên hệ Admin để được cấp mật khẩu tạm, đăng nhập rồi đổi lại.'],
+    a: [
+      'Liên hệ Admin để được cấp mật khẩu tạm, hoặc khôi phục qua Gmail đã đăng ký cho tài khoản.',
+      'Đăng nhập bằng mật khẩu mới rồi đổi lại mật khẩu của mình.',
+    ],
   },
   {
     q: 'Dùng tay cầm hay vô lăng được không?',
-    a: ['Không — chỉ bàn phím và chuột. Bảng phím của từng xe hiện trong menu tạm dừng (Esc).'],
+    a: [
+      'Hiện tại dùng bàn phím và chuột; bảng phím của từng xe hiện trong menu tạm dừng (Esc).',
+      'Hỗ trợ tay cầm và vô lăng dự kiến có trong các bản sau.',
+    ],
   },
   {
     q: 'Có chạy trên macOS hoặc điện thoại không?',
     a: [
-      'Bản mô phỏng và Launcher chỉ chạy trên Windows 64-bit.',
+      'Hiện tại bản mô phỏng và Launcher chạy trên Windows 64-bit; bản macOS dự kiến có trong tương lai.',
       'Portal cho giảng viên mở được trên trình duyệt của mọi máy.',
-    ],
-  },
-  {
-    q: 'Điểm được chấm thế nào?',
-    a: [
-      'Máy chủ chấm theo bảng lỗi của bài: mỗi giai đoạn 100 điểm trừ đi lỗi mắc phải, điểm bài là trung bình các giai đoạn.',
-      'Đạt khi đủ điều kiện hoàn thành của mọi giai đoạn, không có lỗi nghiêm trọng (va chạm tàu bay hoặc người) và điểm từ ngưỡng của bài trở lên.',
     ],
   },
   {
@@ -64,6 +92,40 @@ const QUESTIONS: readonly { q: string; a: readonly string[] }[] = [
     ],
   },
 ];
+
+/** Bảng cấu hình: màn rộng 3 cột (mục · Tối thiểu · Khuyến nghị), màn hẹp mỗi mục một khối hai dòng. */
+function SpecTable({ rows }: { rows: readonly SpecRow[] }) {
+  return (
+    <table className={styles.specs}>
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className={styles.srOnly}>Mục</span>
+          </th>
+          <th scope="col">Tối thiểu</th>
+          <th scope="col">Khuyến nghị</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.label}>
+            <th scope="row">{r.label}</th>
+            <td data-label="Tối thiểu">
+              {r.min.map((v) => (
+                <span key={v}>{v}</span>
+              ))}
+            </td>
+            <td data-label="Khuyến nghị">
+              {r.rec.map((v) => (
+                <span key={v}>{v}</span>
+              ))}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 /** Hỏi đáp: dùng thẻ details / summary gốc — mở bằng bàn phím, không cần JS. */
 export function Faq() {
@@ -98,6 +160,8 @@ export function Faq() {
                   {item.a.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
+                  {item.specs && <SpecTable rows={item.specs} />}
+                  {item.note && <p className={styles.note}>{item.note}</p>}
                 </div>
               </details>
             </Reveal>

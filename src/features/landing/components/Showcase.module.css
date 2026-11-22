@@ -11,64 +11,42 @@
   composes: title from './Section.module.css';
 }
 
-.head {
+/* ---------- Mỗi xe một khối: F16D trên, F4D dưới ---------- */
+.vehicle {
+  margin-top: 4rem;
+}
+
+.vehicle + .vehicle {
+  margin-top: 7rem;
+}
+
+.vehicleHead {
+  width: min(100%, calc((100svh - 13rem) * 16 / 9));
+  margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--lp-accent);
 }
 
-/* ---------- Chọn xe ---------- */
-.tabs {
-  display: flex;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--lp-line-2);
-  background: var(--lp-card);
-}
-
-.tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  padding: 0.6rem 1.25rem;
-  border-radius: var(--r-pill);
-  color: var(--lp-muted);
-  text-align: left;
-  transition:
-    background-color 0.3s var(--ease-out),
-    color 0.3s var(--ease-out);
-}
-
-.tab[aria-selected='true'] {
-  background: var(--lp-accent);
-  color: var(--lp-on-accent);
-}
-
-@media (hover: hover) {
-  .tab:not([aria-selected='true']):hover {
-    color: var(--lp-fg);
-    background: var(--lp-card-2);
-  }
-}
-
-.tabModel {
+.vehicleModel {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   font-weight: 700;
-  font-size: 1rem;
+  letter-spacing: -0.02em;
+  color: var(--lp-fg);
 }
 
-.tabJob {
-  font-size: 0.75rem;
-  opacity: 0.85;
+.vehicleJob {
+  font-size: 1rem;
+  color: var(--lp-muted);
 }
 
 /* ---------- Khung clip ---------- */
 .stage {
   position: relative;
-  margin-top: 3rem;
+  margin-top: 1.5rem;
   /* khung 16:9 vừa một màn hình cùng hàng 3 cảnh bên dưới */
   width: min(100%, calc((100svh - 13rem) * 16 / 9));
   margin-inline: auto;

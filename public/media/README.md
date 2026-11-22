@@ -85,12 +85,6 @@ Chụp trong Unity bằng `PlayModeCapture` (camera + mọi canvas HUD, 1920 × 
 `tim-hieu-xe` (F16D_Explore xem 360°, thẻ móc kéo trước), `hoc-quy-trinh` (G-07 đẩy lùi, thẻ bước + EDM), `luyen-tap` (HUD lái F16D số F2),
 `bai-duoc-giao` (thẻ kết quả S-06, chạy thử trên cảnh lái nên tên bài là tên cảnh).
 
-## Ảnh Portal — `images/portal/`
-
-Chụp Portal bản mock (`npm run dev:mock`) bằng Edge chạy ẩn, 1440 × 900 độ nét 2×, giao diện tiếng Việt; vai trò Training Manager và dữ liệu
-mẫu (bài "Pushback hoàn chỉnh", kết quả lớp K7) chỉ đưa vào trình duyệt lúc chụp, không có trong repo. Thu về 1800 px WebP 88:
-`soan-bai-giai-doan` (W-08 bước 2), `soan-bai-quy-tac` (W-08 bước 4), `ket-qua-hoc-vien` (W-12).
-
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 
 Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file

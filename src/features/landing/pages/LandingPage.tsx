@@ -5,12 +5,10 @@ import { Conditions } from '../components/Conditions';
 import { DownloadSection } from '../components/DownloadSection';
 import { Faq } from '../components/Faq';
 import { Hero } from '../components/Hero';
-import { Instructors } from '../components/Instructors';
 import { NavMenu } from '../components/NavMenu';
 import { Showcase } from '../components/Showcase';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
-import { Stats } from '../components/Stats';
 import { Steps } from '../components/Steps';
 import { Vehicles } from '../components/Vehicles';
 import { initSmoothScroll, scrollToId } from '../hooks/smoothScroll';
@@ -54,9 +52,7 @@ export function LandingPage() {
         <Vehicles onView3d={view3d} />
         <Activities />
         <Showcase />
-        <Stats />
         <Conditions />
-        <Instructors />
         <Steps />
         <DownloadSection />
         <Faq />

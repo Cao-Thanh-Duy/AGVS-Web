@@ -118,6 +118,122 @@
   line-height: 1.65;
 }
 
+/* ---------- Bảng cấu hình máy ---------- */
+.specs {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.specs th,
+.specs td {
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid var(--lp-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.specs thead th {
+  border-top: 0;
+  padding-block: 0 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+}
+
+.specs thead th:last-child {
+  color: var(--lp-accent);
+}
+
+.specs tbody th {
+  width: 8.5rem;
+  padding-left: 0;
+  font-weight: 600;
+  color: var(--lp-fg);
+}
+
+.specs td {
+  color: var(--lp-muted);
+}
+
+.specs td:last-child {
+  color: var(--lp-fg);
+}
+
+/* mỗi ý (laptop / máy bàn) một dòng */
+.specs td span {
+  display: block;
+}
+
+.specs td span + span {
+  margin-top: 0.2rem;
+}
+
+.note {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* màn hẹp: mỗi mục một khối, hai dòng Tối thiểu / Khuyến nghị có nhãn */
+@media (max-width: 639px) {
+  .specs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .specs tr,
+  .specs th,
+  .specs td {
+    display: block;
+  }
+
+  .specs tbody tr {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--lp-line);
+  }
+
+  .specs tbody th,
+  .specs td {
+    width: auto;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .specs td {
+    margin-top: 0.35rem;
+  }
+
+  .specs td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+  }
+
+  .specs td:last-child::before {
+    color: var(--lp-accent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .icon {
     transition: none;

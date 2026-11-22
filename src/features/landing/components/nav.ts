@@ -2,6 +2,7 @@
 export const NAV_ITEMS = [
   { id: 'phuong-tien', label: 'Phương tiện' },
   { id: 'hoat-dong', label: 'Hoạt động' },
+  { id: 'canh-quay', label: 'Cảnh quay' },
   { id: 'dieu-kien', label: 'Điều kiện' },
   { id: 'bat-dau', label: 'Bắt đầu' },
   { id: 'tai-launcher', label: 'Tải về' },

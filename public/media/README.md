@@ -7,13 +7,16 @@ Phục vụ nguyên trạng tại `/media/...` (không qua bundler). Đường d
 media/
 ├─ images/<khu-vực>/   # .jpg / .webp / .png (ảnh nền, poster video, ảnh minh hoạ)
 ├─ models/             # .glb (model 3D nén Draco, giải nén bằng public/draco/)
-└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng) — conditions/: clip 6 điều kiện
+└─ videos/<khu-vực>/   # .mp4 (H.264, không tiếng) — conditions/: clip 6 điều kiện, scenes/: cảnh kéo đẩy / chở hàng
 ```
 
 - `<khu-vực>` = nơi dùng: `vehicles`, `brand`, … Tên file kebab-case, mô tả nội dung (`f16d-front-34.webp`).
 - Video nền nào cũng cần một poster cùng tên trong `images/` (hiện khi video chưa tải / người dùng giảm chuyển động).
 - Giữ nhẹ: ảnh ≤ 300 KB, video nền ≤ 7 MB, clip trong thẻ ≤ 500 KB.
 - Chỉ dùng media có giấy phép rõ ràng; ghi nguồn vào bảng dưới.
+
+Đường dẫn trong code luôn đi qua `MEDIA` (`shared/constants/media.ts`), tự gắn `?v=<mã băm nội dung>`: thay file trùng tên thì
+đường dẫn đổi theo, Cloudflare / trình duyệt không giữ bản cũ. Không viết thẳng `/media/...` trong component.
 
 ## Logo Launcher — `images/brand/launcher-logo.png`
 
@@ -47,6 +50,28 @@ Mỗi khung 1280 × 720 ở 24 khung / giây (`Time.captureFramerate`). Ghép b�
 
 ```bash
 ffmpeg -framerate 24 -i f%03d.png -filter_complex "[0]split[a][b];[a]trim=start=0.5,setpts=PTS-STARTPTS[s1];[b]trim=end=0.5,setpts=PTS-STARTPTS[s2];[s1][s2]xfade=transition=fade:duration=0.5:offset=3.0,scale=960:540:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 25 -movflags +faststart -an day-rain.mp4
+```
+
+## Cảnh quay kéo đẩy / chở hàng — `videos/scenes/` + `images/scenes/`
+
+Quay trong Unity (22/11) trên vật diễn của trailer Main Menu (`MenuShowreel`, cảnh `MainMenu` + sân đỗ TSN nạp cộng dồn): F4D kéo 3 dolly
+chở container LD3 theo tuyến RT-SVC-OUT, F16D đẩy lùi A320 theo PB-01. Mỗi xe 3 cảnh, camera riêng từng cảnh:
+
+| File              | Cảnh                                         |
+| ----------------- | -------------------------------------------- |
+| `f16d-push-wide`  | Đẩy lùi A320 nhìn ngang toàn cảnh, ngày      |
+| `f16d-push-close` | Cận cảnh xe + cần kéo + càng mũi, ngày       |
+| `f16d-push-night` | Đẩy lùi ban đêm, nhìn từ trên cao phía trước |
+| `f4d-tow-side`    | Đoàn 3 dolly chạy ngang camera, ngày         |
+| `f4d-tow-front`   | Camera đứng trên đường, đoàn chạy tới        |
+| `f4d-tow-rain`    | Bám sau đoàn dưới mưa                        |
+
+Khung 2560 × 1440 ở 24 khung / giây (`Time.captureFramerate`), 6 s. Ghép bằng ffmpeg: 0,5 s đầu hoà vào cuối (lặp liền, 5,5 s), thu nhỏ
+lanczos về 1920 × 1080 (siêu lấy mẫu — cạnh không răng cưa), H.264 CRF 20 `-preset slow -tune film`, không tiếng, `+faststart`.
+Poster = khung đầu clip (WebP 85, 1920 px), `*-thumb.webp` 480 px cho danh sách cảnh.
+
+```bash
+ffmpeg -framerate 24 -i f%03d.png -filter_complex "[0]split[a][b];[a]trim=start=0.5,setpts=PTS-STARTPTS[s1];[b]trim=end=0.5,setpts=PTS-STARTPTS[s2];[s1][s2]xfade=transition=fade:duration=0.5:offset=5.0,scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 20 -profile:v high -tune film -movflags +faststart -an f16d-push-wide.mp4
 ```
 
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`

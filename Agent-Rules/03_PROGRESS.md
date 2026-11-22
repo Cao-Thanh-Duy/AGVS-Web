@@ -41,12 +41,25 @@
 
 - [ ] `.env.production` để `VITE_API_URL=/api/v1` (reverse proxy cùng tên miền chuyển `/api` → Backend) — chốt khi có domain.
 - [x] W-02: ô số liệu, bài bị trả lại và phiên gần đây đã gọi `GET /dashboard` — WEB-10 (#33).
+- [x] Cloudflare giữ ảnh cũ khi thay file trùng tên → đường dẫn media có `?v=<mã băm>` (WEB-SCENES, 22/11).
 - [x] Landing có ảnh thật 2 xe + model 3D từ Unity; bỏ video hero / trailer Pexels (xe hãng khác) — WEB-LANDING-V2 (20/11).
       `tools/build-hero-trailers.mjs`, `tools/trailer/` không còn dùng (giữ lại để tham khảo).
 - [x] Bundle Landing giữ ~460 KB: `/login` + `/portal/*` lazy (chunk `portal` + `auth`, CSS Portal ~22 KB riêng) — WEB-01.
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-22 · WEB-SCENES · Mục Cảnh quay: kéo đẩy và chở hàng, đường dẫn media có mã băm
+
+**Đã làm** (nhánh `feature/WEB-SCENES-canh-keo-day-cho-hang`; Duy 22/11: thêm cảnh kéo đẩy và chở hàng của 2 xe, mỗi xe 3 cảnh anim; web đẹp, nét, không răng cưa)
+
+- **Mục Cảnh quay** (`Showcase`, `#canh-quay`, sau Hoạt động, thêm vào điều hướng): chọn xe F16D (kéo đẩy tàu bay) / F4D (chở hàng bằng đoàn dolly), khung 16:9 lớn phát clip đang chọn kèm tên + mô tả cảnh, dưới là 3 cảnh có ảnh thu nhỏ và thanh tiến độ; hết clip tự sang cảnh kế. Chỉ tải clip đang chọn khi khung hiện trên màn hình (`preload="none"`, IntersectionObserver), ra khỏi màn hình thì dừng; giảm chuyển động chỉ hiện ảnh tĩnh.
+- **6 clip quay trong Unity** trên vật diễn của trailer Main Menu (`MenuShowreel`): F16D đẩy lùi A320 — toàn cảnh, cận cần kéo + càng mũi, ban đêm; F4D kéo 3 dolly chở container LD3 — chạy ngang, đoàn chạy tới, dưới mưa. Khung 2560 × 1440 thu nhỏ lanczos về 1920 × 1080 (siêu lấy mẫu, cạnh không răng cưa), H.264 CRF 20, lặp liền 5,5 s; poster WebP 1920 px + ảnh thu nhỏ 480 px.
+- **Đường dẫn media có mã băm** (`media()` trong `shared/constants/media.ts`, `__MEDIA_HASHES__` tính trong `vite.config.ts` từ nội dung từng file `public/media`): mọi ảnh / clip / model đi kèm `?v=<8 ký tự>`. Lý do: 22/11 ảnh F16D mới trùng tên ảnh cũ, Cloudflare (`max-age=14400`) vẫn trả ảnh xe thật cũ dù VPS đã có ảnh mới.
+
+**Kiểm tra**: `npm run lint`, `npm run build` sạch; trình duyệt 1440 × 900: clip 1920 px phát khi cuộn tới, đường dẫn có `?v=`, đổi F16D / F4D, hết clip tự sang cảnh kế, thanh tiến độ chạy; 390 × 844: chữ nằm dưới clip, không cuộn ngang. Console chỉ có 502 của `/api` (mock chưa chạy).
+**Chưa kiểm**: tải 6 clip (15 MB, chỉ tải clip đang chọn) trên mạng chậm; Safari / iPhone thật.
+**Ảnh hưởng Agent-Rules**: 01 §8 (mục Cảnh quay, đường dẫn media qua `MEDIA` có `?v=`); 03.
 
 ### 2026-11-22 · WEB-MEDIA-UNITY · Ảnh và clip landing lấy từ Unity, bỏ SHA ở Tải về, model 3D nét hơn
 

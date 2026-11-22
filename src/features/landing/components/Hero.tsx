@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { MEDIA } from '@/shared/constants/media';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 
 import { VEHICLE_BY_ID, VEHICLE_POSTER, VEHICLES, type VehicleId } from '../vehicles';
@@ -53,6 +54,45 @@ function useVisible<T extends Element>() {
   return [ref, visible] as const;
 }
 
+/**
+ * Clip nền ghép từ các cảnh quay trong Unity, phát mờ phía sau tiêu đề. Chỉ màn ≥ 768 px (điện thoại giữ ảnh tĩnh, đỡ tải 2,4 MB),
+ * dừng khi đầu trang khuất màn hình; giảm chuyển động thì chỉ có ảnh tĩnh.
+ */
+function HeroBackdrop({ reducedMotion }: { reducedMotion: boolean }) {
+  const [ref, visible] = useVisible<HTMLDivElement>();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [wide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  const play = wide && !reducedMotion;
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (visible) void video.play().catch(() => undefined);
+    else video.pause();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className={styles.backdrop} aria-hidden="true">
+      {play ? (
+        <video
+          ref={videoRef}
+          className={styles.backdropMedia}
+          src={MEDIA.hero.video}
+          poster={MEDIA.hero.poster}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+        />
+      ) : (
+        <img className={styles.backdropMedia} src={MEDIA.hero.poster} alt="" />
+      )}
+      <div className={styles.backdropShade} />
+    </div>
+  );
+}
+
 interface HeroProps {
   vehicle: VehicleId;
   onVehicleChange: (id: VehicleId) => void;
@@ -72,6 +112,7 @@ export function Hero({ vehicle, onVehicleChange }: HeroProps) {
 
   return (
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
+      <HeroBackdrop reducedMotion={reducedMotion} />
       <div className={styles.grid} aria-hidden="true" />
       <div className={styles.glow} aria-hidden="true" />
 

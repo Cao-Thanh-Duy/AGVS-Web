@@ -74,6 +74,23 @@ Poster = khung đầu clip (WebP 85, 1920 px), `*-thumb.webp` 480 px cho danh s�
 ffmpeg -framerate 24 -i f%03d.png -filter_complex "[0]split[a][b];[a]trim=start=0.5,setpts=PTS-STARTPTS[s1];[b]trim=end=0.5,setpts=PTS-STARTPTS[s2];[s1][s2]xfade=transition=fade:duration=0.5:offset=5.0,scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 20 -profile:v high -tune film -movflags +faststart -an f16d-push-wide.mp4
 ```
 
+## Clip nền đầu trang — `videos/hero/hero-loop.mp4` + poster `images/hero/hero-loop.webp`
+
+Ghép từ 6 clip của mục Cảnh quay (22/11): mỗi cảnh 2,4 s, chuyển cảnh mờ 0,4 s (đẩy lùi toàn cảnh → F4D chạy ngang → cận cần kéo → đoàn hàng
+→ đẩy lùi ban đêm → chở hàng dưới mưa), nối cuối vào đầu để lặp liền, 12 s, 1600 × 900 H.264 CRF 25 (chỉ phát mờ sau tiêu đề, màn ≥ 768 px).
+
+## Ảnh Hoạt động — `images/activities/`
+
+Chụp trong Unity bằng `PlayModeCapture` (camera + mọi canvas HUD, 1920 × 1080), cắt vào phần chính rồi thu về 1280 px WebP 88:
+`tim-hieu-xe` (F16D_Explore xem 360°, thẻ móc kéo trước), `hoc-quy-trinh` (G-07 đẩy lùi, thẻ bước + EDM), `luyen-tap` (HUD lái F16D số F2),
+`bai-duoc-giao` (thẻ kết quả S-06, chạy thử trên cảnh lái nên tên bài là tên cảnh).
+
+## Ảnh Portal — `images/portal/`
+
+Chụp Portal bản mock (`npm run dev:mock`) bằng Edge chạy ẩn, 1440 × 900 độ nét 2×, giao diện tiếng Việt; vai trò Training Manager và dữ liệu
+mẫu (bài "Pushback hoàn chỉnh", kết quả lớp K7) chỉ đưa vào trình duyệt lúc chụp, không có trong repo. Thu về 1800 px WebP 88:
+`soan-bai-giai-doan` (W-08 bước 2), `soan-bai-quy-tac` (W-08 bước 4), `ket-qua-hoc-vien` (W-12).
+
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 
 Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file

@@ -20,6 +20,24 @@ export const MEDIA = {
     f4d: media('/media/models/f4d.glb'),
   },
   dracoDecoder: '/draco/',
+  // Clip nền đầu trang: 6 đoạn 2 s ghép từ các cảnh quay (12 s lặp liền, 1600 × 900), phát mờ sau tiêu đề trên màn ≥ 768 px
+  hero: {
+    video: media('/media/videos/hero/hero-loop.mp4'),
+    poster: media('/media/images/hero/hero-loop.webp'),
+  },
+  // Ảnh chụp trong Unity cho 4 thẻ Hoạt động (1600 px)
+  activities: {
+    explore: media('/media/images/activities/tim-hieu-xe.webp'),
+    learn: media('/media/images/activities/hoc-quy-trinh.webp'),
+    practice: media('/media/images/activities/luyen-tap.webp'),
+    assigned: media('/media/images/activities/bai-duoc-giao.webp'),
+  },
+  // Ảnh chụp Portal (bản mock, dữ liệu mẫu) cho mục Giảng viên (1800 px)
+  portal: {
+    stages: media('/media/images/portal/soan-bai-giai-doan.webp'),
+    rules: media('/media/images/portal/soan-bai-quy-tac.webp'),
+    results: media('/media/images/portal/ket-qua-hoc-vien.webp'),
+  },
   // Ảnh 2 xe chụp trong bản mô phỏng Unity, tách nền (nền trong suốt)
   vehicles: {
     f16d: {

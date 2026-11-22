@@ -49,6 +49,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-22 · WEB-LANDING-V3 · Clip nền đầu trang, ảnh Hoạt động, mục Giảng viên, Hỏi đáp
+
+**Đã làm** (nhánh `feature/WEB-LANDING-V3-hero-hoat-dong-portal-faq`, tách từ WEB-SCENES — merge sau PR #54; Duy 22/11 làm theo đề xuất)
+
+- **Đầu trang**: clip nền 12 s ghép từ 6 cảnh quay (`HeroBackdrop`, `MEDIA.hero`), mờ và tối dần về phía chữ; chỉ màn ≥ 768 px (điện thoại giữ ảnh tĩnh), dừng khi khuất màn hình, giảm chuyển động thì ảnh tĩnh. 2,4 MB.
+- **Hoạt động**: mỗi thẻ có ảnh chụp trong Unity — Tìm hiểu xe (F16D xem 360°), Học quy trình (G-07), Luyện tập (HUD lái F16D), Bài được giao (thẻ kết quả S-06); phóng nhẹ khi rê chuột.
+- **Giảng viên** (`Instructors`, `#giang-vien`): 3 màn Portal trong khung trình duyệt (soạn bài nhiều giai đoạn, quy tắc chấm điểm, kết quả cả lớp) chọn bằng nút bên trái + 3 thẻ vai trò Instructor / Training Manager / Admin.
+- **Hỏi đáp** (`Faq`, `#hoi-dap`, cuối trang): 9 câu — cấu hình máy (theo trang Hướng dẫn của Launcher), laptop giật, mạng, tài khoản, quên mật khẩu, tay cầm, macOS, cách chấm điểm, cập nhật; thẻ `details` gốc, mở bằng bàn phím.
+- Điều hướng: thêm Giảng viên, Hỏi đáp, bỏ Bắt đầu (vẫn trên trang); thanh điều hướng đủ từ 1200 px, nhỏ hơn dùng nút menu (7 mục ở 1024 px bị xuống dòng).
+
+**Kiểm tra**: `npm run lint`, `npm run build` sạch; trình duyệt 1440 × 900: clip nền phát (1600 px), 4 ảnh Hoạt động, đổi 3 màn Portal, Hỏi đáp mở / đóng; 1024 px dùng nút menu, 1280 px điều hướng một dòng; 390 px không cuộn ngang ở Hoạt động, Giảng viên, Hỏi đáp.
+**Chưa kiểm**: điện thoại thật; ảnh Portal là bản mock với dữ liệu mẫu (thay bằng ảnh Portal thật khi có dữ liệu lớp thật nếu muốn).
+**Ảnh hưởng Agent-Rules**: 01 §8 (clip nền, ảnh Hoạt động, Giảng viên, Hỏi đáp, điều hướng 1200 px); 03.
+
 ### 2026-11-22 · WEB-SCENES · Mục Cảnh quay: kéo đẩy và chở hàng, đường dẫn media có mã băm
 
 **Đã làm** (nhánh `feature/WEB-SCENES-canh-keo-day-cho-hang`; Duy 22/11: thêm cảnh kéo đẩy và chở hàng của 2 xe, mỗi xe 3 cảnh anim; web đẹp, nét, không răng cưa)

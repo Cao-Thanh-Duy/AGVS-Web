@@ -172,7 +172,9 @@ Token `--lp-*` trong `tokens.css`, chỉ bật khi `LandingPage` gắn `html[dat
 xoay chậm, kéo để xoay, vòng sáng vàng dưới gầm, đổi F16D / F4D; texture 2048 có lọc dị hướng, độ nét tới 2×); ảnh chụp trong Unity làm poster lúc chờ, màn < 768px chỉ tải 3D khi
 bấm, WebGL lỗi thì giữ ảnh. Ảnh / clip trên landing **chụp, quay trong bản mô phỏng Unity** (Duy 22/11), không dùng ảnh đội xe thật hay
 footage ngoài: mục Phương tiện 2 xe tách nền có nút chọn góc (F16D 4 góc, F4D 2 góc), trôi nhẹ theo cuộn; mục Điều kiện mỗi thẻ một clip
-lặp quay trên cùng tuyến (`MEDIA.conditions`, chỉ phát khi thẻ hiện trên màn hình, giảm chuyển động thì ảnh tĩnh). Mục Tải về không hiện
+lặp quay trên cùng tuyến (`MEDIA.conditions`, chỉ phát khi thẻ hiện trên màn hình, giảm chuyển động thì ảnh tĩnh). Mục Cảnh quay (`Showcase`) mỗi xe 3 clip kéo đẩy / chở hàng
+1920 × 1080 quay 2560 × 1440 rồi thu nhỏ (không răng cưa), chỉ tải clip đang chọn khi khung hiện trên màn hình, hết clip tự sang cảnh kế. Mọi đường dẫn
+media đi qua `MEDIA` — tự gắn `?v=<mã băm nội dung>` (`vite.config.ts` `__MEDIA_HASHES__`) để Cloudflare không giữ file cũ trùng tên. Mục Tải về không hiện
 SHA-256 (Launcher tự kiểm gói khi cập nhật). Chữ
 phụ dùng `--lp-muted` (8:1), `--lp-subtle` chỉ trang trí. Dữ liệu 2 xe ở `features/landing/vehicles.ts` (theo baseline v7.0: 19 kịch bản, 10 bài
 luyện tập).

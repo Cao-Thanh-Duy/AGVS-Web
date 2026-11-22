@@ -5,6 +5,7 @@ import { Conditions } from '../components/Conditions';
 import { DownloadSection } from '../components/DownloadSection';
 import { Hero } from '../components/Hero';
 import { NavMenu } from '../components/NavMenu';
+import { Showcase } from '../components/Showcase';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { Stats } from '../components/Stats';
@@ -50,6 +51,7 @@ export function LandingPage() {
         <Hero vehicle={vehicle} onVehicleChange={setVehicle} />
         <Vehicles onView3d={view3d} />
         <Activities />
+        <Showcase />
         <Stats />
         <Conditions />
         <Steps />

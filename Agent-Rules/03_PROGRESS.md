@@ -63,20 +63,20 @@
 
 ### 2026-11-23 · WEB-PORTAL-V2 · Model 3D ở thẻ xe, tìm kịch bản, bảng chỉnh giai đoạn, nút Chạy thử
 
-**Đã làm** (nhánh ; Duy góp ý 5 điểm)
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-chinh-sua`; Duy góp ý 5 điểm)
 
-- Khung 3D dùng chung: (three.js, tách chunk) + (tải lười, rơi về ảnh tách nền
-  khi đang tải / WebGL lỗi / giảm chuyển động), (, ). Thẻ Phương tiện ở W-02 TM /
+- Khung 3D dùng chung: `shared/components/VehicleModelStage` (three.js, tách chunk) + `VehicleModelView` (tải lười, rơi về ảnh tách nền
+  khi đang tải / WebGL lỗi / giảm chuyển động), `shared/constants/vehicleModels` (`vehicleModelId`, `LAP_MS`). Thẻ Phương tiện ở W-02 TM /
   Instructor và thẻ chọn xe ở W-04 hiện model xoay thay ảnh cảnh quay; màn đăng nhập dùng chung khung này.
 - Hộp thêm giai đoạn: ô tìm theo mã / tên / nhóm, không dấu ("day lui" ra "Đẩy lùi").
 - Bảng chỉnh giai đoạn chia 5 nhóm có viền + icon: Điều kiện bắt đầu, Tuyến và điểm kết thúc, Bước bắt buộc (đếm đã chọn), Sự cố khẩn
-  cấp, Thời tiết. Thời tiết chọn bằng ô có icon (trời quang / mưa / sương mù, tầm nhìn) — , nhóm radio dùng được bàn phím.
-- W-08: nút "Chạy thử trong mô phỏng" dưới Nộp duyệt: lưu nháp nếu còn thay đổi rồi mở ,
+  cấp, Thời tiết. Thời tiết chọn bằng ô có icon (trời quang / mưa / sương mù, tầm nhìn) — `WeatherPicker`, nhóm radio dùng được bàn phím.
+- W-08: nút "Chạy thử trong mô phỏng" dưới Nộp duyệt: lưu nháp nếu còn thay đổi rồi mở `agvs-launcher://test-run?exercise=<id phiên bản>`,
   kèm lời nhắc tải Launcher (trình duyệt không cho biết đường dẫn có mở được app hay không).
 
-**Kiểm tra**: lint, typecheck, build sạch. Backend thật (): W-02 và W-04 có khung 3D vẽ đúng kích thước; tìm "day lui" ra S07, S08;
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật (`manager`): W-02 và W-04 có khung 3D vẽ đúng kích thước; tìm "day lui" ra S07, S08;
 thêm S07-F16D → bảng chỉnh có 5 nhóm, 5 ô thời tiết.
-**Chưa kiểm**: mở Launcher thật từ nút Chạy thử (cần bản Launcher có đăng ký , làm ở repo Launcher).
+**Chưa kiểm**: mở Launcher thật từ nút Chạy thử (cần bản Launcher có đăng ký `agvs-launcher://`, làm ở repo Launcher).
 **Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-23 · WEB-PORTAL-V2 · Thiết kế lại W-01 Đăng nhập

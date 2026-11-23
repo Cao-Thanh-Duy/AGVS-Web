@@ -6,7 +6,7 @@ import { useCurrentUser } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
 
-import { usePortalTheme } from '../hooks/portalTheme';
+import { usePortalTheme } from '@/shared/hooks/portalTheme';
 import { matchNavItem, navForRole, type NavItem } from '../navigation';
 
 import { UserMenu } from './UserMenu';

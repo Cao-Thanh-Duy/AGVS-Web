@@ -137,3 +137,59 @@ html.portal[data-theme='dark'] {
     opacity: 1;
   }
 }
+
+/* Màn đăng nhập Portal (W-01): vào màn so le, ảnh nền trôi chậm, rung khi sai. Tắt khi người dùng giảm chuyển động. */
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes login-drift {
+  from {
+    transform: scale(1.08) translate3d(-1.5%, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(1.5%, -1%, 0);
+  }
+}
+@keyframes login-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes login-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.login-rise {
+  animation: login-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.login-drift {
+  animation: login-drift 14s ease-in-out infinite alternate;
+}
+.login-shake {
+  animation: login-shake 0.4s ease-in-out;
+}
+.login-progress {
+  transform-origin: left;
+  animation: login-progress var(--t, 6s) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-rise,
+  .login-drift,
+  .login-shake,
+  .login-progress {
+    animation: none;
+  }
+}

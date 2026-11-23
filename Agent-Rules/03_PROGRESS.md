@@ -61,6 +61,22 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-23 · WEB-PORTAL-V2 · Thiết kế lại W-01 Đăng nhập
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-dang-nhap`; Duy: làm lại UI đăng nhập cho đẹp, hợp phong cách, có hiệu ứng)
+
+- Hai cột: trái là model 3D xuất từ Unity (`LoginVehicleStage`, tách chunk three.js): F16D xoay đủ một vòng (9 giây) rồi tới F4D, lặp mãi; tên xe + thanh tiến độ bấm được để chọn xe, tiêu đề + chip 3 vai trò dùng Portal; WebGL lỗi hoặc giảm chuyển động thì hiện ảnh tách nền (Duy: thay cảnh quay bằng model 3D); phải là biểu mẫu: ô logo mực,
+  "Chào mừng trở lại", ô nhập dạng viên có icon, nút hiện / ẩn mật khẩu, nút Đăng nhập dạng viên mực có mũi tên trượt, lỗi rung
+  nhẹ, dòng nhắc học viên dùng Launcher, nút sáng / tối góc trên (dùng chung `shared/hooks/portalTheme`, chuyển từ
+  `features/portal/hooks`). Màn < lg: khung cảnh quay thành dải trên cùng.
+- Hiệu ứng vào màn so le (`login-rise`), `login-drift`, `login-shake`, `login-progress` trong `portal.css`; tắt hết khi
+  `prefers-reduced-motion`.
+- Logic đăng nhập giữ nguyên (MSG-01, MSG-19, MSG-21, MSG-30, xoá ô mật khẩu khi sai).
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật: sai mật khẩu → MSG-01 + rung, đúng → vào W-02. Sáng, tối, 1440 px,
+390 px không cuộn ngang; xe tự đổi F16D → F4D sau một vòng.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-23 · WEB-PORTAL-V2 · Các màn danh sách theo thiết kế mới
 
 **Đã làm** (cùng nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: làm tiếp các màn danh sách)

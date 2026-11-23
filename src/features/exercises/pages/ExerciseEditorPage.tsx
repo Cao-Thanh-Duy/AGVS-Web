@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Columns3, LoaderCircle, Rows3, Save, Send, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -47,6 +47,9 @@ import {
   type Draft,
   type Errors,
 } from '../utils/draft';
+
+/** Đường dẫn mở AGVS Launcher (Launcher đăng ký khi cài, plugin deep-link). */
+const LAUNCHER_SCHEME = 'agvs-launcher://';
 
 const STEPS = ['Thông tin', 'Giai đoạn', 'Môi trường', 'Quy tắc chấm điểm', 'Xem lại'] as const;
 
@@ -259,6 +262,29 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
     setConfirmSubmit(true);
   }
 
+  /**
+   * Chạy thử (BR-30): lưu bản nháp nếu còn thay đổi, rồi mở AGVS Launcher bằng đường dẫn agvs-launcher:// — Launcher đã cài
+   * tự lên trước; trong mô phỏng bài nằm ở mục Chạy thử. Trình duyệt không cho biết đường dẫn có mở được app hay không,
+   * nên luôn kèm lời nhắc tải Launcher.
+   */
+  async function onTestRun() {
+    let target = versionId;
+    if (!id || dirty) {
+      const saved = await save();
+      if (!saved) return;
+      target = saved.id;
+    }
+    window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(target ?? '')}`;
+    toast.info('Đang mở AGVS Launcher…', {
+      description: 'Vào mô phỏng ▸ Chạy thử để mở bài này. Máy chưa có Launcher thì tải ở trang giới thiệu.',
+      action: {
+        label: 'Tải Launcher',
+        onClick: () => window.open(`${ROUTES.home}#tai-launcher`, '_blank', 'noopener'),
+      },
+      duration: 10_000,
+    });
+  }
+
   async function doSubmit() {
     if (!versionId) return;
     try {
@@ -308,17 +334,30 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
             </div>
           </div>
           {readOnly ? null : (
-            <div className="flex flex-wrap gap-2">
+            <div className="grid justify-items-end gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => void onSave()}
+                  disabled={busy || (!dirty && Boolean(id))}
+                >
+                  {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <Save aria-hidden />} Lưu
+                  nháp
+                </Button>
+                <Button className="rounded-full" onClick={() => void onSubmit()} disabled={busy}>
+                  <Send aria-hidden /> Nộp duyệt
+                </Button>
+              </div>
               <Button
-                variant="outline"
+                variant="ghost"
+                size="sm"
                 className="rounded-full"
-                onClick={() => void onSave()}
-                disabled={busy || (!dirty && Boolean(id))}
+                onClick={() => void onTestRun()}
+                disabled={busy}
+                title="Mở AGVS Launcher để chạy thử bài này trong mô phỏng (phiên TEST_RUN, BR-30)"
               >
-                {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <Save aria-hidden />} Lưu nháp
-              </Button>
-              <Button className="rounded-full" onClick={() => void onSubmit()} disabled={busy}>
-                <Send aria-hidden /> Nộp duyệt
+                <Play aria-hidden /> Chạy thử trong mô phỏng
               </Button>
             </div>
           )}

@@ -1,8 +1,9 @@
-import { LoaderCircle, Plus } from 'lucide-react';
+import { LoaderCircle, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
   GROUP_LABELS,
@@ -20,6 +21,9 @@ import { FAULT_LABELS } from '../types';
 
 const GROUPS = Object.keys(GROUP_LABELS) as ExerciseGroup[];
 
+/** So khớp không dấu, không phân biệt hoa thường (gõ "day lui" vẫn ra "Đẩy lùi"). */
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
 interface ScenarioPickerProps {
   vehicleId: string;
   nextStageNumber: number;
@@ -30,13 +34,33 @@ interface ScenarioPickerProps {
 export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd }: ScenarioPickerProps) {
   const [group, setGroup] = useState<ExerciseGroup | ''>('');
   const [previewId, setPreviewId] = useState<string>();
+  const [query, setQuery] = useState('');
   const scenarios = useScenarios({ vehicleId, status: 'ACTIVE', exerciseGroup: group || undefined });
   const preview = useScenario(previewId);
+  const needle = fold(query.trim());
+  const shown = (scenarios.data ?? []).filter(
+    (s) => !needle || fold(`${s.code} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(needle),
+  );
 
   return (
     <section aria-label="Chọn kịch bản" className="grid min-w-0 gap-4 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h3 className="text-base font-semibold">Thêm kịch bản làm giai đoạn {nextStageNumber}</h3>
+      <div className="flex flex-wrap items-end gap-3">
+        <h3 className="w-full text-base font-semibold">Thêm kịch bản làm giai đoạn {nextStageNumber}</h3>
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Tìm kịch bản theo mã hoặc tên</span>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm theo mã hoặc tên kịch bản"
+            className="rounded-full bg-muted pl-10"
+          />
+        </label>
         <FormField id="picker-group" label="Nhóm bài" className="w-56">
           <NativeSelect value={group} onChange={(e) => setGroup(e.target.value as ExerciseGroup | '')}>
             <option value="">Tất cả nhóm</option>
@@ -55,15 +79,19 @@ export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd }: ScenarioPi
         </StateBox>
       ) : scenarios.isError ? (
         <StateBox tone="error">{describeApiError(scenarios.error)}</StateBox>
-      ) : scenarios.data.length === 0 ? (
-        <StateBox>Không có kịch bản đang dùng nào của xe này{group ? ' trong nhóm đã chọn' : ''}.</StateBox>
+      ) : shown.length === 0 ? (
+        <StateBox>
+          {query.trim()
+            ? `Không tìm thấy kịch bản khớp “${query.trim()}”.`
+            : `Không có kịch bản đang dùng nào của xe này${group ? ' trong nhóm đã chọn' : ''}.`}
+        </StateBox>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <ul
             className="grid max-h-80 content-start gap-2 overflow-y-auto pr-1"
             aria-label="Danh sách kịch bản"
           >
-            {scenarios.data.map((s) => (
+            {shown.map((s) => (
               <li key={s.id}>
                 <button
                   type="button"

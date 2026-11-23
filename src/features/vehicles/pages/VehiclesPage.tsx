@@ -12,7 +12,8 @@ import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
-import { MEDIA } from '@/shared/constants/media';
+import { VehicleModelView } from '@/shared/components/VehicleModelView';
+import { vehicleModelId } from '@/shared/constants/vehicleModels';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
@@ -87,12 +88,6 @@ export function VehiclesPage() {
   );
 }
 
-/** Ảnh cảnh quay Unity của từng xe. */
-const VEHICLE_IMAGE: Record<string, string> = {
-  F16D: MEDIA.scenes['f16d-push-close'].thumb,
-  F4D: MEDIA.scenes['f4d-tow-front'].thumb,
-};
-
 function VehicleCard({
   vehicle,
   selected,
@@ -102,7 +97,7 @@ function VehicleCard({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const image = VEHICLE_IMAGE[vehicle.code];
+  const model = vehicleModelId(vehicle.code);
   return (
     <button
       type="button"
@@ -115,8 +110,8 @@ function VehicleCard({
           : 'border-border bg-card hover:bg-muted',
       )}
     >
-      <span className="block aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
-        {image ? <img src={image} alt="" className="size-full object-cover" loading="lazy" /> : null}
+      <span className="block aspect-[16/10] overflow-hidden rounded-2xl bg-[radial-gradient(70%_55%_at_50%_65%,var(--p-card),var(--p-surface))]">
+        {model ? <VehicleModelView vehicle={model} /> : null}
       </span>
       <span className="grid min-w-0 gap-1 px-1 pb-1">
         <span className="truncate text-base font-semibold">{vehicle.name}</span>

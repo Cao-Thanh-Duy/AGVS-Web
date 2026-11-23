@@ -1,10 +1,22 @@
-import { ArrowDown, ArrowUp, LoaderCircle, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  CloudSun,
+  Flag,
+  ListChecks,
+  LoaderCircle,
+  Route,
+  Trash2,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Scenario } from '@/features/scenarios';
-import { WEATHER_LABELS, type WeatherPreset } from '@/features/simulation-settings';
+import type { WeatherPreset } from '@/features/simulation-settings';
 import { FormField } from '@/shared/components/FormField';
 import { cn } from '@/shared/utils/cn';
 
@@ -12,6 +24,7 @@ import { ATTACHED_LABELS, FAULT_LABELS, type ExerciseStageInput, type FaultCode 
 import type { Errors } from '../utils/draft';
 
 import { TriggerFields } from './TriggerFields';
+import { WeatherPicker } from './WeatherPicker';
 
 type Attached = NonNullable<ExerciseStageInput['attachedAtStart']>;
 const ATTACHED = Object.keys(ATTACHED_LABELS) as Attached[];
@@ -31,9 +44,6 @@ interface StageCardProps {
   /** Hiện trong bảng hẹp bên cạnh node map: không viền, ô nhập tối đa 2 cột. */
   compact?: boolean;
 }
-
-const presetLabel = (p: WeatherPreset) =>
-  `${p.name} (${WEATHER_LABELS[p.weather]}, tầm nhìn ${p.visibilityM.toLocaleString('vi-VN')} m)`;
 
 /** Một giai đoạn của bài: điều kiện bắt đầu, tuyến, bước bắt buộc, sự cố, thời tiết (SRS 3.6.1). Chỉnh ở đây chỉ lưu trong bài, không đổi kịch bản. */
 export function StageCard({
@@ -115,88 +125,104 @@ export function StageCard({
         )}
       </header>
 
-      <fieldset disabled={readOnly} className="grid min-w-0 gap-5">
-        <div className={cn('grid gap-4 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
-          <FormField
-            id={`${id}-start`}
-            label="Điểm xuất phát"
-            hint="Bỏ trống = nối tiếp từ nơi giai đoạn trước kết thúc."
-          >
-            <NativeSelect
-              value={stage.startPointCode ?? ''}
-              onChange={(e) => set({ startPointCode: e.target.value || null })}
+      <fieldset disabled={readOnly} className="grid min-w-0 gap-3">
+        <Group icon={Flag} title="Điều kiện bắt đầu">
+          <div className={cn('grid gap-4 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
+            <FormField
+              id={`${id}-start`}
+              label="Điểm xuất phát"
+              hint="Bỏ trống = nối tiếp từ nơi giai đoạn trước kết thúc."
             >
-              <option value="">Nối tiếp giai đoạn trước</option>
-              {(scenario?.startPointCodes ?? []).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <FormField id={`${id}-engine`} label="Động cơ lúc bắt đầu">
-            <NativeSelect
-              value={stage.engineRunningAtStart == null ? '' : String(stage.engineRunningAtStart)}
-              onChange={(e) =>
-                set({ engineRunningAtStart: e.target.value === '' ? null : e.target.value === 'true' })
-              }
-            >
-              <option value="">Theo kịch bản</option>
-              <option value="true">Đang nổ</option>
-              <option value="false">Tắt máy</option>
-            </NativeSelect>
-          </FormField>
-          <FormField id={`${id}-attached`} label="Đang kéo lúc bắt đầu">
-            <NativeSelect
-              value={stage.attachedAtStart ?? ''}
-              onChange={(e) => set({ attachedAtStart: (e.target.value || null) as Attached | null })}
-            >
-              <option value="">Theo kịch bản</option>
-              {ATTACHED.map((a) => (
-                <option key={a} value={a}>
-                  {ATTACHED_LABELS[a]}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <FormField id={`${id}-route`} label="Tuyến" error={errors[`${at}.routeCode`]}>
-            {routes.length > 0 ? (
-              <NativeSelect value={stage.routeCode} onChange={(e) => set({ routeCode: e.target.value })}>
-                {routes.includes(stage.routeCode) ? null : (
-                  <option value={stage.routeCode}>{stage.routeCode || 'Chọn tuyến…'}</option>
-                )}
-                {routes.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
+              <NativeSelect
+                value={stage.startPointCode ?? ''}
+                onChange={(e) => set({ startPointCode: e.target.value || null })}
+              >
+                <option value="">Nối tiếp giai đoạn trước</option>
+                {(scenario?.startPointCodes ?? []).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
                   </option>
                 ))}
               </NativeSelect>
-            ) : (
+            </FormField>
+            <FormField id={`${id}-engine`} label="Động cơ lúc bắt đầu">
+              <NativeSelect
+                value={stage.engineRunningAtStart == null ? '' : String(stage.engineRunningAtStart)}
+                onChange={(e) =>
+                  set({ engineRunningAtStart: e.target.value === '' ? null : e.target.value === 'true' })
+                }
+              >
+                <option value="">Theo kịch bản</option>
+                <option value="true">Đang nổ</option>
+                <option value="false">Tắt máy</option>
+              </NativeSelect>
+            </FormField>
+            <FormField id={`${id}-attached`} label="Đang kéo lúc bắt đầu">
+              <NativeSelect
+                value={stage.attachedAtStart ?? ''}
+                onChange={(e) => set({ attachedAtStart: (e.target.value || null) as Attached | null })}
+              >
+                <option value="">Theo kịch bản</option>
+                {ATTACHED.map((a) => (
+                  <option key={a} value={a}>
+                    {ATTACHED_LABELS[a]}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          </div>
+        </Group>
+
+        <Group icon={Route} title="Tuyến và điểm kết thúc">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id={`${id}-route`} label="Tuyến" error={errors[`${at}.routeCode`]}>
+              {routes.length > 0 ? (
+                <NativeSelect value={stage.routeCode} onChange={(e) => set({ routeCode: e.target.value })}>
+                  {routes.includes(stage.routeCode) ? null : (
+                    <option value={stage.routeCode}>{stage.routeCode || 'Chọn tuyến…'}</option>
+                  )}
+                  {routes.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : (
+                <Input
+                  value={stage.routeCode}
+                  onChange={(e) => set({ routeCode: e.target.value })}
+                  className="font-mono"
+                />
+              )}
+            </FormField>
+            <FormField id={`${id}-end`} label="Điểm kết thúc" hint="Bỏ trống = theo kịch bản.">
               <Input
-                value={stage.routeCode}
-                onChange={(e) => set({ routeCode: e.target.value })}
+                value={stage.endPointCode ?? ''}
+                onChange={(e) => set({ endPointCode: e.target.value || null })}
                 className="font-mono"
               />
-            )}
-          </FormField>
-          <FormField id={`${id}-end`} label="Điểm kết thúc" hint="Bỏ trống = theo kịch bản.">
-            <Input
-              value={stage.endPointCode ?? ''}
-              onChange={(e) => set({ endPointCode: e.target.value || null })}
-              className="font-mono"
-            />
-          </FormField>
-        </div>
+            </FormField>
+          </div>
+        </Group>
 
-        <div className="grid gap-2">
-          <p className="text-sm font-medium">Bước bắt buộc</p>
+        <Group
+          icon={ListChecks}
+          title="Bước bắt buộc"
+          aside={scenario ? `${stage.requiredStepOrders.length} / ${steps.length}` : undefined}
+        >
           {scenario ? (
             <ul className="grid gap-1.5">
               {steps.map((s) => {
                 const checked = stage.requiredStepOrders.includes(s.order);
                 return (
                   <li key={s.order}>
-                    <label className="flex cursor-pointer items-start gap-2 text-sm">
+                    <label
+                      className={cn(
+                        'flex cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors',
+                        checked ? 'bg-muted' : 'hover:bg-muted/60',
+                        s.mandatory && 'cursor-default',
+                      )}
+                    >
                       <input
                         type="checkbox"
                         className="mt-0.5 size-4 cursor-pointer accent-primary disabled:cursor-not-allowed"
@@ -211,10 +237,14 @@ export function StageCard({
                           })
                         }
                       />
-                      <span>
+                      <span className="min-w-0 flex-1">
                         {s.order}. {s.instruction}
-                        {s.mandatory ? <span className="text-muted-foreground"> · luôn bắt buộc</span> : null}
                       </span>
+                      {s.mandatory ? (
+                        <span className="flex-none rounded-full bg-card px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                          Luôn bắt buộc
+                        </span>
+                      ) : null}
                     </label>
                   </li>
                 );
@@ -223,112 +253,141 @@ export function StageCard({
           ) : (
             <p className="text-sm text-muted-foreground">Đang tải các bước…</p>
           )}
-        </div>
+        </Group>
 
-        <div className="grid gap-3">
-          <FormField
-            id={`${id}-fault`}
-            label="Sự cố (tuỳ chọn)"
-            hint="Tối đa một sự cố mỗi giai đoạn, chọn trong những sự cố kịch bản cho phép."
-          >
-            <NativeSelect
-              value={stage.fault?.faultCode ?? ''}
-              onChange={(e) => {
-                const code = e.target.value as FaultCode | '';
-                const option = scenario?.faultOptions.find((f) => f.faultCode === code);
-                set({
-                  fault: code
-                    ? {
-                        faultCode: code,
-                        trigger: option?.defaultTrigger ?? { kind: 'TIME_SINCE_STAGE_START', seconds: null },
-                      }
-                    : null,
-                });
-              }}
-            >
-              <option value="">Không có sự cố</option>
-              {(scenario?.faultOptions ?? []).map((f) => (
-                <option key={f.faultCode} value={f.faultCode}>
-                  {FAULT_LABELS[f.faultCode]}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          {stage.fault ? (
-            <TriggerFields
-              id={`${id}-fault-trigger`}
-              value={stage.fault.trigger}
-              steps={steps}
-              error={errors[`${at}.fault.trigger`]}
-              onChange={(trigger) => stage.fault && set({ fault: { ...stage.fault, trigger } })}
-            />
-          ) : null}
-        </div>
-
-        <div className="grid gap-3">
-          <FormField
-            id={`${id}-weather`}
-            label="Thời tiết lúc bắt đầu"
-            error={errors[`${at}.startWeatherPresetId`]}
-          >
-            <NativeSelect
-              value={stage.startWeatherPresetId}
-              onChange={(e) => set({ startWeatherPresetId: e.target.value })}
-            >
-              <option value="">Chọn thời tiết…</option>
-              {withCurrent(stage.startWeatherPresetId).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {presetLabel(p)}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 cursor-pointer accent-primary"
-              checked={stage.weatherChange != null}
-              onChange={(e) =>
-                set({
-                  weatherChange: e.target.checked
-                    ? { presetId: '', trigger: { kind: 'TIME_SINCE_STAGE_START', seconds: null } }
-                    : null,
-                })
-              }
-            />
-            Đổi thời tiết giữa giai đoạn
-          </label>
-          {stage.weatherChange ? (
-            <div className="grid gap-3 rounded-md bg-muted/40 p-3">
-              <FormField id={`${id}-change`} label="Đổi sang" error={errors[`${at}.weatherChange.presetId`]}>
-                <NativeSelect
-                  value={stage.weatherChange.presetId}
-                  onChange={(e) =>
-                    stage.weatherChange &&
-                    set({ weatherChange: { ...stage.weatherChange, presetId: e.target.value } })
-                  }
-                >
-                  <option value="">Chọn thời tiết…</option>
-                  {withCurrent(stage.weatherChange.presetId).map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {presetLabel(p)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </FormField>
+        <Group icon={TriangleAlert} title="Sự cố khẩn cấp" aside="Tối đa 1">
+          <div className="grid gap-3">
+            <FormField id={`${id}-fault`} label="Sự cố" hint="Chỉ chọn trong những sự cố kịch bản cho phép.">
+              <NativeSelect
+                value={stage.fault?.faultCode ?? ''}
+                onChange={(e) => {
+                  const code = e.target.value as FaultCode | '';
+                  const option = scenario?.faultOptions.find((f) => f.faultCode === code);
+                  set({
+                    fault: code
+                      ? {
+                          faultCode: code,
+                          trigger: option?.defaultTrigger ?? {
+                            kind: 'TIME_SINCE_STAGE_START',
+                            seconds: null,
+                          },
+                        }
+                      : null,
+                  });
+                }}
+              >
+                <option value="">Không có sự cố</option>
+                {(scenario?.faultOptions ?? []).map((f) => (
+                  <option key={f.faultCode} value={f.faultCode}>
+                    {FAULT_LABELS[f.faultCode]}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            {stage.fault ? (
               <TriggerFields
-                id={`${id}-change-trigger`}
-                value={stage.weatherChange.trigger}
+                id={`${id}-fault-trigger`}
+                value={stage.fault.trigger}
                 steps={steps}
-                error={errors[`${at}.weatherChange.trigger`]}
-                onChange={(trigger) =>
-                  stage.weatherChange && set({ weatherChange: { ...stage.weatherChange, trigger } })
+                error={errors[`${at}.fault.trigger`]}
+                onChange={(trigger) => stage.fault && set({ fault: { ...stage.fault, trigger } })}
+              />
+            ) : null}
+          </div>
+        </Group>
+
+        <Group icon={CloudSun} title="Thời tiết">
+          <div className="grid gap-3">
+            <div className="grid gap-2">
+              <p id={`${id}-weather-label`} className="text-sm font-medium">
+                Lúc bắt đầu <span className="text-muted-foreground">· bắt buộc</span>
+              </p>
+              <WeatherPicker
+                label={`Thời tiết lúc bắt đầu giai đoạn ${stage.stageNumber}`}
+                presets={withCurrent(stage.startWeatherPresetId)}
+                value={stage.startWeatherPresetId}
+                onChange={(presetId) => set({ startWeatherPresetId: presetId })}
+                disabled={readOnly}
+                invalid={Boolean(errors[`${at}.startWeatherPresetId`])}
+                describedBy={errors[`${at}.startWeatherPresetId`] ? `${id}-weather-error` : undefined}
+              />
+              {errors[`${at}.startWeatherPresetId`] ? (
+                <p id={`${id}-weather-error`} className="text-xs text-destructive">
+                  {errors[`${at}.startWeatherPresetId`]}
+                </p>
+              ) : null}
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 cursor-pointer accent-primary"
+                checked={stage.weatherChange != null}
+                onChange={(e) =>
+                  set({
+                    weatherChange: e.target.checked
+                      ? { presetId: '', trigger: { kind: 'TIME_SINCE_STAGE_START', seconds: null } }
+                      : null,
+                  })
                 }
               />
-            </div>
-          ) : null}
-        </div>
+              Đổi thời tiết giữa giai đoạn
+            </label>
+            {stage.weatherChange ? (
+              <div className="grid gap-3 rounded-2xl bg-muted/50 p-3">
+                <p className="text-sm font-medium">Đổi sang</p>
+                <WeatherPicker
+                  label={`Thời tiết sau khi đổi, giai đoạn ${stage.stageNumber}`}
+                  presets={withCurrent(stage.weatherChange.presetId)}
+                  value={stage.weatherChange.presetId}
+                  onChange={(presetId) =>
+                    stage.weatherChange && set({ weatherChange: { ...stage.weatherChange, presetId } })
+                  }
+                  disabled={readOnly}
+                  invalid={Boolean(errors[`${at}.weatherChange.presetId`])}
+                />
+                {errors[`${at}.weatherChange.presetId`] ? (
+                  <p className="text-xs text-destructive">{errors[`${at}.weatherChange.presetId`]}</p>
+                ) : null}
+                <TriggerFields
+                  id={`${id}-change-trigger`}
+                  value={stage.weatherChange.trigger}
+                  steps={steps}
+                  error={errors[`${at}.weatherChange.trigger`]}
+                  onChange={(trigger) =>
+                    stage.weatherChange && set({ weatherChange: { ...stage.weatherChange, trigger } })
+                  }
+                />
+              </div>
+            ) : null}
+          </div>
+        </Group>
       </fieldset>
     </article>
+  );
+}
+
+/** Một nhóm trường của giai đoạn: viền bo tròn, tiêu đề có icon để dễ quét mắt. */
+function Group({
+  icon: Icon,
+  title,
+  aside,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  aside?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="grid gap-3 rounded-2xl border border-border p-3.5">
+      <h4 className="flex items-center gap-2 text-sm font-semibold">
+        <span className="grid size-7 place-items-center rounded-full bg-muted">
+          <Icon className="size-3.5" aria-hidden />
+        </span>
+        <span className="flex-1">{title}</span>
+        {aside ? <span className="text-xs font-medium text-muted-foreground">{aside}</span> : null}
+      </h4>
+      {children}
+    </section>
   );
 }

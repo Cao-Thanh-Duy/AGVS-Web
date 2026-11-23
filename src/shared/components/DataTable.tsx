@@ -84,7 +84,7 @@ export function DataTable<T>({
 
   return (
     <div className="grid gap-3">
-      <div className="min-w-0 rounded-lg border border-border bg-background">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card px-2">
         <Table aria-busy={loading || undefined}>
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <TableHeader>

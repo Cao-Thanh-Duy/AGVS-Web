@@ -11,31 +11,89 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-/* Màu shadcn/ui → token AGVS (Agent-Rules 01 §8: primary = ink, accent = accent, success = ok, destructive = error…) */
+/*
+ * Giao diện sáng / tối của Portal (WEB-PORTAL-V2). Token --p-* chỉ sống dưới html.portal nên Landing không đổi.
+ * Sáng lấy từ token chung (tokens.css); tối là bộ giá trị riêng chọn tay, không đảo màu tự động.
+ * Thẻ "mực" (--p-ink) đảo thành nền sáng ở chế độ tối để vẫn nổi trên nền tối.
+ */
+html.portal {
+  --p-bg: var(--c-bg);
+  --p-card: var(--c-bg);
+  --p-fg: var(--c-fg);
+  --p-fg-2: #3a3a3c;
+  --p-muted: #6b6b6b; /* --c-muted (#8d8d8d) không đủ tương phản 4.5:1 cho chữ nhỏ trên nền trắng */
+  --p-ink: var(--c-ink);
+  --p-on-ink: #ffffff;
+  --p-on-ink-muted: #c7c7cc;
+  --p-surface: var(--c-surface);
+  --p-surface-2: var(--c-surface-2);
+  --p-line: var(--c-line);
+  --p-side: #f3f3f1; /* thanh bên ngà, tách khỏi nội dung trắng */
+  --p-side-item: #ffffff;
+  --p-tree: #bdbdb8; /* thanh dọc nối mục con trong thanh bên */
+  /* Bảng màu biểu đồ: 4 màu phân loại đã kiểm mù màu (dataviz validate_palette, sáng + tối) */
+  --p-c1: #2a78d6;
+  --p-c2: #eb6834;
+  --p-c3: #1baf7a;
+  --p-c4: #eda100;
+  color-scheme: light;
+}
+
+html.portal[data-theme='dark'] {
+  --p-bg: #111113;
+  --p-card: #1b1b1e;
+  --p-fg: #f2f2f4;
+  --p-fg-2: #c9c9ce;
+  --p-muted: #9a9aa1;
+  --p-ink: #f2f2f4;
+  --p-on-ink: #111113;
+  --p-on-ink-muted: #55555b;
+  --p-surface: #27272b;
+  --p-surface-2: #303035;
+  --p-line: #2e2e33;
+  --p-side: #18181b;
+  --p-side-item: #27272b;
+  --p-tree: #4a4a50;
+  --p-c1: #3987e5;
+  --p-c2: #d95926;
+  --p-c3: #199e70;
+  --p-c4: #c98500;
+  color-scheme: dark;
+}
+
+/* Màu shadcn/ui → token Portal (Agent-Rules 01 §8: primary = ink, accent = accent, success = ok, destructive = error…) */
 @theme inline {
-  --color-background: var(--c-bg);
-  --color-foreground: var(--c-fg);
-  --color-card: var(--c-bg);
-  --color-card-foreground: var(--c-fg);
-  --color-popover: var(--c-bg);
-  --color-popover-foreground: var(--c-fg);
-  --color-primary: var(--c-ink);
-  --color-primary-foreground: #ffffff;
-  --color-secondary: var(--c-surface);
-  --color-secondary-foreground: var(--c-fg);
-  --color-muted: var(--c-surface);
-  --color-muted-foreground: #6b6b6b; /* --c-muted (#8d8d8d) không đủ tương phản 4.5:1 cho chữ nhỏ trên nền trắng */
-  --color-accent: var(--c-surface);
-  --color-accent-foreground: var(--c-fg);
+  --color-background: var(--p-bg);
+  --color-foreground: var(--p-fg);
+  --color-card: var(--p-card);
+  --color-card-foreground: var(--p-fg);
+  --color-popover: var(--p-card);
+  --color-popover-foreground: var(--p-fg);
+  --color-primary: var(--p-ink);
+  --color-primary-foreground: var(--p-on-ink);
+  --color-secondary: var(--p-surface);
+  --color-secondary-foreground: var(--p-fg);
+  --color-muted: var(--p-surface);
+  --color-muted-foreground: var(--p-muted);
+  --color-accent: var(--p-surface);
+  --color-accent-foreground: var(--p-fg);
   --color-brand: var(--c-accent);
   --color-destructive: var(--c-error);
   --color-success: var(--c-ok);
   --color-info: var(--c-info);
-  --color-border: var(--c-line);
-  --color-input: var(--c-surface-2);
+  --color-border: var(--p-line);
+  --color-input: var(--p-surface-2);
   --color-ring: var(--c-accent);
-  --color-sidebar: var(--c-surface);
-  --color-sidebar-foreground: var(--c-fg);
+  --color-sidebar: var(--p-side);
+  --color-sidebar-foreground: var(--p-fg);
+  --color-sidebar-item: var(--p-side-item);
+  --color-tree: var(--p-tree);
+  --color-fg-2: var(--p-fg-2);
+  --color-on-ink-muted: var(--p-on-ink-muted);
+  --color-chart-1: var(--p-c1);
+  --color-chart-2: var(--p-c2);
+  --color-chart-3: var(--p-c3);
+  --color-chart-4: var(--p-c4);
 
   --radius-sm: 0.5rem;
   --radius-md: var(--r-control);
@@ -52,6 +110,8 @@
 
   html.portal body {
     background: var(--color-background);
+    /* Hộp thoại / menu Radix render thẳng vào <body>: phải lấy màu chữ theo giao diện sáng / tối */
+    color: var(--color-foreground);
     overflow-x: visible;
   }
 

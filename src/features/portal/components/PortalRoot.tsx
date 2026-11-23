@@ -7,13 +7,17 @@ import { AuthProvider } from '@/features/auth';
 
 import { usePortalDocumentClass } from '../hooks/usePortalDocumentClass';
 
-/** Gốc chung của /login và /portal/*: nạp CSS Portal (chunk lazy) + phiên đăng nhập + vùng toast. */
+import { PortalThemeProvider } from './PortalThemeProvider';
+
+/** Gốc chung của /login và /portal/*: nạp CSS Portal (chunk lazy) + giao diện sáng / tối + phiên đăng nhập + toast. */
 export function PortalRoot() {
   usePortalDocumentClass();
   return (
-    <AuthProvider>
-      <Outlet />
-      <Toaster />
-    </AuthProvider>
+    <PortalThemeProvider>
+      <AuthProvider>
+        <Outlet />
+        <Toaster />
+      </AuthProvider>
+    </PortalThemeProvider>
   );
 }

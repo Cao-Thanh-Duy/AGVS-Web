@@ -45,3 +45,9 @@ export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d);
 }
+
+/** "23/11" — nhãn trục ngày của biểu đồ. */
+export function formatDayMonth(d: Date): string {
+  // Intl vi-VN in "23-11" khi bỏ năm, nên tự ghép
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+}

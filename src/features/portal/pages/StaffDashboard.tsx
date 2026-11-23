@@ -8,7 +8,8 @@ import { MODE_LABELS, OUTCOME_LABELS, useInProgress } from '@/features/results';
 import { useScenarios } from '@/features/scenarios';
 import { useVehicles, type Vehicle } from '@/features/vehicles';
 import { StateBox } from '@/shared/components/StateBox';
-import { MEDIA } from '@/shared/constants/media';
+import { VehicleModelView } from '@/shared/components/VehicleModelView';
+import { vehicleModelId } from '@/shared/constants/vehicleModels';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
@@ -17,12 +18,6 @@ import { formatDateTime, formatLongDate } from '@/shared/utils/format';
 import { useDashboard, type Dashboard } from '../api/dashboardApi';
 import { CardTitle, Stat, dashboardCard } from '../components/DashboardParts';
 import { DASHBOARD_TILES } from '../dashboardTiles';
-
-/** Ảnh cảnh quay Unity của từng xe (thẻ Phương tiện). */
-const VEHICLE_IMAGE: Record<string, string> = {
-  F16D: MEDIA.scenes['f16d-push-close'].poster,
-  F4D: MEDIA.scenes['f4d-tow-front'].poster,
-};
 
 const initials = (name: string) =>
   name
@@ -238,7 +233,7 @@ function VehiclesCard() {
   const [picked, setPicked] = useState<string>();
   const vehicle: Vehicle | undefined = list.find((v) => v.id === picked) ?? list[0];
   const scenarios = useScenarios({ vehicleId: vehicle?.id, status: 'ACTIVE' });
-  const image = vehicle ? VEHICLE_IMAGE[vehicle.code] : undefined;
+  const model = vehicleModelId(vehicle?.code);
 
   return (
     <section aria-labelledby="veh-title" className={cn(dashboardCard, 'flex flex-col gap-4 xl:row-span-2')}>
@@ -251,15 +246,12 @@ function VehiclesCard() {
         <p className="py-8 text-center text-sm text-muted-foreground">Đang tải…</p>
       ) : (
         <>
-          <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-            {image ? (
-              <img
-                src={image}
-                alt={`Xe ${vehicle.name} trong bản mô phỏng`}
-                className="size-full object-cover"
-                loading="lazy"
-              />
-            ) : null}
+          <div
+            role="img"
+            aria-label={`Model 3D xe ${vehicle.name} trong bản mô phỏng`}
+            className="aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(70%_55%_at_50%_65%,var(--p-card),var(--p-surface))]"
+          >
+            {model ? <VehicleModelView key={model} vehicle={model} /> : null}
           </div>
           <div className="grid gap-0.5 text-center">
             <span className="text-2xl font-medium tracking-tight">{vehicle.name}</span>

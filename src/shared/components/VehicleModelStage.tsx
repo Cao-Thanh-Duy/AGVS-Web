@@ -4,15 +4,24 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Box3, type Group, type Mesh, type MeshStandardMaterial, Vector3 } from 'three';
 
 import { MEDIA } from '@/shared/constants/media';
-
-import { LAP_MS, type LoginVehicle } from './loginVehicles';
+import { LAP_MS, type VehicleModelId } from '@/shared/constants/vehicleModels';
 
 // Co xe vào khung như ở landing: F4D cao gần bằng dài nên trông nhỏ hơn F16D như xe thật
 const FIT_LENGTH = 5.4;
 const FIT_HEIGHT = 2.3;
 
-function VehicleModel({ vehicle, onLap }: { vehicle: LoginVehicle; onLap: () => void }) {
-  const { scene } = useGLTF(MEDIA.models[vehicle], MEDIA.dracoDecoder);
+export interface VehicleModelStageProps {
+  vehicle: VehicleModelId;
+  /** Gọi một lần khi xe xoay đủ một vòng (màn đăng nhập dùng để đổi xe). */
+  onLap?: () => void;
+  /** false = dừng vẽ (khung khuất / thẻ không được chọn) cho nhẹ máy. */
+  active?: boolean;
+}
+
+function VehicleModel({ vehicle, onLap }: { vehicle: VehicleModelId; onLap?: () => void }) {
+  const { scene: source } = useGLTF(MEDIA.models[vehicle], MEDIA.dracoDecoder);
+  // bản sao riêng cho mỗi khung: cùng một model có thể hiện ở hai khung 3D một lúc
+  const scene = useMemo(() => source.clone(true), [source]);
   const spin = useRef<Group>(null);
   const started = useRef<number | null>(null);
   const lapped = useRef(false);
@@ -40,7 +49,7 @@ function VehicleModel({ vehicle, onLap }: { vehicle: LoginVehicle; onLap: () => 
     });
   }, [scene, maxAnisotropy]);
 
-  // Xoay đúng một vòng trong LAP_MS (tính theo thời gian, không theo số khung hình), nở ra lúc mới hiện, hết vòng thì báo đổi xe
+  // Xoay đều một vòng mỗi LAP_MS (theo thời gian, không theo số khung hình), nở ra lúc mới hiện, hết vòng đầu thì báo
   useFrame(({ clock }) => {
     const g = spin.current;
     if (!g) return;
@@ -52,7 +61,7 @@ function VehicleModel({ vehicle, onLap }: { vehicle: LoginVehicle; onLap: () => 
     g.scale.setScalar(0.85 + 0.15 * (1 - (1 - grow) ** 3));
     if (t >= 1 && !lapped.current) {
       lapped.current = true;
-      onLap();
+      onLap?.();
     }
   });
 
@@ -63,11 +72,12 @@ function VehicleModel({ vehicle, onLap }: { vehicle: LoginVehicle; onLap: () => 
   );
 }
 
-/** Khung 3D màn đăng nhập: F16D xoay một vòng rồi tới F4D, lặp mãi. Không cho kéo / phóng để khỏi lẫn với biểu mẫu. */
-export function LoginVehicleStage({ vehicle, onLap }: { vehicle: LoginVehicle; onLap: () => void }) {
+/** Khung 3D một xe xoay tròn, không kéo / phóng (để khỏi lẫn với thao tác trang). Tải lười qua VehicleModelView. */
+export function VehicleModelStage({ vehicle, onLap, active = true }: VehicleModelStageProps) {
   return (
     <Canvas
       dpr={[1, 2]}
+      frameloop={active ? 'always' : 'never'}
       camera={{ position: [6.4, 2.3, 6.8], fov: 30, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}
@@ -107,6 +117,6 @@ export function LoginVehicleStage({ vehicle, onLap }: { vehicle: LoginVehicle; o
   );
 }
 
-// Tải sẵn cả hai xe để lúc đổi không phải chờ
+// Tải sẵn cả hai xe khi chunk 3D được nạp, đổi xe không phải chờ
 useGLTF.preload(MEDIA.models.f16d, MEDIA.dracoDecoder);
 useGLTF.preload(MEDIA.models.f4d, MEDIA.dracoDecoder);

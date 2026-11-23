@@ -11,28 +11,19 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
-import {
-  Component,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 import { SimulationLogo } from '@/shared/components/BrandLogos';
+import { VehicleModelView } from '@/shared/components/VehicleModelView';
 import { usePortalTheme } from '@/shared/hooks/portalTheme';
-import { MEDIA } from '@/shared/constants/media';
+import { LAP_MS, type VehicleModelId } from '@/shared/constants/vehicleModels';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
 
 import { FullPageSpinner } from '../components/FullPageSpinner';
-import { LAP_MS, type LoginVehicle } from '../components/loginVehicles';
 import { useAuth } from '../hooks/useAuth';
 import { describeLoginError, MSG_21, MSG_30_PORTAL } from '../utils/authErrors';
 
@@ -45,14 +36,9 @@ type LoginForm = z.infer<typeof schema>;
 
 const NETWORK_RETRY_MS = 5_000; // MSG-19: mở lại nút Đăng nhập sau 5 giây
 const VEHICLES = [
-  { id: 'f16d', name: 'BLISS-FOX F16D', role: 'Kéo đẩy tàu bay', image: MEDIA.vehicles.f16d.front34 },
-  { id: 'f4d', name: 'BLISS-FOX F4D', role: 'Xe đầu kéo', image: MEDIA.vehicles.f4d.front34 },
-] as const satisfies readonly { id: LoginVehicle; name: string; role: string; image: string }[];
-
-// three.js nặng: tách chunk riêng, chỉ nạp khi vẽ khung 3D
-const LoginVehicleStage = lazy(() =>
-  import('../components/LoginVehicleStage').then((m) => ({ default: m.LoginVehicleStage })),
-);
+  { id: 'f16d', name: 'BLISS-FOX F16D', role: 'Kéo đẩy tàu bay' },
+  { id: 'f4d', name: 'BLISS-FOX F4D', role: 'Xe đầu kéo' },
+] as const satisfies readonly { id: VehicleModelId; name: string; role: string }[];
 
 const ROLES = ['Quản trị viên', 'Quản lý đào tạo', 'Giảng viên'];
 
@@ -305,17 +291,6 @@ function Field({ id, label, error, icon: Icon, style, trailing, children }: Fiel
   );
 }
 
-/** WebGL lỗi (máy cũ, driver) thì hiện ảnh tách nền của xe thay vì khung trống. Error boundary bắt buộc là class. */
-class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 /**
  * Khung trái: model 3D xuất từ Unity, F16D xoay đủ một vòng rồi tới F4D, lặp mãi; tên xe + thanh tiến độ bấm để chọn xe.
  * Giảm chuyển động: ảnh tách nền đứng yên, chỉ đổi khi bấm.
@@ -325,7 +300,11 @@ function VehiclePanel() {
   const [still] = useState(prefersReducedMotion);
   const vehicle = VEHICLES[index] ?? VEHICLES[0];
   const next = useCallback(() => setIndex((i) => (i + 1) % VEHICLES.length), []);
-  const image = <img src={vehicle.image} alt="" className="size-full object-contain p-10" />;
+  useEffect(() => {
+    if (!still) return;
+    const timer = window.setTimeout(next, LAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [still, index, next]);
 
   return (
     <aside
@@ -343,15 +322,7 @@ function VehiclePanel() {
       />
 
       <div aria-hidden className="absolute inset-x-0 top-[16%] bottom-[30%] lg:top-[12%] lg:bottom-[38%]">
-        {still ? (
-          image
-        ) : (
-          <StageBoundary fallback={image}>
-            <Suspense fallback={image}>
-              <LoginVehicleStage vehicle={vehicle.id} onLap={next} />
-            </Suspense>
-          </StageBoundary>
-        )}
+        <VehicleModelView vehicle={vehicle.id} onLap={next} stillClassName="p-10" />
       </div>
 
       <div className="pointer-events-none relative flex h-full flex-col gap-6 p-6 sm:p-8 lg:p-10">

@@ -61,6 +61,22 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-23 · WEB-PORTAL-V2 · Thiết kế lại W-01 Đăng nhập
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-dang-nhap`; Duy: làm lại UI đăng nhập cho đẹp, hợp phong cách, có hiệu ứng)
+
+- Hai cột: trái là khung cảnh quay Unity (4 clip điều kiện của `MEDIA.conditions` chuyển mờ mỗi 6 giây, ảnh trôi chậm, chip
+  "Đang chiếu" + thanh tiến độ bấm được để chọn cảnh, tiêu đề + chip 3 vai trò dùng Portal); phải là biểu mẫu: ô logo mực,
+  "Chào mừng trở lại", ô nhập dạng viên có icon, nút hiện / ẩn mật khẩu, nút Đăng nhập dạng viên mực có mũi tên trượt, lỗi rung
+  nhẹ, dòng nhắc học viên dùng Launcher. Màn < lg: khung cảnh quay thành dải trên cùng.
+- Hiệu ứng vào màn so le (`login-rise`), `login-drift`, `login-shake`, `login-progress` trong `portal.css`; tắt hết khi
+  `prefers-reduced-motion` (khi đó khung trái là ảnh tĩnh, không phát clip).
+- Logic đăng nhập giữ nguyên (MSG-01, MSG-19, MSG-21, MSG-30, xoá ô mật khẩu khi sai).
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật: sai mật khẩu → MSG-01 + rung, đúng → vào W-02. Sáng, tối, 1440 px,
+390 px không cuộn ngang; cảnh tự chuyển (quang → mưa đêm → sương mù).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-23 · WEB-PORTAL-V2 · Các màn danh sách theo thiết kế mới
 
 **Đã làm** (cùng nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: làm tiếp các màn danh sách)

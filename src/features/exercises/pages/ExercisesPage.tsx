@@ -1,4 +1,4 @@
-import { Copy, Pencil, Plus } from 'lucide-react';
+import { Copy, Pencil, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ import { PageHeader } from '@/features/portal';
 import { useVehicles } from '@/features/vehicles';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
-import { FormField } from '@/shared/components/FormField';
+import { FilterPills, type FilterPillOption } from '@/shared/components/FilterPills';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
@@ -27,7 +27,13 @@ import {
 } from '../types';
 
 const PAGE_SIZE = 20;
-const STATUSES = Object.keys(STATUS_LABELS) as ExerciseVersionStatus[];
+const STATUS_OPTIONS: FilterPillOption<ExerciseVersionStatus | ''>[] = [
+  { value: '', label: 'Tất cả' },
+  ...(Object.keys(STATUS_LABELS) as ExerciseVersionStatus[]).map((s) => ({
+    value: s,
+    label: STATUS_LABELS[s],
+  })),
+];
 
 /** W-07 Exercise Management (SRS 3.6.1): danh sách, lọc, tạo mới, sửa, nhân bản (BR-39). */
 export function ExercisesPage() {
@@ -208,45 +214,59 @@ export function ExercisesPage() {
         description="Soạn bài nhiều giai đoạn từ kịch bản định sẵn. Bài định sẵn chỉ xem và nhân bản."
         actions={
           <Button onClick={() => void navigate(`${ROUTES.exercises}/new`)}>
-            <Plus aria-hidden /> Tạo bài tập
+            <Plus aria-hidden /> Soạn bài mới
           </Button>
         }
       />
-      <form
-        className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setFilter('q', q.trim());
-        }}
-      >
-        <FormField id="filter-q" label="Tìm theo tên hoặc mã">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nhập rồi nhấn Enter" />
-        </FormField>
-        <FormField id="filter-vehicle" label="Xe">
-          <NativeSelect
-            value={filters.vehicleId ?? ''}
-            onChange={(e) => setFilter('vehicle', e.target.value)}
-          >
-            <option value="">Tất cả xe</option>
-            {(vehicles.data ?? []).map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.code} · {v.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField id="filter-status" label="Trạng thái">
-          <NativeSelect value={filters.status ?? ''} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">Tất cả</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </form>
       <DataTable
+        toolbar={
+          <>
+            <form
+              role="search"
+              className="flex flex-wrap gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setFilter('q', q.trim());
+              }}
+            >
+              <label className="relative min-w-0 flex-1 sm:max-w-80">
+                <span className="sr-only">Tìm theo tên hoặc mã</span>
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  type="search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Tìm tên hoặc mã, nhấn Enter"
+                  className="rounded-full bg-muted pl-10"
+                />
+              </label>
+              <div className="w-44">
+                <NativeSelect
+                  aria-label="Lọc theo xe"
+                  value={filters.vehicleId ?? ''}
+                  onChange={(e) => setFilter('vehicle', e.target.value)}
+                  className="rounded-full"
+                >
+                  <option value="">Tất cả xe</option>
+                  {(vehicles.data ?? []).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.code} · {v.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            </form>
+            <FilterPills
+              label="Lọc theo trạng thái"
+              options={STATUS_OPTIONS}
+              value={filters.status ?? ''}
+              onChange={(v) => setFilter('status', v)}
+            />
+          </>
+        }
         columns={columns}
         rows={list.data?.items}
         getRowId={(e) => e.id}

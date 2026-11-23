@@ -11,7 +11,7 @@ import { useVehicles } from '@/features/vehicles';
 import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
-import { FormField } from '@/shared/components/FormField';
+import { FilterPills } from '@/shared/components/FilterPills';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
@@ -181,43 +181,48 @@ export function ScenariosPage() {
         description="Kịch bản định sẵn theo xe và nhóm bài. Kịch bản mới đến cùng bản phát hành client, Portal không thêm kịch bản."
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <FormField id="filter-vehicle" label="Xe">
-          <NativeSelect
-            value={filters.vehicleId ?? ''}
-            onChange={(e) => setFilter('vehicle', e.target.value)}
-          >
-            <option value="">Tất cả xe</option>
-            {(vehicles.data ?? []).map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.code} · {v.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField id="filter-group" label="Nhóm bài">
-          <NativeSelect
-            value={filters.exerciseGroup ?? ''}
-            onChange={(e) => setFilter('group', e.target.value)}
-          >
-            <option value="">Tất cả nhóm</option>
-            {GROUPS.map((g) => (
-              <option key={g} value={g}>
-                {GROUP_LABELS[g]}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField id="filter-status" label="Trạng thái">
-          <NativeSelect value={filters.status ?? ''} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">Mọi trạng thái</option>
-            <option value="ACTIVE">Đang dùng</option>
-            <option value="RETIRED">Ngừng dùng</option>
-          </NativeSelect>
-        </FormField>
-      </div>
-
       <DataTable
+        toolbar={
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterPills
+              label="Lọc theo xe"
+              options={[
+                { value: '', label: 'Tất cả xe' },
+                ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.code })),
+              ]}
+              value={filters.vehicleId ?? ''}
+              onChange={(v) => setFilter('vehicle', v)}
+            />
+            <div className="w-48">
+              <NativeSelect
+                aria-label="Lọc theo nhóm bài"
+                className="rounded-full"
+                value={filters.exerciseGroup ?? ''}
+                onChange={(e) => setFilter('group', e.target.value)}
+              >
+                <option value="">Tất cả nhóm</option>
+                {GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {GROUP_LABELS[g]}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <FilterPills
+              label="Lọc theo trạng thái"
+              options={[
+                { value: '', label: 'Mọi trạng thái' },
+                { value: 'ACTIVE', label: 'Đang dùng' },
+                { value: 'RETIRED', label: 'Ngừng dùng' },
+              ]}
+              value={filters.status ?? ''}
+              onChange={(v) => setFilter('status', v)}
+            />
+            {rows ? (
+              <span className="ml-auto text-sm text-muted-foreground">{rows.length} kịch bản</span>
+            ) : null}
+          </div>
+        }
         columns={columns}
         rows={rows}
         getRowId={(s) => s.id}
@@ -226,7 +231,6 @@ export function ScenariosPage() {
         emptyMessage="Không có kịch bản khớp bộ lọc."
         caption="Danh sách kịch bản"
       />
-      {rows ? <p className="mt-3 text-sm text-muted-foreground">{rows.length} kịch bản</p> : null}
 
       <ScenarioEditorDialog scenarioId={editingId} onOpenChange={(open) => !open && setEditingId(null)} />
       <FaultOptionsDialog scenarioId={faultsId} onOpenChange={(open) => !open && setFaultsId(null)} />

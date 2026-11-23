@@ -1,4 +1,4 @@
-import { CircleAlert, Info, LoaderCircle, Puzzle, RotateCcw, Truck } from 'lucide-react';
+import { CircleAlert, Info, LoaderCircle, Puzzle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -12,6 +12,7 @@ import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
+import { MEDIA } from '@/shared/constants/media';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
@@ -86,6 +87,12 @@ export function VehiclesPage() {
   );
 }
 
+/** Ảnh cảnh quay Unity của từng xe. */
+const VEHICLE_IMAGE: Record<string, string> = {
+  F16D: MEDIA.scenes['f16d-push-close'].thumb,
+  F4D: MEDIA.scenes['f4d-tow-front'].thumb,
+};
+
 function VehicleCard({
   vehicle,
   selected,
@@ -95,20 +102,25 @@ function VehicleCard({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const image = VEHICLE_IMAGE[vehicle.code];
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-current={selected ? 'true' : undefined}
       className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'border-primary bg-muted' : 'border-border bg-background hover:bg-accent',
+        'grid cursor-pointer gap-3 rounded-3xl border p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        selected
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'border-border bg-card hover:bg-muted',
       )}
     >
-      <Truck className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="grid min-w-0 gap-1">
-        <span className="truncate font-medium">{vehicle.name}</span>
-        <span className="text-xs text-muted-foreground">
+      <span className="block aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
+        {image ? <img src={image} alt="" className="size-full object-cover" loading="lazy" /> : null}
+      </span>
+      <span className="grid min-w-0 gap-1 px-1 pb-1">
+        <span className="truncate text-base font-semibold">{vehicle.name}</span>
+        <span className={cn('text-xs', selected ? 'text-on-ink-muted' : 'text-muted-foreground')}>
           <span className="font-mono">{vehicle.code}</span> · {CATEGORY_LABELS[vehicle.category]}
         </span>
         <ActiveStatusBadge status={vehicle.status} />

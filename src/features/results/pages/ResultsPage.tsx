@@ -137,11 +137,7 @@ export function ResultsPage() {
         description="Kết quả các bài đã giao, theo học viên."
         actions={
           <>
-            <Button
-              variant="outline"
-              disabled={exporting !== null || invalidRange}
-              onClick={() => void runExport('CSV')}
-            >
+            <Button disabled={exporting !== null || invalidRange} onClick={() => void runExport('CSV')}>
               <Download aria-hidden /> Xuất CSV
             </Button>
             <Button
@@ -154,7 +150,10 @@ export function ResultsPage() {
           </>
         }
       />
-      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="mb-6 grid gap-3 rounded-3xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <FormField id="rs-class" label="Lớp">
           <NativeSelect value={classId ?? ''} onChange={(e) => setParam('classId', e.target.value)}>
             <option value="">Tất cả lớp</option>

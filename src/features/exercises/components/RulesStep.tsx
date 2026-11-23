@@ -54,6 +54,7 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
         return (
           <section
             key={i}
+            id={`rules-stage-${i}`}
             aria-label={`Quy tắc giai đoạn ${stage.stageNumber}`}
             className="grid min-w-0 gap-4 rounded-lg border border-border p-4"
           >

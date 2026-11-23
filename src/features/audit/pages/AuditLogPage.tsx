@@ -137,7 +137,10 @@ export function AuditLogPage() {
           </Button>
         }
       />
-      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="mb-6 grid gap-3 rounded-3xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-5"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <FormField id="au-user" label="Người thực hiện">
           <NativeSelect value={filters.userId ?? ''} onChange={(e) => setParam('userId', e.target.value)}>
             <option value="">Tất cả</option>

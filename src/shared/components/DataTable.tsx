@@ -31,6 +31,8 @@ interface DataTableProps<T> {
   pagination?: DataTablePagination;
   onRowClick?: (row: T) => void;
   caption?: string;
+  /** Bộ lọc / tiêu đề đặt trong cùng thẻ, phía trên bảng (Portal v2). */
+  toolbar?: ReactNode;
 }
 
 /** Bảng dữ liệu Portal: trạng thái tải / lỗi / rỗng + phân trang. Ưu tiên dễ đọc, không hiệu ứng. */
@@ -44,6 +46,7 @@ export function DataTable<T>({
   pagination,
   onRowClick,
   caption,
+  toolbar,
 }: DataTableProps<T>) {
   const status = (message: ReactNode) => (
     <TableRow className="hover:bg-transparent">
@@ -85,6 +88,7 @@ export function DataTable<T>({
   return (
     <div className="grid gap-3">
       <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card px-2">
+        {toolbar ? <div className="grid gap-3 px-3 pt-4 pb-2">{toolbar}</div> : null}
         <Table aria-busy={loading || undefined}>
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <TableHeader>

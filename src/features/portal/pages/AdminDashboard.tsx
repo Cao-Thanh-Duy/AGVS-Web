@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 
 import { ACTION_LABELS, TARGET_LABELS } from '@/features/audit';
@@ -19,8 +19,7 @@ import {
   type DayCount,
 } from '../api/adminDashboardApi';
 import { useDashboard } from '../api/dashboardApi';
-
-const card = 'rounded-3xl border border-border bg-card p-5';
+import { CardTitle, Stat, dashboardCard } from '../components/DashboardParts';
 
 /** Màu theo vai trò (bảng màu biểu đồ đã kiểm mù màu, --p-c1..4). Luôn kèm chữ + số ở chú giải. */
 const ROLE_COLOR: Record<UserRole, string> = {
@@ -89,7 +88,7 @@ export function AdminDashboard() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <RecentAuditCard />
-        <section aria-labelledby="rel-title" className={cn(card, 'grid content-start gap-3')}>
+        <section aria-labelledby="rel-title" className={cn(dashboardCard, 'grid content-start gap-3')}>
           <CardTitle id="rel-title" to={ROUTES.releases} link="Bản phát hành">
             Bản phát hành gần đây
           </CardTitle>
@@ -140,61 +139,6 @@ export function AdminDashboard() {
   );
 }
 
-function Stat({
-  label,
-  value,
-  sub,
-  mono,
-  ink,
-}: {
-  label: string;
-  value: number | string | null | undefined;
-  sub?: string;
-  mono?: boolean;
-  ink?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        'grid content-start gap-1.5 rounded-3xl p-5',
-        ink ? 'bg-primary text-primary-foreground' : 'border border-border bg-card',
-      )}
-    >
-      <dt className={cn('text-[0.8125rem]', ink ? 'text-on-ink-muted' : 'text-muted-foreground')}>{label}</dt>
-      <dd className={cn('text-3xl font-bold', mono && 'font-mono text-[1.75rem]')}>{value ?? '—'}</dd>
-      {sub ? <dd className={cn('text-xs', ink ? 'text-on-ink-muted' : 'text-fg-2')}>{sub}</dd> : null}
-    </div>
-  );
-}
-
-function CardTitle({
-  id,
-  children,
-  to,
-  link,
-}: {
-  id: string;
-  children: ReactNode;
-  to?: string;
-  link?: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <h2 id={id} className="flex-1 text-lg font-semibold">
-        {children}
-      </h2>
-      {to && link ? (
-        <Link
-          to={to}
-          className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground"
-        >
-          {link} <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
 /** Cột theo ngày, trục 0 – mốc tròn; rê chuột hiện số. Bảng ẩn cho trình đọc màn hình. */
 function LoginChart({
   data,
@@ -212,7 +156,7 @@ function LoginChart({
   const top = step * 3;
 
   return (
-    <section aria-labelledby="login-title" className={cn(card, 'grid content-start gap-4')}>
+    <section aria-labelledby="login-title" className={cn(dashboardCard, 'grid content-start gap-4')}>
       <div className="flex flex-wrap items-start gap-3">
         <div className="grid flex-1 gap-1">
           <h2 id="login-title" className="text-lg font-semibold">
@@ -326,7 +270,7 @@ function RolesCard() {
   };
 
   return (
-    <section aria-labelledby="role-title" className={cn(card, 'grid content-start gap-4')}>
+    <section aria-labelledby="role-title" className={cn(dashboardCard, 'grid content-start gap-4')}>
       <CardTitle id="role-title" to={ROUTES.users} link="Người dùng">
         Tài khoản theo vai trò
       </CardTitle>
@@ -380,7 +324,7 @@ function RecentAuditCard() {
   const rows = (recent.data ?? []).filter((e) => e.action !== 'LOGIN' && e.action !== 'LOGOUT').slice(0, 6);
 
   return (
-    <section aria-labelledby="audit-title" className={cn(card, 'grid content-start gap-2')}>
+    <section aria-labelledby="audit-title" className={cn(dashboardCard, 'grid content-start gap-2')}>
       <CardTitle id="audit-title" to={ROUTES.auditLogs} link="Nhật ký">
         Thao tác gần đây
       </CardTitle>

@@ -194,6 +194,18 @@ luyện tập).
 - **Sáng / tối**: token `--p-*` trong `portal.css` dưới `html.portal` và `html.portal[data-theme=dark]`
   (`PortalThemeProvider`, khoá `agvs.portal.theme`); theme shadcn map từ `--p-*`. Thêm màu Portal mới thì khai báo cả hai
   bộ. Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
+- **W-08 bước 2 là node map** (`StageCanvas`, `hooks/useCanvasView`, `utils/stageLayout`): mỗi giai đoạn một cụm node (tiêu đề,
+  4 viên tóm tắt, thẻ kịch bản, thẻ điều kiện hoàn thành) nối bằng nét vuông góc bo góc; bố cục Ngang / Dọc. Kéo bằng chuột
+  giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.
+  Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải (`StageCard compact`), thẻ điều
+  kiện chuyển sang bước Quy tắc. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
+- **Thành phần nền dạng viên**: nút `rounded-full`, ô nhập / chọn `rounded-xl` (textarea `rounded-2xl`), tab Radix là rãnh xám
+  với viên mực đang chọn. Bộ lọc ít lựa chọn (trạng thái, xe) dùng `shared/components/FilterPills`, không dùng `<select>`; bộ lọc
+  của bảng đặt trong thẻ bảng qua `DataTable toolbar`. Màn hai cột: W-09 (hàng chờ trái, P-10 phải — `ReviewPanel`), W-04
+  (thẻ xe có ảnh cảnh quay Unity). W-10 là lưới thẻ lớp, W-11 có viên mực mã lớp (chép / tạo mã mới).
+- W-02 Training Manager / Instructor (`StaffDashboard`): ô số liệu `GET /dashboard`, phiên gần đây, Chờ duyệt (TM) hoặc Bài
+  tập của tôi (Instructor), Phương tiện, Đang tập ngay (`/sessions/in-progress`, làm mới 30 giây). Ô / tiêu đề thẻ dùng chung ở
+  `portal/components/DashboardParts.tsx`.
 
 Token chung (Landing + Portal sáng):
 

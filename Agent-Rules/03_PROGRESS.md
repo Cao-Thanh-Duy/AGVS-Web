@@ -34,6 +34,10 @@
 - [ ] W-02 Admin: số tài khoản theo vai trò đếm bằng 4 lần `GET /users?role=…&pageSize=1`; có thể gộp vào `Dashboard`.
 - [ ] Thiết kế có ô "đăng nhập thất bại 24h", "phiên bản Simulator trên máy", "tình trạng dịch vụ" và chuông thông báo —
       hợp đồng chưa có dữ liệu nên chưa làm.
+- [ ] W-02 TM / Instructor: thiết kế có biểu đồ "Lượt tập" theo ngày (tuần / tháng, % đạt) và số lượt tập theo xe; `Dashboard`
+      chỉ có 10 phiên gần nhất nên chưa vẽ. Cần API kiểu `GET /dashboard/sessions?days=7` (đếm theo ngày, theo xe, số đạt).
+- [ ] W-08: thiết kế có "Thời lượng dự kiến" từng giai đoạn và "Chạy thử trong mô phỏng"; `ExerciseStageInput` chưa có field
+      thời lượng, chạy thử là phiên TEST_RUN mở từ Launcher / Unity nên Web chưa có nút.
 
 ### Cần chốt với Backend (WEB-04)
 
@@ -56,6 +60,48 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-23 · WEB-PORTAL-V2 · Các màn danh sách theo thiết kế mới
+
+**Đã làm** (cùng nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: làm tiếp các màn danh sách)
+
+- Thành phần nền: nút dạng viên, ô nhập / chọn bo tròn, bảng thoáng hơn (ô `px-4 py-3`), chip trạng thái đậm hơn, tab Radix
+  thành rãnh xám + viên mực — mọi màn Portal đổi theo.
+- `FilterPills` (bộ lọc dạng viên) và `DataTable toolbar` (bộ lọc nằm trong thẻ bảng).
+- W-07: ô tìm có icon, chọn xe, lọc trạng thái bằng viên. W-05: lọc xe + trạng thái bằng viên, nhóm bài, đếm kịch bản trong thẻ.
+- W-09: hai cột — hàng chờ bên trái (chọn sẵn bài cũ nhất, duyệt xong tự sang bài kế), P-10 bên phải (`ReviewDialog` →
+  `ReviewPanel`, cùng logic duyệt / trả lại).
+- W-10: lưới thẻ lớp (ô mã lớp, số học viên, bài giao mở, nút sửa), lọc trạng thái bằng viên. W-11: viên mực mã lớp có nút chép
+  và tạo mã mới; Học viên / Bài đã giao hai cột trên màn rất rộng.
+- W-04: thẻ chọn xe có ảnh cảnh quay Unity, xe đang chọn là thẻ mực. W-12: bộ lọc trong thẻ, ô tổng hợp bo 3xl (ô Học viên là
+  thẻ mực), Xuất CSV là nút chính. W-14, W-15: bộ lọc trong thẻ.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật: `instructor` — W-07, W-10, W-11, W-12; `manager` — W-04, W-05, W-09
+(hàng chờ trống). 390 px: W-07, W-05 không cuộn ngang. Tải lại trang không có yêu cầu lỗi.
+**Chưa kiểm**: P-10 trong cột phải khi có bài chờ duyệt (CSDL dev không có bài PENDING); W-06 và W-13 chỉ đổi theo thành phần nền.
+**Ảnh hưởng Agent-Rules**: 01 §8 (thành phần nền dạng viên, FilterPills, màn hai cột); 03.
+
+### 2026-11-23 · WEB-PORTAL-V2 · Soạn bài dạng node map, Tổng quan Training Manager / Instructor
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: code theo thiết kế, phần tạo bài tập là node map như canvas Artifacts,
+giữ chuột giữa để kéo, Ctrl + lăn chuột để phóng to / thu nhỏ mọi giai đoạn)
+
+- W-08 bước 2 thay danh sách thẻ bằng `StageCanvas`: cụm node mỗi giai đoạn (tiêu đề + mã kịch bản, viên bước bắt buộc / sự cố
+  / thời tiết / quy tắc, thẻ kịch bản có tuyến / xuất phát / tốc độ tối đa, thẻ điều kiện hoàn thành), nét nối vuông góc + mũi
+  tên giữa các giai đoạn, nút "+" mở hộp chọn kịch bản (`ScenarioPicker`), bảng chỉnh bên phải (`StageCard compact`), nhãn
+  "Cần sửa" khi giai đoạn có lỗi. Bố cục Ngang / Dọc. Thanh phóng: −, %, +, Vừa khung. Mở lần đầu vừa khung nhưng không nhỏ
+  hơn 60 % để đọc được chữ. Bỏ `StagesStep`.
+- Đầu trang W-08 theo thiết kế: nút đóng tròn, mã bài + trạng thái, hàng số liệu (xe, số giai đoạn, thời gian, ngưỡng đạt, thời
+  gian trong ngày), Lưu nháp / Nộp duyệt luôn ở trên, tab bước dạng viên đánh số; thanh dưới chỉ còn về bước trước / bước sau.
+- W-02 TM / Instructor (`StaffDashboard`) thay trang cũ. Tách `Stat`, `CardTitle` khỏi `AdminDashboard` sang `DashboardParts`.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend .NET develop + Postgres Docker: bài "Pushback hoàn chỉnh" 5 giai đoạn hiện
+35 node; Ctrl + lăn (sự kiện wheel ctrlKey) đổi 60 % → 94 % và chặn phóng trang; kéo chuột giữa đè lên node và kéo chuột trái
+trên nền đều dời khung; bấm node mở bảng chỉnh; bài mới: thêm S07-F16D qua nút + → hiện node + bảng chỉnh; Dọc và giao diện tối
+đúng. Tổng quan `manager`, `instructor` hiện số liệu thật; Console không lỗi sau khi tải lại.
+**Chưa làm**: các màn danh sách (W-04 – W-07, W-09 – W-13) mới đổi khung, nội dung chưa theo thiết kế mới; biểu đồ Lượt tập (chờ
+Backend, xem "Cần chốt"). Kéo bằng chuột giữa mới thử bằng sự kiện giả, chưa thử chuột thật.
+**Ảnh hưởng Agent-Rules**: 01 §8 (node map W-08, Tổng quan TM / Instructor); 03.
 
 ### 2026-11-23 · WEB-PORTAL-V2 · Khung Portal mới + Tổng quan Admin, giao diện sáng / tối
 

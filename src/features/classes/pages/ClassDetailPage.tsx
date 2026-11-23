@@ -62,25 +62,43 @@ export function ClassDetailPage() {
           </>
         }
       />
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border p-4">
-        <div className="grid gap-1">
-          <span className="text-xs text-muted-foreground">Mã lớp</span>
-          <span className="font-mono text-2xl tracking-widest" aria-label={`Mã lớp ${c.classCode}`}>
-            {c.classCode}
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 rounded-full bg-primary py-2 pr-2 pl-5 text-primary-foreground">
+          <span className="grid">
+            <span className="text-[10px] tracking-[0.12em] text-on-ink-muted">MÃ LỚP</span>
+            <span
+              className="font-mono text-lg font-bold tracking-[0.12em]"
+              aria-label={`Mã lớp ${c.classCode}`}
+            >
+              {c.classCode}
+            </span>
           </span>
+          <button
+            type="button"
+            onClick={() => void copyCode()}
+            aria-label="Chép mã lớp"
+            title="Chép mã lớp"
+            className="ml-2 grid size-9 cursor-pointer place-items-center rounded-full bg-primary-foreground/12 outline-none hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Copy className="size-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirm('class-code')}
+            disabled={archived}
+            aria-label="Tạo mã lớp mới"
+            title="Tạo mã lớp mới"
+            className="grid size-9 cursor-pointer place-items-center rounded-full bg-primary-foreground/12 outline-none hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <RefreshCw className="size-4" aria-hidden />
+          </button>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void copyCode()}>
-          <Copy aria-hidden /> Chép mã
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setConfirm('class-code')} disabled={archived}>
-          <RefreshCw aria-hidden /> Tạo mã mới
-        </Button>
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           <Badge variant={archived ? 'secondary' : 'default'}>{CLASS_STATUS_LABELS[c.status]}</Badge>
           <Badge variant="secondary">{c.joiningOpen ? 'Đang nhận thành viên' : 'Đóng nhận thành viên'}</Badge>
         </div>
       </div>
-      <div className="grid gap-8">
+      <div className="grid items-start gap-6 2xl:grid-cols-2">
         <MembersPanel classId={id} archived={archived} />
         <AssignmentsPanel classId={id} archived={archived} />
       </div>

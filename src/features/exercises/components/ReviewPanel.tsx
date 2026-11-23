@@ -4,14 +4,6 @@ import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
 import { StateBox } from '@/shared/components/StateBox';
@@ -25,20 +17,14 @@ import { VersionView } from './VersionView';
 
 const MIN_REASON = 10;
 
-interface ReviewDialogProps {
-  item: ExerciseVersionSummary | null;
+interface ReviewPanelProps {
+  item: ExerciseVersionSummary;
   onClose: () => void;
 }
 
-/** P-10 Review Exercise (SRS 3.6.4): xem bài, so với bản trước, Duyệt hoặc Trả lại kèm lý do ≥ 10 ký tự. */
-export function ReviewDialog({ item, onClose }: ReviewDialogProps) {
-  return (
-    <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-        {item ? <ReviewBody key={item.id} item={item} onClose={onClose} /> : null}
-      </DialogContent>
-    </Dialog>
-  );
+/** P-10 Review Exercise (SRS 3.6.4) ở cột phải W-09: xem bài, so với bản trước, Duyệt hoặc Trả lại kèm lý do ≥ 10 ký tự. */
+export function ReviewPanel({ item, onClose }: ReviewPanelProps) {
+  return <ReviewBody key={item.id} item={item} onClose={onClose} />;
 }
 
 function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: () => void }) {
@@ -76,7 +62,7 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
       const code = toApiError(e)?.code;
       setError(
         code === 'INVALID_STATE'
-          ? 'Bài này đã được duyệt hoặc trả lại. Đóng hộp thoại để tải lại danh sách.'
+          ? 'Bài này đã được duyệt hoặc trả lại. Bỏ chọn để tải lại danh sách.'
           : describeApiError(e),
       );
     }
@@ -84,13 +70,16 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>Duyệt bài: {item.exerciseName ?? 'Bài tập'}</DialogTitle>
-        <DialogDescription>
+      <div className="grid gap-1">
+        <p className="font-mono text-xs font-semibold text-muted-foreground">
+          P-10 · XEM XÉT · v{item.versionNumber}
+        </p>
+        <h2 className="text-2xl font-semibold tracking-tight">{item.exerciseName ?? 'Bài tập'}</h2>
+        <p className="text-sm text-muted-foreground">
           Phiên bản {item.versionNumber}, tác giả {item.authorUsername ?? '—'}. Kiểm tra quy tắc và nội dung
           trước khi quyết định.
-        </DialogDescription>
-      </DialogHeader>
+        </p>
+      </div>
 
       {version.isPending ? (
         <StateBox>
@@ -125,7 +114,7 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
         </p>
       ) : null}
 
-      <DialogFooter>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" onClick={onClose} disabled={review.isPending}>
           Đóng
         </Button>
@@ -149,7 +138,7 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
           {review.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}{' '}
           Duyệt
         </Button>
-      </DialogFooter>
+      </div>
     </>
   );
 }

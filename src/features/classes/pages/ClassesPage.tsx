@@ -1,22 +1,28 @@
-import { Pencil, Plus } from 'lucide-react';
+import { LoaderCircle, Pencil, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { PageHeader } from '@/features/portal';
-import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
-import { FormField } from '@/shared/components/FormField';
+import { FilterPills, type FilterPillOption } from '@/shared/components/FilterPills';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { cn } from '@/shared/utils/cn';
 
 import { useClasses } from '../api/classesApi';
 import { ClassDialog } from '../components/ClassDialog';
 import { CLASS_STATUS_LABELS, type ClassStatus, type TrainingClass } from '../types';
 
-/** W-10 Class Management (SRS 3.7.1): lớp của tôi (Training Manager thấy mọi lớp). */
+const STATUS_OPTIONS: FilterPillOption<ClassStatus | ''>[] = [
+  { value: '', label: 'Tất cả' },
+  ...(Object.keys(CLASS_STATUS_LABELS) as ClassStatus[]).map((s) => ({
+    value: s,
+    label: CLASS_STATUS_LABELS[s],
+  })),
+];
+
+/** W-10 Class Management (SRS 3.7.1): lớp của tôi (Training Manager thấy mọi lớp), dạng lưới thẻ (Portal v2). */
 export function ClassesPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -24,7 +30,7 @@ export function ClassesPage() {
   const [dialog, setDialog] = useState<{ value: TrainingClass | null } | null>(null);
   const status = (params.get('status') as ClassStatus | null) ?? undefined;
   const page = Number(params.get('page') ?? 1) || 1;
-  const list = useClasses({ page, pageSize: 20, q: params.get('q') ?? undefined, status });
+  const list = useClasses({ page, pageSize: 24, q: params.get('q') ?? undefined, status });
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -34,59 +40,7 @@ export function ClassesPage() {
     setParams(next, { replace: true });
   }
 
-  const columns: DataTableColumn<TrainingClass>[] = [
-    {
-      key: 'name',
-      header: 'Lớp',
-      cell: (c) => (
-        <div className="grid gap-0.5">
-          <span className="font-medium">{c.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">{c.classCode}</span>
-        </div>
-      ),
-    },
-    { key: 'members', header: 'Học viên', cell: (c) => c.memberCount, className: 'w-24' },
-    {
-      key: 'open',
-      header: 'Bài giao mở',
-      cell: (c) => c.openAssignmentCount,
-      className: 'hidden w-28 md:table-cell',
-    },
-    {
-      key: 'status',
-      header: 'Trạng thái',
-      cell: (c) => (
-        <Badge variant={c.status === 'ACTIVE' ? 'default' : 'secondary'}>
-          {CLASS_STATUS_LABELS[c.status]}
-        </Badge>
-      ),
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Thao tác</span>,
-      className: 'text-right',
-      cell: (c) => (
-        <div className="flex flex-wrap justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void navigate(`${ROUTES.classes}/${c.id}`)}
-            aria-label={`Mở ${c.name}`}
-          >
-            Mở lớp
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setDialog({ value: c })}
-            aria-label={`Sửa ${c.name}`}
-          >
-            <Pencil aria-hidden /> Sửa
-          </Button>
-        </div>
-      ),
-    },
-  ];
+  const pageCount = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
 
   return (
     <>
@@ -100,45 +54,120 @@ export function ClassesPage() {
           </Button>
         }
       />
-      <form
-        className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,2fr)_1fr]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setParam('q', q.trim());
-        }}
+      <section
+        aria-label="Danh sách lớp"
+        className="grid gap-4 rounded-3xl border border-border bg-card p-4 sm:p-5"
       >
-        <FormField id="class-q" label="Tìm theo tên lớp">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nhập rồi nhấn Enter" />
-        </FormField>
-        <FormField id="class-status" label="Trạng thái">
-          <NativeSelect value={status ?? ''} onChange={(e) => setParam('status', e.target.value)}>
-            <option value="">Tất cả</option>
-            {(Object.keys(CLASS_STATUS_LABELS) as ClassStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {CLASS_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </form>
-      <DataTable
-        columns={columns}
-        rows={list.data?.items}
-        getRowId={(c) => c.id}
-        loading={list.isPending}
-        error={list.isError ? describeApiError(list.error) : null}
-        emptyMessage="Chưa có lớp nào. Chọn “Tạo lớp” để bắt đầu."
-        pagination={
-          list.data
-            ? {
-                page: list.data.page,
-                pageSize: list.data.pageSize,
-                total: list.data.total,
-                onPageChange: (p) => setParam('page', String(p)),
-              }
-            : undefined
-        }
-      />
+        <div className="flex flex-wrap items-center gap-2">
+          <form
+            role="search"
+            className="min-w-0 flex-1 sm:max-w-80"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setParam('q', q.trim());
+            }}
+          >
+            <label className="relative block">
+              <span className="sr-only">Tìm theo tên lớp</span>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Tìm tên lớp, nhấn Enter"
+                className="rounded-full bg-muted pl-10"
+              />
+            </label>
+          </form>
+          <FilterPills
+            label="Lọc theo trạng thái"
+            options={STATUS_OPTIONS}
+            value={status ?? ''}
+            onChange={(v) => setParam('status', v)}
+          />
+        </div>
+
+        {list.isPending ? (
+          <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
+            <LoaderCircle className="size-4 animate-spin" aria-hidden /> Đang tải…
+          </p>
+        ) : list.isError ? (
+          <p className="py-10 text-sm text-destructive">{describeApiError(list.error)}</p>
+        ) : list.data.items.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            Chưa có lớp nào. Chọn “Tạo lớp” để bắt đầu.
+          </p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {list.data.items.map((c) => {
+              const active = c.status === 'ACTIVE';
+              return (
+                <li key={c.id} className="relative">
+                  <Link
+                    to={`${ROUTES.classes}/${c.id}`}
+                    className="flex h-full items-center gap-3 rounded-2xl border border-border p-3 pr-12 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span
+                      className={cn(
+                        'grid h-12 min-w-12 flex-none place-items-center rounded-2xl px-2 font-mono text-[11px] font-bold tracking-wider',
+                        active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                      )}
+                    >
+                      {c.classCode}
+                    </span>
+                    <span className="grid min-w-0 gap-0.5">
+                      <span className="truncate text-sm font-semibold">{c.name}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {c.memberCount} học viên · {c.openAssignmentCount} bài giao mở
+                        {active ? '' : ` · ${CLASS_STATUS_LABELS[c.status]}`}
+                      </span>
+                    </span>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-1/2 right-2 size-8 -translate-y-1/2"
+                    onClick={() => setDialog({ value: c })}
+                    aria-label={`Sửa ${c.name}`}
+                    title="Sửa lớp"
+                  >
+                    <Pencil aria-hidden />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {pageCount > 1 ? (
+          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span>
+              Trang {page} / {pageCount}
+            </span>
+            <span className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setParam('page', String(page - 1))}
+              >
+                Trước
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= pageCount}
+                onClick={() => setParam('page', String(page + 1))}
+              >
+                Sau
+              </Button>
+            </span>
+          </div>
+        ) : null}
+      </section>
       <ClassDialog
         open={dialog !== null}
         value={dialog?.value ?? null}

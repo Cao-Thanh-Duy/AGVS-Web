@@ -1,6 +1,7 @@
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { cn } from '@/shared/utils/cn';
 
 import { useResultSummary } from '../api/resultsApi';
 import type { ResultFilters } from '../types';
@@ -12,15 +13,15 @@ export function SummaryTiles({ filters }: { filters: ResultFilters }) {
   if (summary.isError) return <StateBox tone="error">{describeApiError(summary.error)}</StateBox>;
   const s = summary.data;
   return (
-    <div className="mb-6 grid gap-3 md:grid-cols-4" aria-label="Tổng hợp kết quả">
-      <Tile label="Học viên" value={String(s.traineeCount)} />
+    <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Tổng hợp kết quả">
+      <Tile ink label="Học viên" value={String(s.traineeCount)} />
       <Tile
         label="Điểm trung bình"
         value={s.averageScore === null ? '—' : s.averageScore.toFixed(1)}
         hint="trung bình điểm cao nhất"
       />
-      <div className="rounded-lg border p-4">
-        <p className="mb-2 text-xs text-muted-foreground">Tỉ lệ đạt theo bài</p>
+      <div className="rounded-3xl border border-border bg-card p-5">
+        <p className="mb-2 text-[0.8125rem] text-muted-foreground">Tỉ lệ đạt theo bài</p>
         {s.passRateByExercise.length === 0 ? (
           <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>
         ) : (
@@ -34,8 +35,8 @@ export function SummaryTiles({ filters }: { filters: ResultFilters }) {
           </ul>
         )}
       </div>
-      <div className="rounded-lg border p-4">
-        <p className="mb-2 text-xs text-muted-foreground">Lỗi hay gặp</p>
+      <div className="rounded-3xl border border-border bg-card p-5">
+        <p className="mb-2 text-[0.8125rem] text-muted-foreground">Lỗi hay gặp</p>
         {s.frequentMistakes.length === 0 ? (
           <p className="text-sm text-muted-foreground">Chưa có lỗi nào.</p>
         ) : (
@@ -53,12 +54,19 @@ export function SummaryTiles({ filters }: { filters: ResultFilters }) {
   );
 }
 
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Tile({ label, value, hint, ink }: { label: string; value: string; hint?: string; ink?: boolean }) {
   return (
-    <div className="rounded-lg border p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-mono text-3xl">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+    <div
+      className={cn(
+        'rounded-3xl p-5',
+        ink ? 'bg-primary text-primary-foreground' : 'border border-border bg-card',
+      )}
+    >
+      <p className={cn('text-[0.8125rem]', ink ? 'text-on-ink-muted' : 'text-muted-foreground')}>{label}</p>
+      <p className="mt-1 text-3xl font-bold">{value}</p>
+      {hint ? (
+        <p className={cn('mt-1 text-xs', ink ? 'text-on-ink-muted' : 'text-muted-foreground')}>{hint}</p>
+      ) : null}
     </div>
   );
 }

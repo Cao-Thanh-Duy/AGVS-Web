@@ -61,6 +61,26 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-23 · WEB-PORTAL-V2 · Các màn danh sách theo thiết kế mới
+
+**Đã làm** (cùng nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: làm tiếp các màn danh sách)
+
+- Thành phần nền: nút dạng viên, ô nhập / chọn bo tròn, bảng thoáng hơn (ô `px-4 py-3`), chip trạng thái đậm hơn, tab Radix
+  thành rãnh xám + viên mực — mọi màn Portal đổi theo.
+- `FilterPills` (bộ lọc dạng viên) và `DataTable toolbar` (bộ lọc nằm trong thẻ bảng).
+- W-07: ô tìm có icon, chọn xe, lọc trạng thái bằng viên. W-05: lọc xe + trạng thái bằng viên, nhóm bài, đếm kịch bản trong thẻ.
+- W-09: hai cột — hàng chờ bên trái (chọn sẵn bài cũ nhất, duyệt xong tự sang bài kế), P-10 bên phải (`ReviewDialog` →
+  `ReviewPanel`, cùng logic duyệt / trả lại).
+- W-10: lưới thẻ lớp (ô mã lớp, số học viên, bài giao mở, nút sửa), lọc trạng thái bằng viên. W-11: viên mực mã lớp có nút chép
+  và tạo mã mới; Học viên / Bài đã giao hai cột trên màn rất rộng.
+- W-04: thẻ chọn xe có ảnh cảnh quay Unity, xe đang chọn là thẻ mực. W-12: bộ lọc trong thẻ, ô tổng hợp bo 3xl (ô Học viên là
+  thẻ mực), Xuất CSV là nút chính. W-14, W-15: bộ lọc trong thẻ.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật: `instructor` — W-07, W-10, W-11, W-12; `manager` — W-04, W-05, W-09
+(hàng chờ trống). 390 px: W-07, W-05 không cuộn ngang. Tải lại trang không có yêu cầu lỗi.
+**Chưa kiểm**: P-10 trong cột phải khi có bài chờ duyệt (CSDL dev không có bài PENDING); W-06 và W-13 chỉ đổi theo thành phần nền.
+**Ảnh hưởng Agent-Rules**: 01 §8 (thành phần nền dạng viên, FilterPills, màn hai cột); 03.
+
 ### 2026-11-23 · WEB-PORTAL-V2 · Soạn bài dạng node map, Tổng quan Training Manager / Instructor
 
 **Đã làm** (nhánh `feature/WEB-PORTAL-V2-dao-tao`; Duy: code theo thiết kế, phần tạo bài tập là node map như canvas Artifacts,

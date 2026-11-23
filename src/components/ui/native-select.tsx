@@ -10,7 +10,7 @@ export function NativeSelect({ className, children, ...props }: ComponentProps<'
       <select
         data-slot="native-select"
         className={cn(
-          'flex h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-input bg-background py-2 pr-9 pl-3 text-sm outline-none transition-colors',
+          'flex h-10 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-input bg-card py-2 pr-9 pl-3 text-sm outline-none transition-colors',
           'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30',
           'disabled:cursor-not-allowed disabled:opacity-50',
           'aria-invalid:border-destructive aria-invalid:ring-destructive/20',

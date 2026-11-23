@@ -41,3 +41,19 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   ASSIGNMENT_CANCELLED: 'Huỷ giao bài',
   RESULTS_EXPORTED: 'Xuất kết quả',
 };
+
+/** Tên tiếng Việt của loại đối tượng trong nhật ký; mã lạ thì hiện nguyên mã. */
+export const TARGET_LABELS: Record<string, string> = {
+  USER: 'Tài khoản',
+  CLASS: 'Lớp học',
+  CLASS_EXERCISE: 'Bài giao',
+  VEHICLE: 'Phương tiện',
+  EXERCISE: 'Bài tập',
+  EXERCISE_VERSION: 'Phiên bản bài tập',
+  WEATHER_PRESET: 'Thời tiết',
+  SCENARIO: 'Kịch bản',
+  CLIENT_RELEASE: 'Bản phát hành',
+  SPEED_LIMIT: 'Giới hạn tốc độ',
+  SCORE_RULE: 'Quy tắc chấm điểm',
+  SESSION: 'Phiên tập',
+};

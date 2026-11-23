@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { ACTION_LABELS } from '@/features/audit';
+import { ACTION_LABELS, TARGET_LABELS } from '@/features/audit';
 import { ROLE_LABELS, type UserRole } from '@/features/auth';
 import { RELEASE_APP_LABELS, useClientReleases, type ClientRelease } from '@/features/releases';
 import { StateBox } from '@/shared/components/StateBox';
@@ -400,7 +400,7 @@ function RecentAuditCard() {
               <span className="grid min-w-0 flex-1 gap-0.5 text-sm">
                 <span className="font-semibold">{ACTION_LABELS[e.action]}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {e.username ?? 'Hệ thống'} · {e.targetType}
+                  {e.username ?? 'Hệ thống'} · {TARGET_LABELS[e.targetType] ?? e.targetType}
                 </span>
               </span>
             </li>

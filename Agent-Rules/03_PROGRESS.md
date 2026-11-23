@@ -78,7 +78,10 @@
 **Kiểm tra**: `npm run lint`, `npm run build` sạch; `dev:mock` 1440 × 900 sáng + tối: Tổng quan Admin, Người dùng, Bản
 phát hành (nút Phát hành bản mới mở hộp, đóng thì bỏ `?upload`), Nhật ký, thu gọn thanh bên, menu tài khoản; 375 px: thanh
 trên một dòng, ngăn kéo menu, không cuộn ngang. Console chỉ có 502 lúc Prism chưa chạy xong.
-**Chưa kiểm**: Backend thật (mock trả cùng số mọi ngày); màn của TM / Instructor mới đổi khung, chưa theo thiết kế mới.
+Backend .NET thật (develop 56764b0, Postgres Docker, tài khoản `admin`): Tổng quan hiện 5 tài khoản hoạt động / 2 đã
+vô hiệu, 7 tài khoản theo vai trò (khớp W-03), 74 lượt đăng nhập 14 ngày (khớp nhật ký lọc Đăng nhập), Simulation Client
+1.0.0 / Launcher 0.1.0 (khớp W-15), thao tác gần đây có tên loại đối tượng tiếng Việt (`TARGET_LABELS`).
+**Chưa kiểm**: màn của TM / Instructor mới đổi khung, chưa theo thiết kế mới.
 **Ảnh hưởng Agent-Rules**: 01 §8 (khung Portal v2, sáng / tối, token `--p-*`); 03.
 
 ### 2026-11-22 · WEB-LANDING-V4 · Gọn landing: bảng cấu hình máy, Cảnh quay xếp dọc, bỏ Giảng viên và dải số liệu

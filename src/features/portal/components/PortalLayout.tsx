@@ -1,32 +1,47 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Menu, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 
-import { Button } from '@/components/ui/button';
-import { ProfileDialog } from '@/features/auth';
-import { SimulationLogo } from '@/shared/components/BrandLogos';
-import { ROUTES } from '@/shared/constants/routes';
+import { ProfileDialog, useAuth } from '@/features/auth';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { cn } from '@/shared/utils/cn';
 
-import { SidebarNav } from './SidebarNav';
-import { UserMenu } from './UserMenu';
+import { readPref, writePref } from '../hooks/portalTheme';
 
-function Brand() {
-  return (
-    <Link to={ROUTES.portal} className="flex items-center gap-2 px-3 font-semibold">
-      <SimulationLogo className="size-6 text-brand" />
-      AGVS Portal
-    </Link>
-  );
-}
+import { PortalSidebar } from './PortalSidebar';
+import { PortalTopBar } from './PortalTopBar';
 
-/** Khung Portal: sidebar theo vai trò (≥ lg), ngăn kéo menu trên màn hình nhỏ, header có hồ sơ + đăng xuất. */
+const COLLAPSE_KEY = 'agvs.portal.sidebarCollapsed';
+
+/**
+ * Khung Portal (WEB-PORTAL-V2): thanh bên ngà thu gọn / mở rộng (≥ lg, nhớ trên máy), ngăn kéo trên màn hình nhỏ,
+ * thanh trên có tìm màn hình, các màn của nhóm, việc chính, sáng / tối và menu tài khoản.
+ */
 export function PortalLayout() {
+  const { logout } = useAuth();
+  const [collapsed, setCollapsed] = useState(() => readPref(COLLAPSE_KEY) === '1');
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      writePref(COLLAPSE_KEY, c ? '0' : '1');
+      return !c;
+    });
+  const askLogout = () => {
+    setMenuOpen(false);
+    setLogoutOpen(true);
+  };
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[16rem_1fr]">
+    <div
+      className={cn(
+        'min-h-dvh bg-background text-foreground transition-[grid-template-columns] duration-300 lg:grid',
+        collapsed ? 'lg:grid-cols-[5.25rem_1fr]' : 'lg:grid-cols-[16rem_1fr]',
+      )}
+    >
       <a
         href="#portal-main"
         className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -34,55 +49,56 @@ export function PortalLayout() {
         Bỏ qua, tới nội dung chính
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-sidebar px-3 py-5 lg:flex">
-        <Brand />
-        <SidebarNav />
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-dvh overflow-x-hidden overflow-y-auto border-r border-border bg-sidebar py-5 lg:block',
+          collapsed ? 'px-5' : 'px-4',
+        )}
+      >
+        <PortalSidebar collapsed={collapsed} onToggle={toggleCollapsed} onLogout={askLogout} />
       </aside>
 
-      <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:px-8">
-          <div className="flex items-center gap-2 lg:hidden">
-            <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
-              <DialogPrimitive.Trigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Mở menu">
-                  <Menu />
-                </Button>
-              </DialogPrimitive.Trigger>
-              <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
-                <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-sidebar px-3 py-5 shadow-lg outline-none">
-                  <div className="flex items-center justify-between">
-                    <DialogPrimitive.Title asChild>
-                      <div>
-                        <Brand />
-                      </div>
-                    </DialogPrimitive.Title>
-                    <DialogPrimitive.Close asChild>
-                      <Button variant="ghost" size="icon" aria-label="Đóng menu">
-                        <X />
-                      </Button>
-                    </DialogPrimitive.Close>
-                  </div>
-                  <DialogPrimitive.Description className="sr-only">
-                    Các chức năng theo vai trò của bạn
-                  </DialogPrimitive.Description>
-                  <SidebarNav onNavigate={() => setMenuOpen(false)} />
-                </DialogPrimitive.Content>
-              </DialogPrimitive.Portal>
-            </DialogPrimitive.Root>
-            <Brand />
-          </div>
-          <div className="hidden lg:block" />
-          <UserMenu onOpenProfile={() => setProfileOpen(true)} />
-        </header>
+      <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 lg:hidden" />
+          <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-sidebar px-4 py-5 text-foreground shadow-lg outline-none lg:hidden">
+            <DialogPrimitive.Title className="sr-only">Menu Portal</DialogPrimitive.Title>
+            <DialogPrimitive.Description className="sr-only">
+              Các chức năng theo vai trò của bạn
+            </DialogPrimitive.Description>
+            <DialogPrimitive.Close
+              aria-label="Đóng menu"
+              className="absolute top-6 right-4 grid size-9 cursor-pointer place-items-center rounded-xl bg-sidebar-item"
+            >
+              <X className="size-4" aria-hidden />
+            </DialogPrimitive.Close>
+            <PortalSidebar collapsed={false} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
 
-        <main id="portal-main" className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
+      <div className="flex min-w-0 flex-col">
+        <PortalTopBar
+          onOpenMenu={() => setMenuOpen(true)}
+          onOpenProfile={() => setProfileOpen(true)}
+          onLogout={askLogout}
+        />
+        <main id="portal-main" className="flex-1 px-4 pb-8 lg:px-7">
           <Outlet />
         </main>
       </div>
 
       {/* Tài khoản mustChangePassword: ProfileDialog tự mở và không đóng được (BR-05, MSG-20) */}
       <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+      <ConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        title="Đăng xuất khỏi Portal?"
+        description="Phiên làm việc trên trình duyệt này sẽ kết thúc. Bạn cần đăng nhập lại để tiếp tục."
+        confirmLabel="Đăng xuất"
+        destructive
+        onConfirm={() => logout()}
+      />
     </div>
   );
 }

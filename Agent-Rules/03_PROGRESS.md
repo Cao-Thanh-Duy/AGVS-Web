@@ -27,6 +27,14 @@
 - [ ] W-08 (soạn bài): bước 1 chọn xe chỉ để lọc kịch bản, **không gửi** `vehicleId`; thời tiết chọn **ở từng stage**
       (`startWeatherPresetId` bắt buộc), không còn thời tiết mặc định của bài (SRS v6.5, contract.4).
 
+### Cần chốt với Backend (WEB-PORTAL-V2)
+
+- [ ] W-02 Admin: lượt đăng nhập theo ngày đang đếm bằng 14 lần `GET /audit-logs?action=LOGIN&pageSize=1` (lấy `total`).
+      Nên có API thống kê (vd. `GET /dashboard/logins?days=14`), tách Launcher / Portal.
+- [ ] W-02 Admin: số tài khoản theo vai trò đếm bằng 4 lần `GET /users?role=…&pageSize=1`; có thể gộp vào `Dashboard`.
+- [ ] Thiết kế có ô "đăng nhập thất bại 24h", "phiên bản Simulator trên máy", "tình trạng dịch vụ" và chuông thông báo —
+      hợp đồng chưa có dữ liệu nên chưa làm.
+
 ### Cần chốt với Backend (WEB-04)
 
 - [ ] W-05: SRS 3.4.3 có cột "số bài tập dựng trên kịch bản", `ScenarioSummary` chưa có field (vd. `exerciseCount`) → cột
@@ -48,6 +56,33 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-23 · WEB-PORTAL-V2 · Khung Portal mới + Tổng quan Admin, giao diện sáng / tối
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-giao-dien-admin`; Duy 23/11: đưa thiết kế Artifact vào code, làm Admin trước)
+
+- **Khung Portal** (`PortalLayout`, `PortalSidebar` thay `SidebarNav`, `PortalTopBar`, `UserMenu`): thanh bên ngà thu gọn /
+  mở rộng, nhóm đang mở hiện màn con nối thanh dọc vuông góc, Trang chủ + Đăng xuất (hỏi xác nhận) ở dưới; ngăn kéo trên
+  màn < lg. Thanh trên: tìm màn hình theo tên / mã W-xx (bỏ dấu), tab các màn của nhóm, việc chính theo vai trò, nút sáng /
+  tối, menu tài khoản tròn.
+- **Sáng / tối**: token `--p-*` ở `portal.css` (`html.portal` + `[data-theme=dark]`), theme shadcn map lại;
+  `PortalThemeProvider` gắn `data-theme` lên `<html>` (hộp thoại Radix ở `<body>` cũng đổi), rời Portal thì gỡ — Landing
+  không đổi. Body Portal lấy màu chữ theo theme (trước đó hộp thoại ở chế độ tối bị chữ đen).
+- **W-02 Admin** (`AdminDashboard`): 4 ô số liệu (tài khoản hoạt động + đã vô hiệu, đăng nhập hôm nay + 14 ngày,
+  Simulation Client / Launcher đang phát hành), biểu đồ cột lượt đăng nhập 14 ngày (bảng ẩn cho trình đọc màn hình), vòng
+  tài khoản theo vai trò (bấm vai trò mở W-03 đã lọc), thao tác gần đây (bỏ đăng nhập / xuất), bản phát hành gần đây.
+  TM / Instructor giữ W-02 cũ, làm ở bước sau.
+- W-15 mở sẵn hộp Phát hành khi có `?upload=1`; `DataTable`, `Card` bo `rounded-3xl` trên nền thẻ; thêm `formatDayMonth`;
+  audit / releases export thêm `ACTION_LABELS`, `useClientReleases`.
+
+**Kiểm tra**: `npm run lint`, `npm run build` sạch; `dev:mock` 1440 × 900 sáng + tối: Tổng quan Admin, Người dùng, Bản
+phát hành (nút Phát hành bản mới mở hộp, đóng thì bỏ `?upload`), Nhật ký, thu gọn thanh bên, menu tài khoản; 375 px: thanh
+trên một dòng, ngăn kéo menu, không cuộn ngang. Console chỉ có 502 lúc Prism chưa chạy xong.
+Backend .NET thật (develop 56764b0, Postgres Docker, tài khoản `admin`): Tổng quan hiện 5 tài khoản hoạt động / 2 đã
+vô hiệu, 7 tài khoản theo vai trò (khớp W-03), 74 lượt đăng nhập 14 ngày (khớp nhật ký lọc Đăng nhập), Simulation Client
+1.0.0 / Launcher 0.1.0 (khớp W-15), thao tác gần đây có tên loại đối tượng tiếng Việt (`TARGET_LABELS`).
+**Chưa kiểm**: màn của TM / Instructor mới đổi khung, chưa theo thiết kế mới.
+**Ảnh hưởng Agent-Rules**: 01 §8 (khung Portal v2, sáng / tối, token `--p-*`); 03.
 
 ### 2026-11-22 · WEB-LANDING-V4 · Gọn landing: bảng cấu hình máy, Cảnh quay xếp dọc, bỏ Giảng viên và dải số liệu
 

@@ -1,12 +1,15 @@
 import {
+  BookOpenCheck,
   ChartColumn,
   ClipboardCheck,
   ClipboardList,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   Map,
   Package,
   ScrollText,
+  ShieldCheck,
   SlidersHorizontal,
   Truck,
   Users,
@@ -26,7 +29,10 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  key: string;
   label: string | null;
+  /** Biểu tượng của nhóm ở thanh bên (nhóm có tên). */
+  icon?: LucideIcon;
   items: readonly NavItem[];
 }
 
@@ -40,13 +46,16 @@ const INS = 'INSTRUCTOR' as const;
  */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
+    key: 'home',
     label: null,
     items: [
       { to: ROUTES.portal, label: 'Tổng quan', screen: 'W-02', icon: LayoutDashboard, roles: PORTAL_ROLES },
     ],
   },
   {
+    key: 'admin',
     label: 'Quản trị hệ thống',
+    icon: ShieldCheck,
     items: [
       { to: ROUTES.users, label: 'Người dùng', screen: 'W-03', icon: Users, roles: ['ADMIN'] },
       { to: ROUTES.releases, label: 'Bản phát hành', screen: 'W-15', icon: Package, roles: ['ADMIN'] },
@@ -54,7 +63,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    key: 'content',
     label: 'Nội dung mô phỏng',
+    icon: Layers,
     items: [
       { to: ROUTES.vehicles, label: 'Phương tiện', screen: 'W-04', icon: Truck, roles: [TM] },
       { to: ROUTES.scenarios, label: 'Kịch bản', screen: 'W-05', icon: Map, roles: [TM] },
@@ -68,7 +79,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    key: 'training',
     label: 'Đào tạo',
+    icon: BookOpenCheck,
     items: [
       { to: ROUTES.exercises, label: 'Bài tập', screen: 'W-07', icon: ClipboardList, roles: [TM, INS] },
       { to: ROUTES.reviews, label: 'Duyệt bài tập', screen: 'W-09', icon: ClipboardCheck, roles: [TM] },
@@ -86,3 +99,10 @@ export function navForRole(role: UserRole): NavGroup[] {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+/** Mục menu ứng với đường dẫn đang mở (mục dài nhất khớp tiền tố, để /portal/users/x vẫn thuộc Người dùng). */
+export function matchNavItem(pathname: string, items: readonly NavItem[]): NavItem | undefined {
+  return items
+    .filter((i) => pathname === i.to || (i.to !== ROUTES.portal && pathname.startsWith(i.to + '/')))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+}

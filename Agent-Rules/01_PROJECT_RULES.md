@@ -181,7 +181,21 @@ SHA-256 (Launcher tự kiểm gói khi cập nhật). Chữ
 phụ dùng `--lp-muted` (8:1), `--lp-subtle` chỉ trang trí. Dữ liệu 2 xe ở `features/landing/vehicles.ts` (theo baseline v7.0: 19 kịch bản, 10 bài
 luyện tập).
 
-**Portal** giữ ý tưởng "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`), **một** màu nhấn cam cháy (`--c-accent`):
+**Portal** giữ ý tưởng "studio sáng" — nền gần trắng, thẻ **mực đen** (`--c-ink`), **một** màu nhấn cam cháy (`--c-accent`).
+
+**Khung Portal v2 (WEB-PORTAL-V2, Duy 23/11, thiết kế ở Artifact "AGVS Portal — thiết kế lại"):**
+
+- Thanh bên ngà `--p-side`, thu gọn / mở rộng (nhớ trên máy, khoá `agvs.portal.sidebarCollapsed`); mỗi nhóm tính năng một
+  mục, nhóm đang mở hiện các màn con nối bằng thanh dọc vuông góc `--p-tree`; dưới cùng Trang chủ (về landing) + Đăng xuất
+  (hỏi xác nhận). Màn < lg dùng ngăn kéo.
+- Thanh trên: tìm màn hình (chỉ trong menu được phép — chưa có API tìm kiếm chung), tab các màn của nhóm đang mở, việc chính
+  theo vai trò (Admin: Phát hành bản mới → `/portal/releases?upload=1`; TM / Instructor: Soạn bài mới), nút sáng / tối,
+  menu tài khoản (hồ sơ, đổi mật khẩu, giao diện, đăng xuất).
+- **Sáng / tối**: token `--p-*` trong `portal.css` dưới `html.portal` và `html.portal[data-theme=dark]`
+  (`PortalThemeProvider`, khoá `agvs.portal.theme`); theme shadcn map từ `--p-*`. Thêm màu Portal mới thì khai báo cả hai
+  bộ. Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
+
+Token chung (Landing + Portal sáng):
 
 **Hai logo** (`shared/components/BrandLogos.tsx`, Duy 17/11): `SimulationLogo` — logo AGVS của hệ thống và bản mô phỏng (SVG một
 màu theo `currentColor`, cỡ 1em; từ `AGVS_Material/AGVS_Image/Logo/04_AGVS_Icon_Black_OnLight`) cho navbar, menu, footer, màn

@@ -14,8 +14,16 @@ import { PageHeader } from '../components/PageHeader';
 import { DASHBOARD_TILES } from '../dashboardTiles';
 import { navForRole } from '../navigation';
 
+import { AdminDashboard } from './AdminDashboard';
+
 /** W-02 Tổng quan theo vai trò: ô số liệu từ GET /dashboard + lối tắt tới màn hình được phép. */
 export function PortalHomePage() {
+  const user = useCurrentUser();
+  return user.role === 'ADMIN' ? <AdminDashboard /> : <StaffHome />;
+}
+
+/** W-02 của Training Manager / Instructor (sẽ làm lại theo thiết kế mới ở bước sau). */
+function StaffHome() {
   const user = useCurrentUser();
   const dashboard = useDashboard();
   const tiles = user.role === 'TRAINEE' ? [] : DASHBOARD_TILES[user.role];

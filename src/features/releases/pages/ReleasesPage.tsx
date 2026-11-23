@@ -27,12 +27,19 @@ const STATUS_VARIANT: Record<ReleaseStatus, 'success' | 'secondary' | 'destructi
 /** W-15 Client Releases (SRS 3.5.6, chỉ Admin): lịch sử bản phát hành, phát hành bản mới (UC-04), thu hồi (UC-05). */
 export function ReleasesPage() {
   const [params, setParams] = useSearchParams();
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadState, setUploadState] = useState(false);
+  // ?upload=1 (nút "Phát hành bản mới" trên thanh trên Portal) mở sẵn hộp thoại phát hành
+  const uploadOpen = uploadState || params.get('upload') === '1';
   const [rollbackTarget, setRollbackTarget] = useState<ClientRelease | null>(null);
   const app = (params.get('app') as ReleaseApp | null) ?? undefined;
   const page = Number(params.get('page') ?? 1) || 1;
   const releases = useClientReleases({ app, page, pageSize: 20 });
   const rollback = useRollbackRelease();
+
+  function setUploadOpen(open: boolean) {
+    setUploadState(open);
+    if (!open && params.has('upload')) setParam('upload', '');
+  }
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);

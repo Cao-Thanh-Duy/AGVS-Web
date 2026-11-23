@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { PortalThemeContext, readPref, writePref, type PortalTheme } from '../hooks/portalTheme';
+import { PortalThemeContext, readPref, writePref, type PortalTheme } from '@/shared/hooks/portalTheme';
 
 const STORAGE_KEY = 'agvs.portal.theme';
 

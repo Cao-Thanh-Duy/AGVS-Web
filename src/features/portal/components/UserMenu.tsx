@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ROLE_LABELS, useCurrentUser } from '@/features/auth';
 
-import { usePortalTheme } from '../hooks/portalTheme';
+import { usePortalTheme } from '@/shared/hooks/portalTheme';
 
 /** "Nguyễn Văn An" → "NA" (chữ đầu họ + chữ đầu tên). */
 function initials(fullName: string): string {

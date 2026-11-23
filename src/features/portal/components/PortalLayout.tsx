@@ -7,7 +7,7 @@ import { ProfileDialog, useAuth } from '@/features/auth';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { cn } from '@/shared/utils/cn';
 
-import { readPref, writePref } from '../hooks/portalTheme';
+import { readPref, writePref } from '@/shared/hooks/portalTheme';
 
 import { PortalSidebar } from './PortalSidebar';
 import { PortalTopBar } from './PortalTopBar';

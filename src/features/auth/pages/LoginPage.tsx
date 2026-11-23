@@ -7,6 +7,8 @@ import {
   EyeOff,
   LoaderCircle,
   LockKeyhole,
+  Moon,
+  Sun,
   UserRound,
 } from 'lucide-react';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
@@ -15,6 +17,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 import { SimulationLogo } from '@/shared/components/BrandLogos';
+import { usePortalTheme } from '@/shared/hooks/portalTheme';
 import { MEDIA } from '@/shared/constants/media';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
@@ -51,6 +54,7 @@ const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 /** W-01 Đăng nhập Portal (thiết kế Portal v2): cảnh quay mô phỏng bên trái, biểu mẫu bên phải. */
 export function LoginPage() {
   const { state, login } = useAuth();
+  const { theme, toggle: toggleTheme } = usePortalTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? ROUTES.portal;
@@ -107,12 +111,27 @@ export function LoginPage() {
       <ScenePanel />
 
       <section className="flex min-h-[calc(100dvh-14rem)] flex-col px-3 py-8 sm:px-8 lg:min-h-0 lg:py-6">
-        <Link
-          to={ROUTES.home}
-          className="login-rise inline-flex w-fit items-center gap-2 rounded-full py-2 pr-4 pl-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Về trang giới thiệu
-        </Link>
+        <div className="login-rise flex items-center justify-between gap-3">
+          <Link
+            to={ROUTES.home}
+            className="inline-flex w-fit items-center gap-2 rounded-full py-2 pr-4 pl-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="size-4" aria-hidden /> Về trang giới thiệu
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            title={theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}
+            className="grid size-11 cursor-pointer place-items-center rounded-full bg-muted text-foreground outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {theme === 'dark' ? (
+              <Sun className="size-5" aria-hidden />
+            ) : (
+              <Moon className="size-5" aria-hidden />
+            )}
+          </button>
+        </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-10">
           <header className="grid gap-3">

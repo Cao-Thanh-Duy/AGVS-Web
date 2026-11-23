@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, LoaderCircle, Save, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Columns3, LoaderCircle, Rows3, Save, Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth';
-import { PageHeader } from '@/features/portal';
 import { useScoreRules, useWeatherPresets, type ScoringSettings } from '@/features/simulation-settings';
 import { useVehicles } from '@/features/vehicles';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -27,14 +26,17 @@ import { EnvironmentStep } from '../components/EnvironmentStep';
 import { InfoStep } from '../components/InfoStep';
 import { ReviewStep } from '../components/ReviewStep';
 import { RulesStep } from '../components/RulesStep';
-import { StagesStep } from '../components/StagesStep';
+import { StageCanvas } from '../components/StageCanvas';
 import { useStageScenarios } from '../hooks/useStageScenarios';
-import type {
-  ExerciseDetail,
-  ExerciseValidationResult,
-  ExerciseVersion,
-  ExerciseVersionInput,
+import {
+  STATUS_LABELS,
+  TIME_OF_DAY_LABELS,
+  type ExerciseDetail,
+  type ExerciseValidationResult,
+  type ExerciseVersion,
+  type ExerciseVersionInput,
 } from '../types';
+import type { Orientation } from '../utils/stageLayout';
 import {
   emptyDraft,
   stepOfField,
@@ -130,6 +132,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const [message, setMessage] = useState<{ title: string; description: string } | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [orientation, setOrientation] = useState<Orientation>('h');
 
   const presets = useMemo(() => presetsQuery.data ?? [], [presetsQuery.data]);
 
@@ -272,53 +275,136 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const editsNewVersion = id && status && status !== 'DRAFT' && !readOnly;
   const isLast = step === STEPS.length - 1;
 
+  const stats: [string, string][] = [
+    ['Xe', vehicle?.code ?? '—'],
+    ['Giai đoạn', String(draft.stages.length)],
+    ['Thời gian', `${draft.timeLimitMin} phút`],
+    ['Ngưỡng đạt', `${draft.passThreshold} điểm`],
+    ['Thời gian trong ngày', TIME_OF_DAY_LABELS[draft.timeOfDay]],
+  ];
+
   return (
     <>
-      <PageHeader
-        screen="W-08"
-        title={id ? `Soạn bài: ${draft.name || 'Bài tập'}` : 'Soạn bài tập mới'}
-        description={
-          readOnly
-            ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
-            : editsNewVersion
-              ? 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'
-              : undefined
-        }
-        actions={
-          <Button variant="outline" onClick={() => void navigate(ROUTES.exercises)}>
-            Về danh sách
-          </Button>
-        }
-      />
-
-      {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
-        <div
-          role="note"
-          className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
-        >
-          <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
-          <p>{detail.latestVersion.returnReason}</p>
-        </div>
-      ) : null}
-      <ol className="mb-6 flex flex-wrap gap-2" aria-label="Các bước">
-        {STEPS.map((label, i) => (
-          <li key={label}>
+      <div className="mb-5 grid gap-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
-              onClick={() => goTo(i)}
-              aria-current={i === step ? 'step' : undefined}
-              className={cn(
-                'cursor-pointer rounded-full border px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                i === step
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border hover:bg-accent',
-              )}
+              onClick={() => void navigate(ROUTES.exercises)}
+              aria-label="Đóng, về danh sách bài tập"
+              title="Về danh sách bài tập"
+              className="grid size-12 flex-none cursor-pointer place-items-center rounded-full bg-card shadow-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {i + 1}. {label}
+              <X className="size-5" aria-hidden />
             </button>
-          </li>
-        ))}
-      </ol>
+            <div className="min-w-0">
+              <p className="font-mono text-xs text-muted-foreground">
+                W-08{detail?.code ? ` · ${detail.code}` : ''}
+                {status ? ` · ${STATUS_LABELS[status]}` : ' · Bài mới'}
+              </p>
+              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
+                {draft.name || (id ? 'Bài tập' : 'Soạn bài tập mới')}
+              </h1>
+            </div>
+          </div>
+          {readOnly ? null : (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                className="rounded-full"
+                onClick={() => void onSave()}
+                disabled={busy || (!dirty && Boolean(id))}
+              >
+                {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <Save aria-hidden />} Lưu nháp
+              </Button>
+              <Button className="rounded-full" onClick={() => void onSubmit()} disabled={busy}>
+                <Send aria-hidden /> Nộp duyệt
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <dl className="flex flex-wrap gap-x-10 gap-y-3">
+          {stats.map(([label, value]) => (
+            <div key={label} className="grid gap-0.5">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-xl font-normal">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {readOnly || editsNewVersion ? (
+          <p className="text-sm text-muted-foreground">
+            {readOnly
+              ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
+              : 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'}
+          </p>
+        ) : null}
+
+        {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
+          <div role="note" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+            <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
+            <p>{detail.latestVersion.returnReason}</p>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ol className="flex flex-wrap gap-2" aria-label="Các bước">
+            {STEPS.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-current={i === step ? 'step' : undefined}
+                  className={cn(
+                    'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    i === step ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'grid size-8 place-items-center rounded-full text-xs',
+                      i === step ? 'bg-primary-foreground text-primary' : 'bg-secondary',
+                    )}
+                  >
+                    {i + 1}
+                  </span>
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {step === 1 ? (
+            <div
+              role="group"
+              aria-label="Bố cục sơ đồ giai đoạn"
+              className="flex items-center gap-0.5 rounded-full bg-secondary p-1"
+            >
+              {(
+                [
+                  ['h', 'Ngang', Columns3],
+                  ['v', 'Dọc', Rows3],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={orientation === value}
+                  onClick={() => setOrientation(value)}
+                  className={cn(
+                    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    orientation === value
+                      ? 'bg-card shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <Icon className="size-3.5" aria-hidden /> {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
 
       <div className="min-w-0">
         {step === 0 ? (
@@ -333,7 +419,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
           />
         ) : null}
         {step === 1 ? (
-          <StagesStep
+          <StageCanvas
             draft={draft}
             vehicleId={vehicleId}
             scenarios={stageScenarios}
@@ -341,9 +427,17 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
             scoring={scoringSettings}
             errors={errors}
             readOnly={readOnly}
+            orientation={orientation}
             onStagesChange={(stages) => {
               change({ stages });
               setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
+            }}
+            onEditRules={(index) => {
+              goTo(3);
+              // đợi bước 4 dựng xong rồi cuộn tới giai đoạn
+              requestAnimationFrame(() =>
+                document.getElementById(`rules-stage-${index}`)?.scrollIntoView({ block: 'start' }),
+              );
             }}
           />
         ) : null}
@@ -381,32 +475,25 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
         ) : null}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <Button variant="outline" onClick={() => goTo(step - 1)} disabled={step === 0}>
-          <ArrowLeft aria-hidden /> Quay lại
-        </Button>
-        <div className="flex flex-wrap gap-2">
-          {readOnly ? null : (
-            <Button
-              variant="outline"
-              onClick={() => void onSave()}
-              disabled={busy || (!dirty && Boolean(id))}
-            >
-              {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <Save aria-hidden />} Lưu nháp
+      <div className="mt-6 flex items-center justify-between gap-3 rounded-full bg-card p-1.5 shadow-sm">
+        {step > 0 ? (
+          <Button variant="ghost" className="rounded-full" onClick={() => goTo(step - 1)}>
+            <ArrowLeft aria-hidden /> {STEPS[step - 1]}
+          </Button>
+        ) : (
+          <span />
+        )}
+        {isLast ? (
+          readOnly ? null : (
+            <Button className="rounded-full" onClick={() => void onSubmit()} disabled={busy}>
+              <Send aria-hidden /> Nộp duyệt
             </Button>
-          )}
-          {isLast ? (
-            readOnly ? null : (
-              <Button onClick={() => void onSubmit()} disabled={busy}>
-                <Send aria-hidden /> Nộp duyệt
-              </Button>
-            )
-          ) : (
-            <Button onClick={() => goTo(step + 1)}>
-              Tiếp tục <ArrowRight aria-hidden />
-            </Button>
-          )}
-        </div>
+          )
+        ) : (
+          <Button className="rounded-full" onClick={() => goTo(step + 1)}>
+            {STEPS[step + 1]} <ArrowRight aria-hidden />
+          </Button>
+        )}
       </div>
 
       <ConfirmDialog

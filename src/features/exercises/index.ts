@@ -2,3 +2,5 @@ export { ExercisesRoutes } from './pages/ExercisesRoutes';
 export { ReviewsPage } from './pages/ReviewsPage';
 export { useAssignableExercises } from './api/exercisesApi';
 export type { ExerciseSummary } from './types';
+export { useExercises, useReviewQueue } from './api/exercisesApi';
+export { STATUS_LABELS as EXERCISE_STATUS_LABELS } from './types';

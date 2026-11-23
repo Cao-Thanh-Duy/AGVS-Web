@@ -6,6 +6,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import type { Scenario } from '@/features/scenarios';
 import { WEATHER_LABELS, type WeatherPreset } from '@/features/simulation-settings';
 import { FormField } from '@/shared/components/FormField';
+import { cn } from '@/shared/utils/cn';
 
 import { ATTACHED_LABELS, FAULT_LABELS, type ExerciseStageInput, type FaultCode } from '../types';
 import type { Errors } from '../utils/draft';
@@ -27,6 +28,8 @@ interface StageCardProps {
   onChange: (stage: ExerciseStageInput) => void;
   onMove: (delta: -1 | 1) => void;
   onRemove: () => void;
+  /** Hiện trong bảng hẹp bên cạnh node map: không viền, ô nhập tối đa 2 cột. */
+  compact?: boolean;
 }
 
 const presetLabel = (p: WeatherPreset) =>
@@ -44,6 +47,7 @@ export function StageCard({
   onChange,
   onMove,
   onRemove,
+  compact = false,
 }: StageCardProps) {
   const at = `stages.${index}`;
   const id = `stage-${index}`;
@@ -59,7 +63,7 @@ export function StageCard({
   return (
     <article
       aria-label={`Giai đoạn ${stage.stageNumber}`}
-      className="grid min-w-0 gap-5 rounded-lg border border-border p-4"
+      className={cn('grid min-w-0 gap-5', compact ? 'p-1' : 'rounded-lg border border-border p-4')}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -112,7 +116,7 @@ export function StageCard({
       </header>
 
       <fieldset disabled={readOnly} className="grid min-w-0 gap-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={cn('grid gap-4 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
           <FormField
             id={`${id}-start`}
             label="Điểm xuất phát"

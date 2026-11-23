@@ -11,7 +11,16 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -23,6 +32,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
 
 import { FullPageSpinner } from '../components/FullPageSpinner';
+import { LAP_MS, type LoginVehicle } from '../components/loginVehicles';
 import { useAuth } from '../hooks/useAuth';
 import { describeLoginError, MSG_21, MSG_30_PORTAL } from '../utils/authErrors';
 
@@ -34,15 +44,15 @@ const schema = z.object({
 type LoginForm = z.infer<typeof schema>;
 
 const NETWORK_RETRY_MS = 5_000; // MSG-19: mở lại nút Đăng nhập sau 5 giây
-const SCENE_MS = 6_000;
+const VEHICLES = [
+  { id: 'f16d', name: 'BLISS-FOX F16D', role: 'Kéo đẩy tàu bay', image: MEDIA.vehicles.f16d.front34 },
+  { id: 'f4d', name: 'BLISS-FOX F4D', role: 'Xe đầu kéo', image: MEDIA.vehicles.f4d.front34 },
+] as const satisfies readonly { id: LoginVehicle; name: string; role: string; image: string }[];
 
-/** Cảnh quay Unity chạy nền bên trái: cùng tuyến đẩy lùi A320 ở 4 điều kiện. */
-const SCENES = [
-  { key: 'day-clear', label: 'Ban ngày · trời quang' },
-  { key: 'night-rain', label: 'Ban đêm · mưa' },
-  { key: 'day-fog', label: 'Ban ngày · sương mù' },
-  { key: 'night-clear', label: 'Ban đêm · trời quang' },
-] as const;
+// three.js nặng: tách chunk riêng, chỉ nạp khi vẽ khung 3D
+const LoginVehicleStage = lazy(() =>
+  import('../components/LoginVehicleStage').then((m) => ({ default: m.LoginVehicleStage })),
+);
 
 const ROLES = ['Quản trị viên', 'Quản lý đào tạo', 'Giảng viên'];
 
@@ -108,7 +118,7 @@ export function LoginPage() {
 
   return (
     <main className="min-h-dvh bg-background p-3 sm:p-4 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(26rem,0.9fr)] lg:gap-4">
-      <ScenePanel />
+      <VehiclePanel />
 
       <section className="flex min-h-[calc(100dvh-14rem)] flex-col px-3 py-8 sm:px-8 lg:min-h-0 lg:py-6">
         <div className="login-rise flex items-center justify-between gap-3">
@@ -295,61 +305,56 @@ function Field({ id, label, error, icon: Icon, style, trailing, children }: Fiel
   );
 }
 
-/** Khung cảnh quay: clip 4 điều kiện chuyển mờ mỗi 6 giây, chip điều kiện + thanh tiến độ. Giảm chuyển động thì đứng yên ảnh đầu. */
-function ScenePanel() {
+/** WebGL lỗi (máy cũ, driver) thì hiện ảnh tách nền của xe thay vì khung trống. Error boundary bắt buộc là class. */
+class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/**
+ * Khung trái: model 3D xuất từ Unity, F16D xoay đủ một vòng rồi tới F4D, lặp mãi; tên xe + thanh tiến độ bấm để chọn xe.
+ * Giảm chuyển động: ảnh tách nền đứng yên, chỉ đổi khi bấm.
+ */
+function VehiclePanel() {
   const [index, setIndex] = useState(0);
   const [still] = useState(prefersReducedMotion);
-
-  useEffect(() => {
-    if (still) return;
-    // đếm lại từ đầu mỗi lần đổi cảnh (kể cả khi bấm chọn), khớp thanh tiến độ
-    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % SCENES.length), SCENE_MS);
-    return () => window.clearTimeout(timer);
-  }, [still, index]);
-
-  const scene = SCENES[index] ?? SCENES[0];
+  const vehicle = VEHICLES[index] ?? VEHICLES[0];
+  const next = useCallback(() => setIndex((i) => (i + 1) % VEHICLES.length), []);
+  const image = <img src={vehicle.image} alt="" className="size-full object-contain p-10" />;
 
   return (
     <aside
-      aria-label="Cảnh quay trong bản mô phỏng AGVS"
-      className="relative isolate h-56 overflow-hidden rounded-[2rem] bg-[#0e0f11] text-white sm:h-72 lg:h-auto lg:min-h-[calc(100dvh-2rem)]"
+      aria-label="Xe trong bản mô phỏng AGVS"
+      className="relative isolate h-64 overflow-hidden rounded-[2rem] bg-[#0e0f11] text-white sm:h-80 lg:h-auto lg:min-h-[calc(100dvh-2rem)]"
     >
-      {SCENES.map((s, i) => {
-        const media = MEDIA.conditions[s.key];
-        return (
-          <div
-            key={s.key}
-            aria-hidden
-            className={cn(
-              'absolute inset-0 transition-opacity duration-[1400ms] ease-out',
-              i === index ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            {still ? (
-              <img src={media.poster} alt="" className="size-full object-cover" />
-            ) : (
-              <video
-                className="login-drift size-full object-cover"
-                src={media.video}
-                poster={media.poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload={i === 0 ? 'auto' : 'metadata'}
-              />
-            )}
-          </div>
-        );
-      })}
-
-      {/* lớp tối để chữ trắng đọc được trên mọi cảnh */}
+      {/* nền: quầng sáng dưới xe + lưới sân đỗ mờ */}
       <div
-        className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 via-55% to-black/35"
         aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_62%,rgba(255,255,255,0.14),transparent_70%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] [mask-image:linear-gradient(to_top,black,transparent)] bg-[size:48px_48px]"
       />
 
-      <div className="relative flex h-full flex-col gap-6 p-6 sm:p-8 lg:p-10">
+      <div aria-hidden className="absolute inset-x-0 top-[16%] bottom-[30%] lg:top-[12%] lg:bottom-[38%]">
+        {still ? (
+          image
+        ) : (
+          <StageBoundary fallback={image}>
+            <Suspense fallback={image}>
+              <LoginVehicleStage vehicle={vehicle.id} onLap={next} />
+            </Suspense>
+          </StageBoundary>
+        )}
+      </div>
+
+      <div className="pointer-events-none relative flex h-full flex-col gap-6 p-6 sm:p-8 lg:p-10">
         <div className="login-rise flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-2xl bg-white/12 backdrop-blur-md">
             <SimulationLogo className="size-6" aria-hidden />
@@ -362,7 +367,7 @@ function ScenePanel() {
 
         <div className="mt-auto grid gap-5 max-lg:hidden">
           <h2
-            className="login-rise max-w-xl text-4xl leading-[1.08] font-semibold tracking-tight xl:text-5xl"
+            className="login-rise max-w-xl text-3xl leading-[1.1] font-semibold tracking-tight xl:text-4xl"
             style={delay(120)}
           >
             Đào tạo lái xe kéo đẩy tàu bay và xe đầu kéo trong mô phỏng.
@@ -380,27 +385,25 @@ function ScenePanel() {
         </div>
 
         <div className="login-rise flex items-end justify-between gap-4 max-lg:mt-auto" style={delay(280)}>
-          <div className="grid gap-2" aria-live="polite">
-            <span className="text-[11px] tracking-[0.16em] text-white/60 uppercase">Đang chiếu</span>
-            <span className="rounded-full bg-white/12 px-4 py-2 text-sm font-semibold backdrop-blur-md">
-              {scene.label}
-            </span>
+          <div className="grid gap-1" aria-live="polite">
+            <span className="text-[11px] tracking-[0.16em] text-white/60 uppercase">{vehicle.role}</span>
+            <span className="text-lg font-semibold">{vehicle.name}</span>
           </div>
-          <div className="flex gap-1.5" role="group" aria-label="Chọn cảnh">
-            {SCENES.map((s, i) => (
+          <div className="pointer-events-auto flex gap-1.5" role="group" aria-label="Chọn xe">
+            {VEHICLES.map((v, i) => (
               <button
-                key={s.key}
+                key={v.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={s.label}
+                aria-label={v.name}
                 aria-pressed={i === index}
-                className="relative h-1.5 w-9 cursor-pointer overflow-hidden rounded-full bg-white/25 outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="relative h-1.5 w-12 cursor-pointer overflow-hidden rounded-full bg-white/25 outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {i === index ? (
                   <span
-                    key={`${s.key}-${index}`}
+                    key={`${v.id}-${index}`}
                     className={cn('absolute inset-0 rounded-full bg-white', !still && 'login-progress')}
-                    style={{ '--t': `${SCENE_MS}ms` } as CSSProperties}
+                    style={{ '--t': `${LAP_MS}ms` } as CSSProperties}
                   />
                 ) : null}
               </button>

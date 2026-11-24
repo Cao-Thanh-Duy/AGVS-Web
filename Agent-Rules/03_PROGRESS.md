@@ -61,6 +61,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-PORTAL-V2 · Bảng chỉnh giai đoạn tự vừa khung khi thoát toàn màn hình
+
+**Đã làm** (nhánh `fix/WEB-PORTAL-V2-bang-chinh-vua-khung`; Duy: kéo bảng to ở chế độ toàn màn hình rồi thoát thì bảng tràn khung)
+`FloatingPanel` theo dõi cỡ khung sơ đồ (`ResizeObserver`): khung nhỏ lại thì co bảng (vẫn ≥ 320 × 220 px) và kéo vào trong khung;
+bảng còn vừa thì giữ nguyên.
+**Kiểm tra**: lint, typecheck sạch. Backend thật: toàn màn hình kéo bảng 948 × 816 px → thoát → 948 × 522 px, nằm trọn trong khung 1113 × 548 px.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · WEB-PORTAL-V2 · Sơ đồ giai đoạn: cuộn tới nhóm, toàn màn hình, đổi cỡ bảng ở mọi cạnh
 
 **Đã làm** (nhánh `feature/WEB-PORTAL-V2-so-do-giai-doan`; Duy góp ý 24/11)

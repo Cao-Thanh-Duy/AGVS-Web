@@ -1,5 +1,11 @@
 import { GripHorizontal, Maximize2, Minimize2, Minus, Square, X } from 'lucide-react';
-import { useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
@@ -85,6 +91,26 @@ export function FloatingPanel({
     sy: number;
     start: Rect;
   } | null>(null);
+
+  // Khung đổi cỡ (thoát toàn màn hình, thu cửa sổ): co bảng lại và kéo vào trong khung, giữ nguyên nếu vẫn vừa
+  useEffect(() => {
+    const frame = boundsRef.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(() => {
+      const bw = frame.clientWidth;
+      const bh = frame.clientHeight;
+      setRect((r) => {
+        if (!r) return r;
+        const w = clamp(Math.min(r.w, bw - GAP * 2), MIN_W, MAX_W);
+        const h = clamp(Math.min(r.h, bh - topInset - GAP), MIN_H, bh);
+        const x = clamp(r.x, 0, bw - w);
+        const y = clamp(r.y, 0, bh - h);
+        return w === r.w && h === r.h && x === r.x && y === r.y ? r : { x, y, w, h };
+      });
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [boundsRef, topInset]);
 
   const begin = (kind: 'move' | Edge, e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || mode === 'maximized') return;

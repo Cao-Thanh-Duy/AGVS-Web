@@ -1,9 +1,10 @@
-import { Check, LoaderCircle, Undo2 } from 'lucide-react';
+import { BookOpen, Check, FileText, LoaderCircle, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
 import { StateBox } from '@/shared/components/StateBox';
@@ -13,6 +14,7 @@ import { useReviewVersion, useVersion, useVersionList } from '../api/exercisesAp
 import type { ExerciseVersionSummary } from '../types';
 import { diffVersions } from '../utils/versionDiff';
 
+import { ManualReferences } from './ManualReferences';
 import { VersionView } from './VersionView';
 
 const MIN_REASON = 10;
@@ -88,7 +90,22 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
       ) : version.isError ? (
         <StateBox tone="error">{describeApiError(version.error)}</StateBox>
       ) : (
-        <VersionView version={version.data} changes={changes} />
+        <Tabs defaultValue="content">
+          <TabsList>
+            <TabsTrigger value="content">
+              <FileText aria-hidden /> Nội dung
+            </TabsTrigger>
+            <TabsTrigger value="references">
+              <BookOpen aria-hidden /> Tham chiếu giáo trình
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="content">
+            <VersionView version={version.data} changes={changes} />
+          </TabsContent>
+          <TabsContent value="references">
+            <ManualReferences versionId={item.id} />
+          </TabsContent>
+        </Tabs>
       )}
 
       {returning ? (

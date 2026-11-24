@@ -61,6 +61,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-REF · Trang xem bài tập + tab Tham chiếu giáo trình
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng: mỗi bài trích M-095 / M-096, web cần chỉ ra chỗ trích, khoanh tiêu đề, số trang)
+Sinh lại type (contract.18). Route `/portal/exercises/:id` (`ExerciseViewPage`): tab Nội dung (`VersionView`), Tham chiếu giáo trình, Lịch sử (chọn phiên bản, `?version=`, `?tab=` giữ trên URL); W-07 có nút Xem cho mọi bài, Sửa chỉ bài không định sẵn. `ManualReferences`: trái là mục theo giáo trình (mã, tiêu đề, trang in, số chỗ dùng, câu trích, cảnh báo lần ban hành lệch), nguồn khác (SRS…); phải là mục đang chọn: chỗ dùng (giai đoạn, bước, quy tắc, kèm "bước 13 – 17"), câu trích (bấm để mở trang và cuộn tới câu), ảnh trang có khung cam tiêu đề + nền vàng câu trích, chuyển trang theo số trang in. Màn rộng: khung trang đứng yên khi cuộn danh sách. P-10 thêm tab Nội dung / Tham chiếu giáo trình. Token `--p-mark`.
+Sửa lỗi cũ: `useVersionList` đọc `.items` trong khi `GET /exercises/{id}/versions` trả mảng → P-10 không bao giờ so được với bản trước.
+**Kiểm tra**: lint, typecheck sạch. Backend thật (nhánh BE-REF, đã nạp 2 gói ảnh): instructor mở S07-F16D và EX03-F16D: §8.5.3 khoanh đúng tiêu đề tr. 8-22, bấm câu "27. Di chuyển xe ra…" sang tr. 8-23 và cuộn tới câu tô vàng; 390 px không cuộn ngang.
+**Chưa kiểm**: P-10 với bài đang chờ duyệt (CSDL thử không có bài PENDING), giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-24 · WEB-U16 · W-04 bộ phận: bỏ nút thêm, xoá thành ngừng dùng
 
 **Đã làm** (nhánh `feature/WEB-U16-bo-phan-ngung-dung`; Duy: bộ phận đã lấy từ Unity nên bỏ nút Thêm bộ phận, đổi Xoá thành Ngừng dùng)

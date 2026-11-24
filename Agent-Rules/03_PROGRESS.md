@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-U16 · W-04 bộ phận: bỏ nút thêm, xoá thành ngừng dùng
+
+**Đã làm** (nhánh `feature/WEB-U16-bo-phan-ngung-dung`; Duy: bộ phận đã lấy từ Unity nên bỏ nút Thêm bộ phận, đổi Xoá thành Ngừng dùng)
+Sinh lại type (contract.17: `VehicleComponent.status`, `PUT /vehicles/{id}/components/{componentId}/status`). Tab Bộ phận: bỏ nút Thêm bộ phận; nút thùng rác thay bằng Ngừng dùng (hỏi xác nhận) / Dùng lại; dòng ngừng dùng mờ đi kèm chip "Ngừng dùng", dòng đếm có số bộ phận ngừng dùng. P-08 chỉ còn sửa (`useSaveComponent` chỉ PUT; `useDeleteComponent` → `useSetComponentStatus`).
+**Kiểm tra**: lint, typecheck sạch. Backend thật (nhánh BE-U16): ngừng dùng `banh_xe` qua API → gói client F16D còn 46 bộ phận, dùng lại → ACTIVE.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · WEB-PORTAL-V2 · Bảng chỉnh giai đoạn tự vừa khung khi thoát toàn màn hình
 
 **Đã làm** (nhánh `fix/WEB-PORTAL-V2-bang-chinh-vua-khung`; Duy: kéo bảng to ở chế độ toàn màn hình rồi thoát thì bảng tràn khung)

@@ -47,7 +47,7 @@ type FormValues = z.infer<typeof schema>;
 
 interface ComponentEditorDialogProps {
   vehicleId: string;
-  /** Bộ phận đang sửa; null = thêm mới. */
+  /** Bộ phận đang sửa (Portal không thêm bộ phận: danh mục lấy từ Unity). */
   component: VehicleComponent | null;
   /** Mọi bộ phận của xe — kiểm tra trùng highlight key ngay trên form (MSG-08). */
   siblings: readonly VehicleComponent[];
@@ -61,42 +61,48 @@ export function ComponentEditorDialog(props: ComponentEditorDialogProps) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
         {/* key: mở lại dialog thì form lấy dữ liệu mới, không giữ giá trị lần trước */}
-        {props.open ? <ComponentForm key={props.component?.id ?? 'new'} {...props} /> : null}
+        {props.open && props.component ? (
+          <ComponentForm key={props.component.id} {...props} component={props.component} />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function toForm(c: VehicleComponent | null, nextOrder: number): FormValues {
+function toForm(c: VehicleComponent): FormValues {
   return {
-    code: c?.code ?? '',
-    name: c?.name ?? '',
-    location: c?.location ?? '',
-    zone: c?.zone ?? 'EXTERIOR',
-    function: c?.function ?? '',
-    operation: c?.operation ?? '',
-    inspection: c?.inspection ?? '',
-    safetyNote: c?.safetyNote ?? '',
-    highlightKey: c?.highlightKey ?? '',
-    displayOrder: c?.displayOrder ?? nextOrder,
+    code: c.code ?? '',
+    name: c.name,
+    location: c.location,
+    zone: c.zone,
+    function: c.function,
+    operation: c.operation ?? '',
+    inspection: c.inspection ?? '',
+    safetyNote: c.safetyNote ?? '',
+    highlightKey: c.highlightKey,
+    displayOrder: c.displayOrder,
   };
 }
 
 const emptyToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
-function ComponentForm({ vehicleId, component, siblings, onOpenChange }: ComponentEditorDialogProps) {
+function ComponentForm({
+  vehicleId,
+  component,
+  siblings,
+  onOpenChange,
+}: ComponentEditorDialogProps & { component: VehicleComponent }) {
   const save = useSaveComponent(vehicleId);
   const [formError, setFormError] = useState<string | null>(null);
-  const nextOrder = siblings.reduce((max, c) => Math.max(max, c.displayOrder), 0) + 1;
   const {
     register,
     control,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(component, nextOrder) });
+  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(component) });
   const highlightKey = useWatch({ control, name: 'highlightKey' }).trim();
-  const keyChanged = highlightKey !== '' && highlightKey !== component?.highlightKey;
+  const keyChanged = highlightKey !== '' && highlightKey !== component.highlightKey;
 
   const duplicateMessage = (key: string) => `${key} đã tồn tại. Chọn highlight key khác.`; // MSG-08
 
@@ -104,13 +110,13 @@ function ComponentForm({ vehicleId, component, siblings, onOpenChange }: Compone
     setFormError(null);
     const key = values.highlightKey.trim();
     // Highlight key duy nhất trong một xe — so không phân biệt hoa thường để bắt cả lỗi gõ khác kiểu chữ
-    if (siblings.some((c) => c.id !== component?.id && c.highlightKey.toLowerCase() === key.toLowerCase())) {
+    if (siblings.some((c) => c.id !== component.id && c.highlightKey.toLowerCase() === key.toLowerCase())) {
       setError('highlightKey', { message: duplicateMessage(key) });
       return;
     }
     try {
       await save.mutateAsync({
-        componentId: component?.id,
+        componentId: component.id,
         body: {
           code: emptyToNull(values.code),
           name: values.name.trim(),
@@ -141,7 +147,7 @@ function ComponentForm({ vehicleId, component, siblings, onOpenChange }: Compone
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <DialogHeader>
-        <DialogTitle>{component ? `Sửa bộ phận “${component.name}”` : 'Thêm bộ phận'}</DialogTitle>
+        <DialogTitle>{`Sửa bộ phận “${component.name}”`}</DialogTitle>
         <DialogDescription>
           Bộ phận hiện trong màn tìm hiểu xe 360° và chế độ học của client; client tô sáng mesh theo highlight
           key.
@@ -225,7 +231,7 @@ function ComponentForm({ vehicleId, component, siblings, onOpenChange }: Compone
         </Button>
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
-          {component ? 'Lưu bộ phận' : 'Thêm bộ phận'}
+          Lưu bộ phận
         </Button>
       </DialogFooter>
     </form>

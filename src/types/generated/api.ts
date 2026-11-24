@@ -35,7 +35,9 @@ export interface paths {
          * @description `client = launcher` cho phép vai trò có CLIENT_ACCESS (TRAINEE, INSTRUCTOR, TRAINING_MANAGER);
          *     `client = portal` cho phép vai trò có PORTAL_ACCESS (ADMIN, TRAINING_MANAGER, INSTRUCTOR) — BR-01, MSG-30.
          *     5 lần sai trong 15 phút (đếm chung Portal + Launcher) khoá tài khoản 15 phút ở cả hai. Sai tên và sai mật khẩu
-         *     trả cùng một lỗi. `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05).
+         *     trả cùng một lỗi. `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05);
+         *     trước khi đổi, mọi API khác ngoài `GET /me`, `PUT /me/password`, `/auth/refresh`, `/auth/logout` trả 403
+         *     `PASSWORD_CHANGE_REQUIRED` (kể cả xin vé mở Unity). Mật khẩu tạm quá hạn (`tempPasswordExpiresAt`, 72 giờ) → 401 `AUTH_INVALID`.
          *
          *     **Refresh token theo client**
          *     - `portal`: KHÔNG trả trong body (`refreshToken = null`); Backend đặt cookie `agvs_rt`
@@ -555,6 +557,29 @@ export interface paths {
         post?: never;
         /** Xoá bộ phận */
         delete: operations["deleteVehicleComponent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/components/{componentId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ngừng dùng / dùng lại bộ phận
+         * @description Bộ phận RETIRED vẫn hiện trên Portal (W-04) nhưng không có trong `/client/content` (contract.17).
+         */
+        put: operations["setVehicleComponentStatus"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1902,6 +1927,8 @@ export interface components {
         VehicleComponent: components["schemas"]["VehicleComponentInput"] & {
             /** Format: uuid */
             id: string;
+            /** @description RETIRED = ngừng dùng, không có trong gói nội dung client (contract.17) */
+            status: components["schemas"]["ActiveStatus"];
         };
         VehicleComponentInput: {
             /** @example F16D-009 */
@@ -2934,7 +2961,7 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Không đủ quyền với tài nguyên (`FORBIDDEN`, MSG-30) */
+        /** @description Không đủ quyền với tài nguyên (`FORBIDDEN`, MSG-30), hoặc tài khoản đang dùng mật khẩu tạm chưa đổi (`PASSWORD_CHANGE_REQUIRED`, MSG-20, BR-05) */
         Forbidden: {
             headers: {
                 [name: string]: unknown;
@@ -3945,6 +3972,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setVehicleComponentStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleComponent"];
+                };
             };
             404: components["responses"]["NotFound"];
         };

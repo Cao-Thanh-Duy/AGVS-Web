@@ -237,7 +237,7 @@ function VehiclesCard() {
 
   return (
     <section aria-labelledby="veh-title" className={cn(dashboardCard, 'flex flex-col gap-4 xl:row-span-2')}>
-      <CardTitle id="veh-title" to={ROUTES.vehicles} link="Phương tiện">
+      <CardTitle id="veh-title" to={ROUTES.vehicles} link="Quản lý xe">
         Phương tiện
       </CardTitle>
       {vehicles.isError ? (

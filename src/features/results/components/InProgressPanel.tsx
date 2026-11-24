@@ -28,7 +28,7 @@ export function InProgressPanel({ classId }: { classId?: string }) {
     { key: 'stage', header: 'Giai đoạn', cell: (s) => s.currentStage, className: 'w-24' },
     {
       key: 'hb',
-      header: 'Heartbeat cuối',
+      header: 'Tín hiệu cuối',
       cell: (s) => formatDateTime(s.lastHeartbeatAt),
       className: 'hidden sm:table-cell',
     },

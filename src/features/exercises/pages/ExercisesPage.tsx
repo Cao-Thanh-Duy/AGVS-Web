@@ -20,8 +20,10 @@ import { formatDate } from '@/shared/utils/format';
 
 import { useDuplicateExercise, useExercises, useLifecycle, type LifecycleAction } from '../api/exercisesApi';
 import {
+  PURPOSE_LABELS,
   STATUS_LABELS,
   type ExerciseFilters,
+  type ExercisePurpose,
   type ExerciseSummary,
   type ExerciseVersionStatus,
 } from '../types';
@@ -46,6 +48,7 @@ export function ExercisesPage() {
     q: params.get('q') ?? undefined,
     vehicleId: params.get('vehicle') ?? undefined,
     status: (params.get('status') as ExerciseVersionStatus | null) ?? undefined,
+    purpose: (params.get('purpose') as ExercisePurpose | null) ?? undefined,
   };
   const list = useExercises(filters);
   const vehicles = useVehicles();
@@ -253,6 +256,21 @@ export function ExercisesPage() {
                   {(vehicles.data ?? []).map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.code} · {v.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="w-40">
+                <NativeSelect
+                  aria-label="Lọc theo loại bài"
+                  value={filters.purpose ?? ''}
+                  onChange={(e) => setFilter('purpose', e.target.value)}
+                  className="rounded-full"
+                >
+                  <option value="">Mọi loại bài</option>
+                  {(Object.keys(PURPOSE_LABELS) as ExercisePurpose[]).map((p) => (
+                    <option key={p} value={p}>
+                      {PURPOSE_LABELS[p]}
                     </option>
                   ))}
                 </NativeSelect>

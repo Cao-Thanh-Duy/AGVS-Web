@@ -17,6 +17,7 @@ export type TriggerKind = Schema<'TriggerKind'>;
 export type FaultCode = Schema<'FaultCode'>;
 export type Severity = Schema<'Severity'>;
 export type TimeOfDay = Schema<'TimeOfDay'>;
+export type ExercisePurpose = Schema<'ExercisePurpose'>;
 
 export interface ExerciseFilters {
   page: number;
@@ -24,8 +25,16 @@ export interface ExerciseFilters {
   q?: string;
   vehicleId?: string;
   status?: ExerciseVersionStatus;
+  purpose?: ExercisePurpose;
   mine?: boolean;
 }
+
+/** Loại bài: 19 bài học + 10 bài luyện tập định sẵn, còn lại là bài Instructor / Training Manager tự soạn. */
+export const PURPOSE_LABELS: Record<ExercisePurpose, string> = {
+  LEARN: 'Bài học',
+  PRACTICE: 'Luyện tập',
+  CUSTOM: 'Tự soạn',
+};
 
 export const STATUS_LABELS: Record<ExerciseVersionStatus, string> = {
   DRAFT: 'Bản nháp',

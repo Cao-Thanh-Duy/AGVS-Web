@@ -51,6 +51,8 @@ import {
 } from '../types';
 import { lastAdminMessage } from '../utils/messages';
 
+/** Tài khoản hệ thống của Backend (chủ bài định sẵn), không phải người dùng thật. */
+const SYSTEM_USERNAME = 'agvs-system';
 const PAGE_SIZE = 20;
 const SORTS = [
   { value: '-createdAt', label: 'Mới tạo trước' },
@@ -137,13 +139,19 @@ export function UsersPage() {
     }
   }
 
+  // Chủ của 29 bài định sẵn do Backend tạo (ContentSeedService), luôn vô hiệu: chỉ để xem, không thao tác
+  const isSystem = (u: User) => u.username === SYSTEM_USERNAME;
+
   const columns: DataTableColumn<User>[] = [
     {
       key: 'name',
       header: 'Người dùng',
       cell: (u) => (
         <div className="grid gap-0.5">
-          <span className="font-medium">{u.fullName}</span>
+          <span className="flex flex-wrap items-center gap-2 font-medium">
+            {u.fullName}
+            {isSystem(u) ? <Badge variant="secondary">Tài khoản hệ thống</Badge> : null}
+          </span>
           <span className="font-mono text-xs break-all text-muted-foreground">{u.username}</span>
         </div>
       ),
@@ -186,36 +194,37 @@ export function UsersPage() {
       key: 'actions',
       header: <span className="sr-only">Thao tác</span>,
       className: 'w-12 text-right',
-      cell: (u) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" aria-label={`Thao tác với ${u.username}`}>
-              <MoreHorizontal aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setEditing(u)}>
-              <Pencil aria-hidden /> Sửa
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setRoleUser(u)}>
-              <UserCog aria-hidden /> Đổi vai trò
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setResetting(u)}>
-              <KeyRound aria-hidden /> Cấp mật khẩu tạm
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {u.status === 'ACTIVE' ? (
-              <DropdownMenuItem variant="destructive" onSelect={() => setToggling(u)}>
-                <Power aria-hidden /> Vô hiệu hoá
+      cell: (u) =>
+        isSystem(u) ? null : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" aria-label={`Thao tác với ${u.username}`}>
+                <MoreHorizontal aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setEditing(u)}>
+                <Pencil aria-hidden /> Sửa
               </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onSelect={() => setToggling(u)}>
-                <RotateCcw aria-hidden /> Kích hoạt lại
+              <DropdownMenuItem onSelect={() => setRoleUser(u)}>
+                <UserCog aria-hidden /> Đổi vai trò
               </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
+              <DropdownMenuItem onSelect={() => setResetting(u)}>
+                <KeyRound aria-hidden /> Cấp mật khẩu tạm
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {u.status === 'ACTIVE' ? (
+                <DropdownMenuItem variant="destructive" onSelect={() => setToggling(u)}>
+                  <Power aria-hidden /> Vô hiệu hoá
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={() => setToggling(u)}>
+                  <RotateCcw aria-hidden /> Kích hoạt lại
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
     },
   ];
 

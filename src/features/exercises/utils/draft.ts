@@ -84,7 +84,7 @@ export function allowedRuleKeys(
 export const isRequiredRule = (scenario: Scenario | undefined, key: string | null | undefined) =>
   Boolean(scenario?.ruleOptions.some((o) => o.ruleKey === key && o.requirement === 'REQUIRED'));
 
-/** Quy tắc dựng từ mẫu của kịch bản; điểm trừ = mặc định score_rules, OVERSPEED lấy ngưỡng giới hạn tốc độ của bài. */
+/** Quy tắc dựng từ mẫu của kịch bản; điểm trừ = điểm trừ của kịch bản, OVERSPEED lấy ngưỡng giới hạn tốc độ của bài. */
 export function ruleFromOption(
   o: RuleOption,
   scoring: ScoringSettings | undefined,
@@ -99,7 +99,8 @@ export function ruleFromOption(
     thresholdValue: overspeed ? speedLimitKmh : null,
     durationSec: overspeed ? 2 : null,
     severity: o.severity,
-    penalty: penaltyRange(scoring, o.ruleKey).fallback,
+    // điểm trừ riêng của kịch bản (W-06, contract.20), không có thì mặc định score_rules
+    penalty: o.penalty ?? penaltyRange(scoring, o.ruleKey).fallback,
     feedbackMessage: overspeed ? `Vượt quá giới hạn ${speedLimitKmh} km/h.` : o.feedbackMessage,
     source: o.ruleKey === COLLISION ? 'SRS BR-16' : 'prototype value',
   };

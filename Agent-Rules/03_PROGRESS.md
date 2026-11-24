@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-PENALTY · W-06 tab Điểm trừ theo kịch bản
+
+**Đã làm** (nhánh `feature/WEB-PENALTY-diem-tru-theo-kich-ban`; Duy: trang riêng chỉnh điểm trừ theo từng kịch bản; Backend BE-PENALTY, contract.20)
+
+- `gen:api` theo contract.20. W-06 thêm tab `penalties` "Điểm trừ theo kịch bản" (`ScenarioPenaltiesTab`): chọn xe (viên) + kịch bản (ô chọn, giữ trong URL `vehicle`, `scenario`); bảng loại lỗi của kịch bản (Áp dụng: Bắt buộc / Tuỳ chọn / Khi đêm, mưa, sương / Khi có sự cố; mức độ; điểm trừ kèm "Cho phép min – max · mặc định n", nút Mặc định khi khác mặc định); va chạm tàu bay / người khoá 100. Kiểm tra khoảng ở client (MSG-54), lỗi Backend `penalties[i].penalty` hiện đúng ô. Bằng mặc định thì gửi null.
+- `useUpdateRulePenalties` (scenarios) làm mới chi tiết kịch bản + danh sách bài tập (bài định sẵn lên phiên bản mới).
+- W-08: quy tắc dựng từ kịch bản lấy `ruleOptions[].penalty`, không có mới lấy mặc định của tab Quy tắc chấm điểm.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D hiện 9 loại lỗi, Quá tốc độ 15 (đã lưu qua API), gợi ý "Cho phép 5 – 30 · mặc định 10"; Lệch tuyến 99 → "Điểm trừ phải là số nguyên từ 5 đến 30."; 12 → "Đã lưu thành công.", 2 nút Mặc định; 390 px không cuộn ngang trang (bảng cuộn trong khung như tab Quy tắc chấm điểm); console chỉ có lỗi của tiện ích Edge.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-24 · WEB-EDITOR-A · W-08 bố cục A: một màn, sửa ngay trên sơ đồ
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-A-bo-cuc-mot-man`; Duy: Môi trường, Quy tắc chấm điểm, Xem lại khó nhìn vì mỗi lần bấm là sang trang khác — chọn đề xuất A)

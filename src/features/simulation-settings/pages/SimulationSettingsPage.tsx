@@ -1,23 +1,25 @@
-import { CloudSun, Gauge, Scale, type LucideIcon } from 'lucide-react';
+import { ClipboardList, CloudSun, Gauge, Scale, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/features/portal';
 
+import { ScenarioPenaltiesTab } from '../components/ScenarioPenaltiesTab';
 import { ScoringTab } from '../components/ScoringTab';
 import { SpeedLimitsTab } from '../components/SpeedLimitsTab';
 import { WeatherTab } from '../components/WeatherTab';
 
-const TABS = ['weather', 'scoring', 'speed'] as const;
+const TABS = ['weather', 'scoring', 'penalties', 'speed'] as const;
 type Tab = (typeof TABS)[number];
 
 const TAB_ITEMS: Record<Tab, { label: string; hint: string; icon: LucideIcon }> = {
   weather: { label: 'Thời tiết', hint: 'Trời quang, mưa, sương mù', icon: CloudSun },
   scoring: { label: 'Quy tắc chấm điểm', hint: 'Điểm trừ, ngưỡng đạt', icon: Scale },
+  penalties: { label: 'Điểm trừ theo kịch bản', hint: 'Riêng từng kịch bản', icon: ClipboardList },
   speed: { label: 'Giới hạn tốc độ', hint: 'Theo xe và vùng', icon: Gauge },
 };
 
-/** W-06 Simulation Settings (SRS 3.5.2 – 3.5.4): thời tiết dựng sẵn, quy tắc chấm điểm, giới hạn tốc độ. */
+/** W-06 Simulation Settings (SRS 3.5.2 – 3.5.4): thời tiết dựng sẵn, quy tắc chấm điểm, điểm trừ theo kịch bản, giới hạn tốc độ. */
 export function SimulationSettingsPage() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('tab');
@@ -27,7 +29,7 @@ export function SimulationSettingsPage() {
     <>
       <PageHeader
         title="Cấu hình mô phỏng"
-        description="Thời tiết dựng sẵn, quy tắc chấm điểm và giới hạn tốc độ dùng chung cho mọi bài tập."
+        description="Thời tiết dựng sẵn, quy tắc chấm điểm, điểm trừ riêng của từng kịch bản và giới hạn tốc độ cho mọi bài tập."
       />
       <Tabs className="min-w-0" value={tab} onValueChange={(t) => setParams({ tab: t }, { replace: true })}>
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1.5 rounded-3xl p-1.5 sm:w-fit">
@@ -55,6 +57,9 @@ export function SimulationSettingsPage() {
         </TabsContent>
         <TabsContent value="scoring" className="mt-4 min-w-0">
           <ScoringTab />
+        </TabsContent>
+        <TabsContent value="penalties" className="mt-4 min-w-0">
+          <ScenarioPenaltiesTab />
         </TabsContent>
         <TabsContent value="speed" className="mt-4 min-w-0">
           <SpeedLimitsTab />

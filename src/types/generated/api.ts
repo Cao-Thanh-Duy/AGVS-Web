@@ -659,6 +659,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scenarios/{scenarioId}/rule-penalties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Điểm trừ riêng theo loại lỗi của kịch bản (contract.20)
+         * @description Danh sách đầy đủ: loại lỗi không có trong danh sách (hoặc `penalty` null, hoặc bằng mặc định score_rules) về điểm trừ mặc định
+         *     của hệ thống. Chỉ loại lỗi trong `ruleOptions` của kịch bản (400 `penalties[i].ruleKey`), trong khoảng tối thiểu – tối đa của
+         *     score_rules (400 `penalties[i].penalty`, MSG-54). Bài soạn mới dùng điểm trừ này làm mặc định; bài định sẵn dùng kịch bản lên
+         *     phiên bản mới ngay (BR-20: phiên bản cũ giữ nguyên).
+         */
+        put: operations["updateScenarioRulePenalties"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scenarios/{scenarioId}/status": {
         parameters: {
             query?: never;
@@ -2090,7 +2115,8 @@ export interface components {
          * @description Loại lỗi chấm được trong kịch bản (contract.19) — theo lỗi mà bài học trong mô phỏng thật sự ghi. REQUIRED luôn có trong stage
          *     (chỉ chỉnh điểm trừ), OPTIONAL thêm / bỏ được, CONDITIONAL chỉ dùng khi stage có điều kiện. Loại lỗi ngoài danh sách bị từ chối
          *     khi lưu bài (400, field `stages[i].rules[j].mistakeType`); thiếu REQUIRED thì nộp bị EXERCISE_INCOMPLETE. TIME_LIMIT là quy tắc
-         *     của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định lấy từ score_rules.
+         *     của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định = `penalty` của kịch bản (contract.20),
+         *     null thì lấy từ score_rules.
          */
         ScenarioRuleOption: {
             ruleKey: components["schemas"]["MistakeType"];
@@ -2107,6 +2133,8 @@ export interface components {
             detectionMethod: "THRESHOLD" | "DURATION" | "ZONE" | "STEP" | "CONTACT" | "REACTION_TIME" | "POSITION";
             severity: components["schemas"]["Severity"];
             feedbackMessage: string;
+            /** @description Điểm trừ riêng của kịch bản (contract.20); null = mặc định score_rules */
+            penalty?: number | null;
         };
         Scenario: components["schemas"]["ScenarioSummary"] & {
             description: string;
@@ -2139,6 +2167,14 @@ export interface components {
             readonly apronTraffic: components["schemas"]["ApronTraffic"] | null;
             faultOptions: components["schemas"]["ScenarioFaultOption"][];
             readonly ruleOptions: components["schemas"]["ScenarioRuleOption"][];
+            rowVersion: string;
+        };
+        UpdateRulePenaltiesRequest: {
+            penalties: {
+                ruleKey: components["schemas"]["MistakeType"];
+                /** @description null = điểm trừ mặc định score_rules */
+                penalty?: number | null;
+            }[];
             rowVersion: string;
         };
         UpdateScenarioRequest: {
@@ -4141,6 +4177,35 @@ export interface operations {
             400: components["responses"]["ValidationFailed"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["BusinessRule"];
+        };
+    };
+    updateScenarioRulePenalties: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenarioId: components["parameters"]["ScenarioId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRulePenaltiesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scenario"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     setScenarioStatus: {

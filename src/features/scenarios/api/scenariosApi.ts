@@ -9,6 +9,7 @@ import type {
   ScenarioFilters,
   ScenarioStatus,
   ScenarioSummary,
+  UpdateRulePenaltiesRequest,
   UpdateScenarioRequest,
 } from '../types';
 
@@ -99,4 +100,21 @@ export function toUpdateRequest(s: Scenario): UpdateScenarioRequest {
     faultOptions: s.faultOptions,
     rowVersion: s.rowVersion,
   };
+}
+
+/**
+ * Điểm trừ riêng theo loại lỗi của kịch bản (BE-PENALTY, contract.20). Backend cho bài định sẵn dùng kịch bản lên phiên bản mới
+ * nên làm mới cả danh sách bài tập.
+ */
+export function useUpdateRulePenalties(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: UpdateRulePenaltiesRequest) =>
+      (await http.put<Scenario>(`/scenarios/${id}/rule-penalties`, body)).data,
+    onSuccess: (scenario) => {
+      qc.setQueryData(scenariosKeys.detail(id), scenario);
+      void qc.invalidateQueries({ queryKey: ['scenarios', 'list'] });
+      void qc.invalidateQueries({ queryKey: ['exercises'] });
+    },
+  });
 }

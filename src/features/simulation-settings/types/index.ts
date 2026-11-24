@@ -49,3 +49,10 @@ export const ZONE_LABELS: Record<SpeedLimit['zoneOrState'], string> = {
   UNLADEN: 'Không tải',
   LADEN: 'Có tải',
 };
+
+/** Mức độ lỗi (tab Điểm trừ theo kịch bản); exercises có bảng riêng vì feature đó import feature này. */
+export const SEVERITY_LABELS: Record<Schema<'Severity'>, string> = {
+  MINOR: 'Nhẹ',
+  MAJOR: 'Nặng',
+  CRITICAL: 'Nghiêm trọng',
+};

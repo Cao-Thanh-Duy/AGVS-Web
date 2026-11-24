@@ -60,25 +60,26 @@ export function useSetVehicleStatus() {
   });
 }
 
-/** Thêm (componentId undefined) hoặc sửa bộ phận — P-08. */
+/** Sửa bộ phận — P-08. Bộ phận lấy từ danh mục Unity nên Portal không thêm mới. */
 export function useSaveComponent(vehicleId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ componentId, body }: { componentId?: string; body: VehicleComponentInput }) => {
-      const url = `/vehicles/${vehicleId}/components`;
-      const { data } = componentId
-        ? await http.put<VehicleComponent>(`${url}/${componentId}`, body)
-        : await http.post<VehicleComponent>(url, body);
-      return data;
-    },
+    mutationFn: async ({ componentId, body }: { componentId: string; body: VehicleComponentInput }) =>
+      (await http.put<VehicleComponent>(`/vehicles/${vehicleId}/components/${componentId}`, body)).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.detail(vehicleId) }),
   });
 }
 
-export function useDeleteComponent(vehicleId: string) {
+/** Ngừng dùng / dùng lại bộ phận: bộ phận ngừng dùng không gửi cho client. */
+export function useSetComponentStatus(vehicleId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (componentId: string) => http.delete(`/vehicles/${vehicleId}/components/${componentId}`),
+    mutationFn: async ({ componentId, status }: { componentId: string; status: VehicleStatus }) =>
+      (
+        await http.put<VehicleComponent>(`/vehicles/${vehicleId}/components/${componentId}/status`, {
+          status,
+        })
+      ).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.detail(vehicleId) }),
   });
 }

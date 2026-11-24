@@ -1,23 +1,28 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Ban, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/shared/utils/cn';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
-import { useDeleteComponent } from '../api/vehiclesApi';
+import { useSetComponentStatus } from '../api/vehiclesApi';
 import { ZONE_LABELS, type VehicleComponent, type VehicleDetail } from '../types';
 
 import { ComponentEditorDialog } from './ComponentEditorDialog';
 
-/** W-04 tab Components (SRS 3.4.2): bộ phận / nút điều khiển client tô sáng khi tìm hiểu xe. */
+/**
+ * W-04 tab Components (SRS 3.4.2): bộ phận / nút điều khiển client tô sáng khi tìm hiểu xe. Danh mục lấy từ Unity nên
+ * Portal không thêm bộ phận; bộ phận không dùng nữa thì ngừng dùng (client không nhận) thay vì xoá.
+ */
 export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
   const [editing, setEditing] = useState<VehicleComponent | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
-  const [deleting, setDeleting] = useState<VehicleComponent | null>(null);
-  const remove = useDeleteComponent(vehicle.id);
+  const [retiring, setRetiring] = useState<VehicleComponent | null>(null);
+  const setStatus = useSetComponentStatus(vehicle.id);
 
   const rows = useMemo(
     () =>
@@ -26,11 +31,23 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
       ),
     [vehicle.components],
   );
+  const retiredCount = rows.filter((c) => c.status === 'RETIRED').length;
 
-  function openEditor(component: VehicleComponent | null) {
+  function openEditor(component: VehicleComponent) {
     setEditing(component);
     setEditorOpen(true);
   }
+
+  async function reactivate(component: VehicleComponent) {
+    try {
+      await setStatus.mutateAsync({ componentId: component.id, status: 'ACTIVE' });
+      toast.success(`Đã dùng lại bộ phận “${component.name}”.`);
+    } catch (error) {
+      toast.error(describeApiError(error));
+    }
+  }
+
+  const retired = (c: VehicleComponent) => c.status === 'RETIRED';
 
   const columns: DataTableColumn<VehicleComponent>[] = [
     {
@@ -43,52 +60,93 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
       key: 'name',
       header: 'Bộ phận',
       cell: (c) => (
-        <div className="grid gap-0.5">
-          <span className="font-medium">{c.name}</span>
+        <div className={cn('grid gap-0.5', retired(c) && 'opacity-60')}>
+          <span className="flex flex-wrap items-center gap-2 font-medium">
+            {c.name}
+            {retired(c) ? <Badge variant="secondary">Ngừng dùng</Badge> : null}
+          </span>
           {c.code ? <span className="font-mono text-xs text-muted-foreground">{c.code}</span> : null}
         </div>
       ),
     },
-    { key: 'zone', header: 'Khu vực', cell: (c) => ZONE_LABELS[c.zone], className: 'hidden md:table-cell' },
-    { key: 'location', header: 'Vị trí', cell: (c) => c.location, className: 'hidden lg:table-cell' },
+    {
+      key: 'zone',
+      header: 'Khu vực',
+      cell: (c) => <span className={cn(retired(c) && 'opacity-60')}>{ZONE_LABELS[c.zone]}</span>,
+      className: 'hidden md:table-cell',
+    },
+    {
+      key: 'location',
+      header: 'Vị trí',
+      cell: (c) => <span className={cn(retired(c) && 'opacity-60')}>{c.location}</span>,
+      className: 'hidden lg:table-cell',
+    },
     {
       key: 'key',
       header: 'Highlight key',
-      cell: (c) => <span className="font-mono text-xs break-all">{c.highlightKey}</span>,
+      cell: (c) => (
+        <span className={cn('font-mono text-xs break-all', retired(c) && 'opacity-60')}>
+          {c.highlightKey}
+        </span>
+      ),
       className: 'hidden sm:table-cell',
     },
     {
       key: 'actions',
       header: <span className="sr-only">Thao tác</span>,
       className: 'w-24 text-right',
-      cell: (c) => (
-        <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => openEditor(c)} aria-label={`Sửa ${c.name}`}>
-            <Pencil aria-hidden />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setDeleting(c)} aria-label={`Xoá ${c.name}`}>
-            <Trash2 aria-hidden />
-          </Button>
-        </div>
-      ),
+      cell: (c) => {
+        const pending = setStatus.isPending && setStatus.variables?.componentId === c.id;
+        return (
+          <div className="flex justify-end gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => openEditor(c)}
+              aria-label={`Sửa ${c.name}`}
+              title="Sửa"
+            >
+              <Pencil aria-hidden />
+            </Button>
+            {retired(c) ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => void reactivate(c)}
+                disabled={pending}
+                aria-label={`Dùng lại ${c.name}`}
+                title="Dùng lại"
+              >
+                {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <RotateCcw aria-hidden />}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setRetiring(c)}
+                aria-label={`Ngừng dùng ${c.name}`}
+                title="Ngừng dùng"
+              >
+                <Ban aria-hidden />
+              </Button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {rows.length} bộ phận · xếp theo thứ tự hiển thị trong client
-        </p>
-        <Button size="sm" onClick={() => openEditor(null)}>
-          <Plus aria-hidden /> Thêm bộ phận
-        </Button>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        {rows.length} bộ phận{retiredCount > 0 ? ` · ${retiredCount} ngừng dùng` : ''} · xếp theo thứ tự hiển
+        thị trong client
+      </p>
       <DataTable
         columns={columns}
         rows={rows}
         getRowId={(c) => c.id}
-        emptyMessage="Xe này chưa có bộ phận nào. Bấm “Thêm bộ phận” để bắt đầu."
+        emptyMessage="Xe này chưa có bộ phận nào. Bộ phận lấy theo danh mục của bản client."
         caption={`Bộ phận của ${vehicle.name}`}
       />
 
@@ -100,17 +158,17 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
         onOpenChange={setEditorOpen}
       />
       <ConfirmDialog
-        open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        title="Xoá bộ phận"
-        description={`Bạn có chắc muốn xoá bộ phận “${deleting?.name ?? ''}”? Client sẽ không còn tô sáng bộ phận này.`}
-        confirmLabel="Xoá bộ phận"
+        open={retiring !== null}
+        onOpenChange={(open) => !open && setRetiring(null)}
+        title="Ngừng dùng bộ phận"
+        description={`Bạn có chắc muốn ngừng dùng bộ phận “${retiring?.name ?? ''}”? Client sẽ không hiện và tô sáng bộ phận này nữa. Bạn có thể dùng lại bất cứ lúc nào.`}
+        confirmLabel="Ngừng dùng"
         destructive
         onConfirm={async () => {
-          if (!deleting) return;
+          if (!retiring) return;
           try {
-            await remove.mutateAsync(deleting.id);
-            toast.success('Đã xoá bộ phận.');
+            await setStatus.mutateAsync({ componentId: retiring.id, status: 'RETIRED' });
+            toast.success('Đã ngừng dùng bộ phận.');
           } catch (error) {
             toast.error(describeApiError(error));
             throw error;

@@ -39,7 +39,7 @@ export function StaffDashboard() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <p className="font-mono text-xs text-muted-foreground">W-02 · {ROLE_LABELS[user.role]}</p>
+          <p className="text-xs font-medium text-muted-foreground">{ROLE_LABELS[user.role]}</p>
           <h1 className="text-2xl font-semibold tracking-tight">Xin chào, {user.fullName}</h1>
         </div>
         <p className="text-sm text-muted-foreground">{formatLongDate(new Date())}</p>

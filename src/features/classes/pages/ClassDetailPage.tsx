@@ -48,7 +48,6 @@ export function ClassDetailPage() {
         <ArrowLeft className="size-4" aria-hidden /> Về danh sách lớp
       </Link>
       <PageHeader
-        screen="W-11"
         title={c.name}
         description={c.description ?? undefined}
         actions={

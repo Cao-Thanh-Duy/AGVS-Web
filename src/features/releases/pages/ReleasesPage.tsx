@@ -156,7 +156,6 @@ export function ReleasesPage() {
   return (
     <>
       <PageHeader
-        screen="W-15"
         title="Bản phát hành"
         description="Bản Simulation Client và Launcher học viên tải qua Launcher. Mỗi ứng dụng chỉ có một bản đang phát hành."
         actions={

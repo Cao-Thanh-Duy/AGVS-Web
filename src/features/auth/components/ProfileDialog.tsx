@@ -102,7 +102,6 @@ export function ProfileDialog({ open, onOpenChange }: ProfileDialogProps) {
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       >
         <DialogHeader>
-          <p className="font-mono text-xs text-muted-foreground">P-13</p>
           <DialogTitle>Hồ sơ</DialogTitle>
           <DialogDescription>
             Tên, tên đăng nhập và vai trò do quản trị viên quản lý. Bạn chỉ đổi được mật khẩu.

@@ -324,9 +324,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
               <X className="size-5" aria-hidden />
             </button>
             <div className="min-w-0">
-              <p className="font-mono text-xs text-muted-foreground">
-                W-08{detail?.code ? ` · ${detail.code}` : ''}
-                {status ? ` · ${STATUS_LABELS[status]}` : ' · Bài mới'}
+              <p className="text-xs text-muted-foreground">
+                {detail?.code ? <span className="font-mono">{detail.code} · </span> : null}
+                {status ? STATUS_LABELS[status] : 'Bài mới'}
               </p>
               <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
                 {draft.name || (id ? 'Bài tập' : 'Soạn bài tập mới')}
@@ -349,16 +349,25 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
                   <Send aria-hidden /> Nộp duyệt
                 </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full"
+              <button
+                type="button"
                 onClick={() => void onTestRun()}
                 disabled={busy}
-                title="Mở AGVS Launcher để chạy thử bài này trong mô phỏng (phiên TEST_RUN, BR-30)"
+                title="Mở AGVS Launcher để chạy thử bài này trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
+                className="group inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card py-1 pr-4 pl-1 text-left shadow-sm outline-none transition-[transform,box-shadow,border-color] hover:-translate-y-px hover:border-foreground/25 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
-                <Play aria-hidden /> Chạy thử trong mô phỏng
-              </Button>
+                <span className="relative grid size-9 flex-none place-items-center rounded-full bg-primary text-primary-foreground">
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-full bg-primary opacity-0 group-hover:animate-ping group-hover:opacity-25 motion-reduce:animate-none"
+                  />
+                  <Play className="relative size-4 translate-x-px fill-current" aria-hidden />
+                </span>
+                <span className="grid leading-tight">
+                  <span className="text-sm font-semibold">Chạy thử trong mô phỏng</span>
+                  <span className="text-[11px] text-muted-foreground">Mở AGVS Launcher</span>
+                </span>
+              </button>
             </div>
           )}
         </div>

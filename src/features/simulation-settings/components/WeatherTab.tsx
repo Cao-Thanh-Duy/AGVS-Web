@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -104,20 +103,9 @@ export function WeatherTab() {
 
   return (
     <div className="grid min-w-0 gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose text-sm text-muted-foreground">
-          Thời tiết dựng sẵn để chọn khi soạn bài. Thời tiết đang dùng trong bài đã duyệt không ngừng dùng
-          được.
-        </p>
-        <Button
-          onClick={() => {
-            setEditing(null);
-            setOpen(true);
-          }}
-        >
-          <Plus aria-hidden /> Thêm thời tiết
-        </Button>
-      </div>
+      <p className="max-w-prose text-sm text-muted-foreground">
+        Thời tiết dựng sẵn để chọn khi soạn bài. Thời tiết đang dùng trong bài đã duyệt không ngừng dùng được.
+      </p>
       <DataTable
         caption="Thời tiết dựng sẵn"
         columns={columns}

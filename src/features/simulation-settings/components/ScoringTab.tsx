@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
@@ -235,8 +236,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                   <TableCell>
                     {locked ? (
                       // luôn bật (BR-16): không đăng ký với form vì ô disabled làm RHF coi giá trị là undefined
-                      <input
-                        type="checkbox"
+                      <RoundCheck
                         checked
                         disabled
                         readOnly
@@ -244,8 +244,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                         className="mt-2 size-4 cursor-not-allowed accent-primary"
                       />
                     ) : (
-                      <input
-                        type="checkbox"
+                      <RoundCheck
                         {...register(`rules.${i}.critical`)}
                         aria-label={`Lỗi nghiêm trọng – ${name}`}
                         className="mt-2 size-4 cursor-pointer accent-primary"

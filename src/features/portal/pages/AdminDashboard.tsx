@@ -47,7 +47,6 @@ export function AdminDashboard() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <p className="font-mono text-xs text-muted-foreground">W-02</p>
           <h1 className="text-2xl font-semibold tracking-tight">Tổng quan hệ thống</h1>
         </div>
         <p className="text-sm text-muted-foreground">{formatLongDate(new Date())}</p>

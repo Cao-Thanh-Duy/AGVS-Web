@@ -224,7 +224,6 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        screen="W-03"
         title="Người dùng"
         description="Tài khoản của quản trị viên, quản lý đào tạo, giảng viên và học viên. Tài khoản không bị xoá, chỉ vô hiệu hoá."
         actions={

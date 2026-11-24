@@ -124,7 +124,6 @@ export function AuditLogPage() {
   return (
     <>
       <PageHeader
-        screen="W-14"
         title="Nhật ký hệ thống"
         description="Mọi thay đổi dữ liệu và đăng nhập. Mặc định hiện 7 ngày gần nhất."
         actions={

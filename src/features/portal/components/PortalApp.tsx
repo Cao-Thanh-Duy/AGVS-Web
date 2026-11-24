@@ -50,7 +50,7 @@ export function PortalApp() {
               path={`${relative(item.to)}/*`}
               element={
                 <RequireAuth roles={item.roles}>
-                  {PAGES[item.to] ?? <ComingSoonPage title={item.label} screen={item.screen} />}
+                  {PAGES[item.to] ?? <ComingSoonPage title={item.label} />}
                 </RequireAuth>
               }
             />

@@ -72,7 +72,7 @@ function ReviewBody({ item, onClose }: { item: ExerciseVersionSummary; onClose: 
     <>
       <div className="grid gap-1">
         <p className="font-mono text-xs font-semibold text-muted-foreground">
-          P-10 · XEM XÉT · v{item.versionNumber}
+          XEM XÉT · PHIÊN BẢN {item.versionNumber}
         </p>
         <h2 className="text-2xl font-semibold tracking-tight">{item.exerciseName ?? 'Bài tập'}</h2>
         <p className="text-sm text-muted-foreground">

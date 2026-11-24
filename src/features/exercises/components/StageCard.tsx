@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Scenario } from '@/features/scenarios';
 import type { WeatherPreset } from '@/features/simulation-settings';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { cn } from '@/shared/utils/cn';
 
@@ -223,9 +224,8 @@ export function StageCard({
                         s.mandatory && 'cursor-default',
                       )}
                     >
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 cursor-pointer accent-primary disabled:cursor-not-allowed"
+                      <RoundCheck
+                        className="mt-0.5"
                         checked={checked}
                         // bước mặc định bắt buộc của kịch bản không bỏ được; bước tuỳ chọn thì giảng viên bật được
                         disabled={readOnly || s.mandatory}
@@ -318,9 +318,7 @@ export function StageCard({
               ) : null}
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 cursor-pointer accent-primary"
+              <RoundCheck
                 checked={stage.weatherChange != null}
                 onChange={(e) =>
                   set({

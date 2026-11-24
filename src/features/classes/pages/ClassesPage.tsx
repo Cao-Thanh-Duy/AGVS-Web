@@ -45,7 +45,6 @@ export function ClassesPage() {
   return (
     <>
       <PageHeader
-        screen="W-10"
         title="Lớp học"
         description="Tạo lớp, đưa học viên vào bằng mã lớp và giao bài."
         actions={

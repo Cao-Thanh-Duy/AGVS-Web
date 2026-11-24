@@ -39,6 +39,7 @@ import {
 import type { Orientation } from '../utils/stageLayout';
 import {
   emptyDraft,
+  normalizeRules,
   stepOfField,
   validateEnvironment,
   validateInfo,
@@ -190,12 +191,14 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       setStep(0);
       return null;
     }
+    // quy tắc theo bảng của kịch bản (BE-RULES): bỏ quy tắc hết áp dụng, thêm quy tắc bắt buộc còn thiếu
+    const body = normalizeRules(draft, stageScenarios, presets, scoringSettings);
     try {
       let saved: ExerciseVersion;
       if (id) {
-        saved = await saveDraft.mutateAsync({ id, body: draft });
+        saved = await saveDraft.mutateAsync({ id, body });
       } else {
-        const detail = await create.mutateAsync(draft);
+        const detail = await create.mutateAsync(body);
         saved = detail.latestVersion as ExerciseVersion;
         onCreated(detail.id);
         void navigate(`${ROUTES.exercises}/${detail.id}/edit`, { replace: true });
@@ -509,6 +512,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
         {step === 3 ? (
           <RulesStep
             draft={draft}
+            presets={presets}
             scenarios={stageScenarios}
             scoring={scoringSettings}
             errors={errors}

@@ -81,7 +81,6 @@ export function SessionDetailPage() {
         <ArrowLeft className="size-4" aria-hidden /> Về kết quả học viên
       </Link>
       <PageHeader
-        screen="W-13"
         title={d.exerciseName ?? d.scenarioCode ?? 'Chi tiết phiên'}
         description={`${d.traineeUsername ?? ''} · ${MODE_LABELS[d.mode]} · ${formatDateTime(d.startedAt)}`}
       />

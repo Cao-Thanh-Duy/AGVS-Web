@@ -44,7 +44,6 @@ export function VehiclesPage() {
   return (
     <>
       <PageHeader
-        screen="W-04"
         title="Phương tiện"
         description="Thông tin và bộ phận của các xe trong client. Xe mới đến cùng bản phát hành client, Portal không thêm xe."
       />

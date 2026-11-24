@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
@@ -222,10 +223,9 @@ function FaultForm({
             return (
               <li key={f.code} className="grid gap-3 rounded-md border border-border p-3">
                 <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
-                  <input
+                  <RoundCheck
                     id={id}
-                    type="checkbox"
-                    className="mt-1 size-4 cursor-pointer accent-primary"
+                    className="mt-0.5"
                     checked={row.enabled}
                     onChange={(ev) => patch(f.code, { enabled: ev.target.checked })}
                   />

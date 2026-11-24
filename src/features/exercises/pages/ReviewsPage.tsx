@@ -28,7 +28,6 @@ export function ReviewsPage() {
   return (
     <>
       <PageHeader
-        screen="W-09"
         title="Duyệt bài tập"
         description="Các bài giảng viên đã nộp, bài chờ lâu nhất ở trên cùng."
       />

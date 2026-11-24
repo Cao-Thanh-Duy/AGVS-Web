@@ -176,7 +176,6 @@ export function ScenariosPage() {
   return (
     <>
       <PageHeader
-        screen="W-05"
         title="Kịch bản"
         description="Kịch bản định sẵn theo xe và nhóm bài. Kịch bản mới đến cùng bản phát hành client, Portal không thêm kịch bản."
       />

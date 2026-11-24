@@ -9,10 +9,9 @@ import {
   Plus,
   Scale,
   TriangleAlert,
-  X,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { GROUP_LABELS, type Scenario } from '@/features/scenarios';
@@ -32,6 +31,7 @@ import {
   type Rect,
 } from '../utils/stageLayout';
 
+import { FloatingPanel } from './FloatingPanel';
 import { ScenarioPicker } from './ScenarioPicker';
 import { StageCard } from './StageCard';
 
@@ -70,6 +70,7 @@ export function StageCanvas({
   const { stages } = draft;
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
   const size = useMemo(() => contentSize(stages.length, orientation), [stages.length, orientation]);
   const { viewportRef, view, panning, zoomIn, zoomOut, reset, fit, fitReadable, handlers } =
     useCanvasView(size);
@@ -94,7 +95,10 @@ export function StageCanvas({
   }
 
   return (
-    <div className="relative h-[calc(100dvh-22rem)] min-h-[28rem] overflow-hidden rounded-3xl border border-border bg-sidebar">
+    <div
+      ref={frameRef}
+      className="relative h-[calc(100dvh-22rem)] min-h-[28rem] overflow-hidden rounded-3xl border border-border bg-sidebar"
+    >
       <div
         ref={viewportRef}
         {...handlers}
@@ -347,35 +351,28 @@ export function StageCanvas({
       </div>
 
       {current && selected != null ? (
-        <aside
-          aria-label={`Chỉnh giai đoạn ${current.stageNumber}`}
-          className="absolute top-3 right-3 bottom-16 flex w-[min(28rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-xl"
+        <FloatingPanel
+          title={`Chỉnh giai đoạn ${current.stageNumber}`}
+          boundsRef={frameRef}
+          onClose={() => setSelected(null)}
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-            <p className="text-sm font-semibold">Chỉnh giai đoạn {current.stageNumber}</p>
-            <ToolButton label="Đóng bảng chỉnh" onClick={() => setSelected(null)}>
-              <X className="size-4" aria-hidden />
-            </ToolButton>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <StageCard
-              compact
-              index={selected}
-              total={stages.length}
-              stage={current}
-              scenario={scenarios.get(current.scenarioId)}
-              presets={presets}
-              errors={errors}
-              readOnly={readOnly}
-              onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
-              onMove={(d) => move(selected, d)}
-              onRemove={() => {
-                onStagesChange(renumber(stages.filter((_, j) => j !== selected)));
-                setSelected(null);
-              }}
-            />
-          </div>
-        </aside>
+          <StageCard
+            compact
+            index={selected}
+            total={stages.length}
+            stage={current}
+            scenario={scenarios.get(current.scenarioId)}
+            presets={presets}
+            errors={errors}
+            readOnly={readOnly}
+            onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
+            onMove={(d) => move(selected, d)}
+            onRemove={() => {
+              onStagesChange(renumber(stages.filter((_, j) => j !== selected)));
+              setSelected(null);
+            }}
+          />
+        </FloatingPanel>
       ) : null}
 
       <Dialog open={adding} onOpenChange={setAdding}>

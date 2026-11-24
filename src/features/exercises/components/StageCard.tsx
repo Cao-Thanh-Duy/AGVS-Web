@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Scenario } from '@/features/scenarios';
 import type { WeatherPreset } from '@/features/simulation-settings';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { cn } from '@/shared/utils/cn';
 
@@ -73,7 +74,7 @@ export function StageCard({
   return (
     <article
       aria-label={`Giai đoạn ${stage.stageNumber}`}
-      className={cn('grid min-w-0 gap-5', compact ? 'p-1' : 'rounded-lg border border-border p-4')}
+      className={cn('grid min-w-0 gap-5', compact ? '@container p-1' : 'rounded-lg border border-border p-4')}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -127,7 +128,8 @@ export function StageCard({
 
       <fieldset disabled={readOnly} className="grid min-w-0 gap-3">
         <Group icon={Flag} title="Điều kiện bắt đầu">
-          <div className={cn('grid gap-4 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
+          {/* trong bảng nổi: xếp cột theo bề rộng bảng (container query), không theo màn hình */}
+          <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
             <FormField
               id={`${id}-start`}
               label="Điểm xuất phát"
@@ -174,7 +176,7 @@ export function StageCard({
         </Group>
 
         <Group icon={Route} title="Tuyến và điểm kết thúc">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2')}>
             <FormField id={`${id}-route`} label="Tuyến" error={errors[`${at}.routeCode`]}>
               {routes.length > 0 ? (
                 <NativeSelect value={stage.routeCode} onChange={(e) => set({ routeCode: e.target.value })}>
@@ -223,9 +225,8 @@ export function StageCard({
                         s.mandatory && 'cursor-default',
                       )}
                     >
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 cursor-pointer accent-primary disabled:cursor-not-allowed"
+                      <RoundCheck
+                        className="mt-0.5"
                         checked={checked}
                         // bước mặc định bắt buộc của kịch bản không bỏ được; bước tuỳ chọn thì giảng viên bật được
                         disabled={readOnly || s.mandatory}
@@ -318,9 +319,7 @@ export function StageCard({
               ) : null}
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 cursor-pointer accent-primary"
+              <RoundCheck
                 checked={stage.weatherChange != null}
                 onChange={(e) =>
                   set({

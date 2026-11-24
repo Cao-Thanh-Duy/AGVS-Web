@@ -194,8 +194,7 @@ function EditorForm({
       <DialogHeader>
         <DialogTitle>Sửa kịch bản {scenario.name}</DialogTitle>
         <DialogDescription>
-          Thay đổi áp dụng cho bài tập tạo sau khi lưu; phiên bản bài đã duyệt giữ nguyên nội dung lúc duyệt
-          (BR-20).
+          Thay đổi áp dụng cho bài tập tạo sau khi lưu; phiên bản bài đã duyệt giữ nguyên nội dung lúc duyệt.
         </DialogDescription>
       </DialogHeader>
 

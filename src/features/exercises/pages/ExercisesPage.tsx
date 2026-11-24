@@ -209,7 +209,6 @@ export function ExercisesPage() {
   return (
     <>
       <PageHeader
-        screen="W-07"
         title="Bài tập"
         description="Soạn bài nhiều giai đoạn từ kịch bản định sẵn. Bài định sẵn chỉ xem và nhân bản."
         actions={

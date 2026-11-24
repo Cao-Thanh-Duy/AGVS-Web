@@ -132,7 +132,6 @@ export function ResultsPage() {
   return (
     <>
       <PageHeader
-        screen="W-12"
         title="Kết quả học viên"
         description="Kết quả các bài đã giao, theo học viên."
         actions={

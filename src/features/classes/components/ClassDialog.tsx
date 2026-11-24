@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
@@ -92,12 +93,7 @@ function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'ope
         <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormField>
       <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 cursor-pointer accent-primary"
-          checked={joiningOpen}
-          onChange={(e) => setJoiningOpen(e.target.checked)}
-        />
+        <RoundCheck checked={joiningOpen} onChange={(e) => setJoiningOpen(e.target.checked)} />
         Cho học viên vào lớp bằng mã
       </label>
       {formError ? (

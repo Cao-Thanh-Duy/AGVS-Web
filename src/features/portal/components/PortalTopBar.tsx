@@ -162,7 +162,6 @@ function ScreenSearch({ items }: { items: readonly NavItem[] }) {
                 >
                   <i.icon className="size-4 text-muted-foreground" aria-hidden />
                   <span className="flex-1">{i.label}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{i.screen}</span>
                 </button>
               </li>
             ))

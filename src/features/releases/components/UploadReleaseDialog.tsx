@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 import { formatBytes } from '@/shared/utils/format';
@@ -185,9 +186,7 @@ function UploadForm({
       </FormField>
 
       <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 cursor-pointer accent-primary"
+        <RoundCheck
           checked={mandatory}
           disabled={uploading}
           onChange={(e) => setMandatory(e.target.checked)}

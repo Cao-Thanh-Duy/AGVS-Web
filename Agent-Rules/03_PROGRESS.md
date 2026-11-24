@@ -61,6 +61,23 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-PORTAL-V2 · Tab có icon, bỏ mã màn hình, bảng chỉnh nổi, ô tích tròn
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-chinh-sua-2`; Duy góp ý 24/11)
+
+- W-06: 3 tab (Thời tiết, Quy tắc chấm điểm, Giới hạn tốc độ) có ô icon + dòng gợi ý; bỏ nút "Thêm thời tiết" (vẫn sửa / ngừng dùng).
+- Bỏ mã màn hình hiện trên giao diện (W-xx, P-xx): `PageHeader` không còn prop `screen`; Tổng quan, W-08, P-10, P-13, kết quả ô
+  tìm màn hình. Mã vẫn nằm trong `navigation.ts` (ô tìm vẫn tìm được theo mã) và trong comment.
+- W-08: bảng Chỉnh giai đoạn là cửa sổ nổi (`FloatingPanel`): kéo thanh tiêu đề để di chuyển, kéo góc dưới phải để đổi cỡ, thu gọn
+  (chỉ còn thanh tiêu đề), phóng to đầy khung / thu nhỏ lại (cả bấm đúp thanh tiêu đề), giữ vị trí khi đổi giai đoạn.
+- Ô tích tròn có dấu tích (`shared/components/RoundCheck`, vẫn là checkbox gốc) thay mọi checkbox Portal.
+- Nút "Chạy thử trong mô phỏng": viên có ô Play mực + dòng "Mở AGVS Launcher", nhấc nhẹ khi rê.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật (`manager`): tab W-06 có icon, không còn nút thêm; bảng chỉnh kéo −300 / +40 px,
+đổi cỡ −100 / −150 px, thu gọn còn 52 px, phóng to đầy khung, đổi giai đoạn giữ vị trí; bảng hẹp xếp 1 cột (container query); ô tích tròn,
+nút Chạy thử mới.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-23 · WEB-PORTAL-V2 · Model 3D ở thẻ xe, tìm kịch bản, bảng chỉnh giai đoạn, nút Chạy thử
 
 **Đã làm** (nhánh `feature/WEB-PORTAL-V2-chinh-sua`; Duy góp ý 5 điểm)

@@ -61,6 +61,21 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-FIX · Sửa các chỗ còn lệch sau khi rà Web
+
+**Đã làm** (nhánh `feature/WEB-FIX-ra-soat-giao-dien`; Duy: rà Web, sửa hết trừ phần quên mật khẩu)
+
+- Landing, mục Phương tiện: mã bài học theo mã kịch bản mới `S01-F16D`… `S10-F4D` thay G-0n / T-0n; bỏ `lessonRange` không dùng.
+- W-14: cột Đối tượng và hộp Chi tiết hiện tên tiếng Việt (`TARGET_LABELS`, thêm `RESULT`); ô Loại đối tượng đổi từ ô gõ mã sang ô chọn.
+- Chữ: "Rollback bản phát hành" → "Thu hồi bản phát hành" (khớp nút ở W-15); cột "Heartbeat cuối" ở bảng Đang tập → "Tín hiệu cuối".
+- W-07: thêm ô lọc loại bài (Bài học / Luyện tập / Tự soạn, `?purpose=`, cần Backend contract.18); `PURPOSE_LABELS`.
+- W-12: ô lọc Bài tập chia nhóm Tự soạn / Luyện tập / Bài học (`optgroup`). Không bỏ bài học vì bài học vẫn giao được cho lớp.
+- W-02 TM / Instructor: thẻ Phương tiện có lối tắt "Quản lý xe" thay chữ "Phương tiện" lặp với tiêu đề.
+- W-03: tài khoản `agvs-system` (chủ bài định sẵn) có nhãn "Tài khoản hệ thống", không có menu thao tác.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật (nhánh BE-FIX): W-07 lọc Luyện tập 10 bài, Bài học 19; W-12 nhóm 2 / 10 / 19; W-14 lọc Phương tiện, cột hiện "Phương tiện"; W-03 `agvs-system` có nhãn, 0 nút; landing 19 mã S…, 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · WEB-U16 · W-04 bộ phận: bỏ nút thêm, xoá thành ngừng dùng
 
 **Đã làm** (nhánh `feature/WEB-U16-bo-phan-ngung-dung`; Duy: bộ phận đã lấy từ Unity nên bỏ nút Thêm bộ phận, đổi Xoá thành Ngừng dùng)

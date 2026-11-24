@@ -4346,6 +4346,8 @@ export interface operations {
                 /** @description Chỉ bài do tôi tạo */
                 mine?: boolean;
                 predefined?: boolean;
+                /** @description LEARN = bài học, PRACTICE = luyện tập định sẵn, CUSTOM = bài tự soạn (contract.18) */
+                purpose?: components["schemas"]["ExercisePurpose"];
             };
             header?: never;
             path?: never;

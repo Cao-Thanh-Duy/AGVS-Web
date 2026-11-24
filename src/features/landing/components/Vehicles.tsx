@@ -106,7 +106,6 @@ function VehicleRow({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const mediaRef = useScrollVar<HTMLDivElement>(reducedMotion);
-  const prefix = v.id === 'f16d' ? 'G' : 'T';
   return (
     <article className={styles.row} data-flip={index % 2 === 1 || undefined} aria-labelledby={`xe-${v.id}`}>
       <Reveal y={40} className={styles.mediaCol}>
@@ -146,7 +145,8 @@ function VehicleRow({
             {v.lessons.map((l, i) => (
               <li key={l}>
                 <span className={styles.code}>
-                  {prefix}-{String(i + 1).padStart(2, '0')}
+                  {/* mã kịch bản S01-F16D…, S10-F4D (đổi 09/11) */}S{String(i + 1).padStart(2, '0')}-
+                  {v.short}
                 </span>
                 {l}
               </li>

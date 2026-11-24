@@ -23,7 +23,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   ROLE_ASSIGNED: 'Đổi vai trò',
   USERS_IMPORTED: 'Import người dùng',
   RELEASE_PUBLISHED: 'Đăng bản phát hành',
-  RELEASE_ROLLED_BACK: 'Rollback bản phát hành',
+  RELEASE_ROLLED_BACK: 'Thu hồi bản phát hành',
   VEHICLE_SAVED: 'Lưu xe',
   SCENARIO_SAVED: 'Lưu kịch bản',
   PRESET_SAVED: 'Lưu thời tiết',
@@ -56,4 +56,5 @@ export const TARGET_LABELS: Record<string, string> = {
   SPEED_LIMIT: 'Giới hạn tốc độ',
   SCORE_RULE: 'Quy tắc chấm điểm',
   SESSION: 'Phiên tập',
+  RESULT: 'Kết quả học viên',
 };

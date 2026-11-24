@@ -104,7 +104,7 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
 trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
-`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài 5 bước, W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài (tab Thông tin + sơ đồ giai đoạn), W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
 Dự kiến thêm: `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
@@ -197,13 +197,18 @@ luyện tập).
 - **W-08 bước 2 là node map** (`StageCanvas`, `hooks/useCanvasView`, `utils/stageLayout`): mỗi giai đoạn một cụm node (tiêu đề,
   4 viên tóm tắt, thẻ kịch bản, thẻ điều kiện hoàn thành) nối bằng nét vuông góc bo góc; bố cục Ngang / Dọc. Kéo bằng chuột
   giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.
-  Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải (`StageCard compact`), thẻ điều
-  kiện chuyển sang bước Quy tắc. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
+  Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
   Tên vùng này trên giao diện: **sơ đồ giai đoạn**. Bấm viên bước / sự cố / thời tiết mở bảng chỉnh và cuộn tới nhóm đó (id
   `stage-<i>-sec-<nhóm>`, cuộn vùng `[data-panel-body]`, không dùng `scrollIntoView` vì nó cuộn ngầm cả khung). Bảng chỉnh là
   `FloatingPanel`: kéo di chuyển, kéo mọi cạnh / góc đổi cỡ (rộng 320 – 960 px, cao 220 px – khung), thu gọn, phóng to. Nút
   Toàn màn hình phủ sơ đồ lên cả cửa sổ (+ Fullscreen API), Esc để thoát; thanh `fullscreenBar` (tên bài, bố cục, Lưu / Nộp) do
   trang soạn bài truyền vào.
+- **W-08 bố cục A (WEB-EDITOR-A, Duy 24/11)**: chỉ 2 tab Thông tin · Sơ đồ giai đoạn. Môi trường (thời gian, ngưỡng đạt, tốc độ tối đa,
+  thời điểm trong ngày) sửa tại chỗ ở hàng số liệu trên đầu (`EditorHeader`: `NumberStat`, `TimeOfDayStat`). Bảng chỉnh giai đoạn có 3 tab
+  Thiết lập (`StageCard compact`) · Quy tắc (`StageRules`: mỗi quy tắc một dòng loại lỗi / mức độ / điểm trừ, mũi tên bung chi tiết) ·
+  Hoàn thành (`StageCompletion`); viên "N quy tắc chấm" và thẻ điều kiện mở đúng tab. Chip "N vấn đề" (`IssuesChip`) thay bước Xem lại:
+  gom lỗi Portal (tính lại liên tục) + vấn đề Backend báo khi kiểm tra; bấm một vấn đề tới đúng chỗ (`locateField` đổi đường dẫn field
+  → tab Thông tin / ô số liệu / giai đoạn + tab + dòng quy tắc). Lỗi đỏ ở từng ô chỉ hiện sau Nộp duyệt hoặc khi bấm vấn đề.
 - **Thành phần nền dạng viên**: nút `rounded-full`, ô nhập / chọn `rounded-xl` (textarea `rounded-2xl`), tab Radix là rãnh xám
   với viên mực đang chọn. Bộ lọc ít lựa chọn (trạng thái, xe) dùng `shared/components/FilterPills`, không dùng `<select>`; bộ lọc
   của bảng đặt trong thẻ bảng qua `DataTable toolbar`. Màn hai cột: W-09 (hàng chờ trái, P-10 phải — `ReviewPanel`), W-04

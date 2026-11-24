@@ -36,6 +36,7 @@ import {
 import { FloatingPanel, type PanelMode } from './FloatingPanel';
 import { ScenarioPicker } from './ScenarioPicker';
 import { StageCard } from './StageCard';
+import { StageCompletion, StageRules } from './StageRules';
 
 interface StageCanvasProps {
   draft: Draft;
@@ -47,14 +48,30 @@ interface StageCanvasProps {
   readOnly: boolean;
   orientation: Orientation;
   onStagesChange: (stages: ExerciseStageInput[]) => void;
-  /** Bấm thẻ điều kiện hoàn thành → sang bước Quy tắc, cuộn tới giai đoạn đó. */
-  onEditRules: (index: number) => void;
+  /** Mở bảng chỉnh đúng giai đoạn / nhóm từ ngoài (danh sách vấn đề của trang soạn bài); n tăng mỗi lần yêu cầu. */
+  focusRequest?: StageFocus | null;
   /** Thanh hiện ở đầu sơ đồ khi xem toàn màn hình: tên bài, bố cục, Lưu nháp / Nộp duyệt (trang soạn bài truyền vào). */
   fullscreenBar?: ReactNode;
 }
 
-/** Nhóm trong bảng chỉnh giai đoạn (id `stage-<i>-sec-<nhóm>` ở StageCard). */
-type Section = 'start' | 'route' | 'steps' | 'fault' | 'weather';
+/** Nhóm trong bảng chỉnh giai đoạn: 5 nhóm của tab Thiết lập (id `stage-<i>-sec-<nhóm>` ở StageCard), tab Quy tắc, tab Hoàn thành. */
+export type Section = 'start' | 'route' | 'steps' | 'fault' | 'weather' | 'rules' | 'completion';
+
+/** Yêu cầu mở bảng chỉnh: giai đoạn, nhóm, id phần tử cần cuộn tới (tuỳ chọn). */
+export interface StageFocus {
+  stage: number;
+  section: Section;
+  anchor?: string;
+  n: number;
+}
+
+type PanelTab = 'setup' | 'rules' | 'completion';
+const tabOf = (s: Section): PanelTab => (s === 'rules' || s === 'completion' ? s : 'setup');
+const TABS: [PanelTab, string][] = [
+  ['setup', 'Thiết lập'],
+  ['rules', 'Quy tắc'],
+  ['completion', 'Hoàn thành'],
+];
 
 const place = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
@@ -72,7 +89,7 @@ export function StageCanvas({
   readOnly,
   orientation,
   onStagesChange,
-  onEditRules,
+  focusRequest,
   fullscreenBar,
 }: StageCanvasProps) {
   const { stages } = draft;
@@ -81,7 +98,8 @@ export function StageCanvas({
   const frameRef = useRef<HTMLDivElement>(null);
   const [panelMode, setPanelMode] = useState<PanelMode>('normal');
   // nhóm cần cuộn tới trong bảng chỉnh; n tăng mỗi lần bấm để bấm lại cùng nhóm vẫn cuộn
-  const [focus, setFocus] = useState<{ section: Section; n: number } | null>(null);
+  const [focus, setFocus] = useState<{ section: Section; anchor?: string; n: number } | null>(null);
+  const [tab, setTab] = useState<PanelTab>('setup');
   const [full, setFull] = useState(false);
   const size = useMemo(() => contentSize(stages.length, orientation), [stages.length, orientation]);
   const { viewportRef, view, panning, zoomIn, zoomOut, reset, fit, fitReadable, handlers } =
@@ -96,12 +114,24 @@ export function StageCanvas({
     if (!focus || selected == null) return;
     // effect chạy sau khi bảng chỉnh đã dựng xong nhóm cần tới. Cuộn chính vùng cuộn của bảng (scrollIntoView mượt
     // có lúc không chạy khi phải cuộn ngược lên trong khung lồng nhau)
-    const el = document.getElementById(`stage-${selected}-sec-${focus.section}`);
-    const body = el?.closest<HTMLElement>('[data-panel-body]');
-    if (!el || !body) return;
-    const top = body.scrollTop + el.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+    const id =
+      focus.anchor ?? (tabOf(focus.section) === 'setup' ? `stage-${selected}-sec-${focus.section}` : null);
+    const el = id ? document.getElementById(id) : null;
+    const body =
+      el?.closest<HTMLElement>('[data-panel-body]') ??
+      frameRef.current?.querySelector<HTMLElement>('[data-panel-body]');
+    if (!body) return;
+    const top = el
+      ? body.scrollTop + el.getBoundingClientRect().top - body.getBoundingClientRect().top - 12
+      : 0;
     body.scrollTo({ top, behavior: 'smooth' });
-  }, [focus, selected]);
+  }, [focus, selected, tab]);
+
+  // yêu cầu mở từ ngoài (bấm một vấn đề ở danh sách vấn đề)
+  useEffect(() => {
+    if (focusRequest) open(focusRequest.stage, focusRequest.section, focusRequest.anchor);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi có yêu cầu mới (n đổi)
+  }, [focusRequest]);
 
   // Toàn màn hình: phủ khung sơ đồ lên cả cửa sổ và xin trình duyệt vào chế độ toàn màn hình (hộp thoại Radix vẫn
   // hiện vì vẫn ở trong trang). Thoát bằng Esc / nút, hoặc khi người dùng tự thoát toàn màn hình của trình duyệt.
@@ -131,11 +161,12 @@ export function StageCanvas({
     }
   }
 
-  /** Mở bảng chỉnh giai đoạn i, cuộn tới nhóm section. */
-  function open(i: number, section: Section) {
+  /** Mở bảng chỉnh giai đoạn i ở đúng tab, cuộn tới nhóm section (hoặc phần tử anchor). */
+  function open(i: number, section: Section, anchor?: string) {
     setSelected(i);
+    setTab(tabOf(section));
     if (panelMode === 'collapsed') setPanelMode('normal');
-    setFocus((f) => ({ section, n: (f?.n ?? 0) + 1 }));
+    setFocus((f) => ({ section, anchor, n: (f?.n ?? 0) + 1 }));
   }
 
   const boxes = stages.map((_, i) => stageBox(i, orientation));
@@ -252,8 +283,7 @@ export function StageCanvas({
                   : presetName(stage.startWeatherPresetId),
                 onClick: () => open(i, 'weather'),
               },
-              // quy tắc chấm không nằm trong bảng chỉnh: sang bước Quy tắc
-              { icon: Scale, text: `${stage.rules.length} quy tắc chấm`, onClick: () => onEditRules(i) },
+              { icon: Scale, text: `${stage.rules.length} quy tắc chấm`, onClick: () => open(i, 'rules') },
             ];
             return (
               <div key={`${stage.scenarioId}-${i}`}>
@@ -340,8 +370,8 @@ export function StageCanvas({
 
                 <NodeButton
                   rect={box.condition}
-                  onClick={() => onEditRules(i)}
-                  label={`Điều kiện hoàn thành của giai đoạn ${stage.stageNumber}. Bấm để sang bước Quy tắc.`}
+                  onClick={() => open(i, 'completion')}
+                  label={`Điều kiện hoàn thành của giai đoạn ${stage.stageNumber}. Bấm để chỉnh.`}
                   className="flex flex-col gap-2 rounded-[1.75rem] bg-card p-4 text-left shadow-sm"
                 >
                   <span className="flex items-start gap-2">
@@ -449,22 +479,84 @@ export function StageCanvas({
           onModeChange={setPanelMode}
           onClose={() => setSelected(null)}
         >
-          <StageCard
-            compact
-            index={selected}
-            total={stages.length}
-            stage={current}
-            scenario={scenarios.get(current.scenarioId)}
-            presets={presets}
-            errors={errors}
-            readOnly={readOnly}
-            onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
-            onMove={(d) => move(selected, d)}
-            onRemove={() => {
-              onStagesChange(renumber(stages.filter((_, j) => j !== selected)));
-              setSelected(null);
-            }}
-          />
+          <div
+            role="tablist"
+            aria-label="Phần chỉnh"
+            className="mb-3 flex gap-1 rounded-full bg-secondary p-1"
+          >
+            {TABS.map(([key, label]) => {
+              const at = `stages.${selected}.`;
+              const bad = Object.keys(errors).some(
+                (k) =>
+                  k.startsWith(at) &&
+                  (key === 'rules'
+                    ? k.includes('.rules.')
+                    : key === 'completion'
+                      ? k.includes('.completionConditions.')
+                      : !/.(rules|completionConditions)./.test(k)),
+              );
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  onClick={() => setTab(key)}
+                  className={cn(
+                    'inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    tab === key
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {label}
+                  {key === 'rules' ? (
+                    <span className="tabular-nums opacity-70">{current.rules.length}</span>
+                  ) : null}
+                  {bad ? <span className="size-1.5 rounded-full bg-destructive" aria-label="có lỗi" /> : null}
+                </button>
+              );
+            })}
+          </div>
+          {tab === 'rules' ? (
+            <StageRules
+              index={selected}
+              stage={current}
+              scenario={scenarios.get(current.scenarioId)}
+              presets={presets}
+              scoring={scoring}
+              timeOfDay={draft.timeOfDay}
+              speedLimitKmh={draft.speedLimitKmh}
+              errors={errors}
+              readOnly={readOnly}
+              onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
+            />
+          ) : tab === 'completion' ? (
+            <StageCompletion
+              index={selected}
+              stage={current}
+              errors={errors}
+              readOnly={readOnly}
+              onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
+            />
+          ) : (
+            <StageCard
+              compact
+              index={selected}
+              total={stages.length}
+              stage={current}
+              scenario={scenarios.get(current.scenarioId)}
+              presets={presets}
+              errors={errors}
+              readOnly={readOnly}
+              onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
+              onMove={(d) => move(selected, d)}
+              onRemove={() => {
+                onStagesChange(renumber(stages.filter((_, j) => j !== selected)));
+                setSelected(null);
+              }}
+            />
+          )}
         </FloatingPanel>
       ) : null}
 

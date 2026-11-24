@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
+import { Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -22,15 +22,12 @@ import {
   useSubmitVersion,
   validateVersion,
 } from '../api/exercisesApi';
-import { EnvironmentStep } from '../components/EnvironmentStep';
+import { IssuesChip, NumberStat, TimeOfDayStat, type Issue } from '../components/EditorHeader';
 import { InfoStep } from '../components/InfoStep';
-import { ReviewStep } from '../components/ReviewStep';
-import { RulesStep } from '../components/RulesStep';
-import { StageCanvas } from '../components/StageCanvas';
+import { StageCanvas, type StageFocus } from '../components/StageCanvas';
 import { useStageScenarios } from '../hooks/useStageScenarios';
 import {
   STATUS_LABELS,
-  TIME_OF_DAY_LABELS,
   type ExerciseDetail,
   type ExerciseValidationResult,
   type ExerciseVersion,
@@ -39,20 +36,27 @@ import {
 import type { Orientation } from '../utils/stageLayout';
 import {
   emptyDraft,
+  locateField,
   normalizeRules,
-  stepOfField,
+  targetLabel,
   validateEnvironment,
   validateInfo,
   validateRules,
   validateStages,
   type Draft,
+  type EnvField,
   type Errors,
+  type FieldTarget,
 } from '../utils/draft';
 
 /** Đường dẫn mở AGVS Launcher (Launcher đăng ký khi cài, plugin deep-link). */
 const LAUNCHER_SCHEME = 'agvs-launcher://';
 
-const STEPS = ['Thông tin', 'Giai đoạn', 'Môi trường', 'Quy tắc chấm điểm', 'Xem lại'] as const;
+/**
+ * Bố cục A (Duy 24/11): môi trường sửa ở hàng số liệu trên đầu, quy tắc và điều kiện hoàn thành ở bảng chỉnh của từng giai
+ * đoạn, chip vấn đề thay bước Xem lại.
+ */
+const STEPS = ['Thông tin', 'Sơ đồ giai đoạn'] as const;
 
 /** Chỉ giữ các field của ExerciseVersionInput khi gửi lên (bản đọc về có thêm trạng thái, tác giả…). */
 function toInput(v: ExerciseVersion | Draft): Draft {
@@ -69,7 +73,7 @@ function toInput(v: ExerciseVersion | Draft): Draft {
   } satisfies ExerciseVersionInput;
 }
 
-/** W-08 Compose Exercise: 5 bước (SRS 3.6.2, WF-01). Chờ nạp xong dữ liệu rồi mới dựng form để khỏi đồng bộ state bằng effect. */
+/** W-08 Compose Exercise (SRS 3.6.2, WF-01): tab Thông tin + sơ đồ giai đoạn. Chờ nạp xong dữ liệu rồi mới dựng form để khỏi đồng bộ state bằng effect. */
 export function ExerciseEditorPage() {
   const { id: routeId } = useParams();
   // Bài mới lưu lần đầu: giữ nguyên form (không dựng lại) để không mất bước đang đứng.
@@ -137,12 +141,14 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [orientation, setOrientation] = useState<Orientation>('h');
+  const [issuesOpen, setIssuesOpen] = useState(false);
+  const [stageFocus, setStageFocus] = useState<StageFocus | null>(null);
+  const [envOpen, setEnvOpen] = useState<{ field: EnvField; n: number } | null>(null);
 
   const presets = useMemo(() => presetsQuery.data ?? [], [presetsQuery.data]);
 
   const stageScenarios = useStageScenarios(draft.stages);
   const vehicle = vehicles.data?.find((v) => v.id === vehicleId);
-  const vehicleLabel = vehicle ? `${vehicle.name} (${vehicle.code})` : '—';
   const speedCap = useMemo(() => {
     let cap = 0;
     for (const s of stageScenarios.values())
@@ -159,28 +165,47 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
     setDirty(true);
   };
 
-  function check(forStep: number): Errors {
-    switch (forStep) {
-      case 0:
-        return validateInfo(draft, vehicleId);
-      case 1:
-        return validateStages(draft, vehicle?.code ?? '');
-      case 2:
-        return validateEnvironment(draft, scoringSettings, speedCap);
-      case 3:
-        return validateRules(draft, scoringSettings);
-      default:
-        return {};
+  // mọi lỗi Portal tính lại theo bài đang soạn; lỗi đỏ ở từng ô chỉ hiện sau lần Nộp duyệt hoặc khi bấm một vấn đề
+  const liveErrors = useMemo<Errors>(
+    () => ({
+      ...validateInfo(draft, vehicleId),
+      ...validateStages(draft, vehicle?.code ?? ''),
+      ...validateEnvironment(draft, scoringSettings, speedCap),
+      ...validateRules(draft, scoringSettings),
+    }),
+    [draft, vehicleId, vehicle?.code, scoringSettings, speedCap],
+  );
+  const issues = useMemo<Issue[]>(() => {
+    const numbers = draft.stages.map((x) => x.stageNumber);
+    const list: Issue[] = Object.entries(liveErrors).map(([field, message]) => {
+      const target = locateField(field);
+      return { message, target, where: targetLabel(target, numbers) };
+    });
+    // vấn đề Backend báo khi kiểm tra (MSG-49), bỏ dòng trùng với lỗi Portal đã có
+    const seen = new Set(list.map((x) => x.message));
+    for (const pr of validation && !validation.valid ? validation.problems : []) {
+      if (seen.has(pr.message)) continue;
+      const target = locateField(pr.field);
+      list.push({ message: pr.message, target, where: targetLabel(target, numbers) });
     }
-  }
+    return list;
+  }, [liveErrors, validation, draft.stages]);
 
-  function goTo(next: number) {
-    if (next > step) {
-      const found = check(step);
-      setErrors(found);
-      if (Object.keys(found).length > 0) return;
-    } else setErrors({});
-    setStep(next);
+  /** Tới đúng chỗ sửa: tab Thông tin, ô số liệu trên đầu, hoặc bảng chỉnh của giai đoạn. */
+  function goToTarget(target: FieldTarget, shown: Errors = liveErrors) {
+    setErrors(shown);
+    if (target.kind === 'info') setStep(0);
+    else if (target.kind === 'env') setEnvOpen((o) => ({ field: target.field, n: (o?.n ?? 0) + 1 }));
+    else {
+      setStep(1);
+      if (target.kind === 'stage')
+        setStageFocus((f) => ({
+          stage: target.stage,
+          section: target.section,
+          anchor: target.anchor,
+          n: (f?.n ?? 0) + 1,
+        }));
+    }
   }
 
   /** Lưu nháp; trả version đã lưu hoặc null nếu lỗi (đã báo). */
@@ -191,6 +216,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       setStep(0);
       return null;
     }
+    setValidation(null);
     // quy tắc theo bảng của kịch bản (BE-RULES): bỏ quy tắc hết áp dụng, thêm quy tắc bắt buộc còn thiếu
     const body = normalizeRules(draft, stageScenarios, presets, scoringSettings);
     try {
@@ -230,10 +256,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       } else {
         const fe = fieldErrors(error);
         const first = Object.keys(fe)[0];
-        if (first) {
-          setErrors(fe);
-          setStep(stepOfField(first) - 1);
-        }
+        if (first) goToTarget(locateField(first), fe);
         toast.error(describeApiError(error));
       }
       return null;
@@ -246,21 +269,18 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   }
 
   async function onSubmit() {
-    for (let i = 0; i < 4; i += 1) {
-      const found = check(i);
-      if (Object.keys(found).length > 0) {
-        setErrors(found);
-        setStep(i);
-        return;
-      }
+    if (Object.keys(liveErrors).length > 0) {
+      setErrors(liveErrors);
+      setIssuesOpen(true);
+      return;
     }
     const saved = await save();
     if (!saved) return;
     const result = await validateVersion(saved.id);
     setValidation(result);
     if (!result.valid) {
-      setStep(4);
-      return; // MSG-49: danh sách thiếu hiện ở bước Xem lại
+      setIssuesOpen(true);
+      return; // MSG-49: danh sách thiếu hiện ở chip vấn đề
     }
     setConfirmSubmit(true);
   }
@@ -302,15 +322,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
 
   const busy = create.isPending || saveDraft.isPending || submit.isPending;
   const editsNewVersion = id && status && status !== 'DRAFT' && !readOnly;
-  const isLast = step === STEPS.length - 1;
-
-  const stats: [string, string][] = [
-    ['Xe', vehicle?.code ?? '—'],
-    ['Giai đoạn', String(draft.stages.length)],
-    ['Thời gian', `${draft.timeLimitMin} phút`],
-    ['Ngưỡng đạt', `${draft.passThreshold} điểm`],
-    ['Thời gian trong ngày', TIME_OF_DAY_LABELS[draft.timeOfDay]],
-  ];
+  const time = scoringSettings.timeLimitMin;
+  const pass = scoringSettings.passThreshold;
+  const envSignal = (f: EnvField) => (envOpen?.field === f ? envOpen.n : undefined);
 
   return (
     <>
@@ -375,14 +389,61 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
           )}
         </div>
 
-        <dl className="flex flex-wrap gap-x-10 gap-y-3">
-          {stats.map(([label, value]) => (
-            <div key={label} className="grid gap-0.5">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-xl font-normal">{value}</dd>
+        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10">
+            <div className="grid gap-0.5">
+              <span className="text-xs text-muted-foreground">Xe</span>
+              <span className="flex h-9 items-center text-xl">{vehicle?.code ?? '—'}</span>
             </div>
-          ))}
-        </dl>
+            <div className="grid gap-0.5">
+              <span className="text-xs text-muted-foreground">Giai đoạn</span>
+              <span className="flex h-9 items-center text-xl">{draft.stages.length}</span>
+            </div>
+            <NumberStat
+              label="Thời gian"
+              unit="phút"
+              value={draft.timeLimitMin}
+              hint={`Từ ${time.min} đến ${time.max} phút.`}
+              error={errors['timeLimitMin']}
+              readOnly={readOnly}
+              openSignal={envSignal('timeLimitMin')}
+              onChange={(v) => change({ timeLimitMin: v })}
+            />
+            <NumberStat
+              label="Ngưỡng đạt"
+              unit="điểm"
+              value={draft.passThreshold}
+              hint={`Từ ${pass.min} đến ${pass.max} điểm.`}
+              error={errors['passThreshold']}
+              readOnly={readOnly}
+              openSignal={envSignal('passThreshold')}
+              onChange={(v) => change({ passThreshold: v })}
+            />
+            <NumberStat
+              label="Tốc độ tối đa"
+              unit="km/h"
+              value={draft.speedLimitKmh}
+              hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
+              error={errors['speedLimitKmh']}
+              readOnly={readOnly}
+              openSignal={envSignal('speedLimitKmh')}
+              onChange={(v) => change({ speedLimitKmh: v })}
+            />
+            <TimeOfDayStat
+              value={draft.timeOfDay}
+              readOnly={readOnly}
+              onChange={(timeOfDay) => change({ timeOfDay })}
+            />
+          </div>
+          {readOnly ? null : (
+            <IssuesChip
+              issues={issues}
+              open={issuesOpen}
+              onOpenChange={setIssuesOpen}
+              onPick={(issue) => goToTarget(issue.target)}
+            />
+          )}
+        </div>
 
         {readOnly || editsNewVersion ? (
           <p className="text-sm text-muted-foreground">
@@ -405,7 +466,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
               <li key={label}>
                 <button
                   type="button"
-                  onClick={() => goTo(i)}
+                  onClick={() => setStep(i)}
                   aria-current={i === step ? 'step' : undefined}
                   className={cn(
                     'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -490,69 +551,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
               change({ stages });
               setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
             }}
-            onEditRules={(index) => {
-              goTo(3);
-              // đợi bước 4 dựng xong rồi cuộn tới giai đoạn
-              requestAnimationFrame(() =>
-                document.getElementById(`rules-stage-${index}`)?.scrollIntoView({ block: 'start' }),
-              );
-            }}
+            focusRequest={stageFocus}
           />
         ) : null}
-        {step === 2 ? (
-          <EnvironmentStep
-            draft={draft}
-            scoring={scoringSettings}
-            speedCap={speedCap}
-            errors={errors}
-            readOnly={readOnly}
-            onChange={change}
-          />
-        ) : null}
-        {step === 3 ? (
-          <RulesStep
-            draft={draft}
-            presets={presets}
-            scenarios={stageScenarios}
-            scoring={scoringSettings}
-            errors={errors}
-            readOnly={readOnly}
-            onStagesChange={(stages) => {
-              change({ stages });
-              setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
-            }}
-          />
-        ) : null}
-        {step === 4 ? (
-          <ReviewStep
-            draft={draft}
-            vehicleLabel={vehicleLabel}
-            scenarios={stageScenarios}
-            presets={presets}
-            validation={validation}
-          />
-        ) : null}
-      </div>
-
-      <div className="mt-6 flex items-center justify-between gap-3 rounded-full bg-card p-1.5 shadow-sm">
-        {step > 0 ? (
-          <Button variant="ghost" className="rounded-full" onClick={() => goTo(step - 1)}>
-            <ArrowLeft aria-hidden /> {STEPS[step - 1]}
-          </Button>
-        ) : (
-          <span />
-        )}
-        {isLast ? (
-          readOnly ? null : (
-            <Button className="rounded-full" onClick={() => void onSubmit()} disabled={busy}>
-              <Send aria-hidden /> Nộp duyệt
-            </Button>
-          )
-        ) : (
-          <Button className="rounded-full" onClick={() => goTo(step + 1)}>
-            {STEPS[step + 1]} <ArrowRight aria-hidden />
-          </Button>
-        )}
       </div>
 
       <ConfirmDialog

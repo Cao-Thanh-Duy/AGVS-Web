@@ -61,6 +61,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-EDITOR-A · W-08 bố cục A: một màn, sửa ngay trên sơ đồ
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-A-bo-cuc-mot-man`; Duy: Môi trường, Quy tắc chấm điểm, Xem lại khó nhìn vì mỗi lần bấm là sang trang khác — chọn đề xuất A)
+
+- 5 bước còn 2 tab: Thông tin · Sơ đồ giai đoạn. Bỏ `EnvironmentStep`, `RulesStep`, `ReviewStep` và thanh Bước trước / Bước sau.
+- Hàng số liệu trên đầu sửa tại chỗ: Thời gian, Ngưỡng đạt, Tốc độ tối đa (bấm → ô nhập, Enter / rời ô để đóng, gợi ý khoảng cho phép), Thời gian trong ngày (ô chọn).
+- Bảng chỉnh giai đoạn có 3 tab Thiết lập / Quy tắc / Hoàn thành; viên "N quy tắc chấm" mở tab Quy tắc, thẻ Điều kiện hoàn thành mở tab Hoàn thành, sơ đồ vẫn ở sau. Tab có chấm đỏ khi phần đó có lỗi.
+- Tab Quy tắc (`StageRules`): mỗi quy tắc một dòng (loại lỗi, mức độ, điểm trừ, khoá nếu bắt buộc), mũi tên bung cách phát hiện / sự kiện / ngưỡng / nguồn / lời nhắc; vẫn giữ luật BE-RULES (chỉ loại lỗi của kịch bản).
+- Chip "N vấn đề" / "Đủ điều kiện nộp" thay bước Xem lại: bấm mở danh sách, bấm một vấn đề tới đúng ô số liệu, tab Thông tin hoặc giai đoạn + tab + dòng quy tắc (`locateField`). Nộp duyệt còn lỗi thì tự mở danh sách; vấn đề Backend báo (MSG-49) cũng vào danh sách.
+  **Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn 1440 × 900 (bài "Test E2E: Pushback A320 PB-01", `manager`): viên quy tắc mở tab Quy tắc (2 dòng), bung chi tiết, tab Hoàn thành; sửa Thời gian 999 → chip "1 vấn đề", bấm vấn đề mở ô Thời gian kèm lỗi MSG-64; console không lỗi.
+  **Chưa kiểm**: bấm vấn đề nằm ở một dòng quy tắc (cuộn tới dòng); trên 390 px khung trang soạn bài rộng 432 px bị cắt mép phải — có sẵn trên develop, chưa sửa.
+  **Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-24 · WEB-RULES · Quy tắc chấm W-08 theo kịch bản
 
 **Đã làm** (nhánh `feature/WEB-RULES-quy-tac-theo-kich-ban`, đi cùng Backend BE-RULES / contract.19): `npm run gen:api` (`Scenario.ruleOptions`); `draft.ts`: `ruleOptionsFor`, `allowedRuleKeys`, `defaultRules` (stage mới có sẵn quy tắc bắt buộc + tuỳ chọn của kịch bản), `normalizeRules` khi lưu (bỏ quy tắc ngoài phạm vi — vd. LIGHTS khi đổi sang ban ngày quang, thêm quy tắc bắt buộc còn thiếu). `RulesStep`: chọn loại lỗi chỉ trong danh sách của kịch bản; quy tắc bắt buộc khoá, không xoá, ghi "Bắt buộc theo kịch bản."; quy tắc ngoài phạm vi báo lỗi; "Thêm quy tắc…" là ô chọn.

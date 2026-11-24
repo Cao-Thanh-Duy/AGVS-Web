@@ -271,10 +271,46 @@ export function validateRules(draft: Draft, scoring: ScoringSettings | undefined
   return e;
 }
 
-/** Bước (1 – 4) chứa field có lỗi, để nhảy về đúng bước khi Backend báo lỗi. */
-export function stepOfField(path: string): 1 | 2 | 3 | 4 {
-  if (/^(name|learningObjective|referenceProcedure)/.test(path)) return 1;
-  if (/^(timeOfDay|timeLimitMin|speedLimitKmh|passThreshold)/.test(path)) return 3;
-  if (/\.(rules|completionConditions)\./.test(path)) return 4;
-  return 2;
+/** Chỗ sửa một lỗi trên trang soạn bài (bố cục A): tab Thông tin, ô số liệu trên đầu, hoặc bảng chỉnh của một giai đoạn. */
+export type FieldTarget =
+  | { kind: 'info' }
+  | { kind: 'env'; field: EnvField }
+  | {
+      kind: 'stage';
+      stage: number;
+      section: 'start' | 'route' | 'steps' | 'fault' | 'weather' | 'rules' | 'completion';
+      anchor?: string;
+    }
+  | { kind: 'stages' };
+
+export type EnvField = 'timeLimitMin' | 'passThreshold' | 'speedLimitKmh' | 'timeOfDay';
+
+/** Đổi đường dẫn field lỗi (của Portal hoặc Backend, vd. `stages[1].rules[0].penalty`) thành chỗ cần mở để sửa. */
+export function locateField(path: string): FieldTarget {
+  const p = path.replace(/\[(\d+)\]/g, '.$1');
+  if (/^(name|learningObjective|referenceProcedure|vehicleId)/.test(p)) return { kind: 'info' };
+  const env = /^(timeOfDay|timeLimitMin|speedLimitKmh|passThreshold)/.exec(p)?.[1];
+  if (env) return { kind: 'env', field: env as EnvField };
+  const m = /^stages\.(\d+)\.?(.*)$/.exec(p);
+  if (!m) return { kind: 'stages' };
+  const stage = Number(m[1]);
+  const rest = m[2] ?? '';
+  const rule = /^rules\.(\d+)/.exec(rest);
+  if (rule) return { kind: 'stage', stage, section: 'rules', anchor: `stages.${stage}.rules.${rule[1]}-row` };
+  if (rest.startsWith('completionConditions')) return { kind: 'stage', stage, section: 'completion' };
+  if (rest.startsWith('fault')) return { kind: 'stage', stage, section: 'fault' };
+  if (/^(startWeather|weatherChange)/.test(rest)) return { kind: 'stage', stage, section: 'weather' };
+  if (rest.startsWith('requiredStep')) return { kind: 'stage', stage, section: 'steps' };
+  if (/^(routeCode|endPoint)/.test(rest)) return { kind: 'stage', stage, section: 'route' };
+  return { kind: 'stage', stage, section: 'start' };
+}
+
+/** Nhãn ngắn cho chỗ có lỗi, dùng ở danh sách vấn đề. */
+export function targetLabel(t: FieldTarget, stageNumbers: readonly number[]): string {
+  if (t.kind === 'info') return 'Thông tin';
+  if (t.kind === 'env') return 'Môi trường';
+  if (t.kind === 'stages') return 'Giai đoạn';
+  const n = stageNumbers[t.stage] ?? t.stage + 1;
+  const part = t.section === 'rules' ? 'quy tắc' : t.section === 'completion' ? 'hoàn thành' : 'thiết lập';
+  return `Giai đoạn ${n} · ${part}`;
 }

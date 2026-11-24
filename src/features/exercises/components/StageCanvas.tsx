@@ -5,6 +5,8 @@ import {
   ListChecks,
   LoaderCircle,
   Maximize,
+  Minimize,
+  Scan,
   Minus,
   Plus,
   Scale,
@@ -31,7 +33,7 @@ import {
   type Rect,
 } from '../utils/stageLayout';
 
-import { FloatingPanel } from './FloatingPanel';
+import { FloatingPanel, type PanelMode } from './FloatingPanel';
 import { ScenarioPicker } from './ScenarioPicker';
 import { StageCard } from './StageCard';
 
@@ -47,7 +49,12 @@ interface StageCanvasProps {
   onStagesChange: (stages: ExerciseStageInput[]) => void;
   /** Bấm thẻ điều kiện hoàn thành → sang bước Quy tắc, cuộn tới giai đoạn đó. */
   onEditRules: (index: number) => void;
+  /** Thanh hiện ở đầu sơ đồ khi xem toàn màn hình: tên bài, bố cục, Lưu nháp / Nộp duyệt (trang soạn bài truyền vào). */
+  fullscreenBar?: ReactNode;
 }
+
+/** Nhóm trong bảng chỉnh giai đoạn (id `stage-<i>-sec-<nhóm>` ở StageCard). */
+type Section = 'start' | 'route' | 'steps' | 'fault' | 'weather';
 
 const place = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
@@ -66,11 +73,16 @@ export function StageCanvas({
   orientation,
   onStagesChange,
   onEditRules,
+  fullscreenBar,
 }: StageCanvasProps) {
   const { stages } = draft;
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const [panelMode, setPanelMode] = useState<PanelMode>('normal');
+  // nhóm cần cuộn tới trong bảng chỉnh; n tăng mỗi lần bấm để bấm lại cùng nhóm vẫn cuộn
+  const [focus, setFocus] = useState<{ section: Section; n: number } | null>(null);
+  const [full, setFull] = useState(false);
   const size = useMemo(() => contentSize(stages.length, orientation), [stages.length, orientation]);
   const { viewportRef, view, panning, zoomIn, zoomOut, reset, fit, fitReadable, handlers } =
     useCanvasView(size);
@@ -78,7 +90,53 @@ export function StageCanvas({
   // vừa khung (vẫn đọc được chữ) khi mở, đổi bố cục hoặc thêm / bớt giai đoạn
   useEffect(() => {
     fitReadable();
-  }, [fitReadable, orientation, stages.length]);
+  }, [fitReadable, orientation, stages.length, full]);
+
+  useEffect(() => {
+    if (!focus || selected == null) return;
+    // effect chạy sau khi bảng chỉnh đã dựng xong nhóm cần tới. Cuộn chính vùng cuộn của bảng (scrollIntoView mượt
+    // có lúc không chạy khi phải cuộn ngược lên trong khung lồng nhau)
+    const el = document.getElementById(`stage-${selected}-sec-${focus.section}`);
+    const body = el?.closest<HTMLElement>('[data-panel-body]');
+    if (!el || !body) return;
+    const top = body.scrollTop + el.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+    body.scrollTo({ top, behavior: 'smooth' });
+  }, [focus, selected]);
+
+  // Toàn màn hình: phủ khung sơ đồ lên cả cửa sổ và xin trình duyệt vào chế độ toàn màn hình (hộp thoại Radix vẫn
+  // hiện vì vẫn ở trong trang). Thoát bằng Esc / nút, hoặc khi người dùng tự thoát toàn màn hình của trình duyệt.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[role="dialog"][data-state="open"]')) setFull(false);
+    };
+    const onChange = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('fullscreenchange', onChange);
+    };
+  }, [full]);
+
+  function toggleFull() {
+    if (full) {
+      setFull(false);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    } else {
+      setFull(true);
+      void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    }
+  }
+
+  /** Mở bảng chỉnh giai đoạn i, cuộn tới nhóm section. */
+  function open(i: number, section: Section) {
+    setSelected(i);
+    if (panelMode === 'collapsed') setPanelMode('normal');
+    setFocus((f) => ({ section, n: (f?.n ?? 0) + 1 }));
+  }
 
   const boxes = stages.map((_, i) => stageBox(i, orientation));
   const plus = plusRect(stages.length, orientation);
@@ -97,7 +155,13 @@ export function StageCanvas({
   return (
     <div
       ref={frameRef}
-      className="relative h-[calc(100dvh-22rem)] min-h-[28rem] overflow-hidden rounded-3xl border border-border bg-sidebar"
+      className={cn(
+        // overflow-clip: khung không bị cuộn ngầm (scrollIntoView ở bảng chỉnh từng đẩy lệch cả khung)
+        'overflow-clip bg-sidebar',
+        full
+          ? 'fixed inset-0 z-40 h-dvh'
+          : 'relative h-[calc(100dvh-22rem)] min-h-[28rem] rounded-3xl border border-border',
+      )}
     >
       <div
         ref={viewportRef}
@@ -159,30 +223,43 @@ export function StageCanvas({
             const scenario = scenarios.get(stage.scenarioId);
             const hasError = Object.keys(errors).some((k) => k.startsWith(`stages.${i}.`));
             const active = selected === i;
-            const open = () => setSelected(i);
             const maxSpeed = Math.max(0, ...(scenario?.speedZones ?? []).map((z) => z.limitKmh));
             const steps = stage.requiredStepOrders.length;
-            const pills: { icon: LucideIcon; text: string; muted?: boolean; warn?: boolean }[] = [
-              { icon: ListChecks, text: `${steps} bước bắt buộc`, muted: steps === 0 },
+            const pills: {
+              icon: LucideIcon;
+              text: string;
+              muted?: boolean;
+              warn?: boolean;
+              onClick: () => void;
+            }[] = [
+              {
+                icon: ListChecks,
+                text: `${steps} bước bắt buộc`,
+                muted: steps === 0,
+                onClick: () => open(i, 'steps'),
+              },
               {
                 icon: TriangleAlert,
                 text: stage.fault ? FAULT_LABELS[stage.fault.faultCode] : 'Không có sự cố',
                 muted: !stage.fault,
                 warn: Boolean(stage.fault),
+                onClick: () => open(i, 'fault'),
               },
               {
                 icon: CloudSun,
                 text: stage.weatherChange
                   ? `${presetName(stage.startWeatherPresetId)} → ${presetName(stage.weatherChange.presetId)}`
                   : presetName(stage.startWeatherPresetId),
+                onClick: () => open(i, 'weather'),
               },
-              { icon: Scale, text: `${stage.rules.length} quy tắc chấm` },
+              // quy tắc chấm không nằm trong bảng chỉnh: sang bước Quy tắc
+              { icon: Scale, text: `${stage.rules.length} quy tắc chấm`, onClick: () => onEditRules(i) },
             ];
             return (
               <div key={`${stage.scenarioId}-${i}`}>
                 <NodeButton
                   rect={box.head}
-                  onClick={open}
+                  onClick={() => open(i, 'start')}
                   label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenario.code}` : ''}. Bấm để chỉnh.`}
                   className="flex items-center gap-3 rounded-full pr-4"
                   active={active}
@@ -207,7 +284,7 @@ export function StageCanvas({
                   <NodeButton
                     key={k}
                     rect={box.pills[k]!}
-                    onClick={open}
+                    onClick={p.onClick}
                     label={`${p.text}, giai đoạn ${stage.stageNumber}`}
                     className={cn(
                       'flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-medium',
@@ -229,7 +306,7 @@ export function StageCanvas({
 
                 <NodeButton
                   rect={box.scenario}
-                  onClick={open}
+                  onClick={() => open(i, 'route')}
                   label={`Kịch bản ${scenario?.name ?? ''}, tuyến ${stage.routeCode}. Bấm để chỉnh.`}
                   active={active}
                   error={hasError}
@@ -319,7 +396,10 @@ export function StageCanvas({
       {errors['stages'] ? (
         <p
           role="alert"
-          className="absolute top-3 left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-destructive px-4 py-2 text-sm text-white shadow"
+          className={cn(
+            'absolute left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-destructive px-4 py-2 text-sm text-white shadow',
+            full ? 'top-20' : 'top-3',
+          )}
         >
           {errors['stages']}
         </p>
@@ -345,15 +425,28 @@ export function StageCanvas({
             <Plus className="size-4" aria-hidden />
           </ToolButton>
           <ToolButton label="Vừa khung" onClick={fit}>
-            <Maximize className="size-4" aria-hidden />
+            <Scan className="size-4" aria-hidden />
+          </ToolButton>
+          <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
+          <ToolButton label={full ? 'Thoát toàn màn hình (Esc)' : 'Toàn màn hình'} onClick={toggleFull}>
+            {full ? <Minimize className="size-4" aria-hidden /> : <Maximize className="size-4" aria-hidden />}
           </ToolButton>
         </div>
       </div>
+
+      {full && fullscreenBar ? (
+        <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-3xl border border-border bg-card/95 p-2 pl-3 shadow-lg backdrop-blur">
+          {fullscreenBar}
+        </div>
+      ) : null}
 
       {current && selected != null ? (
         <FloatingPanel
           title={`Chỉnh giai đoạn ${current.stageNumber}`}
           boundsRef={frameRef}
+          mode={panelMode}
+          topInset={full && fullscreenBar ? 84 : undefined}
+          onModeChange={setPanelMode}
           onClose={() => setSelected(null)}
         >
           <StageCard

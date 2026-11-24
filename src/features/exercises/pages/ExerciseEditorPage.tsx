@@ -422,35 +422,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
               </li>
             ))}
           </ol>
-          {step === 1 ? (
-            <div
-              role="group"
-              aria-label="Bố cục sơ đồ giai đoạn"
-              className="flex items-center gap-0.5 rounded-full bg-secondary p-1"
-            >
-              {(
-                [
-                  ['h', 'Ngang', Columns3],
-                  ['v', 'Dọc', Rows3],
-                ] as const
-              ).map(([value, label, Icon]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={orientation === value}
-                  onClick={() => setOrientation(value)}
-                  className={cn(
-                    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    orientation === value
-                      ? 'bg-card shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  <Icon className="size-3.5" aria-hidden /> {label}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          {step === 1 ? <OrientationToggle value={orientation} onChange={setOrientation} /> : null}
         </div>
       </div>
 
@@ -476,6 +448,41 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
             errors={errors}
             readOnly={readOnly}
             orientation={orientation}
+            fullscreenBar={
+              <>
+                <span className="grid min-w-0 pr-1 leading-tight">
+                  <span className="max-w-64 truncate text-sm font-semibold">
+                    {draft.name || 'Bài tập mới'}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {vehicle?.code ?? '—'} · {draft.stages.length} giai đoạn · {draft.timeLimitMin} phút · đạt
+                    từ {draft.passThreshold}
+                  </span>
+                </span>
+                <OrientationToggle value={orientation} onChange={setOrientation} />
+                {readOnly ? null : (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 rounded-full"
+                      onClick={() => void onSave()}
+                      disabled={busy || (!dirty && Boolean(id))}
+                    >
+                      <Save aria-hidden /> Lưu nháp
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-9 rounded-full"
+                      onClick={() => void onSubmit()}
+                      disabled={busy}
+                    >
+                      <Send aria-hidden /> Nộp duyệt
+                    </Button>
+                  </>
+                )}
+              </>
+            }
             onStagesChange={(stages) => {
               change({ stages });
               setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
@@ -554,5 +561,42 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       />
       <MessageDialog message={message} onClose={() => setMessage(null)} />
     </>
+  );
+}
+
+/** Chọn bố cục sơ đồ giai đoạn: Ngang / Dọc (dùng ở đầu bước 2 và thanh toàn màn hình). */
+function OrientationToggle({
+  value,
+  onChange,
+}: {
+  value: Orientation;
+  onChange: (value: Orientation) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Bố cục sơ đồ giai đoạn"
+      className="flex items-center gap-0.5 rounded-full bg-secondary p-1"
+    >
+      {(
+        [
+          ['h', 'Ngang', Columns3],
+          ['v', 'Dọc', Rows3],
+        ] as const
+      ).map(([option, label, Icon]) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+          className={cn(
+            'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            value === option ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Icon className="size-3.5" aria-hidden /> {label}
+        </button>
+      ))}
+    </div>
   );
 }

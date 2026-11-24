@@ -61,6 +61,24 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-PORTAL-V2 · Sơ đồ giai đoạn: cuộn tới nhóm, toàn màn hình, đổi cỡ bảng ở mọi cạnh
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-V2-so-do-giai-doan`; Duy góp ý 24/11)
+
+- Ô tích tròn: dấu tích lệch 4 / 3 px do lề mặc định của checkbox → `m-0`, dấu tích căn giữa đúng.
+- Bấm viên "N bước bắt buộc" / sự cố / thời tiết (hoặc tiêu đề, thẻ kịch bản) → bảng chỉnh mở (bung ra nếu đang thu gọn) và cuộn
+  tới nhóm tương ứng; viên quy tắc chấm sang bước Quy tắc. Khung sơ đồ `overflow-clip` (trước đó `scrollIntoView` đẩy lệch cả khung).
+- Nút Toàn màn hình ở thanh phóng: sơ đồ phủ cả cửa sổ + chế độ toàn màn hình của trình duyệt, Esc / nút để thoát; thanh trên cùng có
+  tên bài, xe · số giai đoạn · thời gian · ngưỡng đạt, bố cục Ngang / Dọc, Lưu nháp, Nộp duyệt; bảng chỉnh chừa chỗ cho thanh.
+- Bảng chỉnh đổi cỡ ở cả 4 cạnh và 4 góc, rộng 320 – 960 px, cao 220 px tới chiều cao khung, không ra ngoài khung.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật (`manager`, bài Pushback hoàn chỉnh): cuộn tới sự cố, bước (cả khi phải cuộn
+ngược), thời tiết, điều kiện bắt đầu; kéo cạnh trái +150 px, cạnh trên −80 px, chạm giới hạn 320 và 960 px; toàn màn hình hiện thanh
+
+- bảng chỉnh dưới thanh, Esc thoát.
+  **Chưa kiểm**: Fullscreen API thật của trình duyệt (trình duyệt thử chỉ nhận sự kiện giả, chế độ phủ cửa sổ thì đã kiểm).
+  **Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-24 · WEB-PORTAL-V2 · Tab có icon, bỏ mã màn hình, bảng chỉnh nổi, ô tích tròn
 
 **Đã làm** (nhánh `feature/WEB-PORTAL-V2-chinh-sua-2`; Duy góp ý 24/11)

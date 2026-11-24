@@ -10,41 +10,83 @@ interface Rect {
   h: number;
 }
 
-type Mode = 'normal' | 'collapsed' | 'maximized';
+export type PanelMode = 'normal' | 'collapsed' | 'maximized';
 
 const GAP = 12;
 const MIN_W = 320;
 const MIN_H = 220;
+/** Rộng nhất 60rem để dòng chữ không quá dài; cao nhất là chiều cao khung sơ đồ. */
+const MAX_W = 960;
 const HEADER_H = 52;
+
+/** Cạnh / góc đang kéo để đổi cỡ: n (trên), s (dưới), e (phải), w (trái) hoặc góc ghép hai cạnh. */
+type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+/** Vùng bắt chuột ở viền: dải mỏng dọc mỗi cạnh, ô vuông ở 4 góc (góc nằm trên cạnh để ưu tiên kéo chéo). */
+const EDGES: { edge: Edge; className: string; label: string }[] = [
+  { edge: 'n', className: 'inset-x-4 top-0 h-1.5 cursor-ns-resize', label: 'Kéo cạnh trên để đổi chiều cao' },
+  {
+    edge: 's',
+    className: 'inset-x-4 bottom-0 h-1.5 cursor-ns-resize',
+    label: 'Kéo cạnh dưới để đổi chiều cao',
+  },
+  {
+    edge: 'w',
+    className: 'inset-y-4 left-0 w-1.5 cursor-ew-resize',
+    label: 'Kéo cạnh trái để đổi chiều rộng',
+  },
+  {
+    edge: 'e',
+    className: 'inset-y-4 right-0 w-1.5 cursor-ew-resize',
+    label: 'Kéo cạnh phải để đổi chiều rộng',
+  },
+  { edge: 'nw', className: 'top-0 left-0 size-4 cursor-nwse-resize', label: 'Kéo góc để đổi cỡ' },
+  { edge: 'ne', className: 'top-0 right-0 size-4 cursor-nesw-resize', label: 'Kéo góc để đổi cỡ' },
+  { edge: 'sw', className: 'bottom-0 left-0 size-4 cursor-nesw-resize', label: 'Kéo góc để đổi cỡ' },
+  { edge: 'se', className: 'right-0 bottom-0 size-5 cursor-nwse-resize', label: 'Kéo góc để đổi cỡ' },
+];
 
 interface FloatingPanelProps {
   title: string;
   /** Khung chứa (khung node map): panel chỉ di chuyển / đổi cỡ trong khung này. */
   boundsRef: RefObject<HTMLElement | null>;
   onClose: () => void;
+  /** Sơ đồ mở lại panel (bấm node) thì đặt về 'normal' nếu đang thu gọn. */
+  mode: PanelMode;
+  onModeChange: (mode: PanelMode) => void;
+  /** Chừa phía trên (px) cho thanh chức năng của sơ đồ khi xem toàn màn hình. */
+  topInset?: number;
   children: ReactNode;
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
 /**
- * Cửa sổ nổi trên node map: kéo thanh tiêu đề để di chuyển, kéo góc dưới phải để đổi cỡ, nút thu gọn (chỉ còn thanh
+ * Cửa sổ nổi trên node map: kéo thanh tiêu đề để di chuyển, kéo bất kỳ cạnh / góc nào để đổi cỡ (rộng 320 – 960 px,
+ * cao 220 px – chiều cao khung, không ra ngoài khung), nút thu gọn (chỉ còn thanh
  * tiêu đề), phóng to (đầy khung) / thu nhỏ lại, đóng. Bấm đúp thanh tiêu đề cũng phóng to / thu nhỏ.
  * Vị trí và cỡ giữ nguyên khi chuyển sang giai đoạn khác (panel không dựng lại).
  */
-export function FloatingPanel({ title, boundsRef, onClose, children }: FloatingPanelProps) {
+export function FloatingPanel({
+  title,
+  boundsRef,
+  onClose,
+  mode,
+  onModeChange: setMode,
+  topInset = GAP,
+  children,
+}: FloatingPanelProps) {
   // null = chưa kéo lần nào: neo góc trên phải bằng CSS; lần kéo đầu tiên đo vị trí thật làm điểm xuất phát
   const [rect, setRect] = useState<Rect | null>(null);
-  const [mode, setMode] = useState<Mode>('normal');
   const [drag, setDrag] = useState<{
     id: number;
-    kind: 'move' | 'resize';
+    kind: 'move' | Edge;
     sx: number;
     sy: number;
     start: Rect;
   } | null>(null);
 
-  const begin = (kind: 'move' | 'resize', e: ReactPointerEvent<HTMLElement>) => {
+  const begin = (kind: 'move' | Edge, e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || mode === 'maximized') return;
     if (kind === 'move' && (e.target as HTMLElement).closest('button')) return;
     const panel = e.currentTarget.closest('section');
@@ -78,11 +120,20 @@ export function FloatingPanel({ title, boundsRef, onClose, children }: FloatingP
       const h = mode === 'collapsed' ? HEADER_H : s0.h;
       setRect({ ...s0, x: clamp(s0.x + dx, 0, bw - s0.w), y: clamp(s0.y + dy, 0, bh - h) });
     } else {
-      setRect({
-        ...s0,
-        w: clamp(s0.w + dx, MIN_W, bw - s0.x),
-        h: clamp(s0.h + dy, MIN_H, bh - s0.y),
-      });
+      const next = { ...s0 };
+      const edge = drag.kind;
+      if (edge.includes('e')) next.w = clamp(s0.w + dx, MIN_W, Math.min(MAX_W, bw - s0.x));
+      if (edge.includes('w')) {
+        // kéo cạnh trái: cạnh phải đứng yên
+        next.w = clamp(s0.w - dx, MIN_W, Math.min(MAX_W, s0.x + s0.w));
+        next.x = s0.x + s0.w - next.w;
+      }
+      if (edge.includes('s')) next.h = clamp(s0.h + dy, MIN_H, bh - s0.y);
+      if (edge.includes('n')) {
+        next.h = clamp(s0.h - dy, MIN_H, s0.y + s0.h);
+        next.y = s0.y + s0.h - next.h;
+      }
+      setRect(next);
     }
   };
 
@@ -93,12 +144,12 @@ export function FloatingPanel({ title, boundsRef, onClose, children }: FloatingP
   const maximized = mode === 'maximized';
   const collapsed = mode === 'collapsed';
   const style = maximized
-    ? { left: GAP, top: GAP, right: GAP, bottom: GAP }
+    ? { left: GAP, top: topInset, right: GAP, bottom: GAP }
     : rect
       ? { left: rect.x, top: rect.y, width: rect.w, height: collapsed ? HEADER_H : rect.h }
       : {
           right: GAP,
-          top: GAP,
+          top: topInset,
           width: `min(28rem, calc(100% - ${GAP * 2}px))`,
           ...(collapsed ? { height: HEADER_H } : { bottom: 64 }),
         };
@@ -150,15 +201,27 @@ export function FloatingPanel({ title, boundsRef, onClose, children }: FloatingP
 
       {collapsed ? null : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
+          <div data-panel-body className="min-h-0 flex-1 overflow-y-auto p-3">
+            {children}
+          </div>
           {maximized ? null : (
-            <span
-              role="separator"
-              aria-label="Kéo để đổi cỡ bảng"
-              title="Kéo để đổi cỡ"
-              onPointerDown={(e) => begin('resize', e)}
-              className="absolute right-1 bottom-1 size-5 cursor-se-resize touch-none rounded-br-[1.25rem] bg-[linear-gradient(135deg,transparent_50%,var(--color-tree)_50%,var(--color-tree)_58%,transparent_58%,transparent_70%,var(--color-tree)_70%,var(--color-tree)_78%,transparent_78%)]"
-            />
+            <>
+              {/* dấu kéo nhìn thấy ở góc dưới phải; mọi cạnh / góc đều kéo được */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-1 bottom-1 size-5 rounded-br-[1.25rem] bg-[linear-gradient(135deg,transparent_50%,var(--color-tree)_50%,var(--color-tree)_58%,transparent_58%,transparent_70%,var(--color-tree)_70%,var(--color-tree)_78%,transparent_78%)]"
+              />
+              {EDGES.map(({ edge, className, label }) => (
+                <span
+                  key={edge}
+                  role="separator"
+                  aria-label={label}
+                  title={label}
+                  onPointerDown={(e) => begin(edge, e)}
+                  className={cn('absolute z-10 touch-none', className)}
+                />
+              ))}
+            </>
           )}
         </>
       )}

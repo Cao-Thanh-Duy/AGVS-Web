@@ -199,6 +199,11 @@ luyện tập).
   giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.
   Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải (`StageCard compact`), thẻ điều
   kiện chuyển sang bước Quy tắc. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
+  Tên vùng này trên giao diện: **sơ đồ giai đoạn**. Bấm viên bước / sự cố / thời tiết mở bảng chỉnh và cuộn tới nhóm đó (id
+  `stage-<i>-sec-<nhóm>`, cuộn vùng `[data-panel-body]`, không dùng `scrollIntoView` vì nó cuộn ngầm cả khung). Bảng chỉnh là
+  `FloatingPanel`: kéo di chuyển, kéo mọi cạnh / góc đổi cỡ (rộng 320 – 960 px, cao 220 px – khung), thu gọn, phóng to. Nút
+  Toàn màn hình phủ sơ đồ lên cả cửa sổ (+ Fullscreen API), Esc để thoát; thanh `fullscreenBar` (tên bài, bố cục, Lưu / Nộp) do
+  trang soạn bài truyền vào.
 - **Thành phần nền dạng viên**: nút `rounded-full`, ô nhập / chọn `rounded-xl` (textarea `rounded-2xl`), tab Radix là rãnh xám
   với viên mực đang chọn. Bộ lọc ít lựa chọn (trạng thái, xe) dùng `shared/components/FilterPills`, không dùng `<select>`; bộ lọc
   của bảng đặt trong thẻ bảng qua `DataTable toolbar`. Màn hai cột: W-09 (hàng chờ trái, P-10 phải — `ReviewPanel`), W-04

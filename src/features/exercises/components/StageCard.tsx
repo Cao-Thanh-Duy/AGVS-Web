@@ -127,7 +127,7 @@ export function StageCard({
       </header>
 
       <fieldset disabled={readOnly} className="grid min-w-0 gap-3">
-        <Group icon={Flag} title="Điều kiện bắt đầu">
+        <Group id={`${id}-sec-start`} icon={Flag} title="Điều kiện bắt đầu">
           {/* trong bảng nổi: xếp cột theo bề rộng bảng (container query), không theo màn hình */}
           <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
             <FormField
@@ -175,7 +175,7 @@ export function StageCard({
           </div>
         </Group>
 
-        <Group icon={Route} title="Tuyến và điểm kết thúc">
+        <Group id={`${id}-sec-route`} icon={Route} title="Tuyến và điểm kết thúc">
           <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2')}>
             <FormField id={`${id}-route`} label="Tuyến" error={errors[`${at}.routeCode`]}>
               {routes.length > 0 ? (
@@ -208,6 +208,7 @@ export function StageCard({
         </Group>
 
         <Group
+          id={`${id}-sec-steps`}
           icon={ListChecks}
           title="Bước bắt buộc"
           aside={scenario ? `${stage.requiredStepOrders.length} / ${steps.length}` : undefined}
@@ -256,7 +257,7 @@ export function StageCard({
           )}
         </Group>
 
-        <Group icon={TriangleAlert} title="Sự cố khẩn cấp" aside="Tối đa 1">
+        <Group id={`${id}-sec-fault`} icon={TriangleAlert} title="Sự cố khẩn cấp" aside="Tối đa 1">
           <div className="grid gap-3">
             <FormField id={`${id}-fault`} label="Sự cố" hint="Chỉ chọn trong những sự cố kịch bản cho phép.">
               <NativeSelect
@@ -297,7 +298,7 @@ export function StageCard({
           </div>
         </Group>
 
-        <Group icon={CloudSun} title="Thời tiết">
+        <Group id={`${id}-sec-weather`} icon={CloudSun} title="Thời tiết">
           <div className="grid gap-3">
             <div className="grid gap-2">
               <p id={`${id}-weather-label`} className="text-sm font-medium">
@@ -367,18 +368,21 @@ export function StageCard({
 
 /** Một nhóm trường của giai đoạn: viền bo tròn, tiêu đề có icon để dễ quét mắt. */
 function Group({
+  id,
   icon: Icon,
   title,
   aside,
   children,
 }: {
+  id: string;
   icon: LucideIcon;
   title: string;
   aside?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-3 rounded-2xl border border-border p-3.5">
+    // scroll-mt: chừa khoảng khi cuộn tới nhóm từ sơ đồ
+    <section id={id} className="grid scroll-mt-3 gap-3 rounded-2xl border border-border p-3.5">
       <h4 className="flex items-center gap-2 text-sm font-semibold">
         <span className="grid size-7 place-items-center rounded-full bg-muted">
           <Icon className="size-3.5" aria-hidden />

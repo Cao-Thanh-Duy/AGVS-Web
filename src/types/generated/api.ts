@@ -2086,6 +2086,28 @@ export interface components {
              */
             maxReactionSec?: number | null;
         };
+        /**
+         * @description Loại lỗi chấm được trong kịch bản (contract.19) — theo lỗi mà bài học trong mô phỏng thật sự ghi. REQUIRED luôn có trong stage
+         *     (chỉ chỉnh điểm trừ), OPTIONAL thêm / bỏ được, CONDITIONAL chỉ dùng khi stage có điều kiện. Loại lỗi ngoài danh sách bị từ chối
+         *     khi lưu bài (400, field `stages[i].rules[j].mistakeType`); thiếu REQUIRED thì nộp bị EXERCISE_INCOMPLETE. TIME_LIMIT là quy tắc
+         *     của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định lấy từ score_rules.
+         */
+        ScenarioRuleOption: {
+            ruleKey: components["schemas"]["MistakeType"];
+            /** @enum {string} */
+            requirement: "REQUIRED" | "OPTIONAL" | "CONDITIONAL";
+            /**
+             * @description NIGHT_OR_WEATHER = bài ban đêm hoặc stage có mưa / sương (phải bật đèn pha); FAULT = stage có sự cố
+             * @enum {string|null}
+             */
+            condition?: "NIGHT_OR_WEATHER" | "FAULT" | null;
+            /** @example SPEED_ABOVE_LIMIT */
+            triggerEvent: string;
+            /** @enum {string} */
+            detectionMethod: "THRESHOLD" | "DURATION" | "ZONE" | "STEP" | "CONTACT" | "REACTION_TIME" | "POSITION";
+            severity: components["schemas"]["Severity"];
+            feedbackMessage: string;
+        };
         Scenario: components["schemas"]["ScenarioSummary"] & {
             description: string;
             /** @example VJC-VJAA-M-096 */
@@ -2116,6 +2138,7 @@ export interface components {
             /** @description Thực thể tham gia (tàu bay ở stand, xe khác, nhân viên và tín hiệu) do đội phát triển đặt sẵn trong kịch bản; chỉ đọc, không có API sửa (BR-35) */
             readonly apronTraffic: components["schemas"]["ApronTraffic"] | null;
             faultOptions: components["schemas"]["ScenarioFaultOption"][];
+            readonly ruleOptions: components["schemas"]["ScenarioRuleOption"][];
             rowVersion: string;
         };
         UpdateScenarioRequest: {

@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · WEB-RULES · Quy tắc chấm W-08 theo kịch bản
+
+**Đã làm** (nhánh `feature/WEB-RULES-quy-tac-theo-kich-ban`, đi cùng Backend BE-RULES / contract.19): `npm run gen:api` (`Scenario.ruleOptions`); `draft.ts`: `ruleOptionsFor`, `allowedRuleKeys`, `defaultRules` (stage mới có sẵn quy tắc bắt buộc + tuỳ chọn của kịch bản), `normalizeRules` khi lưu (bỏ quy tắc ngoài phạm vi — vd. LIGHTS khi đổi sang ban ngày quang, thêm quy tắc bắt buộc còn thiếu). `RulesStep`: chọn loại lỗi chỉ trong danh sách của kịch bản; quy tắc bắt buộc khoá, không xoá, ghi "Bắt buộc theo kịch bản."; quy tắc ngoài phạm vi báo lỗi; "Thêm quy tắc…" là ô chọn.
+**Kiểm tra**: lint + typecheck sạch; với Backend local: tạo bài S01 lưu 201, đổi stage sang ngày quang thì LIGHTS tự bỏ.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · WEB-FIX · Sửa các chỗ còn lệch sau khi rà Web
 
 **Đã làm** (nhánh `feature/WEB-FIX-ra-soat-giao-dien`; Duy: rà Web, sửa hết trừ phần quên mật khẩu)

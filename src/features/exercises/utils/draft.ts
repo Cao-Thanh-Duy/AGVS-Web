@@ -37,30 +37,113 @@ export function penaltyRange(scoring: ScoringSettings | undefined, type: string 
   return { min: rule?.minPenalty ?? 0, max: rule?.maxPenalty ?? 100, fallback: rule?.defaultPenalty ?? 10 };
 }
 
-export function defaultRules(scoring: ScoringSettings | undefined, speedLimitKmh: number): EvaluationRule[] {
-  return [
-    {
-      kind: 'MISTAKE',
-      mistakeType: COLLISION,
-      triggerEvent: 'AIRCRAFT_OR_PERSON_COLLISION',
-      detectionMethod: 'CONTACT',
-      severity: 'CRITICAL',
-      penalty: penaltyRange(scoring, COLLISION).fallback,
-      feedbackMessage: 'Va chạm với tàu bay hoặc người.',
-      source: 'prototype value',
-    },
-    {
-      kind: 'MISTAKE',
-      mistakeType: 'OVERSPEED',
-      triggerEvent: 'SPEED_ABOVE_LIMIT',
-      detectionMethod: 'THRESHOLD',
-      thresholdValue: speedLimitKmh,
-      severity: 'MAJOR',
-      penalty: penaltyRange(scoring, 'OVERSPEED').fallback,
-      feedbackMessage: `Vượt quá giới hạn ${speedLimitKmh} km/h.`,
-      source: 'prototype value',
-    },
-  ];
+type RuleOption = Scenario['ruleOptions'][number];
+
+/** Quy tắc của cả bài (hết giờ, MSG-41): gắn được ở mọi kịch bản, không nằm trong bảng của kịch bản. */
+const TIME_LIMIT: MistakeType = 'TIME_LIMIT';
+
+/** Stage cần đèn pha: bài ban đêm hoặc stage có mưa / sương (lúc vào hoặc đổi giữa chừng). */
+export function isDarkOrWet(
+  timeOfDay: Draft['timeOfDay'],
+  stage: Pick<ExerciseStageInput, 'startWeatherPresetId' | 'weatherChange'>,
+  presets: readonly WeatherPreset[],
+): boolean {
+  if (timeOfDay === 'NIGHT') return true;
+  const wet = (id: string | undefined) => {
+    const p = presets.find((x) => x.id === id);
+    return p?.weather === 'RAIN' || p?.weather === 'FOG';
+  };
+  return wet(stage.startWeatherPresetId) || wet(stage.weatherChange?.presetId);
+}
+
+/**
+ * Loại lỗi gắn được vào stage (BE-RULES, contract.19): bắt buộc + tuỳ chọn của kịch bản, đèn khi đêm / mưa / sương, xử lý sự cố khi
+ * stage có sự cố, hết giờ của cả bài. Backend từ chối loại lỗi ngoài danh sách này.
+ */
+export function ruleOptionsFor(
+  scenario: Scenario | undefined,
+  darkOrWet: boolean,
+  hasFault: boolean,
+): RuleOption[] {
+  return (scenario?.ruleOptions ?? []).filter(
+    (o) =>
+      o.requirement !== 'CONDITIONAL' ||
+      (o.condition === 'NIGHT_OR_WEATHER' && darkOrWet) ||
+      (o.condition === 'FAULT' && hasFault),
+  );
+}
+
+export function allowedRuleKeys(
+  scenario: Scenario | undefined,
+  darkOrWet: boolean,
+  hasFault: boolean,
+): Set<string> {
+  return new Set([TIME_LIMIT, ...ruleOptionsFor(scenario, darkOrWet, hasFault).map((o) => o.ruleKey)]);
+}
+
+export const isRequiredRule = (scenario: Scenario | undefined, key: string | null | undefined) =>
+  Boolean(scenario?.ruleOptions.some((o) => o.ruleKey === key && o.requirement === 'REQUIRED'));
+
+/** Quy tắc dựng từ mẫu của kịch bản; điểm trừ = mặc định score_rules, OVERSPEED lấy ngưỡng giới hạn tốc độ của bài. */
+export function ruleFromOption(
+  o: RuleOption,
+  scoring: ScoringSettings | undefined,
+  speedLimitKmh: number,
+): EvaluationRule {
+  const overspeed = o.ruleKey === 'OVERSPEED';
+  return {
+    kind: 'MISTAKE',
+    mistakeType: o.ruleKey,
+    triggerEvent: o.triggerEvent,
+    detectionMethod: o.detectionMethod,
+    thresholdValue: overspeed ? speedLimitKmh : null,
+    durationSec: overspeed ? 2 : null,
+    severity: o.severity,
+    penalty: penaltyRange(scoring, o.ruleKey).fallback,
+    feedbackMessage: overspeed ? `Vượt quá giới hạn ${speedLimitKmh} km/h.` : o.feedbackMessage,
+    source: o.ruleKey === COLLISION ? 'SRS BR-16' : 'prototype value',
+  };
+}
+
+/** Quy tắc mặc định của stage mới: mọi quy tắc bắt buộc và tuỳ chọn của kịch bản (đúng các lỗi bài học trong mô phỏng ghi). */
+export function defaultRules(
+  scenario: Scenario,
+  scoring: ScoringSettings | undefined,
+  speedLimitKmh: number,
+): EvaluationRule[] {
+  return ruleOptionsFor(scenario, false, false).map((o) => ruleFromOption(o, scoring, speedLimitKmh));
+}
+
+/**
+ * Trước khi lưu: bỏ quy tắc không còn áp dụng (đổi ban ngày / trời quang, bỏ sự cố…) và thêm quy tắc bắt buộc còn thiếu, để
+ * Backend không từ chối vì điều kiện của stage đã đổi.
+ */
+export function normalizeRules(
+  draft: Draft,
+  scenarios: ReadonlyMap<string, Scenario>,
+  presets: readonly WeatherPreset[],
+  scoring: ScoringSettings | undefined,
+): Draft {
+  return {
+    ...draft,
+    stages: draft.stages.map((stage) => {
+      const scenario = scenarios.get(stage.scenarioId);
+      if (!scenario) return stage;
+      const allowed = allowedRuleKeys(
+        scenario,
+        isDarkOrWet(draft.timeOfDay, stage, presets),
+        stage.fault != null,
+      );
+      const kept = stage.rules.filter(
+        (r) => r.kind !== 'MISTAKE' || r.mistakeType == null || allowed.has(r.mistakeType),
+      );
+      const present = new Set(kept.map((r) => r.mistakeType));
+      const missing = scenario.ruleOptions
+        .filter((o) => o.requirement === 'REQUIRED' && !present.has(o.ruleKey))
+        .map((o) => ruleFromOption(o, scoring, draft.speedLimitKmh));
+      return { ...stage, rules: [...kept, ...missing] };
+    }),
+  };
 }
 
 export function defaultCondition(): CompletionCondition {
@@ -89,7 +172,7 @@ export function newStage(
     fault: null,
     startWeatherPresetId: first?.id ?? '',
     weatherChange: null,
-    rules: defaultRules(scoring, speedLimitKmh),
+    rules: defaultRules(scenario, scoring, speedLimitKmh),
     completionConditions: [defaultCondition()],
   };
 }

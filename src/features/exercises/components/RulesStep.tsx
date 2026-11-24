@@ -4,7 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Scenario } from '@/features/scenarios';
-import { MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '@/features/simulation-settings';
+import {
+  MISTAKE_LABELS,
+  type MistakeType,
+  type ScoringSettings,
+  type WeatherPreset,
+} from '@/features/simulation-settings';
 import { FormField } from '@/shared/components/FormField';
 
 import {
@@ -16,12 +21,24 @@ import {
   type ExerciseStageInput,
   type Severity,
 } from '../types';
-import { defaultCondition, isCollisionRule, penaltyRange, type Draft, type Errors } from '../utils/draft';
+import {
+  allowedRuleKeys,
+  defaultCondition,
+  isCollisionRule,
+  isDarkOrWet,
+  isRequiredRule,
+  penaltyRange,
+  ruleFromOption,
+  ruleOptionsFor,
+  type Draft,
+  type Errors,
+} from '../utils/draft';
 
 import { NumberField } from './NumberField';
 
 interface RulesStepProps {
   draft: Draft;
+  presets: readonly WeatherPreset[];
   scenarios: ReadonlyMap<string, Scenario>;
   scoring: ScoringSettings | undefined;
   errors: Errors;
@@ -34,7 +51,15 @@ const DETECTIONS = Object.keys(DETECTION_LABELS) as EvaluationRule['detectionMet
 const CONDITIONS = Object.keys(CONDITION_LABELS) as CompletionCondition['type'][];
 
 /** W-08 bước 4: quy tắc chấm điểm và điều kiện hoàn thành của từng giai đoạn (SRS 3.6.2). Điểm trừ nằm trong khoảng của score_rules (BR-24). */
-export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStagesChange }: RulesStepProps) {
+export function RulesStep({
+  draft,
+  presets,
+  scenarios,
+  scoring,
+  errors,
+  readOnly,
+  onStagesChange,
+}: RulesStepProps) {
   const { stages } = draft;
   const patchStage = (i: number, patch: Partial<ExerciseStageInput>) =>
     onStagesChange(stages.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -43,6 +68,13 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
     <div className="grid min-w-0 gap-6">
       {stages.map((stage, i) => {
         const scenario = scenarios.get(stage.scenarioId);
+        // BE-RULES: chỉ chọn được loại lỗi mà bài học của kịch bản thật sự ghi; quy tắc bắt buộc không đổi loại, không xoá
+        const darkOrWet = isDarkOrWet(draft.timeOfDay, stage, presets);
+        const allowed = allowedRuleKeys(scenario, darkOrWet, stage.fault != null);
+        const present = new Set(stage.rules.map((r) => r.mistakeType));
+        const addable = ruleOptionsFor(scenario, darkOrWet, stage.fault != null).filter(
+          (o) => !present.has(o.ruleKey),
+        );
         const setRule = (j: number, patch: Partial<EvaluationRule>) =>
           patchStage(i, { rules: stage.rules.map((r, k) => (k === j ? { ...r, ...patch } : r)) });
         const setCond = (j: number, patch: Partial<CompletionCondition>) =>
@@ -69,6 +101,8 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
               {stage.rules.map((r, j) => {
                 const at = `stages.${i}.rules.${j}`;
                 const locked = isCollisionRule(r);
+                const required = isRequiredRule(scenario, r.mistakeType);
+                const outOfScope = r.mistakeType != null && !allowed.has(r.mistakeType);
                 const range = penaltyRange(scoring, r.mistakeType);
                 return (
                   <div
@@ -77,20 +111,30 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
                     role="group"
                     aria-label={`Quy tắc ${j + 1}`}
                   >
-                    <FormField id={`${at}-type`} label="Loại lỗi" error={errors[`${at}.mistakeType`]}>
+                    <FormField
+                      id={`${at}-type`}
+                      label="Loại lỗi"
+                      error={
+                        errors[`${at}.mistakeType`] ??
+                        (outOfScope ? 'Không áp dụng cho giai đoạn này — sẽ bỏ khi lưu.' : undefined)
+                      }
+                      hint={required && !locked ? 'Bắt buộc theo kịch bản.' : undefined}
+                    >
                       <NativeSelect
                         value={r.mistakeType ?? ''}
-                        disabled={locked}
+                        disabled={locked || required}
                         onChange={(e) =>
                           setRule(j, { mistakeType: (e.target.value || null) as MistakeType | null })
                         }
                       >
                         <option value="">Chọn loại lỗi…</option>
-                        {(Object.keys(MISTAKE_LABELS) as MistakeType[]).map((m) => (
-                          <option key={m} value={m}>
-                            {MISTAKE_LABELS[m]}
-                          </option>
-                        ))}
+                        {(Object.keys(MISTAKE_LABELS) as MistakeType[])
+                          .filter((m) => m === r.mistakeType || (allowed.has(m) && !present.has(m)))
+                          .map((m) => (
+                            <option key={m} value={m}>
+                              {MISTAKE_LABELS[m]}
+                            </option>
+                          ))}
                       </NativeSelect>
                     </FormField>
                     <FormField
@@ -183,7 +227,7 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
                         onChange={(e) => setRule(j, { feedbackMessage: e.target.value })}
                       />
                     </FormField>
-                    {locked || readOnly ? null : (
+                    {locked || required || readOnly ? null : (
                       <div className="flex items-end">
                         <Button
                           type="button"
@@ -199,33 +243,36 @@ export function RulesStep({ draft, scenarios, scoring, errors, readOnly, onStage
                   </div>
                 );
               })}
-              {readOnly ? null : (
-                <div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      patchStage(i, {
-                        rules: [
-                          ...stage.rules,
-                          {
-                            kind: 'MISTAKE',
-                            mistakeType: null,
-                            triggerEvent: '',
-                            detectionMethod: 'STEP',
-                            severity: 'MINOR',
-                            penalty: penaltyRange(scoring, null).fallback,
-                            feedbackMessage: '',
-                            source: 'prototype value',
-                          },
-                        ],
-                      })
-                    }
+              {readOnly ? null : addable.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Plus aria-hidden className="size-4 text-muted-foreground" />
+                  <NativeSelect
+                    aria-label={`Thêm quy tắc cho giai đoạn ${stage.stageNumber}`}
+                    value=""
+                    className="w-auto"
+                    onChange={(e) => {
+                      const option = addable.find((o) => o.ruleKey === e.target.value);
+                      if (option)
+                        patchStage(i, {
+                          rules: [...stage.rules, ruleFromOption(option, scoring, draft.speedLimitKmh)],
+                        });
+                    }}
                   >
-                    <Plus aria-hidden /> Thêm quy tắc
-                  </Button>
+                    <option value="">Thêm quy tắc…</option>
+                    {addable.map((o) => (
+                      <option key={o.ruleKey} value={o.ruleKey}>
+                        {MISTAKE_LABELS[o.ruleKey]}
+                        {o.condition === 'NIGHT_OR_WEATHER'
+                          ? ' (đêm / mưa / sương)'
+                          : o.condition === 'FAULT'
+                            ? ' (có sự cố)'
+                            : ''}
+                      </option>
+                    ))}
+                  </NativeSelect>
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Đã có mọi quy tắc kịch bản này chấm được.</p>
               )}
 
               <p className="mt-2 text-sm font-medium">Điều kiện hoàn thành</p>

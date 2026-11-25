@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-PREVIEW-UP · W-08: Xem trước bài ngang hàng số liệu
+
+**Đã làm** (nhánh `feature/WEB-PREVIEW-UP-xem-truoc-len-tren`; Duy: kéo khung xem trước lên cho bằng hàng Xe / Giai đoạn / Thời gian…): ở tab Thông tin (khi bài có giai đoạn), trang soạn bài chia 2 cột từ hàng số liệu trở xuống — trái: số liệu, ghi chú, tab, form Thông tin; phải: Xem trước bài (cột 20 – 30rem, dính khi cuộn). Tab Sơ đồ giai đoạn vẫn một cột, sơ đồ chiếm cả bề ngang. Dưới xl xếp một cột như cũ.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn 1440 × 900: mép trên khung xem trước = mép trên nhãn "Xe" (200 px); tab Sơ đồ giai đoạn không có cột xem trước, sơ đồ rộng 1085 px; 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-25 · WEB-SCENARIO-VIEW · Kịch bản chỉ xem, bày hết nội dung trên sơ đồ
 
 **Đã làm** (nhánh `feature/WEB-SCENARIO-VIEW-chi-xem`; Duy: kịch bản không cho chỉnh gì hết, hiện ra hết trong sơ đồ cho dễ nhìn; đổi nút Sửa thành Xem)

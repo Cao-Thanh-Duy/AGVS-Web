@@ -155,6 +155,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
     () => draft.stages.map((s) => stageScenarios.get(s.scenarioId)?.code).filter((c): c is string => !!c),
     [draft.stages, stageScenarios],
   );
+  // tab Thông tin có giai đoạn: Xem trước bài là cột phải ngang hàng số liệu
+  const showAside = step === 0 && previewCodes.length > 0;
   const speedCap = useMemo(() => {
     let cap = 0;
     for (const s of stageScenarios.values())
@@ -394,179 +396,192 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
             </div>
           )}
         </div>
-
-        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
-          <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10">
-            <div className="grid gap-0.5">
-              <span className="text-xs text-muted-foreground">Xe</span>
-              <span className="flex h-9 items-center text-xl">{vehicle?.code ?? '—'}</span>
-            </div>
-            <div className="grid gap-0.5">
-              <span className="text-xs text-muted-foreground">Giai đoạn</span>
-              <span className="flex h-9 items-center text-xl">{draft.stages.length}</span>
-            </div>
-            <NumberStat
-              label="Thời gian"
-              unit="phút"
-              value={draft.timeLimitMin}
-              hint={`Từ ${time.min} đến ${time.max} phút.`}
-              error={errors['timeLimitMin']}
-              readOnly={readOnly}
-              openSignal={envSignal('timeLimitMin')}
-              onChange={(v) => change({ timeLimitMin: v })}
-            />
-            <NumberStat
-              label="Ngưỡng đạt"
-              unit="điểm"
-              value={draft.passThreshold}
-              hint={`Từ ${pass.min} đến ${pass.max} điểm.`}
-              error={errors['passThreshold']}
-              readOnly={readOnly}
-              openSignal={envSignal('passThreshold')}
-              onChange={(v) => change({ passThreshold: v })}
-            />
-            <NumberStat
-              label="Tốc độ tối đa"
-              unit="km/h"
-              value={draft.speedLimitKmh}
-              hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
-              error={errors['speedLimitKmh']}
-              readOnly={readOnly}
-              openSignal={envSignal('speedLimitKmh')}
-              onChange={(v) => change({ speedLimitKmh: v })}
-            />
-            <TimeOfDayStat
-              value={draft.timeOfDay}
-              readOnly={readOnly}
-              onChange={(timeOfDay) => change({ timeOfDay })}
-            />
-          </div>
-          {readOnly ? null : (
-            <IssuesChip
-              issues={issues}
-              open={issuesOpen}
-              onOpenChange={setIssuesOpen}
-              onPick={(issue) => goToTarget(issue.target)}
-            />
-          )}
-        </div>
-
-        {readOnly || editsNewVersion ? (
-          <p className="text-sm text-muted-foreground">
-            {readOnly
-              ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
-              : 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'}
-          </p>
-        ) : null}
-
-        {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
-          <div role="note" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
-            <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
-            <p>{detail.latestVersion.returnReason}</p>
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ol className="flex flex-wrap gap-2" aria-label="Các bước">
-            {STEPS.map((label, i) => (
-              <li key={label}>
-                <button
-                  type="button"
-                  onClick={() => setStep(i)}
-                  aria-current={i === step ? 'step' : undefined}
-                  className={cn(
-                    'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    i === step ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'grid size-8 place-items-center rounded-full text-xs',
-                      i === step ? 'bg-primary-foreground text-primary' : 'bg-secondary',
-                    )}
-                  >
-                    {i + 1}
-                  </span>
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ol>
-          {step === 1 ? <OrientationToggle value={orientation} onChange={setOrientation} /> : null}
-        </div>
       </div>
 
-      <div className="min-w-0">
-        {step === 0 ? (
-          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
-            <InfoStep
-              draft={draft}
-              vehicleId={vehicleId}
-              vehicleLocked={draft.stages.length > 0}
-              errors={errors}
-              readOnly={readOnly}
-              onChange={change}
-              onVehicleChange={setVehicleId}
-            />
-            {previewCodes.length > 0 ? (
-              <section aria-label="Xem trước bài" className="grid max-w-2xl gap-2">
-                <h2 className="text-sm font-semibold">Xem trước bài</h2>
-                <LessonPreview codes={previewCodes} />
-              </section>
+      {/* tab Thông tin: Xem trước bài nằm cột phải, ngang hàng số liệu (Xe, Giai đoạn…) tới hết nội dung */}
+      <div
+        className={cn(
+          'min-w-0',
+          showAside && 'grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,30rem)]',
+        )}
+      >
+        <div className="grid min-w-0 gap-5">
+          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
+            <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10">
+              <div className="grid gap-0.5">
+                <span className="text-xs text-muted-foreground">Xe</span>
+                <span className="flex h-9 items-center text-xl">{vehicle?.code ?? '—'}</span>
+              </div>
+              <div className="grid gap-0.5">
+                <span className="text-xs text-muted-foreground">Giai đoạn</span>
+                <span className="flex h-9 items-center text-xl">{draft.stages.length}</span>
+              </div>
+              <NumberStat
+                label="Thời gian"
+                unit="phút"
+                value={draft.timeLimitMin}
+                hint={`Từ ${time.min} đến ${time.max} phút.`}
+                error={errors['timeLimitMin']}
+                readOnly={readOnly}
+                openSignal={envSignal('timeLimitMin')}
+                onChange={(v) => change({ timeLimitMin: v })}
+              />
+              <NumberStat
+                label="Ngưỡng đạt"
+                unit="điểm"
+                value={draft.passThreshold}
+                hint={`Từ ${pass.min} đến ${pass.max} điểm.`}
+                error={errors['passThreshold']}
+                readOnly={readOnly}
+                openSignal={envSignal('passThreshold')}
+                onChange={(v) => change({ passThreshold: v })}
+              />
+              <NumberStat
+                label="Tốc độ tối đa"
+                unit="km/h"
+                value={draft.speedLimitKmh}
+                hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
+                error={errors['speedLimitKmh']}
+                readOnly={readOnly}
+                openSignal={envSignal('speedLimitKmh')}
+                onChange={(v) => change({ speedLimitKmh: v })}
+              />
+              <TimeOfDayStat
+                value={draft.timeOfDay}
+                readOnly={readOnly}
+                onChange={(timeOfDay) => change({ timeOfDay })}
+              />
+            </div>
+            {readOnly ? null : (
+              <IssuesChip
+                issues={issues}
+                open={issuesOpen}
+                onOpenChange={setIssuesOpen}
+                onPick={(issue) => goToTarget(issue.target)}
+              />
+            )}
+          </div>
+
+          {readOnly || editsNewVersion ? (
+            <p className="text-sm text-muted-foreground">
+              {readOnly
+                ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
+                : 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'}
+            </p>
+          ) : null}
+
+          {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
+            <div
+              role="note"
+              className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm"
+            >
+              <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
+              <p>{detail.latestVersion.returnReason}</p>
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <ol className="flex flex-wrap gap-2" aria-label="Các bước">
+              {STEPS.map((label, i) => (
+                <li key={label}>
+                  <button
+                    type="button"
+                    onClick={() => setStep(i)}
+                    aria-current={i === step ? 'step' : undefined}
+                    className={cn(
+                      'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      i === step ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'grid size-8 place-items-center rounded-full text-xs',
+                        i === step ? 'bg-primary-foreground text-primary' : 'bg-secondary',
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {step === 1 ? <OrientationToggle value={orientation} onChange={setOrientation} /> : null}
+          </div>
+
+          <div className="min-w-0">
+            {step === 0 ? (
+              <div className="max-w-2xl">
+                <InfoStep
+                  draft={draft}
+                  vehicleId={vehicleId}
+                  vehicleLocked={draft.stages.length > 0}
+                  errors={errors}
+                  readOnly={readOnly}
+                  onChange={change}
+                  onVehicleChange={setVehicleId}
+                />
+              </div>
+            ) : null}
+            {step === 1 ? (
+              <StageCanvas
+                draft={draft}
+                vehicleId={vehicleId}
+                scenarios={stageScenarios}
+                presets={presets}
+                scoring={scoringSettings}
+                errors={errors}
+                readOnly={readOnly}
+                orientation={orientation}
+                fullscreenBar={
+                  <>
+                    <span className="grid min-w-0 pr-1 leading-tight">
+                      <span className="max-w-64 truncate text-sm font-semibold">
+                        {draft.name || 'Bài tập mới'}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {vehicle?.code ?? '—'} · {draft.stages.length} giai đoạn · {draft.timeLimitMin} phút ·
+                        đạt từ {draft.passThreshold}
+                      </span>
+                    </span>
+                    <OrientationToggle value={orientation} onChange={setOrientation} />
+                    {readOnly ? null : (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-9 rounded-full"
+                          onClick={() => void onSave()}
+                          disabled={busy || (!dirty && Boolean(id))}
+                        >
+                          <Save aria-hidden /> Lưu nháp
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="h-9 rounded-full"
+                          onClick={() => void onSubmit()}
+                          disabled={busy}
+                        >
+                          <Send aria-hidden /> Nộp duyệt
+                        </Button>
+                      </>
+                    )}
+                  </>
+                }
+                onStagesChange={(stages) => {
+                  change({ stages });
+                  setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
+                }}
+                focusRequest={stageFocus}
+              />
             ) : null}
           </div>
-        ) : null}
-        {step === 1 ? (
-          <StageCanvas
-            draft={draft}
-            vehicleId={vehicleId}
-            scenarios={stageScenarios}
-            presets={presets}
-            scoring={scoringSettings}
-            errors={errors}
-            readOnly={readOnly}
-            orientation={orientation}
-            fullscreenBar={
-              <>
-                <span className="grid min-w-0 pr-1 leading-tight">
-                  <span className="max-w-64 truncate text-sm font-semibold">
-                    {draft.name || 'Bài tập mới'}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {vehicle?.code ?? '—'} · {draft.stages.length} giai đoạn · {draft.timeLimitMin} phút · đạt
-                    từ {draft.passThreshold}
-                  </span>
-                </span>
-                <OrientationToggle value={orientation} onChange={setOrientation} />
-                {readOnly ? null : (
-                  <>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-9 rounded-full"
-                      onClick={() => void onSave()}
-                      disabled={busy || (!dirty && Boolean(id))}
-                    >
-                      <Save aria-hidden /> Lưu nháp
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="h-9 rounded-full"
-                      onClick={() => void onSubmit()}
-                      disabled={busy}
-                    >
-                      <Send aria-hidden /> Nộp duyệt
-                    </Button>
-                  </>
-                )}
-              </>
-            }
-            onStagesChange={(stages) => {
-              change({ stages });
-              setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
-            }}
-            focusRequest={stageFocus}
-          />
+        </div>
+        {showAside ? (
+          <section aria-label="Xem trước bài" className="grid gap-2 xl:sticky xl:top-4">
+            <h2 className="text-sm font-semibold xl:sr-only">Xem trước bài</h2>
+            <LessonPreview codes={previewCodes} />
+          </section>
         ) : null}
       </div>
 

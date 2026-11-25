@@ -84,3 +84,15 @@ export const FAULT_LABELS: Record<FaultCode, string> = {
   SHEAR_PIN_SHEARED: 'Gãy chốt an toàn towbar',
   HEADSET_LOST: 'Mất liên lạc headset',
 };
+
+// Tham chiếu giáo trình (contract.18): kiểu ở feature manuals, P-10 dùng lại
+export type {
+  ExerciseReference,
+  ExerciseReferences,
+  Manual,
+  ManualBox,
+  ManualReferenceGroup,
+  ReferenceUse,
+  ReferenceUseKind,
+} from '@/features/manuals';
+export { USE_KIND_LABELS } from '@/features/manuals';

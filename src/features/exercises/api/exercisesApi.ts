@@ -107,12 +107,9 @@ export function useVersion(id: string | undefined) {
 export function useVersionList(exerciseId: string | undefined) {
   return useQuery({
     queryKey: exercisesKeys.versions(exerciseId ?? ''),
+    // hợp đồng trả mảng (không phân trang); trước đây đọc `.items` nên P-10 không so được với bản trước
     queryFn: async () =>
-      (
-        await http.get<ExerciseVersionPage>(`/exercises/${exerciseId ?? ''}/versions`, {
-          params: { pageSize: 100 },
-        })
-      ).data.items,
+      (await http.get<ExerciseVersionSummary[]>(`/exercises/${exerciseId ?? ''}/versions`)).data,
     enabled: Boolean(exerciseId),
   });
 }

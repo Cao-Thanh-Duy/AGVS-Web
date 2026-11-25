@@ -36,6 +36,8 @@ html.portal {
   --p-c2: #eb6834;
   --p-c3: #1baf7a;
   --p-c4: #eda100;
+  /* Tô câu trích trên ảnh trang giáo trình: ảnh luôn là giấy trắng nên cả hai giao diện dùng chung một màu */
+  --p-mark: #ffd43b;
   color-scheme: light;
 }
 
@@ -58,6 +60,7 @@ html.portal[data-theme='dark'] {
   --p-c2: #d95926;
   --p-c3: #199e70;
   --p-c4: #c98500;
+  --p-mark: #ffd43b;
   color-scheme: dark;
 }
 
@@ -94,6 +97,7 @@ html.portal[data-theme='dark'] {
   --color-chart-2: var(--p-c2);
   --color-chart-3: var(--p-c3);
   --color-chart-4: var(--p-c4);
+  --color-mark: var(--p-mark);
 
   --radius-sm: 0.5rem;
   --radius-md: var(--r-control);
@@ -185,7 +189,17 @@ html.portal[data-theme='dark'] {
   transform-origin: left;
   animation: login-progress var(--t, 6s) linear both;
 }
+/* Panel Tham chiếu giáo trình (W-08): trượt vào từ phải, đè lên màn soạn bài. */
+@keyframes ref-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.ref-slide-in {
+  animation: ref-slide-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 @media (prefers-reduced-motion: reduce) {
+  .ref-slide-in,
   .login-rise,
   .login-drift,
   .login-shake,

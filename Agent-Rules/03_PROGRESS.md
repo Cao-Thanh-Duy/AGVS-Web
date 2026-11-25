@@ -61,6 +61,29 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-REF (phần 4) · Trang kịch bản theo bố cục trình soạn bài, có Tham chiếu giáo trình
+
+**Đã làm** (Hoàng: trang kịch bản không để dạng sơ đồ, dùng bố cục như trang bài tập, có cả tham chiếu): `/portal/scenarios/:id` bỏ sơ đồ node (`ScenarioCanvas` → `ScenarioSections`), dựng như W-08: đầu trang (nút đóng, mã · trạng thái, tên), hàng số liệu một hàng (Xe, Nhóm bài, Số bước, Sự cố, Tốc độ tối đa, Loại lỗi chấm), 3 tab dạng viên Thông tin (ô chỉ đọc: tên, mô tả, tuyến, điểm xuất phát, giáo trình + nút Tham chiếu giáo trình · N; thẻ Tốc độ và hoàn thành, Thực thể tham gia) · Các bước (theo mục tiêu, mục giáo trình, sự cố gài ở bước; thẻ sự cố) · Chấm điểm (bảng loại lỗi, áp dụng, mức độ, điểm trừ, ghi "riêng" khi khác mặc định); Xem trước bên phải, dính khi cuộn.
+Panel tham chiếu, ảnh trang, cây tham chiếu và API chuyển sang feature mới `manuals` (exercises và scenarios cùng dùng; scenarios import exercises sẽ vòng import). Kịch bản tra tham chiếu qua bài học LEARN cùng mã (`useScenarioLessonVersion`); panel chế độ `scenario`: thẻ đầu "Kịch bản · Mục giáo trình" (mục của kịch bản + quy trình bài học), một khối "Bước và quy tắc chấm", dòng "Đang xem từ" bỏ chữ "Giai đoạn 1".
+Thêm (Hoàng): ô của tab Thông tin là chữ trong khung xám (không còn ô nhập có con trỏ / viền focus); tab Các bước bỏ dòng mục giáo trình dưới từng bước (xem ở panel Tham chiếu).
+Thêm (Hoàng): panel Tham chiếu hiện mọi quy tắc của giai đoạn; quy tắc có mục riêng (khác mục của cả kịch bản) chữ đậm, bấm được; không có thì chữ mờ, không bấm. Rà CSDL: 367 quy tắc của 29 bài định sẵn đều ghi nguồn = mục của kịch bản hoặc "SRS BR-16", nên hiện mọi quy tắc đều mờ.
+**Kiểm tra**: typecheck, lint sạch. Backend local + Chromium 1440 × 900 (`manager`), S07-F16D: 3 tab đúng nội dung, nút "· 18", panel mở §8.5, bấm Bước 2 → §8.5.3 tr. 8-22; 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
+### 2026-11-25 · WEB-REF (phần 3) · Bỏ trang xem bài riêng
+
+**Đã làm** (Hoàng: nút Mở trình soạn không có trong bản chính, panel là chính thức): xoá `ExerciseViewPage` (`/portal/exercises/:id` với tab Nội dung / Tham chiếu / Lịch sử, nút Danh sách / Mở trình soạn); W-07 trả nút về như develop (bài định sẵn: Xem, bài khác: Sửa, đều mở `/:id/edit`); `/:id` cũ chuyển sang `/:id/edit`. Tham chiếu giáo trình xem bằng panel ở tab Thông tin (bài chỉ đọc vẫn mở được); P-10 giữ tab Tham chiếu.
+Nút Tham chiếu giáo trình đổi màu giống tab bước chưa chọn (nền thẻ, vòng tròn xám, rê chuột thành xám). Thêm (Hoàng): panel bỏ chú thích góc trên (Tiêu đề mục / Câu trích / Esc) và tag mục dưới từng bước / quy tắc / thẻ Bài tập; mục Bước, Quy tắc mặc định thu gọn, mọi giai đoạn mở. Bấm dòng (hoặc thẻ Bài tập) mở mục đầu tiên; chỗ trích nhiều mục thì chọn mục ở khung xem bên phải.
+**Kiểm tra**: typecheck, lint sạch; Backend local + Chromium: EX04-F16D mở panel → 2 giai đoạn, Bước / Quy tắc thu gọn; bấm Bước 3 → §8.3.1 tr. 8-19; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-11-25 · WEB-REF (phần 2) · Panel Tham chiếu giáo trình ở màn soạn bài
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng duyệt bản mẫu HTML): W-08 tab Thông tin có nút "Tham chiếu giáo trình · N" cạnh ô Quy trình tham chiếu (bài chưa lưu lần nào thì khoá). Bấm mở `ReferencePanel` đè lên màn soạn bài (chừa thanh bên, trượt vào từ phải, Esc / nút ← đóng): trái là thẻ Bài tập (mục của quy trình tham chiếu), mỗi giai đoạn một thẻ có mã kịch bản ngắn (`S06-F16D`), mục Bước (mọi bước bắt buộc, bước chưa ghi mục thì mờ) và Quy tắc (chỉ quy tắc có mục) thu gọn được; phải là ảnh trang của mục đang chọn (dòng "Đang xem từ …", câu trích gộp trùng, khoanh tiêu đề, tô câu). Thanh chia kéo ngang 280 – 720 px, bấm đúp về 400, phím ← →, nhớ độ rộng. `utils/referenceTree` đảo "mục → chỗ dùng" của `GET /exercise-versions/{id}/references` thành cây; bỏ tham chiếu chương ("ch.10"), mục không có trong mục lục và nguồn khác (SRS…). Lưu nháp thì tải lại tham chiếu.
+**Quyết định**: tham chiếu là của bản đã lưu (API theo phiên bản), có thay đổi chưa lưu thì panel nhắc Lưu nháp. Trang mở trước là trang của mục (API chưa có trang theo từng chỗ dùng "bước 5 – 7"), bấm câu trích để tới đúng trang. Tab Tham chiếu ở trang xem bài và P-10 giữ nguyên.
+**Kiểm tra**: lint, typecheck, build sạch. Backend local (Postgres 16, đã nạp 2 gói ảnh) + Chromium 1440 × 900, `manager`, bài EX05-F16D: nút "· 41", panel 2 giai đoạn, bấm Bước 3 giai đoạn 2 → §8.6 tr. 8-24 khoanh tiêu đề; kéo thanh chia → 614 px; Esc đóng; 390 px panel xếp dọc; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-25 · WEB-STATS-ROW · W-08: hàng số liệu luôn một hàng
 
 **Đã làm** (nhánh `feature/WEB-STATS-ROW-mot-hang`; Duy: Xe / Giai đoạn / Thời gian / Ngưỡng đạt / Tốc độ / Thời gian trong ngày thành một hàng, không đủ chỗ thì thu nhỏ chữ): hàng số liệu `flex-nowrap` trong khung `@container`; cỡ số `--stat-size` = clamp(0.8rem, 2.6cqi, 1.25rem), nhãn `--stat-label` = clamp(0.625rem, 1.7cqi, 0.75rem), khoảng cách clamp(0.5rem, 3cqi, 2.5rem); `NumberStat`, `TimeOfDayStat` dùng các biến này (ô chọn thời gian trong ngày rộng theo cỡ chữ). Màn rất hẹp thì cuộn ngang trong hàng. Chip "N vấn đề / Đủ điều kiện nộp" chuyển lên cạnh Lưu nháp / Nộp duyệt để hàng số liệu có trọn bề ngang.
@@ -190,6 +213,15 @@
 
 **Kiểm tra**: lint, typecheck, build sạch. Backend thật (nhánh BE-FIX): W-07 lọc Luyện tập 10 bài, Bài học 19; W-12 nhóm 2 / 10 / 19; W-14 lọc Phương tiện, cột hiện "Phương tiện"; W-03 `agvs-system` có nhãn, 0 nút; landing 19 mã S…, 390 px không cuộn ngang.
 **Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-24 · WEB-REF · Trang xem bài tập + tab Tham chiếu giáo trình
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng: mỗi bài trích M-095 / M-096, web cần chỉ ra chỗ trích, khoanh tiêu đề, số trang)
+Sinh lại type (contract.18). Route `/portal/exercises/:id` (`ExerciseViewPage`): tab Nội dung (`VersionView`), Tham chiếu giáo trình, Lịch sử (chọn phiên bản, `?version=`, `?tab=` giữ trên URL); W-07 có nút Xem cho mọi bài, Sửa chỉ bài không định sẵn. `ManualReferences`: trái là mục theo giáo trình (mã, tiêu đề, trang in, số chỗ dùng, câu trích, cảnh báo lần ban hành lệch), nguồn khác (SRS…); phải là mục đang chọn: chỗ dùng (giai đoạn, bước, quy tắc, kèm "bước 13 – 17"), câu trích (bấm để mở trang và cuộn tới câu), ảnh trang có khung cam tiêu đề + nền vàng câu trích, chuyển trang theo số trang in. Màn rộng: khung trang đứng yên khi cuộn danh sách. P-10 thêm tab Nội dung / Tham chiếu giáo trình. Token `--p-mark`.
+Sửa lỗi cũ: `useVersionList` đọc `.items` trong khi `GET /exercises/{id}/versions` trả mảng → P-10 không bao giờ so được với bản trước.
+**Kiểm tra**: lint, typecheck sạch. Backend thật (nhánh BE-REF, đã nạp 2 gói ảnh): instructor mở S07-F16D và EX03-F16D: §8.5.3 khoanh đúng tiêu đề tr. 8-22, bấm câu "27. Di chuyển xe ra…" sang tr. 8-23 và cuộn tới câu tô vàng; 390 px không cuộn ngang.
+**Chưa kiểm**: P-10 với bài đang chờ duyệt (CSDL thử không có bài PENDING), giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
 
 ### 2026-11-24 · WEB-U16 · W-04 bộ phận: bỏ nút thêm, xoá thành ngừng dùng
 

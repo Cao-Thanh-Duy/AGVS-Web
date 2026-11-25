@@ -1,11 +1,19 @@
 import { Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth';
+import {
+  buildReferenceTree,
+  ReferencePanel,
+  referencesKeys,
+  useVersionReferences,
+  type StageInfo,
+} from '@/features/manuals';
 import { useScoreRules, useWeatherPresets, type ScoringSettings } from '@/features/simulation-settings';
 import { useVehicles } from '@/features/vehicles';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -145,6 +153,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const [issuesOpen, setIssuesOpen] = useState(false);
   const [stageFocus, setStageFocus] = useState<StageFocus | null>(null);
   const [envOpen, setEnvOpen] = useState<{ field: EnvField; n: number } | null>(null);
+  const [refsOpen, setRefsOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const presets = useMemo(() => presetsQuery.data ?? [], [presetsQuery.data]);
 
@@ -155,6 +165,30 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
     () => draft.stages.map((s) => stageScenarios.get(s.scenarioId)?.code).filter((c): c is string => !!c),
     [draft.stages, stageScenarios],
   );
+  // cây tham chiếu giáo trình: giai đoạn + bước bắt buộc theo bài đang soạn, mục trích theo bản đã lưu
+  const refStages = useMemo<StageInfo[]>(
+    () =>
+      draft.stages.map((s) => {
+        const scenario = stageScenarios.get(s.scenarioId);
+        const required = new Set(s.requiredStepOrders);
+        return {
+          number: s.stageNumber,
+          scenarioCode: scenario?.code,
+          scenarioName: scenario?.name,
+          steps: (scenario?.steps ?? [])
+            .filter((st) => required.has(st.order))
+            .map((st) => ({ order: st.order, instruction: st.instruction })),
+          rules: s.rules.flatMap((r) => (r.mistakeType ? [r.mistakeType] : [])),
+        };
+      }),
+    [draft.stages, stageScenarios],
+  );
+  const references = useVersionReferences(versionId);
+  const referenceCount = useMemo(
+    () => (references.data ? buildReferenceTree(references.data, refStages).total : undefined),
+    [references.data, refStages],
+  );
+  const closeRefs = useCallback(() => setRefsOpen(false), []);
   // tab Thông tin có giai đoạn: Xem trước bài là cột phải ngang hàng số liệu
   const showAside = step === 0 && previewCodes.length > 0;
   const speedCap = useMemo(() => {
@@ -239,6 +273,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       }
       setDraft(toInput(saved));
       setVersionId(saved.id);
+      // nháp lưu đè cùng phiên bản: tham chiếu giáo trình phải tải lại
+      void queryClient.invalidateQueries({ queryKey: referencesKeys.version(saved.id) });
       setStatus(saved.status);
       setDirty(false);
       setErrors({});
@@ -536,6 +572,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
                   readOnly={readOnly}
                   onChange={change}
                   onVehicleChange={setVehicleId}
+                  onOpenReferences={versionId ? () => setRefsOpen(true) : undefined}
+                  referenceCount={referenceCount}
                 />
               </div>
             ) : null}
@@ -610,6 +648,16 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
         onConfirm={doSubmit}
       />
       <MessageDialog message={message} onClose={() => setMessage(null)} />
+      {refsOpen && versionId ? (
+        <ReferencePanel
+          versionId={versionId}
+          exerciseCode={detail?.code}
+          exerciseName={draft.name}
+          stages={refStages}
+          dirty={dirty}
+          onClose={closeRefs}
+        />
+      ) : null}
     </>
   );
 }

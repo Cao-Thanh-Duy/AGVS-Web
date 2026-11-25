@@ -34,7 +34,7 @@ import {
   type ExerciseVersion,
   type ExerciseVersionInput,
 } from '../types';
-import type { Orientation } from '../utils/stageLayout';
+import type { Orientation } from '@/shared/utils/stageLayout';
 import {
   emptyDraft,
   locateField,

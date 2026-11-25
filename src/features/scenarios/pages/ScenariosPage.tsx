@@ -1,6 +1,6 @@
 import { LoaderCircle, Pencil, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
@@ -18,8 +18,6 @@ import { ROUTES } from '@/shared/constants/routes';
 import { formatDate } from '@/shared/utils/format';
 
 import { useScenarios, useSetScenarioStatus } from '../api/scenariosApi';
-import { FaultOptionsDialog } from '../components/FaultOptionsDialog';
-import { ScenarioEditorDialog } from '../components/ScenarioEditorDialog';
 import {
   GROUP_LABELS,
   type ExerciseGroup,
@@ -45,8 +43,10 @@ export function ScenariosPage() {
   const vehicles = useVehicles();
   const setStatus = useSetScenarioStatus();
 
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [faultsId, setFaultsId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  // Sửa / Sự cố mở sơ đồ kịch bản với bảng chỉnh ở đúng tab (thay hộp thoại cũ)
+  const openMap = (id: string, panel: 'info' | 'faults') =>
+    void navigate(`${ROUTES.scenarios}/${id}?panel=${panel}`);
   const [retiring, setRetiring] = useState<ScenarioSummary | null>(null);
   const [message, setMessage] = useState<{ title: string; description: string } | null>(null);
 
@@ -145,13 +145,18 @@ export function ScenariosPage() {
       className: 'text-right',
       cell: (s) => (
         <div className="flex flex-wrap justify-end gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setEditingId(s.id)} aria-label={`Sửa ${s.code}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => openMap(s.id, 'info')}
+            aria-label={`Sửa ${s.code}`}
+          >
             <Pencil aria-hidden /> Sửa
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setFaultsId(s.id)}
+            onClick={() => openMap(s.id, 'faults')}
             aria-label={`Sự cố của ${s.code}`}
           >
             <TriangleAlert aria-hidden /> Sự cố
@@ -238,8 +243,6 @@ export function ScenariosPage() {
         caption="Danh sách kịch bản"
       />
 
-      <ScenarioEditorDialog scenarioId={editingId} onOpenChange={(open) => !open && setEditingId(null)} />
-      <FaultOptionsDialog scenarioId={faultsId} onOpenChange={(open) => !open && setFaultsId(null)} />
       <ConfirmDialog
         open={retiring !== null}
         onOpenChange={(open) => !open && setRetiring(null)}

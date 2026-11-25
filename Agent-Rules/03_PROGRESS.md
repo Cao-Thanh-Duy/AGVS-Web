@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-SCENARIO-EDIT · Sửa kịch bản ngay trên sơ đồ, bỏ hộp thoại
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-EDIT-sua-tren-so-do`; Duy: bỏ hộp Sửa kịch bản, sơ đồ kịch bản giống sơ đồ giai đoạn của bài tập cho dễ khớp)
+
+- `ScenarioCanvas` viết lại theo đúng khuôn sơ đồ giai đoạn (`stageBox` / `stageEdges`): tiêu đề "(●) Kịch bản" + mã, 4 viên (số bước · mục tiêu, sự cố có thể gài, vùng tốc độ, loại lỗi chấm), thẻ thông tin (tên, nhóm, xe, tuyến, xuất phát, tối đa), thẻ Hoàn thành (đích, dung sai). Bấm node mở `FloatingPanel` với tab Thông tin (hoạt cảnh + mô tả + thông tin cố định + thực thể tham gia) · Bước · Sự cố · Tốc độ (vùng tốc độ + dung sai) · Chấm điểm (chỉ xem, liên kết sang W-06 tab Điểm trừ theo kịch bản).
+- `ScenarioEditorDialog` → `ScenarioEditForm` (một form, ba phần ẩn / hiện theo tab, một nút Lưu; lỗi nằm ở tab khác thì tự chuyển tab); `FaultOptionsDialog` → `FaultOptionsPanel`. Chia cột theo bề rộng bảng (`@container`), không theo màn hình.
+- Danh sách W-05: Sửa / Sự cố mở sơ đồ với bảng chỉnh ở tab Thông tin / Sự cố (`?panel=`).
+- `FloatingPanel`, `stageLayout` chuyển lên `shared` (2 tính năng dùng).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): bấm Sửa S07-F16D → `/portal/scenarios/<id>?panel=info`, tab Thông tin có hoạt cảnh; sửa mô tả → "Đã lưu thành công.", trả lại như cũ; tab Bước 8 ô; bấm viên "3 sự cố có thể gài" → tab Sự cố có nút Lưu sự cố, không tràn ngang; tab Chấm điểm; 390 px không cuộn ngang trang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-25 · WEB-SCENARIO-MAP · Sơ đồ kịch bản dạng node (chỉ xem)
 
 **Đã làm** (nhánh `feature/WEB-SCENARIO-MAP-so-do-kich-ban`; Duy: kịch bản cũng hiện dạng node, kịch bản do dev đặt sẵn không sửa được)

@@ -56,7 +56,10 @@ export function NumberStat({
   const id = `stat-${label}`;
   return (
     <div className="grid gap-0.5">
-      <span id={id} className="text-xs text-muted-foreground">
+      <span
+        id={id}
+        className="text-[length:var(--stat-label,0.75rem)] whitespace-nowrap text-muted-foreground"
+      >
         {label}
       </span>
       {editing && !readOnly ? (
@@ -87,7 +90,7 @@ export function NumberStat({
           onClick={() => setEditing(true)}
           title={readOnly ? undefined : `Sửa ${label.toLowerCase()} · ${hint}`}
           className={cn(
-            'group inline-flex h-9 items-center gap-1.5 rounded-full text-left text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'group inline-flex h-9 items-center gap-1.5 rounded-full text-left whitespace-nowrap text-[length:var(--stat-size,1.25rem)] outline-none focus-visible:ring-2 focus-visible:ring-ring',
             !readOnly && 'cursor-pointer hover:text-foreground/80',
             error && 'text-destructive',
           )}
@@ -117,15 +120,18 @@ interface TimeStatProps {
 export function TimeOfDayStat({ value, readOnly, onChange }: TimeStatProps) {
   return (
     <div className="grid gap-0.5">
-      <label htmlFor="stat-tod" className="text-xs text-muted-foreground">
+      <label
+        htmlFor="stat-tod"
+        className="text-[length:var(--stat-label,0.75rem)] whitespace-nowrap text-muted-foreground"
+      >
         Thời gian trong ngày
       </label>
-      <div className="w-40">
+      <div className="w-[calc(var(--stat-size,1.25rem)*7.8)]">
         <NativeSelect
           id="stat-tod"
           value={value}
           disabled={readOnly}
-          className="h-9 rounded-full border-transparent bg-transparent py-0 pl-0 text-xl leading-9 shadow-none hover:bg-secondary"
+          className="h-9 rounded-full border-transparent bg-transparent py-0 pl-0 text-[length:var(--stat-size,1.25rem)] leading-9 shadow-none hover:bg-secondary"
           onChange={(e) => onChange(e.target.value as TimeOfDay)}
         >
           {(Object.keys(TIME_OF_DAY_LABELS) as TimeOfDay[]).map((t) => (

@@ -360,7 +360,13 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
           </div>
           {readOnly ? null : (
             <div className="grid justify-items-end gap-2">
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <IssuesChip
+                  issues={issues}
+                  open={issuesOpen}
+                  onOpenChange={setIssuesOpen}
+                  onPick={(issue) => goToTarget(issue.target)}
+                />
                 <Button
                   variant="outline"
                   className="rounded-full"
@@ -406,60 +412,70 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
         )}
       >
         <div className="grid min-w-0 gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
-            <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10">
-              <div className="grid gap-0.5">
-                <span className="text-xs text-muted-foreground">Xe</span>
-                <span className="flex h-9 items-center text-xl">{vehicle?.code ?? '—'}</span>
+          {/* một hàng: thiếu chỗ thì chữ và khoảng cách thu theo bề rộng (cqi); màn rất hẹp thì cuộn ngang trong hàng */}
+          <div className="flex items-start">
+            <div className="@container min-w-0 flex-1 overflow-x-auto">
+              <div
+                className="flex flex-nowrap"
+                style={{
+                  columnGap: 'clamp(0.5rem, 3cqi, 2.5rem)',
+                  ['--stat-size' as string]: 'clamp(0.8rem, 2.6cqi, 1.25rem)',
+                  ['--stat-label' as string]: 'clamp(0.625rem, 1.7cqi, 0.75rem)',
+                }}
+              >
+                <div className="grid gap-0.5">
+                  <span className="text-[length:var(--stat-label,0.75rem)] whitespace-nowrap text-muted-foreground">
+                    Xe
+                  </span>
+                  <span className="flex h-9 items-center whitespace-nowrap text-[length:var(--stat-size,1.25rem)]">
+                    {vehicle?.code ?? '—'}
+                  </span>
+                </div>
+                <div className="grid gap-0.5">
+                  <span className="text-[length:var(--stat-label,0.75rem)] whitespace-nowrap text-muted-foreground">
+                    Giai đoạn
+                  </span>
+                  <span className="flex h-9 items-center whitespace-nowrap text-[length:var(--stat-size,1.25rem)]">
+                    {draft.stages.length}
+                  </span>
+                </div>
+                <NumberStat
+                  label="Thời gian"
+                  unit="phút"
+                  value={draft.timeLimitMin}
+                  hint={`Từ ${time.min} đến ${time.max} phút.`}
+                  error={errors['timeLimitMin']}
+                  readOnly={readOnly}
+                  openSignal={envSignal('timeLimitMin')}
+                  onChange={(v) => change({ timeLimitMin: v })}
+                />
+                <NumberStat
+                  label="Ngưỡng đạt"
+                  unit="điểm"
+                  value={draft.passThreshold}
+                  hint={`Từ ${pass.min} đến ${pass.max} điểm.`}
+                  error={errors['passThreshold']}
+                  readOnly={readOnly}
+                  openSignal={envSignal('passThreshold')}
+                  onChange={(v) => change({ passThreshold: v })}
+                />
+                <NumberStat
+                  label="Tốc độ tối đa"
+                  unit="km/h"
+                  value={draft.speedLimitKmh}
+                  hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
+                  error={errors['speedLimitKmh']}
+                  readOnly={readOnly}
+                  openSignal={envSignal('speedLimitKmh')}
+                  onChange={(v) => change({ speedLimitKmh: v })}
+                />
+                <TimeOfDayStat
+                  value={draft.timeOfDay}
+                  readOnly={readOnly}
+                  onChange={(timeOfDay) => change({ timeOfDay })}
+                />
               </div>
-              <div className="grid gap-0.5">
-                <span className="text-xs text-muted-foreground">Giai đoạn</span>
-                <span className="flex h-9 items-center text-xl">{draft.stages.length}</span>
-              </div>
-              <NumberStat
-                label="Thời gian"
-                unit="phút"
-                value={draft.timeLimitMin}
-                hint={`Từ ${time.min} đến ${time.max} phút.`}
-                error={errors['timeLimitMin']}
-                readOnly={readOnly}
-                openSignal={envSignal('timeLimitMin')}
-                onChange={(v) => change({ timeLimitMin: v })}
-              />
-              <NumberStat
-                label="Ngưỡng đạt"
-                unit="điểm"
-                value={draft.passThreshold}
-                hint={`Từ ${pass.min} đến ${pass.max} điểm.`}
-                error={errors['passThreshold']}
-                readOnly={readOnly}
-                openSignal={envSignal('passThreshold')}
-                onChange={(v) => change({ passThreshold: v })}
-              />
-              <NumberStat
-                label="Tốc độ tối đa"
-                unit="km/h"
-                value={draft.speedLimitKmh}
-                hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
-                error={errors['speedLimitKmh']}
-                readOnly={readOnly}
-                openSignal={envSignal('speedLimitKmh')}
-                onChange={(v) => change({ speedLimitKmh: v })}
-              />
-              <TimeOfDayStat
-                value={draft.timeOfDay}
-                readOnly={readOnly}
-                onChange={(timeOfDay) => change({ timeOfDay })}
-              />
             </div>
-            {readOnly ? null : (
-              <IssuesChip
-                issues={issues}
-                open={issuesOpen}
-                onOpenChange={setIssuesOpen}
-                onPick={(issue) => goToTarget(issue.target)}
-              />
-            )}
           </div>
 
           {readOnly || editsNewVersion ? (

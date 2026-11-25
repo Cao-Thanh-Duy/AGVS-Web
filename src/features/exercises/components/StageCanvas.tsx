@@ -10,6 +10,7 @@ import {
   Minus,
   Plus,
   Scale,
+  Trash2,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { GROUP_LABELS, type Scenario } from '@/features/scenarios';
 import type { ScoringSettings, WeatherPreset } from '@/features/simulation-settings';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { cn } from '@/shared/utils/cn';
 
 import { useCanvasView } from '../hooks/useCanvasView';
@@ -95,6 +97,8 @@ export function StageCanvas({
   const { stages } = draft;
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  // giai đoạn đang hỏi xoá (chỉ số trong mảng)
+  const [removing, setRemoving] = useState<number | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [panelMode, setPanelMode] = useState<PanelMode>('normal');
   // nhóm cần cuộn tới trong bảng chỉnh; n tăng mỗi lần bấm để bấm lại cùng nhóm vẫn cuộn
@@ -291,7 +295,7 @@ export function StageCanvas({
                   rect={box.head}
                   onClick={() => open(i, 'start')}
                   label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenario.code}` : ''}. Bấm để chỉnh.`}
-                  className="flex items-center gap-3 rounded-full pr-4"
+                  className={cn('flex items-center gap-3 rounded-full', readOnly ? 'pr-4' : 'pr-12')}
                   active={active}
                   error={hasError}
                   plain
@@ -309,6 +313,25 @@ export function StageCanvas({
                     </span>
                   ) : null}
                 </NodeButton>
+                {readOnly ? null : (
+                  // nút riêng cạnh tiêu đề (không lồng button trong button)
+                  <button
+                    type="button"
+                    data-canvas-node
+                    onClick={() => setRemoving(i)}
+                    aria-label={`Xoá giai đoạn ${stage.stageNumber}`}
+                    title={`Xoá giai đoạn ${stage.stageNumber}`}
+                    style={place({
+                      x: box.head.x + box.head.w - 42,
+                      y: box.head.y + (box.head.h - 34) / 2,
+                      w: 34,
+                      h: 34,
+                    })}
+                    className="absolute grid cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:bg-destructive/12 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
+                )}
 
                 {pills.map((p, k) => (
                   <NodeButton
@@ -551,14 +574,35 @@ export function StageCanvas({
               readOnly={readOnly}
               onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
               onMove={(d) => move(selected, d)}
-              onRemove={() => {
-                onStagesChange(renumber(stages.filter((_, j) => j !== selected)));
-                setSelected(null);
-              }}
+              onRemove={() => setRemoving(selected)}
             />
           )}
         </FloatingPanel>
       ) : null}
+
+      <ConfirmDialog
+        open={removing != null}
+        onOpenChange={(o) => {
+          if (!o) setRemoving(null);
+        }}
+        title={removing != null ? `Xoá giai đoạn ${removing + 1}?` : 'Xoá giai đoạn?'}
+        description={
+          removing == null
+            ? ''
+            : removing < stages.length - 1
+              ? `Giai đoạn ${removing + 1} (${scenarios.get(stages[removing]?.scenarioId ?? '')?.code ?? 'kịch bản'}) bị bỏ khỏi bài. Các giai đoạn sau tự đôn lên: giai đoạn ${removing + 2} thành giai đoạn ${removing + 1}… Thay đổi chỉ lưu khi bấm Lưu nháp.`
+              : `Giai đoạn ${removing + 1} (${scenarios.get(stages[removing]?.scenarioId ?? '')?.code ?? 'kịch bản'}) bị bỏ khỏi bài. Thay đổi chỉ lưu khi bấm Lưu nháp.`
+        }
+        confirmLabel="Xoá giai đoạn"
+        destructive
+        onConfirm={() => {
+          if (removing == null) return;
+          onStagesChange(renumber(stages.filter((_, j) => j !== removing)));
+          // bảng chỉnh đang mở giai đoạn bị xoá thì đóng; mở giai đoạn sau thì dời theo
+          setSelected((cur) => (cur == null || cur === removing ? null : cur > removing ? cur - 1 : cur));
+          setRemoving(null);
+        }}
+      />
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl sm:max-w-4xl">

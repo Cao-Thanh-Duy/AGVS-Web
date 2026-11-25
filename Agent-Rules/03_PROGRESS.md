@@ -61,6 +61,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-SIDEBAR · Xoá giai đoạn trên sơ đồ, thanh bên dạng danh sách nhóm, Hồ sơ ở thanh bên
+
+**Đã làm** (nhánh `feature/WEB-STAGE-DEL-xoa-giai-doan`; Duy: cần bỏ giai đoạn, 3 tự đôn lên; thanh bên kiểu danh sách nhóm nhưng giữ phong cách mình; thêm Hồ sơ)
+
+- W-08: mỗi tiêu đề giai đoạn trên sơ đồ có nút thùng rác (nút riêng, không lồng trong node). Bấm → hộp xác nhận nói giai đoạn nào bị bỏ và giai đoạn sau đôn lên; xoá xong đánh số lại (`renumber`), bảng chỉnh đang mở giai đoạn đó thì đóng, mở giai đoạn sau thì dời theo. Nút xoá trong bảng chỉnh (tab Thiết lập) cũng qua hộp xác nhận (trước đó xoá ngay). Chỉ lưu khi bấm Lưu nháp.
+- Thanh bên: nhóm có tiêu đề chữ hoa (Tổng quan, Nội dung mô phỏng, Đào tạo, Quản trị hệ thống), mọi màn luôn hiện; màn đang mở là viên sáng có bóng, biểu tượng trong vòng mực; Duyệt bài tập có số bài chờ duyệt. Thu gọn chỉ còn biểu tượng, nhóm ngăn bằng vạch.
+- Dưới cùng thanh bên thêm Hồ sơ (kèm họ tên, mở hộp hồ sơ / đổi mật khẩu) trên Trang chủ và Đăng xuất.
+
+**Quyết định**: không thêm mục "Soạn bài tập" vào thanh bên — route của menu sinh từ `NAV_ITEMS` nên `/portal/exercises/new` sẽ thành route riêng đè lên trang soạn bài; nút "Soạn bài mới" ở thanh trên đã làm việc này.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`, bài nhân bản từ EX03-F16D 5 giai đoạn): hộp xác nhận "Xoá giai đoạn 2? … giai đoạn 3 thành giai đoạn 2"; xoá xong còn 4 giai đoạn, S09-F16D thành giai đoạn 2; thanh bên 3 nhóm, Bài tập đang mở, có Hồ sơ; 390 px không cuộn ngang; console không lỗi.
+**Chưa kiểm**: thanh bên ở chế độ thu gọn và số bài chờ duyệt khi có bài PENDING (CSDL dev không có).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-24 · WEB-PENALTY · W-06 tab Điểm trừ theo kịch bản
 
 **Đã làm** (nhánh `feature/WEB-PENALTY-diem-tru-theo-kich-ban`; Duy: trang riêng chỉnh điểm trừ theo từng kịch bản; Backend BE-PENALTY, contract.20)

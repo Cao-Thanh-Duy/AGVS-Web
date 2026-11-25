@@ -55,7 +55,12 @@ export function PortalLayout() {
           collapsed ? 'px-5' : 'px-4',
         )}
       >
-        <PortalSidebar collapsed={collapsed} onToggle={toggleCollapsed} onLogout={askLogout} />
+        <PortalSidebar
+          collapsed={collapsed}
+          onToggle={toggleCollapsed}
+          onOpenProfile={() => setProfileOpen(true)}
+          onLogout={askLogout}
+        />
       </aside>
 
       <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -72,7 +77,12 @@ export function PortalLayout() {
             >
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
-            <PortalSidebar collapsed={false} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
+            <PortalSidebar
+              collapsed={false}
+              onNavigate={() => setMenuOpen(false)}
+              onOpenProfile={() => setProfileOpen(true)}
+              onLogout={askLogout}
+            />
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>

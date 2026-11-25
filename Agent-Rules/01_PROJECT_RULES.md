@@ -104,7 +104,7 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
 trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
-`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, điểm trừ theo kịch bản (tab `penalties`, contract.20: `PUT /scenarios/{id}/rule-penalties`; W-08 lấy `ruleOptions[].penalty` làm điểm trừ mặc định), giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài (tab Thông tin + sơ đồ giai đoạn), W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố; route con `/portal/scenarios/:id` = sơ đồ kịch bản chỉ xem `ScenarioCanvas` + hoạt cảnh, bố cục ở `utils/scenarioLayout.ts`), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, điểm trừ theo kịch bản (tab `penalties`, contract.20: `PUT /scenarios/{id}/rule-penalties`; W-08 lấy `ruleOptions[].penalty` làm điểm trừ mặc định), giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài (tab Thông tin + sơ đồ giai đoạn), W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id/edit`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
 Dự kiến thêm: `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
@@ -195,7 +195,7 @@ luyện tập).
 - **Sáng / tối**: token `--p-*` trong `portal.css` dưới `html.portal` và `html.portal[data-theme=dark]`
   (`PortalThemeProvider`, khoá `agvs.portal.theme`); theme shadcn map từ `--p-*`. Thêm màu Portal mới thì khai báo cả hai
   bộ. Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
-- **W-08 bước 2 là node map** (`StageCanvas`, `hooks/useCanvasView`, `utils/stageLayout`): mỗi giai đoạn một cụm node (tiêu đề,
+- **W-08 bước 2 là node map** (`StageCanvas`, `shared/hooks/useCanvasView` — dùng chung với sơ đồ kịch bản W-05, `utils/stageLayout`): mỗi giai đoạn một cụm node (tiêu đề,
   4 viên tóm tắt, thẻ kịch bản, thẻ điều kiện hoàn thành) nối bằng nét vuông góc bo góc; bố cục Ngang / Dọc. Kéo bằng chuột
   giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.
   Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.

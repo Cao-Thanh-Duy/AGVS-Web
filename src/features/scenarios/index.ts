@@ -1,5 +1,5 @@
 // Public API của feature scenarios — nơi khác chỉ import từ đây
-export { ScenariosPage } from './pages/ScenariosPage';
+export { ScenariosRoutes } from './pages/ScenariosRoutes';
 // Cho W-08 (soạn bài): chọn kịch bản, xem tuyến / bước / sự cố
 export { useFaultCatalogue, useScenario, useScenarioDetails, useScenarios } from './api/scenariosApi';
 // Cho W-06 tab Điểm trừ theo kịch bản

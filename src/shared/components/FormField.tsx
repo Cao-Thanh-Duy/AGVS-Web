@@ -22,7 +22,8 @@ export function FormField({ id, label, error, hint, className, children }: FormF
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={cn('grid gap-2', className)}>
+    // content-start: ô cạnh ô có gợi ý / lỗi bị kéo cao theo hàng thì nhãn + control vẫn sát trên, không giãn lệch nhau
+    <div className={cn('grid content-start gap-2', className)}>
       <Label htmlFor={id}>{label}</Label>
       <Slot id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy}>
         {children}

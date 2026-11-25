@@ -17,6 +17,7 @@ export type TriggerKind = Schema<'TriggerKind'>;
 export type FaultCode = Schema<'FaultCode'>;
 export type Severity = Schema<'Severity'>;
 export type TimeOfDay = Schema<'TimeOfDay'>;
+export type ExercisePurpose = Schema<'ExercisePurpose'>;
 
 export interface ExerciseFilters {
   page: number;
@@ -24,8 +25,16 @@ export interface ExerciseFilters {
   q?: string;
   vehicleId?: string;
   status?: ExerciseVersionStatus;
+  purpose?: ExercisePurpose;
   mine?: boolean;
 }
+
+/** Loại bài: 19 bài học + 10 bài luyện tập định sẵn, còn lại là bài Instructor / Training Manager tự soạn. */
+export const PURPOSE_LABELS: Record<ExercisePurpose, string> = {
+  LEARN: 'Bài học',
+  PRACTICE: 'Luyện tập',
+  CUSTOM: 'Tự soạn',
+};
 
 export const STATUS_LABELS: Record<ExerciseVersionStatus, string> = {
   DRAFT: 'Bản nháp',
@@ -45,11 +54,8 @@ export const ATTACHED_LABELS: Record<NonNullable<ExerciseStageInput['attachedAtS
   TOWBAR_AND_AIRCRAFT: 'Cần kéo + tàu bay',
 };
 
-export const SEVERITY_LABELS: Record<Severity, string> = {
-  MINOR: 'Nhẹ',
-  MAJOR: 'Nặng',
-  CRITICAL: 'Nghiêm trọng',
-};
+// Nhãn 5 mức dùng chung với W-06 (thang suy từ điểm trừ, contract.21)
+export { SEVERITY_LABELS } from '@/features/simulation-settings';
 
 export const DETECTION_LABELS: Record<EvaluationRule['detectionMethod'], string> = {
   THRESHOLD: 'Vượt ngưỡng',

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useClasses, useMembers } from '@/features/classes';
-import { useAssignableExercises } from '@/features/exercises';
+import { EXERCISE_PURPOSE_LABELS, useAssignableExercises } from '@/features/exercises';
 import { PageHeader } from '@/features/portal';
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
@@ -187,11 +187,19 @@ export function ResultsPage() {
             onChange={(e) => setParam('exerciseId', e.target.value)}
           >
             <option value="">Tất cả bài</option>
-            {exercises.exercises.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
+            {/* Gom theo loại bài: bài tự soạn hay được giao nhất nên đứng đầu, 19 bài học xuống cuối */}
+            {(['CUSTOM', 'PRACTICE', 'LEARN'] as const).map((purpose) => {
+              const group = exercises.exercises.filter((x) => x.purpose === purpose);
+              return group.length > 0 ? (
+                <optgroup key={purpose} label={EXERCISE_PURPOSE_LABELS[purpose]}>
+                  {group.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null;
+            })}
           </NativeSelect>
         </FormField>
         <FormField id="rs-outcome" label="Kết quả">

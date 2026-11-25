@@ -10,7 +10,6 @@ export interface VehicleInfo {
   kind: string;
   summary: string;
   manual: string;
-  lessonRange: string;
   lessons: readonly string[];
   facts: readonly { label: string; value: string }[];
 }
@@ -24,7 +23,6 @@ export const VEHICLES: readonly VehicleInfo[] = [
     summary:
       'Nối cần kéo vào càng mũi A320, đẩy lùi rời vị trí đỗ và kéo tiến theo tuyến, giữ góc càng mũi trong giới hạn và làm theo hiệu lệnh của tổ lái.',
     manual: 'Giáo trình VJC-VJAA-M-096',
-    lessonRange: 'G-01 – G-09',
     lessons: [
       'Kiểm tra xe và cần kéo',
       'Khởi động động cơ',
@@ -50,7 +48,6 @@ export const VEHICLES: readonly VehicleInfo[] = [
     summary:
       'Kéo đoàn dolly hành lý, hàng hoá và moóc GPU giữa các khu vực sân đỗ, giữ tốc độ theo từng vùng, lùi dolly vào ô và dừng đúng vị trí cạnh tàu bay.',
     manual: 'Giáo trình VJC-VJAA-M-095',
-    lessonRange: 'T-01 – T-10',
     lessons: [
       'Kiểm tra xe',
       'Khởi động động cơ',

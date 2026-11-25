@@ -2,7 +2,8 @@ import type { Schema } from '@/types/api';
 
 export type ScenarioSummary = Schema<'ScenarioSummary'>;
 export type Scenario = Schema<'Scenario'>;
-export type UpdateScenarioRequest = Schema<'UpdateScenarioRequest'>;
+export type UpdateRulePenaltiesRequest = Schema<'UpdateRulePenaltiesRequest'>;
+export type ScenarioRuleOption = Schema<'ScenarioRuleOption'>;
 export type ScenarioStatus = Schema<'ActiveStatus'>;
 export type ExerciseGroup = Schema<'ExerciseGroup'>;
 export type ScenarioFaultOption = Schema<'ScenarioFaultOption'>;

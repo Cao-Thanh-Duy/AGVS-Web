@@ -18,7 +18,13 @@ import { saveBlob } from '@/shared/utils/files';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { exportAuditLogs, useAuditLogs } from '../api/auditApi';
-import { ACTION_LABELS, type AuditAction, type AuditFilters, type AuditLogEntry } from '../types';
+import {
+  ACTION_LABELS,
+  TARGET_LABELS,
+  type AuditAction,
+  type AuditFilters,
+  type AuditLogEntry,
+} from '../types';
 
 const dayStart = (d: string) => new Date(`${d}T00:00:00`).toISOString();
 const dayEnd = (d: string) => new Date(`${d}T23:59:59.999`).toISOString();
@@ -101,7 +107,7 @@ export function AuditLogPage() {
     {
       key: 'target',
       header: 'Đối tượng',
-      cell: (l) => <span className="font-mono text-xs">{l.targetType}</span>,
+      cell: (l) => TARGET_LABELS[l.targetType] ?? l.targetType,
       className: 'hidden md:table-cell',
     },
     {
@@ -161,14 +167,17 @@ export function AuditLogPage() {
           </NativeSelect>
         </FormField>
         <FormField id="au-target" label="Loại đối tượng">
-          <Input
-            defaultValue={filters.targetType ?? ''}
-            placeholder="VD: EXERCISE"
-            onBlur={(e) => setParam('targetType', e.target.value.trim().toUpperCase())}
-            onKeyDown={(e) =>
-              e.key === 'Enter' && setParam('targetType', e.currentTarget.value.trim().toUpperCase())
-            }
-          />
+          <NativeSelect
+            value={filters.targetType ?? ''}
+            onChange={(e) => setParam('targetType', e.target.value)}
+          >
+            <option value="">Tất cả</option>
+            {Object.entries(TARGET_LABELS).map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
         </FormField>
         <FormField id="au-from" label="Từ ngày">
           <Input type="date" value={fromDay} onChange={(e) => setParam('from', e.target.value)} />
@@ -202,7 +211,8 @@ export function AuditLogPage() {
               <DialogHeader>
                 <DialogTitle>{ACTION_LABELS[detail.action]}</DialogTitle>
                 <DialogDescription>
-                  {formatDateTime(detail.at)} · {detail.username ?? 'hệ thống'} · {detail.targetType}
+                  {formatDateTime(detail.at)} · {detail.username ?? 'hệ thống'} ·{' '}
+                  {TARGET_LABELS[detail.targetType] ?? detail.targetType}
                   {detail.targetId ? ` ${detail.targetId}` : ''}
                 </DialogDescription>
               </DialogHeader>

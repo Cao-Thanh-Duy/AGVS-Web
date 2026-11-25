@@ -61,6 +61,136 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-STATS-ROW · W-08: hàng số liệu luôn một hàng
+
+**Đã làm** (nhánh `feature/WEB-STATS-ROW-mot-hang`; Duy: Xe / Giai đoạn / Thời gian / Ngưỡng đạt / Tốc độ / Thời gian trong ngày thành một hàng, không đủ chỗ thì thu nhỏ chữ): hàng số liệu `flex-nowrap` trong khung `@container`; cỡ số `--stat-size` = clamp(0.8rem, 2.6cqi, 1.25rem), nhãn `--stat-label` = clamp(0.625rem, 1.7cqi, 0.75rem), khoảng cách clamp(0.5rem, 3cqi, 2.5rem); `NumberStat`, `TimeOfDayStat` dùng các biến này (ô chọn thời gian trong ngày rộng theo cỡ chữ). Màn rất hẹp thì cuộn ngang trong hàng. Chip "N vấn đề / Đủ điều kiện nộp" chuyển lên cạnh Lưu nháp / Nộp duyệt để hàng số liệu có trọn bề ngang.
+**Kiểm tra**: lint, typecheck sạch. Edge chạy ẩn: 1280 / 1440 / 1700 px đều một hàng, không cuộn (chữ số 12,8 / 16 / 20 px); 390 px trang không cuộn ngang.
+**Còn treo**: ở 1280 px thanh trên cùng của Portal tràn 25 px (nút tài khoản), có sẵn từ trước, mọi trang đều bị.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-25 · WEB-PREVIEW-UP · W-08: Xem trước bài ngang hàng số liệu
+
+**Đã làm** (nhánh `feature/WEB-PREVIEW-UP-xem-truoc-len-tren`; Duy: kéo khung xem trước lên cho bằng hàng Xe / Giai đoạn / Thời gian…): ở tab Thông tin (khi bài có giai đoạn), trang soạn bài chia 2 cột từ hàng số liệu trở xuống — trái: số liệu, ghi chú, tab, form Thông tin; phải: Xem trước bài (cột 20 – 30rem, dính khi cuộn). Tab Sơ đồ giai đoạn vẫn một cột, sơ đồ chiếm cả bề ngang. Dưới xl xếp một cột như cũ.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn 1440 × 900: mép trên khung xem trước = mép trên nhãn "Xe" (200 px); tab Sơ đồ giai đoạn không có cột xem trước, sơ đồ rộng 1085 px; 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-25 · WEB-SCENARIO-VIEW · Kịch bản chỉ xem, bày hết nội dung trên sơ đồ
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-VIEW-chi-xem`; Duy: kịch bản không cho chỉnh gì hết, hiện ra hết trong sơ đồ cho dễ nhìn; đổi nút Sửa thành Xem)
+
+- `ScenarioCanvas` viết lại, chỉ xem: cột trái (tiêu đề "(●) Kịch bản" + trục rẽ nhánh) gồm thẻ Các bước (theo mục tiêu, đủ chữ, mục giáo trình, nhãn "Có thể gài: <sự cố>" ở bước có sự cố), Sự cố có thể gài (trigger, thời gian phản ứng), Tốc độ và hoàn thành, Chấm điểm (loại lỗi, bắt buộc / tuỳ chọn, mức độ, điểm trừ); cột phải gồm Thông tin, Xem trước (hoạt cảnh), Thực thể tham gia. Thẻ xếp theo luồng CSS, nét trục / nhánh bằng viền; cỡ khung đo bằng ResizeObserver cho Vừa khung. Kéo / phóng như sơ đồ giai đoạn.
+- Bỏ `ScenarioEditForm`, `FaultOptionsPanel`, `useUpdateScenario`, `toUpdateRequest`, `useApronMaps`. Danh sách W-05: nút Sửa → Xem (mở sơ đồ), bỏ nút Sự cố; giữ Ngừng dùng / Dùng lại.
+
+**Quyết định**: điểm trừ riêng theo kịch bản vẫn chỉnh ở W-06 (tab Điểm trừ theo kịch bản) — đó là cấu hình chấm, không sửa khung kịch bản. API `PUT /scenarios/{id}` của Backend vẫn còn, Web không gọi nữa.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): dòng S07-F16D chỉ còn Xem, Ngừng dùng; Xem → 7 thẻ, 8 bước, bước 2 có 2 nhãn sự cố, không ô nhập nào; S10-F4D 2 mục tiêu, 7 bước; mở ở 60 %; 390 px không cuộn ngang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-11-25 · WEB-SCENARIO-EDIT · Sửa kịch bản ngay trên sơ đồ, bỏ hộp thoại
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-EDIT-sua-tren-so-do`; Duy: bỏ hộp Sửa kịch bản, sơ đồ kịch bản giống sơ đồ giai đoạn của bài tập cho dễ khớp)
+
+- `ScenarioCanvas` viết lại theo đúng khuôn sơ đồ giai đoạn (`stageBox` / `stageEdges`): tiêu đề "(●) Kịch bản" + mã, 4 viên (số bước · mục tiêu, sự cố có thể gài, vùng tốc độ, loại lỗi chấm), thẻ thông tin (tên, nhóm, xe, tuyến, xuất phát, tối đa), thẻ Hoàn thành (đích, dung sai). Bấm node mở `FloatingPanel` với tab Thông tin (hoạt cảnh + mô tả + thông tin cố định + thực thể tham gia) · Bước · Sự cố · Tốc độ (vùng tốc độ + dung sai) · Chấm điểm (chỉ xem, liên kết sang W-06 tab Điểm trừ theo kịch bản).
+- `ScenarioEditorDialog` → `ScenarioEditForm` (một form, ba phần ẩn / hiện theo tab, một nút Lưu; lỗi nằm ở tab khác thì tự chuyển tab); `FaultOptionsDialog` → `FaultOptionsPanel`. Chia cột theo bề rộng bảng (`@container`), không theo màn hình.
+- Danh sách W-05: Sửa / Sự cố mở sơ đồ với bảng chỉnh ở tab Thông tin / Sự cố (`?panel=`).
+- `FloatingPanel`, `stageLayout` chuyển lên `shared` (2 tính năng dùng).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): bấm Sửa S07-F16D → `/portal/scenarios/<id>?panel=info`, tab Thông tin có hoạt cảnh; sửa mô tả → "Đã lưu thành công.", trả lại như cũ; tab Bước 8 ô; bấm viên "3 sự cố có thể gài" → tab Sự cố có nút Lưu sự cố, không tràn ngang; tab Chấm điểm; 390 px không cuộn ngang trang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
+### 2026-11-25 · WEB-SCENARIO-MAP · Sơ đồ kịch bản dạng node (chỉ xem)
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-MAP-so-do-kich-ban`; Duy: kịch bản cũng hiện dạng node, kịch bản do dev đặt sẵn không sửa được)
+
+- Trang `/portal/scenarios/:id` (`ScenarioDetailPage`, `ScenariosRoutes`): bấm tên kịch bản ở W-05 để mở. Đầu trang: mã, xe, nhóm, trạng thái, nút Sự cố / Sửa (mở đúng hộp thoại của W-05).
+- `ScenarioCanvas`: thẻ thông tin (mô tả, xe, nhóm, tuyến, xuất phát, giáo trình, bản đồ) → mục tiêu nối nhau theo hàng tiêu đề → mỗi mục tiêu kéo xuống chuỗi bước (mã giáo trình, chữ bước, tuỳ chọn) → thẻ Hoàn thành (dung sai, vùng tốc độ). Sự cố "khi tới bước n" là viên cam nối nét đứt cạnh đúng bước; sự cố theo thời gian / vị trí ở thẻ bên trái; thẻ Chấm điểm liệt kê loại lỗi, bắt buộc / tuỳ chọn / theo điều kiện và điểm trừ (riêng của kịch bản, không có thì mặc định). Kéo / phóng như sơ đồ giai đoạn; nhãn "Chỉ xem".
+- Cột phải: hoạt cảnh xem trước + danh sách bước đầy đủ (cho trình đọc màn hình và để chép chữ; sơ đồ là hình).
+- `useCanvasView` chuyển từ `exercises/hooks` lên `shared/hooks` (2 tính năng dùng).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D 8 bước + sự cố gãy chốt cạnh bước 2; S10-F4D 2 mục tiêu, 7 bước; S01-F16D 14 bước; chữ bước không bị cắt (thẻ cao 96); 390 px không cuộn ngang trang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
+### 2026-11-25 · WEB-SEVERITY · Mức độ tự theo điểm trừ, ô chọn thẳng hàng
+
+**Đã làm** (nhánh `feature/WEB-SEVERITY-thang-5-muc`, chồng lên WEB-PREVIEW #71; Backend BE-SEVERITY, contract.21; Duy: mức độ không chỉnh tay, tự theo điểm; sửa các ô bên cao bên thấp)
+
+- `gen:api` theo contract.21. `severityOf` + `SEVERITY_LABELS` 5 mức (Nhẹ, Nặng, Rất nặng, Nghiêm trọng, Nguy hiểm) ở `simulation-settings`, `exercises` và `results` dùng lại.
+- W-08 tab Quy tắc: ô chọn mức độ thay bằng nhãn tự suy (Nguy hiểm đỏ, Rất nặng / Nghiêm trọng cam), đổi điểm trừ hay loại lỗi là mức đổi theo; quy tắc dựng từ kịch bản cũng suy mức.
+- W-06: tab Điểm trừ theo kịch bản hiện mức theo điểm đang nhập; tab Quy tắc chấm điểm đổi cột "Nghiêm trọng" thành "Nguy hiểm" (đánh rớt bài) kèm câu giải thích thang.
+- `FormField` thêm `content-start`: trước đó ô cạnh ô có dòng gợi ý bị kéo cao theo hàng, nhãn và ô chọn giãn ra nên lệch (Điểm xuất phát / Động cơ, Tuyến / Điểm kết thúc). Sửa ở đây là hết cho mọi form.
+- Bảng chỉnh phóng to thì khung hoạt cảnh xem trước giới hạn `max-w-md` (trước giãn hết bề ngang).
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend local (bản BE-SEVERITY) + Edge chạy ẩn: tab Quy tắc giai đoạn 1 hiện Nguy hiểm / Nặng / Nặng / Nặng / Nhẹ, đổi 10 → 15 thành Rất nặng; bảng phóng to: Điểm xuất phát và Động cơ cùng mép trên, Tuyến và Điểm kết thúc cùng mép trên, cao đều 40 px.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-25 · WEB-PREVIEW · Hoạt cảnh xem trước kịch bản như Unity
+
+**Đã làm** (nhánh `feature/WEB-PREVIEW-hoat-canh-xem-truoc`, chồng lên WEB-SIDEBAR #70; Duy: thêm hoạt cảnh "Xem trước" như trong Unity)
+
+- Xuất 19 hoạt cảnh S-09 từ `LessonPreviewLibrary` của Unity (Unity Editor, không Play, không sửa asset): `public/media/previews/lesson-previews.json` (105 KB, khoá = mã kịch bản `S07-F16D`… thay T-07 / G-07) + 16 hình nhìn từ trên xuống (`sprites/`, 100 KB). Lệnh xuất lưu ở `tools/lesson-previews/ExportLessonPreviews.cs` — Unity đổi hoạt cảnh thì chạy lại.
+- `shared/components/LessonPreview`: sân khấu 400 × 280, nội suy smoothstep như `PreviewActor.Evaluate`, vật con theo vật cha (tính phẳng, độ mờ không kế thừa), hình có màu tô bằng mask như `Image.color`, mờ đầu / cuối vòng lặp; nhiều mã thì chiếu lần lượt từng giai đoạn (chip "Giai đoạn i/n", nút chọn giai đoạn) như S-10; danh sách bước tô bước đang diễn ra; nút tạm dừng; dừng khi khuất màn hình; giảm chuyển động thì đứng ở khung hình chính.
+- Gắn vào: hộp sửa kịch bản (W-05), hộp thêm giai đoạn (`ScenarioPicker`), tab Thiết lập của bảng chỉnh giai đoạn, tab Thông tin của W-08 ("Xem trước bài" chiếu mọi giai đoạn).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D xe dịch x 53 → 108 sau 2,5 giây, bước 2 "Đẩy lùi theo vạch dẫn PB-01" được tô; bài 5 giai đoạn hiện "Giai đoạn 1/5", bấm giai đoạn 2 → "Giai đoạn 2/5"; hộp thêm giai đoạn có hoạt cảnh S01-F16D; 390 px không cuộn ngang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
+### 2026-11-25 · WEB-SIDEBAR · Xoá giai đoạn trên sơ đồ, thanh bên dạng danh sách nhóm, Hồ sơ ở thanh bên
+
+**Đã làm** (nhánh `feature/WEB-STAGE-DEL-xoa-giai-doan`; Duy: cần bỏ giai đoạn, 3 tự đôn lên; thanh bên kiểu danh sách nhóm nhưng giữ phong cách mình; thêm Hồ sơ)
+
+- W-08: mỗi tiêu đề giai đoạn trên sơ đồ có nút thùng rác (nút riêng, không lồng trong node). Bấm → hộp xác nhận nói giai đoạn nào bị bỏ và giai đoạn sau đôn lên; xoá xong đánh số lại (`renumber`), bảng chỉnh đang mở giai đoạn đó thì đóng, mở giai đoạn sau thì dời theo. Nút xoá trong bảng chỉnh (tab Thiết lập) cũng qua hộp xác nhận (trước đó xoá ngay). Chỉ lưu khi bấm Lưu nháp.
+- Thanh bên: nhóm có tiêu đề chữ hoa (Tổng quan, Nội dung mô phỏng, Đào tạo, Quản trị hệ thống), mọi màn luôn hiện; màn đang mở là viên sáng có bóng, biểu tượng trong vòng mực; Duyệt bài tập có số bài chờ duyệt. Thu gọn chỉ còn biểu tượng, nhóm ngăn bằng vạch.
+- Dưới cùng thanh bên thêm Hồ sơ (kèm họ tên, mở hộp hồ sơ / đổi mật khẩu) trên Trang chủ và Đăng xuất.
+
+**Quyết định**: không thêm mục "Soạn bài tập" vào thanh bên — route của menu sinh từ `NAV_ITEMS` nên `/portal/exercises/new` sẽ thành route riêng đè lên trang soạn bài; nút "Soạn bài mới" ở thanh trên đã làm việc này.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`, bài nhân bản từ EX03-F16D 5 giai đoạn): hộp xác nhận "Xoá giai đoạn 2? … giai đoạn 3 thành giai đoạn 2"; xoá xong còn 4 giai đoạn, S09-F16D thành giai đoạn 2; thanh bên 3 nhóm, Bài tập đang mở, có Hồ sơ; 390 px không cuộn ngang; console không lỗi.
+**Chưa kiểm**: thanh bên ở chế độ thu gọn và số bài chờ duyệt khi có bài PENDING (CSDL dev không có).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-24 · WEB-PENALTY · W-06 tab Điểm trừ theo kịch bản
+
+**Đã làm** (nhánh `feature/WEB-PENALTY-diem-tru-theo-kich-ban`; Duy: trang riêng chỉnh điểm trừ theo từng kịch bản; Backend BE-PENALTY, contract.20)
+
+- `gen:api` theo contract.20. W-06 thêm tab `penalties` "Điểm trừ theo kịch bản" (`ScenarioPenaltiesTab`): chọn xe (viên) + kịch bản (ô chọn, giữ trong URL `vehicle`, `scenario`); bảng loại lỗi của kịch bản (Áp dụng: Bắt buộc / Tuỳ chọn / Khi đêm, mưa, sương / Khi có sự cố; mức độ; điểm trừ kèm "Cho phép min – max · mặc định n", nút Mặc định khi khác mặc định); va chạm tàu bay / người khoá 100. Kiểm tra khoảng ở client (MSG-54), lỗi Backend `penalties[i].penalty` hiện đúng ô. Bằng mặc định thì gửi null.
+- `useUpdateRulePenalties` (scenarios) làm mới chi tiết kịch bản + danh sách bài tập (bài định sẵn lên phiên bản mới).
+- W-08: quy tắc dựng từ kịch bản lấy `ruleOptions[].penalty`, không có mới lấy mặc định của tab Quy tắc chấm điểm.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D hiện 9 loại lỗi, Quá tốc độ 15 (đã lưu qua API), gợi ý "Cho phép 5 – 30 · mặc định 10"; Lệch tuyến 99 → "Điểm trừ phải là số nguyên từ 5 đến 30."; 12 → "Đã lưu thành công.", 2 nút Mặc định; 390 px không cuộn ngang trang (bảng cuộn trong khung như tab Quy tắc chấm điểm); console chỉ có lỗi của tiện ích Edge.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-11-24 · WEB-EDITOR-A · W-08 bố cục A: một màn, sửa ngay trên sơ đồ
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-A-bo-cuc-mot-man`; Duy: Môi trường, Quy tắc chấm điểm, Xem lại khó nhìn vì mỗi lần bấm là sang trang khác — chọn đề xuất A)
+
+- 5 bước còn 2 tab: Thông tin · Sơ đồ giai đoạn. Bỏ `EnvironmentStep`, `RulesStep`, `ReviewStep` và thanh Bước trước / Bước sau.
+- Hàng số liệu trên đầu sửa tại chỗ: Thời gian, Ngưỡng đạt, Tốc độ tối đa (bấm → ô nhập, Enter / rời ô để đóng, gợi ý khoảng cho phép), Thời gian trong ngày (ô chọn).
+- Bảng chỉnh giai đoạn có 3 tab Thiết lập / Quy tắc / Hoàn thành; viên "N quy tắc chấm" mở tab Quy tắc, thẻ Điều kiện hoàn thành mở tab Hoàn thành, sơ đồ vẫn ở sau. Tab có chấm đỏ khi phần đó có lỗi.
+- Tab Quy tắc (`StageRules`): mỗi quy tắc một dòng (loại lỗi, mức độ, điểm trừ, khoá nếu bắt buộc), mũi tên bung cách phát hiện / sự kiện / ngưỡng / nguồn / lời nhắc; vẫn giữ luật BE-RULES (chỉ loại lỗi của kịch bản).
+- Chip "N vấn đề" / "Đủ điều kiện nộp" thay bước Xem lại: bấm mở danh sách, bấm một vấn đề tới đúng ô số liệu, tab Thông tin hoặc giai đoạn + tab + dòng quy tắc (`locateField`). Nộp duyệt còn lỗi thì tự mở danh sách; vấn đề Backend báo (MSG-49) cũng vào danh sách.
+  **Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn 1440 × 900 (bài "Test E2E: Pushback A320 PB-01", `manager`): viên quy tắc mở tab Quy tắc (2 dòng), bung chi tiết, tab Hoàn thành; sửa Thời gian 999 → chip "1 vấn đề", bấm vấn đề mở ô Thời gian kèm lỗi MSG-64; console không lỗi.
+  **Chưa kiểm**: bấm vấn đề nằm ở một dòng quy tắc (cuộn tới dòng); trên 390 px khung trang soạn bài rộng 432 px bị cắt mép phải — có sẵn trên develop, chưa sửa.
+  **Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
+### 2026-11-24 · WEB-RULES · Quy tắc chấm W-08 theo kịch bản
+
+**Đã làm** (nhánh `feature/WEB-RULES-quy-tac-theo-kich-ban`, đi cùng Backend BE-RULES / contract.19): `npm run gen:api` (`Scenario.ruleOptions`); `draft.ts`: `ruleOptionsFor`, `allowedRuleKeys`, `defaultRules` (stage mới có sẵn quy tắc bắt buộc + tuỳ chọn của kịch bản), `normalizeRules` khi lưu (bỏ quy tắc ngoài phạm vi — vd. LIGHTS khi đổi sang ban ngày quang, thêm quy tắc bắt buộc còn thiếu). `RulesStep`: chọn loại lỗi chỉ trong danh sách của kịch bản; quy tắc bắt buộc khoá, không xoá, ghi "Bắt buộc theo kịch bản."; quy tắc ngoài phạm vi báo lỗi; "Thêm quy tắc…" là ô chọn.
+**Kiểm tra**: lint + typecheck sạch; với Backend local: tạo bài S01 lưu 201, đổi stage sang ngày quang thì LIGHTS tự bỏ.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-24 · WEB-FIX · Sửa các chỗ còn lệch sau khi rà Web
+
+**Đã làm** (nhánh `feature/WEB-FIX-ra-soat-giao-dien`; Duy: rà Web, sửa hết trừ phần quên mật khẩu)
+
+- Landing, mục Phương tiện: mã bài học theo mã kịch bản mới `S01-F16D`… `S10-F4D` thay G-0n / T-0n; bỏ `lessonRange` không dùng.
+- W-14: cột Đối tượng và hộp Chi tiết hiện tên tiếng Việt (`TARGET_LABELS`, thêm `RESULT`); ô Loại đối tượng đổi từ ô gõ mã sang ô chọn.
+- Chữ: "Rollback bản phát hành" → "Thu hồi bản phát hành" (khớp nút ở W-15); cột "Heartbeat cuối" ở bảng Đang tập → "Tín hiệu cuối".
+- W-07: thêm ô lọc loại bài (Bài học / Luyện tập / Tự soạn, `?purpose=`, cần Backend contract.18); `PURPOSE_LABELS`.
+- W-12: ô lọc Bài tập chia nhóm Tự soạn / Luyện tập / Bài học (`optgroup`). Không bỏ bài học vì bài học vẫn giao được cho lớp.
+- W-02 TM / Instructor: thẻ Phương tiện có lối tắt "Quản lý xe" thay chữ "Phương tiện" lặp với tiêu đề.
+- W-03: tài khoản `agvs-system` (chủ bài định sẵn) có nhãn "Tài khoản hệ thống", không có menu thao tác.
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend thật (nhánh BE-FIX): W-07 lọc Luyện tập 10 bài, Bài học 19; W-12 nhóm 2 / 10 / 19; W-14 lọc Phương tiện, cột hiện "Phương tiện"; W-03 `agvs-system` có nhãn, 0 nút; landing 19 mã S…, 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · WEB-REF · Trang xem bài tập + tab Tham chiếu giáo trình
 
 **Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng: mỗi bài trích M-095 / M-096, web cần chỉ ra chỗ trích, khoanh tiêu đề, số trang)

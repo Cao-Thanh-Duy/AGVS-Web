@@ -104,7 +104,7 @@ public/media/              # ảnh & video tĩnh — quy ước + nguồn/giấy
 
 Feature đã có: `landing`, `auth` (đăng nhập, phiên, `RequireAuth`), `portal` (khung Portal: layout, menu theo vai
 trò `navigation.ts`, route con trong `PortalApp` — màn hình đã làm khai báo trong `PAGES`), `vehicles` (W-04, P-08; export
-`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05, P-09, sự cố), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài 5 bước, W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id` (xem chỉ đọc: Nội dung, Tham chiếu giáo trình, Lịch sử), `/:id/edit`; tab Tham chiếu giáo trình `ManualReferences` dùng chung ở trang xem và P-10: ảnh trang lấy bằng axios (cần Bearer) thành data URL, khung tiêu đề `border-brand`, câu trích `bg-mark`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
+`useVehicles` cho bộ lọc màn khác), `scenarios` (W-05 danh sách + Xem / Ngừng dùng; route con `/portal/scenarios/:id` = sơ đồ kịch bản **chỉ xem** `ScenarioCanvas` — Duy 25/11: kịch bản do đội phát triển dựng sẵn, Portal không sửa; bày hết nội dung ra thẻ: bước (kèm sự cố gài ở bước), sự cố, tốc độ & hoàn thành, chấm điểm, thông tin, xem trước, thực thể tham gia), `users` (W-03, P-06, P-07, đổi vai trò, mật khẩu tạm), `simulation-settings` (W-06: thời tiết, quy tắc chấm điểm, điểm trừ theo kịch bản (tab `penalties`, contract.20: `PUT /scenarios/{id}/rule-penalties`; W-08 lấy `ruleOptions[].penalty` làm điểm trừ mặc định), giới hạn tốc độ), `exercises` (W-07 danh sách + Publish/Withdraw/Retire, W-08 soạn bài (tab Thông tin + sơ đồ giai đoạn), W-09 hàng chờ duyệt `/portal/reviews`, P-10 hộp thoại duyệt; route con `/portal/exercises/new`, `/:id` (xem chỉ đọc: Nội dung, Tham chiếu giáo trình, Lịch sử), `/:id/edit`; tab Tham chiếu giáo trình `ManualReferences` dùng chung ở trang xem và P-10: ảnh trang lấy bằng axios (cần Bearer) thành data URL, khung tiêu đề `border-brand`, câu trích `bg-mark`), `classes` (W-10 lớp, P-11, W-11 chi tiết lớp: học viên + bài giao, P-12; route con `/portal/classes/:id`), `results` (W-12 kết quả + xuất file, W-13 chi tiết phiên + nhận xét; route con `/portal/results/sessions/:id`), `audit` (W-14 nhật ký hệ thống, xuất CSV; chỉ Admin), `releases` (W-15 bản phát hành: tải lên multipart, thu hồi; chỉ Admin).
 Dự kiến thêm: `exercises`,
 `assignments`, `results`, `releases`. Dùng kebab-case.
 
@@ -186,24 +186,35 @@ luyện tập).
 **Khung Portal v2 (WEB-PORTAL-V2, Duy 23/11, thiết kế ở Artifact "AGVS Portal — thiết kế lại"):**
 
 - Thanh bên ngà `--p-side`, thu gọn / mở rộng (nhớ trên máy, khoá `agvs.portal.sidebarCollapsed`); mỗi nhóm tính năng một
-  mục, nhóm đang mở hiện các màn con nối bằng thanh dọc vuông góc `--p-tree`; dưới cùng Trang chủ (về landing) + Đăng xuất
-  (hỏi xác nhận). Màn < lg dùng ngăn kéo.
+  tiêu đề chữ hoa, mọi màn luôn hiện (WEB-SIDEBAR, Duy 25/11); màn đang mở là viên `bg-sidebar-item` có bóng, biểu tượng trong
+  vòng mực; Duyệt bài tập có số bài chờ (`Dashboard.pendingReviewCount`, chỉ Training Manager); thu gọn chỉ còn biểu tượng, nhóm
+  ngăn bằng vạch mảnh. Dưới cùng Hồ sơ (mở P-13, kèm họ tên) + Trang chủ (về landing) + Đăng xuất (hỏi xác nhận). Màn < lg dùng ngăn kéo.
 - Thanh trên: tìm màn hình (chỉ trong menu được phép — chưa có API tìm kiếm chung), tab các màn của nhóm đang mở, việc chính
   theo vai trò (Admin: Phát hành bản mới → `/portal/releases?upload=1`; TM / Instructor: Soạn bài mới), nút sáng / tối,
   menu tài khoản (hồ sơ, đổi mật khẩu, giao diện, đăng xuất).
 - **Sáng / tối**: token `--p-*` trong `portal.css` dưới `html.portal` và `html.portal[data-theme=dark]`
   (`PortalThemeProvider`, khoá `agvs.portal.theme`); theme shadcn map từ `--p-*`. Thêm màu Portal mới thì khai báo cả hai
   bộ. Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
-- **W-08 bước 2 là node map** (`StageCanvas`, `hooks/useCanvasView`, `utils/stageLayout`): mỗi giai đoạn một cụm node (tiêu đề,
+- **W-08 bước 2 là node map** (`StageCanvas`, `shared/hooks/useCanvasView` — dùng chung với sơ đồ kịch bản W-05, `shared/utils/stageLayout`, `shared/components/FloatingPanel`): mỗi giai đoạn một cụm node (tiêu đề,
   4 viên tóm tắt, thẻ kịch bản, thẻ điều kiện hoàn thành) nối bằng nét vuông góc bo góc; bố cục Ngang / Dọc. Kéo bằng chuột
   giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.
-  Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải (`StageCard compact`), thẻ điều
-  kiện chuyển sang bước Quy tắc. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
+  Node là `<button data-canvas-node>` (bàn phím vẫn dùng được); bấm node mở bảng chỉnh bên phải. Số đo bố cục ở `stageLayout.ts`, không viết tay trong component.
   Tên vùng này trên giao diện: **sơ đồ giai đoạn**. Bấm viên bước / sự cố / thời tiết mở bảng chỉnh và cuộn tới nhóm đó (id
   `stage-<i>-sec-<nhóm>`, cuộn vùng `[data-panel-body]`, không dùng `scrollIntoView` vì nó cuộn ngầm cả khung). Bảng chỉnh là
   `FloatingPanel`: kéo di chuyển, kéo mọi cạnh / góc đổi cỡ (rộng 320 – 960 px, cao 220 px – khung), thu gọn, phóng to. Nút
   Toàn màn hình phủ sơ đồ lên cả cửa sổ (+ Fullscreen API), Esc để thoát; thanh `fullscreenBar` (tên bài, bố cục, Lưu / Nộp) do
   trang soạn bài truyền vào.
+- **W-08 bố cục A (WEB-EDITOR-A, Duy 24/11)**: chỉ 2 tab Thông tin · Sơ đồ giai đoạn. Môi trường (thời gian, ngưỡng đạt, tốc độ tối đa,
+  thời điểm trong ngày) sửa tại chỗ ở hàng số liệu trên đầu (`EditorHeader`: `NumberStat`, `TimeOfDayStat`). Bảng chỉnh giai đoạn có 3 tab
+  Thiết lập (`StageCard compact`) · Quy tắc (`StageRules`: mỗi quy tắc một dòng loại lỗi / mức độ / điểm trừ, mũi tên bung chi tiết) ·
+  Hoàn thành (`StageCompletion`); viên "N quy tắc chấm" và thẻ điều kiện mở đúng tab. Chip "N vấn đề" (`IssuesChip`) thay bước Xem lại:
+  gom lỗi Portal (tính lại liên tục) + vấn đề Backend báo khi kiểm tra; bấm một vấn đề tới đúng chỗ (`locateField` đổi đường dẫn field
+  → tab Thông tin / ô số liệu / giai đoạn + tab + dòng quy tắc). Lỗi đỏ ở từng ô chỉ hiện sau Nộp duyệt hoặc khi bấm vấn đề.
+- **Mức độ lỗi 5 mức** (WEB-SEVERITY, contract.21): không có ô chọn mức — nhãn suy từ điểm trừ bằng `severityOf` (export từ
+  `simulation-settings`, cùng thang Backend `SeverityScale`): 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, ≥ 31 Nghiêm trọng, Nguy hiểm (cờ critical) đánh rớt.
+  Nhãn dùng chung `SEVERITY_LABELS` của `simulation-settings`. `FormField` là lưới `content-start` để ô cạnh ô có gợi ý không bị giãn lệch.
+- **Hoạt cảnh xem trước kịch bản** (WEB-PREVIEW): `shared/components/LessonPreview` chiếu dữ liệu xuất từ `LessonPreviewLibrary` của Unity
+  (`MEDIA.previews`, `tools/lesson-previews/ExportLessonPreviews.cs`); không vẽ hoạt cảnh bằng tay trên Web — Unity đổi thì xuất lại.
 - **Thành phần nền dạng viên**: nút `rounded-full`, ô nhập / chọn `rounded-xl` (textarea `rounded-2xl`), tab Radix là rãnh xám
   với viên mực đang chọn. Bộ lọc ít lựa chọn (trạng thái, xe) dùng `shared/components/FilterPills`, không dùng `<select>`; bộ lọc
   của bảng đặt trong thẻ bảng qua `DataTable toolbar`. Màn hai cột: W-09 (hàng chờ trái, P-10 phải — `ReviewPanel`), W-04

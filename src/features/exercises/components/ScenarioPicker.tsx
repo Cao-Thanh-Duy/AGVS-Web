@@ -13,6 +13,7 @@ import {
   type Scenario,
 } from '@/features/scenarios';
 import { FormField } from '@/shared/components/FormField';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
@@ -134,6 +135,7 @@ export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd }: ScenarioPi
 function ScenarioPreview({ scenario, onAdd }: { scenario: Scenario; onAdd: () => void }) {
   return (
     <div className="grid gap-3">
+      <LessonPreview codes={[scenario.code]} showSteps={false} />
       <div>
         <p className="font-mono text-xs text-muted-foreground">{scenario.code}</p>
         <p className="font-medium">{scenario.name}</p>

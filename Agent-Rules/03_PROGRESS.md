@@ -64,7 +64,8 @@
 ### 2026-11-25 · WEB-REF (phần 3) · Bỏ trang xem bài riêng
 
 **Đã làm** (Hoàng: nút Mở trình soạn không có trong bản chính, panel là chính thức): xoá `ExerciseViewPage` (`/portal/exercises/:id` với tab Nội dung / Tham chiếu / Lịch sử, nút Danh sách / Mở trình soạn); W-07 trả nút về như develop (bài định sẵn: Xem, bài khác: Sửa, đều mở `/:id/edit`); `/:id` cũ chuyển sang `/:id/edit`. Tham chiếu giáo trình xem bằng panel ở tab Thông tin (bài chỉ đọc vẫn mở được); P-10 giữ tab Tham chiếu.
-**Kiểm tra**: typecheck, lint sạch.
+Thêm (Hoàng): panel bỏ chú thích góc trên (Tiêu đề mục / Câu trích / Esc) và tag mục dưới từng bước / quy tắc / thẻ Bài tập; mục Bước, Quy tắc mặc định thu gọn, mọi giai đoạn mở. Bấm dòng (hoặc thẻ Bài tập) mở mục đầu tiên; chỗ trích nhiều mục thì chọn mục ở khung xem bên phải.
+**Kiểm tra**: typecheck, lint sạch; Backend local + Chromium: EX04-F16D mở panel → 2 giai đoạn, Bước / Quy tắc thu gọn; bấm Bước 3 → §8.3.1 tr. 8-19; console không lỗi.
 **Ảnh hưởng Agent-Rules**: 01 §4; 03.
 
 ### 2026-11-25 · WEB-REF (phần 2) · Panel Tham chiếu giáo trình ở màn soạn bài

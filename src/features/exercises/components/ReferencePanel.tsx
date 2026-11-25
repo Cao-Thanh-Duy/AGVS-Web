@@ -114,22 +114,6 @@ export function ReferencePanel({
             {[exerciseCode, exerciseName || 'Bài tập', ...editions].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <div className="hidden items-center gap-4 text-xs text-muted-foreground md:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden className="inline-block h-3 w-4.5 rounded-[3px] border-[2.5px] border-brand" />
-            Tiêu đề mục
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden className="inline-block h-3 w-4.5 rounded-[3px] bg-mark" />
-            Câu trích
-          </span>
-          <span>
-            <kbd className="rounded-md border border-border bg-card px-1.5 py-px font-mono text-[11px]">
-              Esc
-            </kbd>{' '}
-            đóng
-          </span>
-        </div>
       </header>
       {dirty ? (
         <p className="border-b border-border bg-secondary/60 px-4 py-2 text-xs text-muted-foreground lg:px-7">
@@ -205,7 +189,6 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
   };
 
   const isOn = (node: RefNode) => selected?.node.id === node.id;
-  const chipOn = (node: RefNode, chip: RefChip) => isOn(node) && selected?.chip === chip;
 
   return (
     <div
@@ -217,30 +200,29 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
         aria-label="Bài tập, giai đoạn, bước, quy tắc"
         className="min-h-0 overflow-auto border-b border-border px-4 pt-5 pb-10 min-[1100px]:border-b-0 lg:pl-7"
       >
-        <div className="mb-3.5 rounded-[20px] bg-primary px-4 py-3.5 text-primary-foreground">
-          <p className="text-[11px] tracking-[0.08em] uppercase opacity-60">Bài tập</p>
-          <p className="mt-1 mb-2.5 font-bold">{exerciseName || 'Bài tập'}</p>
-          {tree.exercise.refs.length ? (
-            <>
-              <p className="mb-1.5 text-[11px] tracking-[0.08em] uppercase opacity-60">
-                Quy trình tham chiếu
-              </p>
-              <Chips
-                node={tree.exercise}
-                dark
-                isOn={(c) => chipOn(tree.exercise, c)}
-                onPick={(c) => select(tree.exercise, c)}
-              />
-            </>
-          ) : (
-            <p className="text-xs opacity-60">Quy trình tham chiếu chưa ghi mục giáo trình.</p>
+        <button
+          type="button"
+          disabled={!tree.exercise.refs.length}
+          aria-current={isOn(tree.exercise) ? 'true' : undefined}
+          onClick={() => select(tree.exercise)}
+          className={cn(
+            'mb-3.5 block w-full rounded-[20px] bg-primary px-4 py-3.5 text-left text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:cursor-pointer enabled:hover:bg-primary/90',
+            isOn(tree.exercise) && 'ring-2 ring-mark ring-inset',
           )}
-        </div>
+        >
+          <span className="block text-[11px] tracking-[0.08em] uppercase opacity-60">Bài tập</span>
+          <span className="mt-1 block font-bold">{exerciseName || 'Bài tập'}</span>
+          <span className="mt-1.5 block text-xs opacity-70">
+            {tree.exercise.refs.length
+              ? `Quy trình tham chiếu · ${tree.exercise.refs.length} mục`
+              : 'Quy trình tham chiếu chưa ghi mục giáo trình.'}
+          </span>
+        </button>
 
-        {tree.stages.map((s, i) => (
+        {tree.stages.map((s) => (
           <details
             key={s.number}
-            open={i === 0}
+            open
             className="group/stage mb-3 overflow-hidden rounded-[20px] border border-border bg-card"
           >
             <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -269,13 +251,6 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
                   <Row key={n.id} node={n} on={isOn(n)} onSelect={() => select(n)}>
                     <span className="mr-1 font-mono text-xs text-muted-foreground">Bước {n.order}</span>
                     {n.title}
-                    {n.refs.length ? (
-                      <Chips node={n} isOn={(c) => chipOn(n, c)} onPick={(c) => select(n, c)} />
-                    ) : (
-                      <span className="mt-1 block text-xs text-muted-foreground">
-                        Chưa ghi mục giáo trình
-                      </span>
-                    )}
                   </Row>
                 ))}
               </Section>
@@ -284,7 +259,6 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
                   {s.rules.map((n) => (
                     <Row key={n.id} node={n} on={isOn(n)} onSelect={() => select(n)}>
                       {n.title}
-                      <Chips node={n} isOn={(c) => chipOn(n, c)} onPick={(c) => select(n, c)} />
                     </Row>
                   ))}
                 </Section>
@@ -317,7 +291,11 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
 
       <div ref={viewerRef} className="min-h-0 overflow-auto px-4 pt-5 pb-10 lg:px-7">
         {selected ? (
-          <Viewer key={`${selected.node.id}|${selected.chip.label}`} selection={selected} />
+          <Viewer
+            key={`${selected.node.id}|${selected.chip.label}`}
+            selection={selected}
+            onPick={(c) => select(selected.node, c)}
+          />
         ) : (
           <StateBox>Chọn một bước, quy tắc hoặc mục bên trái để xem trang giáo trình.</StateBox>
         )}
@@ -328,7 +306,7 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
 
 function Section({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
   return (
-    <details open className="group/sec relative">
+    <details className="group/sec relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 py-3 pl-1 text-[15px] font-bold hover:text-brand [&::-webkit-details-marker]:hidden">
         <span className="grid size-[22px] place-items-center rounded-full bg-secondary transition-transform group-open/sec:rotate-90">
           <ChevronRight className="size-3.5" aria-hidden />
@@ -360,7 +338,6 @@ function Row({
     e.preventDefault();
     onSelect();
   };
-  // div role=button vì bên trong có nút chọn từng mục (không lồng button trong button)
   return (
     <div
       role={enabled ? 'button' : undefined}
@@ -379,48 +356,7 @@ function Row({
   );
 }
 
-function Chips({
-  node,
-  dark,
-  isOn,
-  onPick,
-}: {
-  node: RefNode;
-  dark?: boolean;
-  isOn: (chip: RefChip) => boolean;
-  onPick: (chip: RefChip) => void;
-}) {
-  return (
-    <span className="mt-1.5 flex flex-wrap gap-1.5">
-      {node.refs.map((c) => (
-        <button
-          key={`${c.group.syllabusCode}|${c.label}`}
-          type="button"
-          title={`${shortCode(c.group.syllabusCode)} ${c.item.display} ${c.item.title ?? ''}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onPick(c);
-          }}
-          aria-pressed={isOn(c)}
-          className={cn(
-            'cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            dark
-              ? isOn(c)
-                ? 'border-mark bg-mark text-black'
-                : 'border-white/25 bg-white/10 text-white hover:border-white/60'
-              : isOn(c)
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card hover:border-foreground',
-          )}
-        >
-          {c.label}
-        </button>
-      ))}
-    </span>
-  );
-}
-
-function Viewer({ selection }: { selection: Selection }) {
+function Viewer({ selection, onPick }: { selection: Selection; onPick: (chip: RefChip) => void }) {
   const { node, chip } = selection;
   const { group, item } = chip;
   const manual = useManual(group.syllabusId);
@@ -469,6 +405,28 @@ function Viewer({ selection }: { selection: Selection }) {
           Đang xem từ <b>{node.where}</b> — trích “{chip.label}”
         </span>
       </p>
+
+      {node.refs.length > 1 ? (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Các mục được trích ở chỗ này">
+          {node.refs.map((c) => (
+            <button
+              key={`${c.group.syllabusCode}|${c.label}`}
+              type="button"
+              aria-pressed={c === chip}
+              onClick={() => onPick(c)}
+              title={`${shortCode(c.group.syllabusCode)} ${c.item.display} ${c.item.title ?? ''}`}
+              className={cn(
+                'cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                c === chip
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card hover:border-foreground',
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {quotes.length ? (
         <ul className="flex flex-wrap gap-1.5" aria-label="Câu trích của kịch bản">

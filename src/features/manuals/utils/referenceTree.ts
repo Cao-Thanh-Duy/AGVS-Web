@@ -27,6 +27,8 @@ export interface StageInfo {
   scenarioName?: string;
   /** Bước bắt buộc theo kịch bản (để hiện cả bước chưa ghi mục giáo trình). */
   steps: { order: number; instruction: string }[];
+  /** Loại lỗi các quy tắc chấm của giai đoạn (để hiện cả quy tắc không có mục riêng, chữ mờ). */
+  rules?: string[];
 }
 
 export interface RefStage {
@@ -69,6 +71,8 @@ export function buildReferenceTree(
   const exercise: RefChip[] = [];
   const steps = new Map<string, RefChip[]>();
   const rules = new Map<string, RefChip[]>();
+  // mục của cả kịch bản theo giai đoạn: quy tắc chỉ chép lại mục này thì không phải tham chiếu riêng
+  const stageItems = new Map<number, Set<ExerciseReference>>();
   const push = (map: Map<string, RefChip[]>, key: string, chip: RefChip) => {
     const list = map.get(key) ?? [];
     if (!list.some((c) => c.item === chip.item && c.note === chip.note)) list.push(chip);
@@ -81,6 +85,11 @@ export function buildReferenceTree(
       for (const use of item.uses) {
         const chip: RefChip = { group, item, note: use.note, label: chipLabel(item, use.note) };
         // kịch bản: mục của cả kịch bản (STAGE) và quy trình của bài học cùng mã gộp vào nút đầu
+        if (use.kind === 'STAGE' && use.stageNumber != null) {
+          const set = stageItems.get(use.stageNumber) ?? new Set();
+          set.add(item);
+          stageItems.set(use.stageNumber, set);
+        }
         if (use.kind === 'EXERCISE' || (scenario && use.kind === 'STAGE')) {
           if (!exercise.some((c) => c.item === item && c.note === use.note)) exercise.push(chip);
         } else if (use.kind === 'STEP' && use.stageNumber != null) {
@@ -118,18 +127,23 @@ export function buildReferenceTree(
       });
     }
     stepNodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    const ruleNodes: RefNode[] = [];
-    for (const [key, refs] of rules) {
+    // quy tắc: chỉ giữ mục khác mục của cả kịch bản (hiện mọi quy tắc nguồn ghi đúng mục của kịch bản); không còn mục → chữ mờ
+    const own = stageItems.get(s.number);
+    const ruleKeys = [...new Set(s.rules ?? [])];
+    for (const key of rules.keys()) {
       const [n, ruleKey = ''] = splitOnce(key);
-      if (Number(n) !== s.number) continue;
+      if (Number(n) === s.number && !ruleKeys.includes(ruleKey)) ruleKeys.push(ruleKey);
+    }
+    const ruleNodes = ruleKeys.map<RefNode>((ruleKey) => {
       const title = MISTAKE_LABELS[ruleKey as MistakeType] ?? ruleKey;
-      ruleNodes.push({
-        id: `s${n}-r${ruleKey}`,
+      const refs = (rules.get(`${s.number}:${ruleKey}`) ?? []).filter((c) => c.note || !own?.has(c.item));
+      return {
+        id: `s${s.number}-r${ruleKey}`,
         where: `${at(s.number)}Quy tắc: ${title}`,
         title,
         refs: sort(refs),
-      });
-    }
+      };
+    });
     return {
       number: s.number,
       title: s.scenarioName ?? 'Kịch bản',

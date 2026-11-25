@@ -103,9 +103,10 @@ function ScenarioView({ scenario: s }: { scenario: Scenario }) {
         steps: [...s.steps]
           .sort((a, b) => a.order - b.order)
           .map((st) => ({ order: st.order, instruction: st.instruction })),
+        rules: s.ruleOptions.map((o) => o.ruleKey),
       },
     ],
-    [s.code, s.name, s.steps],
+    [s.code, s.name, s.steps, s.ruleOptions],
   );
   const references = useVersionReferences(versionId);
   const referenceCount = useMemo(

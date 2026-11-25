@@ -280,7 +280,7 @@ function PanelBody({
               {s.rules.length ? (
                 <Section label="Quy tắc" count={s.rules.length}>
                   {s.rules.map((n) => (
-                    <Row key={n.id} node={n} on={isOn(n)} onSelect={() => select(n)}>
+                    <Row key={n.id} node={n} on={isOn(n)} onSelect={() => select(n)} strong>
                       {n.title}
                     </Row>
                   ))}
@@ -348,11 +348,14 @@ function Row({
   node,
   on,
   onSelect,
+  strong,
   children,
 }: {
   node: RefNode;
   on: boolean;
   onSelect: () => void;
+  /** Quy tắc: có mục riêng thì chữ đậm (bấm được), không có thì chữ mờ. */
+  strong?: boolean;
   children: React.ReactNode;
 }) {
   const enabled = node.refs.length > 0;
@@ -366,11 +369,13 @@ function Row({
       role={enabled ? 'button' : undefined}
       tabIndex={enabled ? 0 : undefined}
       aria-current={on ? 'true' : undefined}
+      title={strong && !enabled ? 'Quy tắc chưa ghi mục giáo trình riêng' : undefined}
       onClick={enabled ? onSelect : undefined}
       onKeyDown={enabled ? onKey : undefined}
       className={cn(
         'my-px block rounded-[14px] px-2.5 py-2 text-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring',
         enabled ? 'cursor-pointer hover:bg-secondary' : 'opacity-60',
+        strong && (enabled ? 'font-semibold' : 'cursor-default text-muted-foreground opacity-70'),
         on && 'bg-mark/25 ring-[1.5px] ring-mark ring-inset hover:bg-mark/25',
       )}
     >

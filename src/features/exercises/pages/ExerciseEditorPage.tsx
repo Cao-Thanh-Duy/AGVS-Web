@@ -178,6 +178,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
           steps: (scenario?.steps ?? [])
             .filter((st) => required.has(st.order))
             .map((st) => ({ order: st.order, instruction: st.instruction })),
+          rules: s.rules.flatMap((r) => (r.mistakeType ? [r.mistakeType] : [])),
         };
       }),
     [draft.stages, stageScenarios],

@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-STATS-ROW · W-08: hàng số liệu luôn một hàng
+
+**Đã làm** (nhánh `feature/WEB-STATS-ROW-mot-hang`; Duy: Xe / Giai đoạn / Thời gian / Ngưỡng đạt / Tốc độ / Thời gian trong ngày thành một hàng, không đủ chỗ thì thu nhỏ chữ): hàng số liệu `flex-nowrap` trong khung `@container`; cỡ số `--stat-size` = clamp(0.8rem, 2.6cqi, 1.25rem), nhãn `--stat-label` = clamp(0.625rem, 1.7cqi, 0.75rem), khoảng cách clamp(0.5rem, 3cqi, 2.5rem); `NumberStat`, `TimeOfDayStat` dùng các biến này (ô chọn thời gian trong ngày rộng theo cỡ chữ). Màn rất hẹp thì cuộn ngang trong hàng. Chip "N vấn đề / Đủ điều kiện nộp" chuyển lên cạnh Lưu nháp / Nộp duyệt để hàng số liệu có trọn bề ngang.
+**Kiểm tra**: lint, typecheck sạch. Edge chạy ẩn: 1280 / 1440 / 1700 px đều một hàng, không cuộn (chữ số 12,8 / 16 / 20 px); 390 px trang không cuộn ngang.
+**Còn treo**: ở 1280 px thanh trên cùng của Portal tràn 25 px (nút tài khoản), có sẵn từ trước, mọi trang đều bị.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-25 · WEB-PREVIEW-UP · W-08: Xem trước bài ngang hàng số liệu
 
 **Đã làm** (nhánh `feature/WEB-PREVIEW-UP-xem-truoc-len-tren`; Duy: kéo khung xem trước lên cho bằng hàng Xe / Giai đoạn / Thời gian…): ở tab Thông tin (khi bài có giai đoạn), trang soạn bài chia 2 cột từ hàng số liệu trở xuống — trái: số liệu, ghi chú, tab, form Thông tin; phải: Xem trước bài (cột 20 – 30rem, dính khi cuộn). Tab Sơ đồ giai đoạn vẫn một cột, sơ đồ chiếm cả bề ngang. Dưới xl xếp một cột như cũ.

@@ -54,11 +54,8 @@ export const ATTACHED_LABELS: Record<NonNullable<ExerciseStageInput['attachedAtS
   TOWBAR_AND_AIRCRAFT: 'Cần kéo + tàu bay',
 };
 
-export const SEVERITY_LABELS: Record<Severity, string> = {
-  MINOR: 'Nhẹ',
-  MAJOR: 'Nặng',
-  CRITICAL: 'Nghiêm trọng',
-};
+// Nhãn 5 mức dùng chung với W-06 (thang suy từ điểm trừ, contract.21)
+export { SEVERITY_LABELS } from '@/features/simulation-settings';
 
 export const DETECTION_LABELS: Record<EvaluationRule['detectionMethod'], string> = {
   THRESHOLD: 'Vượt ngưỡng',

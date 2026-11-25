@@ -61,6 +61,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-SEVERITY · Mức độ tự theo điểm trừ, ô chọn thẳng hàng
+
+**Đã làm** (nhánh `feature/WEB-SEVERITY-thang-5-muc`, chồng lên WEB-PREVIEW #71; Backend BE-SEVERITY, contract.21; Duy: mức độ không chỉnh tay, tự theo điểm; sửa các ô bên cao bên thấp)
+
+- `gen:api` theo contract.21. `severityOf` + `SEVERITY_LABELS` 5 mức (Nhẹ, Nặng, Rất nặng, Nghiêm trọng, Nguy hiểm) ở `simulation-settings`, `exercises` và `results` dùng lại.
+- W-08 tab Quy tắc: ô chọn mức độ thay bằng nhãn tự suy (Nguy hiểm đỏ, Rất nặng / Nghiêm trọng cam), đổi điểm trừ hay loại lỗi là mức đổi theo; quy tắc dựng từ kịch bản cũng suy mức.
+- W-06: tab Điểm trừ theo kịch bản hiện mức theo điểm đang nhập; tab Quy tắc chấm điểm đổi cột "Nghiêm trọng" thành "Nguy hiểm" (đánh rớt bài) kèm câu giải thích thang.
+- `FormField` thêm `content-start`: trước đó ô cạnh ô có dòng gợi ý bị kéo cao theo hàng, nhãn và ô chọn giãn ra nên lệch (Điểm xuất phát / Động cơ, Tuyến / Điểm kết thúc). Sửa ở đây là hết cho mọi form.
+- Bảng chỉnh phóng to thì khung hoạt cảnh xem trước giới hạn `max-w-md` (trước giãn hết bề ngang).
+
+**Kiểm tra**: lint, typecheck, build sạch. Backend local (bản BE-SEVERITY) + Edge chạy ẩn: tab Quy tắc giai đoạn 1 hiện Nguy hiểm / Nặng / Nặng / Nặng / Nhẹ, đổi 10 → 15 thành Rất nặng; bảng phóng to: Điểm xuất phát và Động cơ cùng mép trên, Tuyến và Điểm kết thúc cùng mép trên, cao đều 40 px.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-25 · WEB-PREVIEW · Hoạt cảnh xem trước kịch bản như Unity
 
 **Đã làm** (nhánh `feature/WEB-PREVIEW-hoat-canh-xem-truoc`, chồng lên WEB-SIDEBAR #70; Duy: thêm hoạt cảnh "Xem trước" như trong Unity)

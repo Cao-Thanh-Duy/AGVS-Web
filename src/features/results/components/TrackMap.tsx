@@ -4,6 +4,8 @@ import { formatElapsed } from '../utils/format';
 const SEVERITY_COLOR = {
   MINOR: 'var(--c-info)',
   MAJOR: 'var(--c-light-amber)',
+  SEVERE: 'var(--c-light-amber)',
+  SERIOUS: 'var(--c-accent)',
   CRITICAL: 'var(--c-error)',
 } as const;
 const SIZE = 480;

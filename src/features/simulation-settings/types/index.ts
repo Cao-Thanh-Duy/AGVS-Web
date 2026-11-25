@@ -50,9 +50,23 @@ export const ZONE_LABELS: Record<SpeedLimit['zoneOrState'], string> = {
   LADEN: 'Có tải',
 };
 
-/** Mức độ lỗi (tab Điểm trừ theo kịch bản); exercises có bảng riêng vì feature đó import feature này. */
+/** Mức độ lỗi (contract.21, Duy 25/11): suy từ điểm trừ, không chọn tay. Nguy hiểm = đánh rớt bài. */
 export const SEVERITY_LABELS: Record<Schema<'Severity'>, string> = {
   MINOR: 'Nhẹ',
   MAJOR: 'Nặng',
-  CRITICAL: 'Nghiêm trọng',
+  SEVERE: 'Rất nặng',
+  SERIOUS: 'Nghiêm trọng',
+  CRITICAL: 'Nguy hiểm',
 };
+
+/**
+ * Mức độ theo điểm trừ — cùng thang với Backend (`SeverityScale`): 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, ≥ 31 Nghiêm trọng (vẫn làm
+ * tiếp); loại lỗi đánh dấu Nguy hiểm ở tab Quy tắc chấm điểm (va chạm tàu bay / người) luôn Nguy hiểm, đánh rớt bài.
+ */
+export function severityOf(penalty: number, dangerous: boolean): Schema<'Severity'> {
+  if (dangerous) return 'CRITICAL';
+  if (!(penalty > 5)) return 'MINOR';
+  if (penalty <= 10) return 'MAJOR';
+  if (penalty <= 30) return 'SEVERE';
+  return 'SERIOUS';
+}

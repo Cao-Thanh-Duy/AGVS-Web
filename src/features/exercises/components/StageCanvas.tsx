@@ -569,7 +569,7 @@ export function StageCanvas({
                 <LessonPreview
                   codes={[scenarios.get(current.scenarioId)!.code]}
                   showSteps={false}
-                  className="mb-3"
+                  className="mb-3 max-w-md"
                 />
               ) : null}
               <StageCard

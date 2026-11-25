@@ -1,4 +1,9 @@
-import type { MistakeType, ScoringSettings, WeatherPreset } from '@/features/simulation-settings';
+import {
+  severityOf,
+  type MistakeType,
+  type ScoringSettings,
+  type WeatherPreset,
+} from '@/features/simulation-settings';
 import type { Scenario } from '@/features/scenarios';
 
 import type {
@@ -91,6 +96,9 @@ export function ruleFromOption(
   speedLimitKmh: number,
 ): EvaluationRule {
   const overspeed = o.ruleKey === 'OVERSPEED';
+  // điểm trừ riêng của kịch bản (W-06, contract.20), không có thì mặc định score_rules; mức độ suy từ điểm trừ (contract.21)
+  const penalty = o.penalty ?? penaltyRange(scoring, o.ruleKey).fallback;
+  const dangerous = !!scoring?.rules.find((r) => r.mistakeType === o.ruleKey)?.critical;
   return {
     kind: 'MISTAKE',
     mistakeType: o.ruleKey,
@@ -98,9 +106,8 @@ export function ruleFromOption(
     detectionMethod: o.detectionMethod,
     thresholdValue: overspeed ? speedLimitKmh : null,
     durationSec: overspeed ? 2 : null,
-    severity: o.severity,
-    // điểm trừ riêng của kịch bản (W-06, contract.20), không có thì mặc định score_rules
-    penalty: o.penalty ?? penaltyRange(scoring, o.ruleKey).fallback,
+    severity: severityOf(penalty, dangerous || o.ruleKey === COLLISION),
+    penalty,
     feedbackMessage: overspeed ? `Vượt quá giới hạn ${speedLimitKmh} km/h.` : o.feedbackMessage,
     source: o.ruleKey === COLLISION ? 'SRS BR-16' : 'prototype value',
   };

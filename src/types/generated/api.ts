@@ -2242,8 +2242,13 @@ export interface components {
          * @enum {string}
          */
         MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT";
-        /** @enum {string} */
-        Severity: "MINOR" | "MAJOR" | "CRITICAL";
+        /**
+         * @description Mức độ lỗi (contract.21) — máy chủ suy từ điểm trừ khi lưu bài, client gửi gì cũng bị thay: MINOR Nhẹ (0–5), MAJOR Nặng (6–10),
+         *     SEVERE Rất nặng (11–30), SERIOUS Nghiêm trọng (≥ 31, vẫn làm tiếp), CRITICAL Nguy hiểm (loại lỗi critical của score_rules — va
+         *     chạm tàu bay / người, đánh rớt bài). Unity gửi vi phạm vẫn dùng MINOR / MAJOR / CRITICAL; máy chủ chỉ nâng mức.
+         * @enum {string}
+         */
+        Severity: "MINOR" | "MAJOR" | "SEVERE" | "SERIOUS" | "CRITICAL";
         ScoringSettings: {
             rules: {
                 mistakeType: components["schemas"]["MistakeType"];

@@ -45,8 +45,4 @@ export const OUTCOME_LABELS: Record<SessionOutcome, string> = {
   COMPLETED: 'Hoàn thành',
 };
 
-export const SEVERITY_LABELS: Record<Severity, string> = {
-  MINOR: 'Nhẹ',
-  MAJOR: 'Nặng',
-  CRITICAL: 'Nghiêm trọng',
-};
+export { SEVERITY_LABELS } from '@/features/simulation-settings';

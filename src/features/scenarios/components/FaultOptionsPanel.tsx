@@ -4,14 +4,6 @@ import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RoundCheck } from '@/shared/components/RoundCheck';
@@ -44,29 +36,13 @@ interface Row {
 }
 type RowErrors = Partial<Record<'trigger' | 'maxReactionSec', string>>;
 
-interface FaultOptionsDialogProps {
-  scenarioId: string | null;
-  onOpenChange: (open: boolean) => void;
-}
-
-/** “Sự cố” của W-05: sự cố nào trong danh mục cố định được gài vào kịch bản, cùng trigger mặc định (BR-10). */
-export function FaultOptionsDialog({ scenarioId, onOpenChange }: FaultOptionsDialogProps) {
-  return (
-    <Dialog open={scenarioId !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-3xl overflow-y-auto">
-        {scenarioId ? <Body scenarioId={scenarioId} onClose={() => onOpenChange(false)} /> : null}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Body({ scenarioId, onClose }: { scenarioId: string; onClose: () => void }) {
+/** “Sự cố” của W-05 (tab Sự cố trên sơ đồ kịch bản): sự cố nào trong danh mục cố định được gài vào kịch bản, cùng trigger mặc định (BR-10). */
+export function FaultOptionsPanel({ scenarioId }: { scenarioId: string }) {
   const scenario = useScenario(scenarioId);
   const catalogue = useFaultCatalogue();
   if (scenario.isPending || catalogue.isPending) {
     return (
       <>
-        <DialogTitle className="sr-only">Sự cố của kịch bản</DialogTitle>
         <StateBox>
           <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải…
         </StateBox>
@@ -76,19 +52,11 @@ function Body({ scenarioId, onClose }: { scenarioId: string; onClose: () => void
   if (scenario.isError || catalogue.isError) {
     return (
       <>
-        <DialogTitle className="sr-only">Sự cố của kịch bản</DialogTitle>
         <StateBox tone="error">{describeApiError(scenario.error ?? catalogue.error)}</StateBox>
       </>
     );
   }
-  return (
-    <FaultForm
-      key={scenario.data.rowVersion}
-      scenario={scenario.data}
-      catalogue={catalogue.data}
-      onClose={onClose}
-    />
-  );
+  return <FaultForm key={scenario.data.rowVersion} scenario={scenario.data} catalogue={catalogue.data} />;
 }
 
 function toRow(option: ScenarioFaultOption | undefined): Row {
@@ -135,15 +103,7 @@ function toOption(code: FaultCode, row: Row): ScenarioFaultOption {
   };
 }
 
-function FaultForm({
-  scenario,
-  catalogue,
-  onClose,
-}: {
-  scenario: Scenario;
-  catalogue: FaultDefinition[];
-  onClose: () => void;
-}) {
+function FaultForm({ scenario, catalogue }: { scenario: Scenario; catalogue: FaultDefinition[] }) {
   const update = useUpdateScenario(scenario.id);
   // Chỉ sự cố áp dụng cho xe của kịch bản; sự cố đã gài sẵn thì luôn hiện để còn bỏ được
   const faults = catalogue.filter(
@@ -185,7 +145,6 @@ function FaultForm({
     try {
       await update.mutateAsync({ ...toUpdateRequest(scenario), faultOptions: options });
       toast.success('Đã lưu thành công.'); // MSG-09
-      onClose();
     } catch (error) {
       const api = toApiError(error);
       if (api?.code === 'IN_USE') {
@@ -202,14 +161,11 @@ function FaultForm({
   }
 
   return (
-    <div className="grid gap-5">
-      <DialogHeader>
-        <DialogTitle>Sự cố của kịch bản {scenario.code}</DialogTitle>
-        <DialogDescription>
-          Chọn sự cố trong danh mục cố định của client được phép gài vào kịch bản này, kèm thời điểm kích hoạt
-          mặc định. Giảng viên chọn sự cố cụ thể khi soạn bài.
-        </DialogDescription>
-      </DialogHeader>
+    <div className="@container grid gap-5">
+      <p className="text-xs text-muted-foreground">
+        Sự cố trong danh mục cố định của client được phép gài vào kịch bản này, kèm thời điểm kích hoạt mặc
+        định. Người soạn chọn sự cố cụ thể khi soạn bài.
+      </p>
 
       {faults.length === 0 ? (
         <StateBox>Danh mục không có sự cố nào cho xe {scenario.vehicleCode}.</StateBox>
@@ -237,7 +193,7 @@ function FaultForm({
                   </span>
                 </label>
                 {row.enabled ? (
-                  <div className="grid gap-3 sm:grid-cols-[14rem_1fr_10rem] sm:pl-7">
+                  <div className="grid gap-3 @xl:grid-cols-[14rem_1fr_10rem] @xl:pl-7">
                     <FormField id={`${id}-kind`} label="Kích hoạt">
                       <NativeSelect
                         value={row.kind}
@@ -286,15 +242,12 @@ function FaultForm({
         </p>
       ) : null}
 
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose} disabled={update.isPending}>
-          Huỷ
-        </Button>
+      <div className="sticky bottom-0 flex justify-end bg-card pt-2">
         <Button type="button" onClick={() => void save()} disabled={update.isPending || faults.length === 0}>
           {update.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
           Lưu sự cố
         </Button>
-      </DialogFooter>
+      </div>
       <MessageDialog message={blocked} onClose={() => setBlocked(null)} />
     </div>
   );

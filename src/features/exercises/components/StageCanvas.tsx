@@ -34,9 +34,9 @@ import {
   stageEdges,
   type Orientation,
   type Rect,
-} from '../utils/stageLayout';
+} from '@/shared/utils/stageLayout';
 
-import { FloatingPanel, type PanelMode } from './FloatingPanel';
+import { FloatingPanel, type PanelMode } from '@/shared/components/FloatingPanel';
 import { ScenarioPicker } from './ScenarioPicker';
 import { StageCard } from './StageCard';
 import { StageCompletion, StageRules } from './StageRules';

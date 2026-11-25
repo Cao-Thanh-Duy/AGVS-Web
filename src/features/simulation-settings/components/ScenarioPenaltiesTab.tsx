@@ -23,7 +23,7 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules } from '../api/settingsApi';
-import { MISTAKE_LABELS, SEVERITY_LABELS, type ScoringSettings } from '../types';
+import { MISTAKE_LABELS, SEVERITY_LABELS, severityOf, type ScoringSettings } from '../types';
 
 const LOCKED = 'COLLISION_CRITICAL';
 
@@ -231,7 +231,10 @@ function PenaltyForm({ scenario, scoring }: { scenario: Scenario; scoring: Scori
                     <span className="block font-mono text-xs text-muted-foreground">{o.ruleKey}</span>
                   </TableCell>
                   <TableCell className="pt-3.5 text-sm">{appliesWhen(o)}</TableCell>
-                  <TableCell className="pt-3.5 text-sm">{SEVERITY_LABELS[o.severity]}</TableCell>
+                  <TableCell className="pt-3.5 text-sm">
+                    {/* theo điểm đang nhập (contract.21); va chạm tàu bay / người luôn Nguy hiểm */}
+                    {SEVERITY_LABELS[severityOf(Number(current), locked || o.severity === 'CRITICAL')]}
+                  </TableCell>
                   <TableCell>
                     {locked ? (
                       <span className="inline-flex items-center gap-2 pt-1.5 text-sm">

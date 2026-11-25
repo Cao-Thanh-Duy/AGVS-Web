@@ -174,7 +174,9 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <p className="max-w-prose text-sm text-muted-foreground">
         Điểm trừ mặc định và khoảng cho phép khi soạn bài. Giá trị mới áp dụng cho phiên bản bài tạo sau khi
-        lưu; bài đã duyệt không đổi. Va chạm tàu bay hoặc người luôn là lỗi nghiêm trọng.
+        lưu; bài đã duyệt không đổi. Mức độ tự theo điểm trừ: 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, từ 31 Nghiêm
+        trọng (vẫn làm tiếp). Loại lỗi đánh dấu Nguy hiểm đánh rớt bài; va chạm tàu bay hoặc người luôn Nguy
+        hiểm.
       </p>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -201,7 +203,12 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
               <TableHead className="w-32">Mặc định</TableHead>
               <TableHead className="w-32">Tối thiểu</TableHead>
               <TableHead className="w-32">Tối đa</TableHead>
-              <TableHead className="w-28">Nghiêm trọng</TableHead>
+              <TableHead
+                className="w-28"
+                title="Lỗi Nguy hiểm đánh rớt bài; mức độ các lỗi khác tự theo điểm trừ"
+              >
+                Nguy hiểm
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -240,13 +247,13 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                         checked
                         disabled
                         readOnly
-                        aria-label={`Lỗi nghiêm trọng – ${name}`}
+                        aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
                         className="mt-2 size-4 cursor-not-allowed accent-primary"
                       />
                     ) : (
                       <RoundCheck
                         {...register(`rules.${i}.critical`)}
-                        aria-label={`Lỗi nghiêm trọng – ${name}`}
+                        aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
                         className="mt-2 size-4 cursor-pointer accent-primary"
                       />
                     )}

@@ -8,6 +8,7 @@ import type { Scenario } from '@/features/scenarios';
 import {
   MISTAKE_LABELS,
   type MistakeType,
+  severityOf,
   type ScoringSettings,
   type WeatherPreset,
 } from '@/features/simulation-settings';
@@ -21,7 +22,6 @@ import {
   type CompletionCondition,
   type EvaluationRule,
   type ExerciseStageInput,
-  type Severity,
   type TimeOfDay,
 } from '../types';
 import {
@@ -51,7 +51,6 @@ interface StageRulesProps {
   onChange: (stage: ExerciseStageInput) => void;
 }
 
-const SEVERITIES = Object.keys(SEVERITY_LABELS) as Severity[];
 const DETECTIONS = Object.keys(DETECTION_LABELS) as EvaluationRule['detectionMethod'][];
 const CONDITIONS = Object.keys(CONDITION_LABELS) as CompletionCondition['type'][];
 
@@ -78,8 +77,20 @@ export function StageRules({
   const addable = ruleOptionsFor(scenario, darkOrWet, stage.fault != null).filter(
     (o) => !present.has(o.ruleKey),
   );
+  const dangerousOf = (type: string | null | undefined) =>
+    !!scoring?.rules.find((x) => x.mistakeType === type)?.critical;
+  // mức độ không chọn tay: luôn suy lại từ điểm trừ + loại lỗi (contract.21), Backend cũng tự đặt khi lưu
   const setRule = (j: number, patch: Partial<EvaluationRule>) =>
-    onChange({ ...stage, rules: stage.rules.map((r, k) => (k === j ? { ...r, ...patch } : r)) });
+    onChange({
+      ...stage,
+      rules: stage.rules.map((r, k) => {
+        if (k !== j) return r;
+        const next = { ...r, ...patch };
+        return next.kind === 'MISTAKE'
+          ? { ...next, severity: severityOf(next.penalty, dangerousOf(next.mistakeType)) }
+          : next;
+      }),
+    });
   const toggle = (j: number) =>
     setOpen((s) => {
       const next = new Set(s);
@@ -136,21 +147,25 @@ export function StageRules({
                     ))}
                 </NativeSelect>
               </div>
-              <div className="w-36 flex-none">
-                <NativeSelect
-                  aria-label="Mức độ"
-                  value={r.severity}
-                  disabled={locked}
-                  className="h-9"
-                  onChange={(e) => setRule(j, { severity: e.target.value as Severity })}
-                >
-                  {SEVERITIES.map((s) => (
-                    <option key={s} value={s}>
-                      {SEVERITY_LABELS[s]}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
+              {(() => {
+                const sev = severityOf(r.penalty, dangerousOf(r.mistakeType));
+                return (
+                  <span
+                    title="Mức độ tự theo điểm trừ: 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, từ 31 Nghiêm trọng; Nguy hiểm đánh rớt bài."
+                    aria-label={`Mức độ: ${SEVERITY_LABELS[sev]}`}
+                    className={cn(
+                      'inline-flex h-9 w-28 flex-none items-center justify-center rounded-xl px-2 text-xs font-semibold',
+                      sev === 'CRITICAL'
+                        ? 'bg-destructive/12 text-destructive'
+                        : sev === 'SERIOUS' || sev === 'SEVERE'
+                          ? 'bg-brand/12 text-brand'
+                          : 'bg-secondary text-muted-foreground',
+                    )}
+                  >
+                    {SEVERITY_LABELS[sev]}
+                  </span>
+                );
+              })()}
               <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 −
                 <NumberField

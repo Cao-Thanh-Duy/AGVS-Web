@@ -1,4 +1,4 @@
-import { Copy, Eye, Pencil, Plus, Search } from 'lucide-react';
+import { Copy, Pencil, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -171,21 +171,11 @@ export function ExercisesPage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void navigate(`${ROUTES.exercises}/${e.id}`)}
-            aria-label={`Xem ${e.code}`}
+            onClick={() => void navigate(`${ROUTES.exercises}/${e.id}/edit`)}
+            aria-label={`${e.isPredefined ? 'Xem' : 'Sửa'} ${e.code}`}
           >
-            <Eye aria-hidden /> Xem
+            <Pencil aria-hidden /> {e.isPredefined ? 'Xem' : 'Sửa'}
           </Button>
-          {e.isPredefined ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => void navigate(`${ROUTES.exercises}/${e.id}/edit`)}
-              aria-label={`Sửa ${e.code}`}
-            >
-              <Pencil aria-hidden /> Sửa
-            </Button>
-          )}
           {isManager && !e.isPredefined && e.currentApprovedVersionId
             ? [
                 e.status === 'READY' ? (['publish', 'Đăng bài'] as const) : null,

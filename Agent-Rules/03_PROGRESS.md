@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-REF (phần 3) · Bỏ trang xem bài riêng
+
+**Đã làm** (Hoàng: nút Mở trình soạn không có trong bản chính, panel là chính thức): xoá `ExerciseViewPage` (`/portal/exercises/:id` với tab Nội dung / Tham chiếu / Lịch sử, nút Danh sách / Mở trình soạn); W-07 trả nút về như develop (bài định sẵn: Xem, bài khác: Sửa, đều mở `/:id/edit`); `/:id` cũ chuyển sang `/:id/edit`. Tham chiếu giáo trình xem bằng panel ở tab Thông tin (bài chỉ đọc vẫn mở được); P-10 giữ tab Tham chiếu.
+**Kiểm tra**: typecheck, lint sạch.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-25 · WEB-REF (phần 2) · Panel Tham chiếu giáo trình ở màn soạn bài
 
 **Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng duyệt bản mẫu HTML): W-08 tab Thông tin có nút "Tham chiếu giáo trình · N" cạnh ô Quy trình tham chiếu (bài chưa lưu lần nào thì khoá). Bấm mở `ReferencePanel` đè lên màn soạn bài (chừa thanh bên, trượt vào từ phải, Esc / nút ← đóng): trái là thẻ Bài tập (mục của quy trình tham chiếu), mỗi giai đoạn một thẻ có mã kịch bản ngắn (`S06-F16D`), mục Bước (mọi bước bắt buộc, bước chưa ghi mục thì mờ) và Quy tắc (chỉ quy tắc có mục) thu gọn được; phải là ảnh trang của mục đang chọn (dòng "Đang xem từ …", câu trích gộp trùng, khoanh tiêu đề, tô câu). Thanh chia kéo ngang 280 – 720 px, bấm đúp về 400, phím ← →, nhớ độ rộng. `utils/referenceTree` đảo "mục → chỗ dùng" của `GET /exercise-versions/{id}/references` thành cây; bỏ tham chiếu chương ("ch.10"), mục không có trong mục lục và nguồn khác (SRS…). Lưu nháp thì tải lại tham chiếu.

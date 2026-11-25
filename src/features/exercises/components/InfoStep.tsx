@@ -103,14 +103,14 @@ export function InfoStep({
               ? 'Xem các mục M-095 / M-096 bài này trích, theo từng giai đoạn, bước và quy tắc'
               : 'Lưu nháp bài lần đầu để xem tham chiếu giáo trình'
           }
-          className="inline-flex h-10 flex-none cursor-pointer items-center gap-2  rounded-full bg-primary py-1 pr-4 pl-1 text-sm font-semibold whitespace-nowrap text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:mt-[1.625rem]"
+          className="inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full bg-card pr-4 pl-1 text-sm font-medium whitespace-nowrap outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card sm:mt-[1.625rem]"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-mark text-black">
+          <span className="grid size-8 place-items-center rounded-full bg-secondary">
             <BookOpen className="size-4" aria-hidden />
           </span>
           Tham chiếu giáo trình
           {referenceCount !== undefined ? (
-            <span className="font-medium opacity-70">· {referenceCount}</span>
+            <span className="text-muted-foreground">· {referenceCount}</span>
           ) : null}
         </button>
       </div>

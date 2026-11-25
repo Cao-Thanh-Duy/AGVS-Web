@@ -73,7 +73,7 @@ function useFaultName() {
   return (code: string) => faults.data?.find((f) => f.code === code)?.name ?? code;
 }
 
-/** Tab Các bước: bước theo mục tiêu (mục giáo trình, sự cố gài ở bước) + sự cố có thể gài. */
+/** Tab Các bước: bước theo mục tiêu (sự cố gài ở bước) + sự cố có thể gài; mục giáo trình xem ở panel Tham chiếu. */
 export function ScenarioStepsSection({ scenario: s }: { scenario: Scenario }) {
   const objectives = useObjectives(s);
   const faultName = useFaultName();
@@ -111,11 +111,6 @@ export function ScenarioStepsSection({ scenario: s }: { scenario: Scenario }) {
                         )}
                       </span>
                     </span>
-                    {st.manualReference ? (
-                      <span className="pl-10 font-mono text-[11px] text-muted-foreground">
-                        {st.manualReference}
-                      </span>
-                    ) : null}
                     {faultAtStep(st.order).map((f) => (
                       <span
                         key={f.faultCode}

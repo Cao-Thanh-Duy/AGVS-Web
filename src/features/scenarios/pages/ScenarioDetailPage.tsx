@@ -3,8 +3,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
   buildReferenceTree,
   ReferencePanel,
@@ -13,7 +11,6 @@ import {
   type StageInfo,
 } from '@/features/manuals';
 import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
-import { FormField } from '@/shared/components/FormField';
 import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
@@ -178,34 +175,22 @@ function ScenarioView({ scenario: s }: { scenario: Scenario }) {
           {tab === 0 ? (
             <div className="grid gap-6">
               <div className="grid max-w-2xl gap-5">
-                <FormField id="sc-name" label="Tên kịch bản">
-                  <Input value={s.name} readOnly />
-                </FormField>
-                <FormField id="sc-desc" label="Mô tả">
-                  <Textarea rows={4} value={s.description ?? ''} readOnly />
-                </FormField>
+                <Field label="Tên kịch bản">{s.name}</Field>
+                <Field label="Mô tả" multiline>
+                  {s.description}
+                </Field>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <FormField id="sc-route" label="Tuyến">
-                    <Input value={(s.routeCodes ?? []).join(', ') || '—'} readOnly className="font-mono" />
-                  </FormField>
-                  <FormField id="sc-start" label="Điểm xuất phát">
-                    <Input
-                      value={(s.startPointCodes ?? []).join(', ') || '—'}
-                      readOnly
-                      className="font-mono"
-                    />
-                  </FormField>
+                  <Field label="Tuyến" mono>
+                    {(s.routeCodes ?? []).join(', ')}
+                  </Field>
+                  <Field label="Điểm xuất phát" mono>
+                    {(s.startPointCodes ?? []).join(', ')}
+                  </Field>
                 </div>
-                {/* nút đặt ngoài FormField: FormField gắn id của ô nhập vào con duy nhất của nó */}
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-                  <FormField
-                    id="sc-manual"
-                    label="Giáo trình"
-                    className="min-w-0 flex-1"
-                    hint={`Bản đồ ${s.mapCode}.`}
-                  >
-                    <Input value={manual || '—'} readOnly className="font-mono" />
-                  </FormField>
+                  <Field label="Giáo trình" mono hint={`Bản đồ ${s.mapCode}.`} className="min-w-0 flex-1">
+                    {manual}
+                  </Field>
                   <button
                     type="button"
                     onClick={() => setRefsOpen(true)}
@@ -266,6 +251,39 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
       <dd className="flex h-9 items-center whitespace-nowrap text-[length:var(--stat-size,1.25rem)]">
         {children}
       </dd>
+    </div>
+  );
+}
+
+/** Ô chỉ xem: cùng nhãn / khung bo như ô nhập của W-08 nhưng là chữ thường, không bấm vào sửa được. */
+function Field({
+  label,
+  hint,
+  mono,
+  multiline,
+  className,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  mono?: boolean;
+  multiline?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn('grid content-start gap-2', className)}>
+      <span className="text-sm font-medium">{label}</span>
+      <p
+        className={cn(
+          'rounded-xl bg-secondary/60 px-3.5 py-2.5 text-sm break-words',
+          multiline ? 'min-h-24 whitespace-pre-line' : 'min-h-10',
+          mono && 'font-mono',
+        )}
+      >
+        {children || '—'}
+      </p>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

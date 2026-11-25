@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { GROUP_LABELS, type Scenario } from '@/features/scenarios';
 import type { ScoringSettings, WeatherPreset } from '@/features/simulation-settings';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { cn } from '@/shared/utils/cn';
 
 import { useCanvasView } from '../hooks/useCanvasView';
@@ -563,19 +564,28 @@ export function StageCanvas({
               onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
             />
           ) : (
-            <StageCard
-              compact
-              index={selected}
-              total={stages.length}
-              stage={current}
-              scenario={scenarios.get(current.scenarioId)}
-              presets={presets}
-              errors={errors}
-              readOnly={readOnly}
-              onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
-              onMove={(d) => move(selected, d)}
-              onRemove={() => setRemoving(selected)}
-            />
+            <>
+              {scenarios.get(current.scenarioId) ? (
+                <LessonPreview
+                  codes={[scenarios.get(current.scenarioId)!.code]}
+                  showSteps={false}
+                  className="mb-3"
+                />
+              ) : null}
+              <StageCard
+                compact
+                index={selected}
+                total={stages.length}
+                stage={current}
+                scenario={scenarios.get(current.scenarioId)}
+                presets={presets}
+                errors={errors}
+                readOnly={readOnly}
+                onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
+                onMove={(d) => move(selected, d)}
+                onRemove={() => setRemoving(selected)}
+              />
+            </>
           )}
         </FloatingPanel>
       ) : null}

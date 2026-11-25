@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-PREVIEW · Hoạt cảnh xem trước kịch bản như Unity
+
+**Đã làm** (nhánh `feature/WEB-PREVIEW-hoat-canh-xem-truoc`, chồng lên WEB-SIDEBAR #70; Duy: thêm hoạt cảnh "Xem trước" như trong Unity)
+
+- Xuất 19 hoạt cảnh S-09 từ `LessonPreviewLibrary` của Unity (Unity Editor, không Play, không sửa asset): `public/media/previews/lesson-previews.json` (105 KB, khoá = mã kịch bản `S07-F16D`… thay T-07 / G-07) + 16 hình nhìn từ trên xuống (`sprites/`, 100 KB). Lệnh xuất lưu ở `tools/lesson-previews/ExportLessonPreviews.cs` — Unity đổi hoạt cảnh thì chạy lại.
+- `shared/components/LessonPreview`: sân khấu 400 × 280, nội suy smoothstep như `PreviewActor.Evaluate`, vật con theo vật cha (tính phẳng, độ mờ không kế thừa), hình có màu tô bằng mask như `Image.color`, mờ đầu / cuối vòng lặp; nhiều mã thì chiếu lần lượt từng giai đoạn (chip "Giai đoạn i/n", nút chọn giai đoạn) như S-10; danh sách bước tô bước đang diễn ra; nút tạm dừng; dừng khi khuất màn hình; giảm chuyển động thì đứng ở khung hình chính.
+- Gắn vào: hộp sửa kịch bản (W-05), hộp thêm giai đoạn (`ScenarioPicker`), tab Thiết lập của bảng chỉnh giai đoạn, tab Thông tin của W-08 ("Xem trước bài" chiếu mọi giai đoạn).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D xe dịch x 53 → 108 sau 2,5 giây, bước 2 "Đẩy lùi theo vạch dẫn PB-01" được tô; bài 5 giai đoạn hiện "Giai đoạn 1/5", bấm giai đoạn 2 → "Giai đoạn 2/5"; hộp thêm giai đoạn có hoạt cảnh S01-F16D; 390 px không cuộn ngang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-25 · WEB-SIDEBAR · Xoá giai đoạn trên sơ đồ, thanh bên dạng danh sách nhóm, Hồ sơ ở thanh bên
 
 **Đã làm** (nhánh `feature/WEB-STAGE-DEL-xoa-giai-doan`; Duy: cần bỏ giai đoạn, 3 tự đôn lên; thanh bên kiểu danh sách nhóm nhưng giữ phong cách mình; thêm Hồ sơ)

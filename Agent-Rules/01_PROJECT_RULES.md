@@ -210,6 +210,8 @@ luyện tập).
   Hoàn thành (`StageCompletion`); viên "N quy tắc chấm" và thẻ điều kiện mở đúng tab. Chip "N vấn đề" (`IssuesChip`) thay bước Xem lại:
   gom lỗi Portal (tính lại liên tục) + vấn đề Backend báo khi kiểm tra; bấm một vấn đề tới đúng chỗ (`locateField` đổi đường dẫn field
   → tab Thông tin / ô số liệu / giai đoạn + tab + dòng quy tắc). Lỗi đỏ ở từng ô chỉ hiện sau Nộp duyệt hoặc khi bấm vấn đề.
+- **Hoạt cảnh xem trước kịch bản** (WEB-PREVIEW): `shared/components/LessonPreview` chiếu dữ liệu xuất từ `LessonPreviewLibrary` của Unity
+  (`MEDIA.previews`, `tools/lesson-previews/ExportLessonPreviews.cs`); không vẽ hoạt cảnh bằng tay trên Web — Unity đổi thì xuất lại.
 - **Thành phần nền dạng viên**: nút `rounded-full`, ô nhập / chọn `rounded-xl` (textarea `rounded-2xl`), tab Radix là rãnh xám
   với viên mực đang chọn. Bộ lọc ít lựa chọn (trạng thái, xe) dùng `shared/components/FilterPills`, không dùng `<select>`; bộ lọc
   của bảng đặt trong thẻ bảng qua `DataTable toolbar`. Màn hai cột: W-09 (hàng chờ trái, P-10 phải — `ReviewPanel`), W-04

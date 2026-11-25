@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
@@ -197,6 +198,10 @@ function EditorForm({
           Thay đổi áp dụng cho bài tập tạo sau khi lưu; phiên bản bài đã duyệt giữ nguyên nội dung lúc duyệt.
         </DialogDescription>
       </DialogHeader>
+
+      <Section title="Xem trước hoạt cảnh">
+        <LessonPreview codes={[scenario.code]} className="max-w-2xl" />
+      </Section>
 
       <Section title="Thông tin cố định" locked>
         <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">

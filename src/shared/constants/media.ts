@@ -20,6 +20,11 @@ export const MEDIA = {
     f4d: media('/media/models/f4d.glb'),
   },
   dracoDecoder: '/draco/',
+  // Hoạt cảnh xem trước kịch bản (S-09) xuất từ Unity — tools/lesson-previews; hình nhìn từ trên xuống, id như LessonPreviewArt
+  previews: {
+    data: media('/media/previews/lesson-previews.json'),
+    sprite: (id: string) => media(`/media/previews/sprites/${id}.png`),
+  },
   // Clip nền đầu trang: 6 đoạn 2 s ghép từ các cảnh quay (12 s lặp liền, 1600 × 900), phát mờ sau tiêu đề trên màn ≥ 768 px
   hero: {
     video: media('/media/videos/hero/hero-loop.mp4'),

@@ -186,8 +186,9 @@ luyện tập).
 **Khung Portal v2 (WEB-PORTAL-V2, Duy 23/11, thiết kế ở Artifact "AGVS Portal — thiết kế lại"):**
 
 - Thanh bên ngà `--p-side`, thu gọn / mở rộng (nhớ trên máy, khoá `agvs.portal.sidebarCollapsed`); mỗi nhóm tính năng một
-  mục, nhóm đang mở hiện các màn con nối bằng thanh dọc vuông góc `--p-tree`; dưới cùng Trang chủ (về landing) + Đăng xuất
-  (hỏi xác nhận). Màn < lg dùng ngăn kéo.
+  tiêu đề chữ hoa, mọi màn luôn hiện (WEB-SIDEBAR, Duy 25/11); màn đang mở là viên `bg-sidebar-item` có bóng, biểu tượng trong
+  vòng mực; Duyệt bài tập có số bài chờ (`Dashboard.pendingReviewCount`, chỉ Training Manager); thu gọn chỉ còn biểu tượng, nhóm
+  ngăn bằng vạch mảnh. Dưới cùng Hồ sơ (mở P-13, kèm họ tên) + Trang chủ (về landing) + Đăng xuất (hỏi xác nhận). Màn < lg dùng ngăn kéo.
 - Thanh trên: tìm màn hình (chỉ trong menu được phép — chưa có API tìm kiếm chung), tab các màn của nhóm đang mở, việc chính
   theo vai trò (Admin: Phát hành bản mới → `/portal/releases?upload=1`; TM / Instructor: Soạn bài mới), nút sáng / tối,
   menu tài khoản (hồ sơ, đổi mật khẩu, giao diện, đăng xuất).

@@ -1,6 +1,6 @@
 import { LoaderCircle, Pencil, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
@@ -14,6 +14,7 @@ import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FilterPills } from '@/shared/components/FilterPills';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { ROUTES } from '@/shared/constants/routes';
 import { formatDate } from '@/shared/utils/format';
 
 import { useScenarios, useSetScenarioStatus } from '../api/scenariosApi';
@@ -103,7 +104,13 @@ export function ScenariosPage() {
       header: 'Kịch bản',
       cell: (s) => (
         <div className="grid gap-0.5">
-          <span className="font-medium">{s.name}</span>
+          {/* mở sơ đồ kịch bản (chỉ xem) */}
+          <Link
+            to={`${ROUTES.scenarios}/${s.id}`}
+            className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline"
+          >
+            {s.name}
+          </Link>
           <span className="font-mono text-xs break-all text-muted-foreground">{s.code}</span>
         </div>
       ),

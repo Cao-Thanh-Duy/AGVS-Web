@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-SCENARIO-MAP · Sơ đồ kịch bản dạng node (chỉ xem)
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-MAP-so-do-kich-ban`; Duy: kịch bản cũng hiện dạng node, kịch bản do dev đặt sẵn không sửa được)
+
+- Trang `/portal/scenarios/:id` (`ScenarioDetailPage`, `ScenariosRoutes`): bấm tên kịch bản ở W-05 để mở. Đầu trang: mã, xe, nhóm, trạng thái, nút Sự cố / Sửa (mở đúng hộp thoại của W-05).
+- `ScenarioCanvas`: thẻ thông tin (mô tả, xe, nhóm, tuyến, xuất phát, giáo trình, bản đồ) → mục tiêu nối nhau theo hàng tiêu đề → mỗi mục tiêu kéo xuống chuỗi bước (mã giáo trình, chữ bước, tuỳ chọn) → thẻ Hoàn thành (dung sai, vùng tốc độ). Sự cố "khi tới bước n" là viên cam nối nét đứt cạnh đúng bước; sự cố theo thời gian / vị trí ở thẻ bên trái; thẻ Chấm điểm liệt kê loại lỗi, bắt buộc / tuỳ chọn / theo điều kiện và điểm trừ (riêng của kịch bản, không có thì mặc định). Kéo / phóng như sơ đồ giai đoạn; nhãn "Chỉ xem".
+- Cột phải: hoạt cảnh xem trước + danh sách bước đầy đủ (cho trình đọc màn hình và để chép chữ; sơ đồ là hình).
+- `useCanvasView` chuyển từ `exercises/hooks` lên `shared/hooks` (2 tính năng dùng).
+
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): S07-F16D 8 bước + sự cố gãy chốt cạnh bước 2; S10-F4D 2 mục tiêu, 7 bước; S01-F16D 14 bước; chữ bước không bị cắt (thẻ cao 96); 390 px không cuộn ngang trang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-25 · WEB-SEVERITY · Mức độ tự theo điểm trừ, ô chọn thẳng hàng
 
 **Đã làm** (nhánh `feature/WEB-SEVERITY-thang-5-muc`, chồng lên WEB-PREVIEW #71; Backend BE-SEVERITY, contract.21; Duy: mức độ không chỉnh tay, tự theo điểm; sửa các ô bên cao bên thấp)

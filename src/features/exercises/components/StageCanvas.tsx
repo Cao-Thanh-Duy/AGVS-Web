@@ -23,7 +23,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { LessonPreview } from '@/shared/components/LessonPreview';
 import { cn } from '@/shared/utils/cn';
 
-import { useCanvasView } from '../hooks/useCanvasView';
+import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { CONDITION_LABELS, FAULT_LABELS, type ExerciseStageInput } from '../types';
 import { newStage, renumber, type Draft, type Errors } from '../utils/draft';
 import {

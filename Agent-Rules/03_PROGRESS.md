@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-REF (phần 2) · Panel Tham chiếu giáo trình ở màn soạn bài
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng duyệt bản mẫu HTML): W-08 tab Thông tin có nút "Tham chiếu giáo trình · N" cạnh ô Quy trình tham chiếu (bài chưa lưu lần nào thì khoá). Bấm mở `ReferencePanel` đè lên màn soạn bài (chừa thanh bên, trượt vào từ phải, Esc / nút ← đóng): trái là thẻ Bài tập (mục của quy trình tham chiếu), mỗi giai đoạn một thẻ có mã kịch bản ngắn (`S06-F16D`), mục Bước (mọi bước bắt buộc, bước chưa ghi mục thì mờ) và Quy tắc (chỉ quy tắc có mục) thu gọn được; phải là ảnh trang của mục đang chọn (dòng "Đang xem từ …", câu trích gộp trùng, khoanh tiêu đề, tô câu). Thanh chia kéo ngang 280 – 720 px, bấm đúp về 400, phím ← →, nhớ độ rộng. `utils/referenceTree` đảo "mục → chỗ dùng" của `GET /exercise-versions/{id}/references` thành cây; bỏ tham chiếu chương ("ch.10"), mục không có trong mục lục và nguồn khác (SRS…). Lưu nháp thì tải lại tham chiếu.
+**Quyết định**: tham chiếu là của bản đã lưu (API theo phiên bản), có thay đổi chưa lưu thì panel nhắc Lưu nháp. Trang mở trước là trang của mục (API chưa có trang theo từng chỗ dùng "bước 5 – 7"), bấm câu trích để tới đúng trang. Tab Tham chiếu ở trang xem bài và P-10 giữ nguyên.
+**Kiểm tra**: lint, typecheck, build sạch. Backend local (Postgres 16, đã nạp 2 gói ảnh) + Chromium 1440 × 900, `manager`, bài EX05-F16D: nút "· 41", panel 2 giai đoạn, bấm Bước 3 giai đoạn 2 → §8.6 tr. 8-24 khoanh tiêu đề; kéo thanh chia → 614 px; Esc đóng; 390 px panel xếp dọc; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-25 · WEB-STATS-ROW · W-08: hàng số liệu luôn một hàng
 
 **Đã làm** (nhánh `feature/WEB-STATS-ROW-mot-hang`; Duy: Xe / Giai đoạn / Thời gian / Ngưỡng đạt / Tốc độ / Thời gian trong ngày thành một hàng, không đủ chỗ thì thu nhỏ chữ): hàng số liệu `flex-nowrap` trong khung `@container`; cỡ số `--stat-size` = clamp(0.8rem, 2.6cqi, 1.25rem), nhãn `--stat-label` = clamp(0.625rem, 1.7cqi, 0.75rem), khoảng cách clamp(0.5rem, 3cqi, 2.5rem); `NumberStat`, `TimeOfDayStat` dùng các biến này (ô chọn thời gian trong ngày rộng theo cỡ chữ). Màn rất hẹp thì cuộn ngang trong hàng. Chip "N vấn đề / Đủ điều kiện nộp" chuyển lên cạnh Lưu nháp / Nộp duyệt để hàng số liệu có trọn bề ngang.

@@ -1,3 +1,5 @@
+import { BookOpen } from 'lucide-react';
+
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,6 +17,10 @@ interface InfoStepProps {
   readOnly: boolean;
   onChange: (patch: Partial<Draft>) => void;
   onVehicleChange: (vehicleId: string) => void;
+  /** Mở panel Tham chiếu giáo trình; không có thì bài chưa lưu lần nào (chưa có phiên bản để tra). */
+  onOpenReferences?: () => void;
+  /** Số mục giáo trình bài đang trích (hiện trên nút), chưa tải xong thì bỏ trống. */
+  referenceCount?: number;
 }
 
 /** W-08 bước 1: tên, mục tiêu học tập, quy trình tham chiếu; xe chỉ để lọc kịch bản ở bước 2 (không gửi lên). */
@@ -26,6 +32,8 @@ export function InfoStep({
   readOnly,
   onChange,
   onVehicleChange,
+  onOpenReferences,
+  referenceCount,
 }: InfoStepProps) {
   const vehicles = useVehicles();
   const active = (vehicles.data ?? []).filter((v) => v.status === 'ACTIVE');
@@ -70,19 +78,42 @@ export function InfoStep({
           onChange={(e) => onChange({ learningObjective: e.target.value })}
         />
       </FormField>
-      <FormField
-        id="ex-reference"
-        label="Quy trình tham chiếu"
-        error={errors['referenceProcedure']}
-        hint="Giáo trình và mục, vd. VJC-VJAA-M-096 mục 7.4."
-      >
-        <Input
-          value={draft.referenceProcedure}
-          disabled={readOnly}
-          onChange={(e) => onChange({ referenceProcedure: e.target.value })}
-          autoComplete="off"
-        />
-      </FormField>
+      {/* nút đặt ngoài FormField: FormField gắn id của ô nhập vào con duy nhất của nó */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
+        <FormField
+          id="ex-reference"
+          label="Quy trình tham chiếu"
+          className="min-w-0 flex-1"
+          error={errors['referenceProcedure']}
+          hint="Giáo trình và mục, vd. VJC-VJAA-M-096 mục 7.4."
+        >
+          <Input
+            value={draft.referenceProcedure}
+            disabled={readOnly}
+            onChange={(e) => onChange({ referenceProcedure: e.target.value })}
+            autoComplete="off"
+          />
+        </FormField>
+        <button
+          type="button"
+          onClick={onOpenReferences}
+          disabled={!onOpenReferences}
+          title={
+            onOpenReferences
+              ? 'Xem các mục M-095 / M-096 bài này trích, theo từng giai đoạn, bước và quy tắc'
+              : 'Lưu nháp bài lần đầu để xem tham chiếu giáo trình'
+          }
+          className="inline-flex h-10 flex-none cursor-pointer items-center gap-2  rounded-full bg-primary py-1 pr-4 pl-1 text-sm font-semibold whitespace-nowrap text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:mt-[1.625rem]"
+        >
+          <span className="grid size-8 place-items-center rounded-full bg-mark text-black">
+            <BookOpen className="size-4" aria-hidden />
+          </span>
+          Tham chiếu giáo trình
+          {referenceCount !== undefined ? (
+            <span className="font-medium opacity-70">· {referenceCount}</span>
+          ) : null}
+        </button>
+      </div>
     </div>
   );
 }

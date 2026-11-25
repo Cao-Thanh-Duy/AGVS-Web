@@ -189,7 +189,17 @@ html.portal[data-theme='dark'] {
   transform-origin: left;
   animation: login-progress var(--t, 6s) linear both;
 }
+/* Panel Tham chiếu giáo trình (W-08): trượt vào từ phải, đè lên màn soạn bài. */
+@keyframes ref-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.ref-slide-in {
+  animation: ref-slide-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 @media (prefers-reduced-motion: reduce) {
+  .ref-slide-in,
   .login-rise,
   .login-drift,
   .login-shake,

@@ -1,41 +1,49 @@
 import {
-  ExternalLink,
+  BookOpen,
   Flag,
   Gauge,
   ListChecks,
   Lock,
   Minus,
+  Play,
   Plus,
   Scale,
   Scan,
   TriangleAlert,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { MISTAKE_LABELS, SEVERITY_LABELS, severityOf, useScoreRules } from '@/features/simulation-settings';
-import { FloatingPanel, type PanelMode } from '@/shared/components/FloatingPanel';
 import { LessonPreview } from '@/shared/components/LessonPreview';
-import { ROUTES } from '@/shared/constants/routes';
 import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { cn } from '@/shared/utils/cn';
-import { BLOCK, stageBox, stageEdges, type Rect } from '@/shared/utils/stageLayout';
 
-import { GROUP_LABELS, ZONE_LABELS, type Scenario } from '../types';
+import { useFaultCatalogue } from '../api/scenariosApi';
+import { GROUP_LABELS, ZONE_LABELS, type Scenario, type ScenarioFaultOption } from '../types';
 
-import { FaultOptionsPanel } from './FaultOptionsPanel';
-import { ScenarioEditForm, type EditSection } from './ScenarioEditForm';
+import { ParticipantsView } from './ParticipantsView';
 
-export type ScenarioTab = 'info' | 'steps' | 'faults' | 'speed' | 'rules';
-
-const TABS: [ScenarioTab, string][] = [
-  ['info', 'Thông tin'],
-  ['steps', 'Bước'],
-  ['faults', 'Sự cố'],
-  ['speed', 'Tốc độ'],
-  ['rules', 'Chấm điểm'],
-];
+/** Tên loại mục tiêu lưu trong CSDL (theo bài học Unity); mã lạ hiện nguyên. */
+const OBJECTIVE_NAMES: Record<string, string> = {
+  INSPECT: 'Kiểm tra xe',
+  START_UP: 'Khởi động',
+  DRIVE: 'Lái xe',
+  COUPLE: 'Nối rơ-moóc',
+  TOW: 'Kéo',
+  CONNECT_TOWBAR: 'Nối cần kéo',
+  PUSHBACK: 'Đẩy lùi',
+  PARK: 'Đỗ xe',
+  SHUTDOWN: 'Tắt máy',
+  REACH_ZONE: 'Tới vùng',
+  STOP_AT_LINE: 'Dừng tại vạch',
+  PARK_IN_BOX: 'Đỗ vào ô',
+  HITCH_TOWBAR: 'Nối cần kéo',
+  HITCH_DOLLY: 'Nối dolly',
+  FOLLOW_PATH: 'Đi theo tuyến',
+  COMPLETE_STEPS: 'Hoàn thành các bước',
+};
 
 const REQUIREMENT: Record<Scenario['ruleOptions'][number]['requirement'], string> = {
   REQUIRED: 'Bắt buộc',
@@ -43,80 +51,76 @@ const REQUIREMENT: Record<Scenario['ruleOptions'][number]['requirement'], string
   CONDITIONAL: 'Theo điều kiện',
 };
 
-const place = (r: Rect): CSSProperties => ({ left: r.x, top: r.y, width: r.w, height: r.h });
-const box = stageBox(0, 'h');
-const lines = stageEdges(box);
-const size = { width: BLOCK.w, height: BLOCK.h };
-
-interface ScenarioCanvasProps {
-  scenario: Scenario;
-  /** Tab mở sẵn (từ nút Sửa / Sự cố của danh sách W-05); không có thì bảng chỉnh đóng. */
-  initialTab?: ScenarioTab | null;
+function triggerText(f: ScenarioFaultOption) {
+  const t = f.defaultTrigger;
+  if (t.kind === 'STEP_REACHED') return `Khi tới bước ${t.stepOrder ?? '?'}`;
+  if (t.kind === 'ROUTE_POSITION') return `Tại ${t.routePositionCode ?? '—'}`;
+  return `Sau ${t.seconds ?? 0} giây từ đầu giai đoạn`;
 }
 
 /**
- * Sơ đồ kịch bản (W-05 chi tiết) theo đúng khuôn sơ đồ giai đoạn của W-08 — một kịch bản là một khối: tiêu đề, 4 viên tóm tắt
- * (bước, sự cố, tốc độ, quy tắc chấm), thẻ thông tin, thẻ hoàn thành. Bấm node mở bảng chỉnh nổi; chỉ sửa phần Portal được phép
- * (mô tả, chữ bước, sự cố cho phép, vùng tốc độ, dung sai) — khung kịch bản do đội phát triển dựng sẵn (BR-09).
+ * Sơ đồ kịch bản (W-05 chi tiết) — chỉ xem: kịch bản do đội phát triển dựng sẵn cùng bản client, Portal không sửa (BR-09, Duy 25/11).
+ * Cùng kiểu sơ đồ giai đoạn của W-08 (tiêu đề tròn, trục dọc rẽ nhánh, thẻ bo tròn, nền chấm, kéo / phóng) nhưng bày hết nội dung
+ * ra thẻ thay vì viên tóm tắt + bảng chỉnh. Thẻ xếp theo luồng (không toạ độ tay), cỡ khung đo bằng ResizeObserver để Vừa khung.
  */
-export function ScenarioCanvas({ scenario: s, initialTab = null }: ScenarioCanvasProps) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<ScenarioTab | null>(initialTab);
-  const [panelMode, setPanelMode] = useState<PanelMode>('normal');
+export function ScenarioCanvas({ scenario: s }: { scenario: Scenario }) {
+  const faults = useFaultCatalogue();
   const scoring = useScoreRules();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const { viewportRef, view, panning, zoomIn, zoomOut, reset, fit, fitReadable, handlers } =
     useCanvasView(size);
 
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    // offsetWidth / Height không tính transform scale: đúng cỡ khung vẽ trước khi phóng
+    const measure = () => setSize({ width: el.offsetWidth, height: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // vừa khung (vẫn đọc được chữ) khi đo xong lần đầu
+  const fitted = useRef(false);
   useEffect(() => {
+    if (fitted.current || size.width === 0) return;
+    fitted.current = true;
     fitReadable();
-  }, [fitReadable]);
+  }, [size.width, fitReadable]);
 
-  const steps = useMemo(() => [...s.steps].sort((a, b) => a.order - b.order), [s.steps]);
-  const zones = s.speedZones ?? [];
-  const maxSpeed = Math.max(
-    0,
-    ...zones.map((z) => z.limitKmh),
-    ...s.objectives.map((o) => o.maxSpeedKmh ?? 0),
-  );
-  const open = (t: ScenarioTab) => {
-    setTab(t);
-    if (panelMode === 'collapsed') setPanelMode('normal');
-  };
+  const objectives = useMemo(() => {
+    const steps = [...s.steps].sort((a, b) => a.order - b.order);
+    const objs = [...s.objectives].sort((a, b) => a.order - b.order);
+    if (objs.length === 0) return [{ key: 0, title: null, meta: '', steps }];
+    return objs.map((o) => ({
+      key: o.order,
+      title: `Mục tiêu ${o.order} · ${OBJECTIVE_NAMES[o.type] ?? o.type}`,
+      meta: [
+        o.targetCode,
+        o.toleranceM != null ? `±${o.toleranceM} m` : null,
+        o.maxSpeedKmh != null ? `≤ ${o.maxSpeedKmh} km/h` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      steps: steps.filter((st) => st.objectiveOrder === o.order),
+    }));
+  }, [s.steps, s.objectives]);
 
-  const pills: { icon: LucideIcon; text: string; tab: ScenarioTab; warn?: boolean; muted?: boolean }[] = [
-    {
-      icon: ListChecks,
-      text: `${steps.length} bước${s.objectives.length > 1 ? ` · ${s.objectives.length} mục tiêu` : ''}`,
-      tab: 'steps',
-    },
-    {
-      icon: TriangleAlert,
-      text: s.faultOptions.length > 0 ? `${s.faultOptions.length} sự cố có thể gài` : 'Không có sự cố',
-      tab: 'faults',
-      warn: s.faultOptions.length > 0,
-      muted: s.faultOptions.length === 0,
-    },
-    {
-      icon: Gauge,
-      text:
-        zones.length > 0
-          ? zones.map((z) => `${ZONE_LABELS[z.zoneCode] ?? z.zoneCode} ${z.limitKmh}`).join(' · ') + ' km/h'
-          : 'Tốc độ theo hệ thống',
-      tab: 'speed',
-    },
-    { icon: Scale, text: `${s.ruleOptions.length} loại lỗi chấm`, tab: 'rules' },
-  ];
+  const faultName = (code: string) => faults.data?.find((f) => f.code === code)?.name ?? code;
+  const faultAtStep = (order: number) =>
+    s.faultOptions.filter(
+      (f) => f.defaultTrigger.kind === 'STEP_REACHED' && f.defaultTrigger.stepOrder === order,
+    );
 
   return (
-    <div
-      ref={frameRef}
-      className="relative h-[calc(100dvh-14rem)] min-h-[30rem] overflow-clip rounded-3xl border border-border bg-sidebar"
-    >
+    <div className="relative h-[calc(100dvh-14rem)] min-h-[30rem] overflow-clip rounded-3xl border border-border bg-sidebar">
       <div
         ref={viewportRef}
         {...handlers}
-        role="application"
-        aria-label="Sơ đồ kịch bản. Giữ chuột giữa để kéo, Ctrl và lăn chuột để phóng to hoặc thu nhỏ."
+        role="region"
+        aria-label={`Sơ đồ kịch bản ${s.code} (chỉ xem). Kéo để di chuyển, Ctrl và lăn chuột để phóng to hoặc thu nhỏ.`}
         className={cn('absolute inset-0 touch-none select-none', panning ? 'cursor-grabbing' : 'cursor-grab')}
         style={{
           backgroundImage: 'radial-gradient(var(--color-tree) 1px, transparent 1px)',
@@ -125,137 +129,207 @@ export function ScenarioCanvas({ scenario: s, initialTab = null }: ScenarioCanva
         }}
       >
         <div
-          className="absolute top-0 left-0 origin-top-left"
-          style={{
-            width: size.width,
-            height: size.height,
-            transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`,
-          }}
+          ref={contentRef}
+          className="absolute top-0 left-0 flex w-max origin-top-left items-start gap-16 p-2"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}
         >
-          <svg
-            className="pointer-events-none absolute top-0 left-0 overflow-visible text-tree"
-            width={size.width}
-            height={size.height}
-            aria-hidden
-          >
-            <g fill="none" stroke="currentColor" strokeWidth={2}>
-              {lines.map((d) => (
-                <path key={d} d={d} />
-              ))}
-            </g>
-          </svg>
-
-          <NodeButton
-            rect={box.head}
-            onClick={() => open('info')}
-            label={`Kịch bản ${s.code}. Bấm để chỉnh.`}
-            className="flex items-center gap-3 rounded-full pr-4"
-            active={tab === 'info'}
-            plain
-          >
-            <span className="grid size-10 flex-none place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_0_0_6px_var(--color-sidebar)]">
-              <Flag className="size-4" aria-hidden />
-            </span>
-            <span className="text-xl font-medium whitespace-nowrap">Kịch bản</span>
-            <span className="truncate rounded-full bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-              {s.code}
-            </span>
-          </NodeButton>
-
-          {pills.map((p, k) => (
-            <NodeButton
-              key={p.tab}
-              rect={box.pills[k]!}
-              onClick={() => open(p.tab)}
-              label={`${p.text}. Bấm để xem.`}
-              active={tab === p.tab}
-              className={cn(
-                'flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-medium',
-                p.warn ? 'bg-chart-2 text-white' : 'bg-secondary',
-                p.muted && 'text-muted-foreground',
-              )}
-            >
-              <span
-                className={cn(
-                  'grid size-9 flex-none place-items-center rounded-full',
-                  p.warn ? 'bg-white/20' : 'bg-card',
-                )}
-              >
-                <p.icon className="size-4" aria-hidden />
-              </span>
-              <span className="truncate">{p.text}</span>
-            </NodeButton>
-          ))}
-
-          <NodeButton
-            rect={box.scenario}
-            onClick={() => open('info')}
-            label={`Thông tin kịch bản ${s.name}. Bấm để chỉnh.`}
-            active={tab === 'info'}
-            className="flex flex-col gap-2 rounded-[1.75rem] bg-card p-4 text-left shadow-sm"
-          >
-            <span className="flex items-start gap-2">
-              <span className="line-clamp-2 flex-1 text-[15px] leading-snug font-medium">{s.name}</span>
-              <span className="grid size-9 flex-none place-items-center rounded-full bg-secondary">
-                <Gauge className="size-4" aria-hidden />
-              </span>
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {GROUP_LABELS[s.exerciseGroup]} · {s.vehicleCode}
-            </span>
-            <span className="mt-auto flex items-end gap-4">
-              <Stat label="Tuyến" value={(s.routeCodes ?? []).join(', ') || '—'} mono />
-              <Stat label="Xuất phát" value={(s.startPointCodes ?? [])[0] ?? '—'} mono />
-              {maxSpeed > 0 ? <Stat label="Tối đa" value={`${maxSpeed} km/h`} /> : null}
-            </span>
-          </NodeButton>
-
-          <NodeButton
-            rect={box.condition}
-            onClick={() => open('speed')}
-            label="Điều kiện hoàn thành. Bấm để chỉnh."
-            active={tab === 'speed'}
-            className="flex flex-col gap-2 rounded-[1.75rem] bg-card p-4 text-left shadow-sm"
-          >
-            <span className="flex items-start gap-2">
-              <span className="flex-1 text-[15px] font-medium">Hoàn thành</span>
-              <span className="grid size-9 flex-none place-items-center rounded-full bg-secondary">
+          {/* cột trái: tiêu đề + nhánh nội dung (như cột viên của sơ đồ giai đoạn) */}
+          <div className="grid w-[26rem] gap-0">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 flex-none place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_0_0_6px_var(--color-sidebar)]">
                 <Flag className="size-4" aria-hidden />
               </span>
-            </span>
-            <span className="flex flex-wrap gap-1.5">
-              {s.objectives.map((o) =>
-                o.targetCode ? (
-                  <span
-                    key={o.order}
-                    className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[11px] leading-tight"
-                  >
-                    {o.targetCode}
-                  </span>
-                ) : null,
-              )}
-              {s.completionTolerances?.positionM != null ? (
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] leading-tight">
-                  Vị trí ±{s.completionTolerances.positionM} m
-                </span>
-              ) : null}
-              {s.completionTolerances?.headingDeg != null ? (
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] leading-tight">
-                  Hướng ±{s.completionTolerances.headingDeg}°
-                </span>
-              ) : null}
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] leading-tight">
-                Đủ các bước
+              <span className="text-xl font-medium whitespace-nowrap">Kịch bản</span>
+              <span className="truncate rounded-full bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                {s.code}
               </span>
-            </span>
-          </NodeButton>
+            </div>
+            <Tree>
+              <Branch>
+                <Card icon={ListChecks} title="Các bước" aside={`${s.steps.length} bước`}>
+                  <div className="grid gap-4">
+                    {objectives.map((o) => (
+                      <div key={o.key} className="grid gap-2">
+                        {o.title ? (
+                          <p className="text-xs font-semibold">
+                            {o.title}
+                            {o.meta ? (
+                              <span className="ml-1.5 font-mono font-normal text-muted-foreground">
+                                {o.meta}
+                              </span>
+                            ) : null}
+                          </p>
+                        ) : null}
+                        <ol className="grid gap-2">
+                          {o.steps.map((st) => (
+                            <li key={st.order} className="grid gap-1.5 rounded-2xl bg-secondary/60 px-3 py-2">
+                              <span className="flex gap-2.5">
+                                <span className="grid size-6 flex-none place-items-center rounded-full bg-card text-[11px] font-semibold tabular-nums">
+                                  {st.order}
+                                </span>
+                                <span className="min-w-0 flex-1 text-[13px] leading-snug">
+                                  {st.instruction}
+                                  {st.mandatory ? null : (
+                                    <span className="ml-1.5 rounded-full bg-card px-2 py-0.5 text-[10px] text-muted-foreground">
+                                      tuỳ chọn
+                                    </span>
+                                  )}
+                                </span>
+                              </span>
+                              {st.manualReference ? (
+                                <span className="pl-8 font-mono text-[10px] text-muted-foreground">
+                                  {st.manualReference}
+                                </span>
+                              ) : null}
+                              {faultAtStep(st.order).map((f) => (
+                                <span
+                                  key={f.faultCode}
+                                  className="ml-8 inline-flex items-center gap-1.5 justify-self-start rounded-full bg-chart-2 px-2.5 py-1 text-[11px] font-medium text-white"
+                                >
+                                  <TriangleAlert className="size-3" aria-hidden /> Có thể gài:{' '}
+                                  {faultName(f.faultCode)}
+                                </span>
+                              ))}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </Branch>
+              <Branch>
+                <Card
+                  icon={TriangleAlert}
+                  title="Sự cố có thể gài"
+                  aside={s.faultOptions.length > 0 ? `${s.faultOptions.length} sự cố` : undefined}
+                >
+                  {s.faultOptions.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Kịch bản không có sự cố.</p>
+                  ) : (
+                    <ul className="grid gap-2">
+                      {s.faultOptions.map((f) => (
+                        <li key={f.faultCode} className="grid gap-0.5 rounded-2xl bg-chart-2/12 px-3 py-2">
+                          <span className="text-[13px] font-medium">{faultName(f.faultCode)}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {triggerText(f)}
+                            {f.maxReactionSec ? ` · phản ứng trong ${f.maxReactionSec} giây` : ''}
+                          </span>
+                          <span className="font-mono text-[10px] text-muted-foreground">{f.faultCode}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              </Branch>
+              <Branch>
+                <Card icon={Gauge} title="Tốc độ và hoàn thành">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    {(s.speedZones ?? []).length > 0 ? (
+                      (s.speedZones ?? []).map((z) => (
+                        <Item
+                          key={z.zoneCode}
+                          label={ZONE_LABELS[z.zoneCode] ?? z.zoneCode}
+                          value={`${z.limitKmh} km/h`}
+                        />
+                      ))
+                    ) : (
+                      <Item label="Vùng tốc độ" value="Theo giới hạn hệ thống" />
+                    )}
+                    <Item
+                      label="Dung sai vị trí"
+                      value={
+                        s.completionTolerances?.positionM != null
+                          ? `±${s.completionTolerances.positionM} m`
+                          : '—'
+                      }
+                    />
+                    <Item
+                      label="Dung sai hướng"
+                      value={
+                        s.completionTolerances?.headingDeg != null
+                          ? `±${s.completionTolerances.headingDeg}°`
+                          : '—'
+                      }
+                    />
+                  </dl>
+                </Card>
+              </Branch>
+              <Branch last>
+                <Card icon={Scale} title="Chấm điểm" aside={`${s.ruleOptions.length} loại lỗi`}>
+                  <ul className="grid divide-y divide-border">
+                    {s.ruleOptions.map((o) => {
+                      // điểm riêng của kịch bản (W-06), không có thì mặc định; mức độ suy từ điểm (contract.21)
+                      const def = scoring.data?.rules.find((r) => r.mistakeType === o.ruleKey);
+                      const penalty = o.penalty ?? def?.defaultPenalty;
+                      const sev =
+                        o.severity === 'CRITICAL' || def?.critical
+                          ? 'CRITICAL'
+                          : severityOf(penalty ?? 0, false);
+                      return (
+                        <li key={o.ruleKey} className="flex items-center gap-2 py-1.5 text-xs">
+                          <span className="min-w-0 flex-1">{MISTAKE_LABELS[o.ruleKey] ?? o.ruleKey}</span>
+                          <span className="w-20 text-muted-foreground">{REQUIREMENT[o.requirement]}</span>
+                          <span className={cn('w-20 text-right', sev === 'CRITICAL' && 'text-destructive')}>
+                            {SEVERITY_LABELS[sev]}
+                          </span>
+                          <span className="w-9 text-right font-mono">
+                            {penalty != null ? `−${penalty}` : '—'}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Card>
+              </Branch>
+            </Tree>
+          </div>
+
+          {/* cột phải: thông tin + xem trước + thực thể tham gia (như cụm thẻ kịch bản của sơ đồ giai đoạn) */}
+          <div className="grid w-[24rem] gap-0 pt-5">
+            <Tree>
+              <Branch>
+                <Card icon={BookOpen} title="Thông tin">
+                  <p className="text-[15px] leading-snug font-semibold">{s.name}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{s.description}</p>
+                  <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <Item label="Xe" value={s.vehicleCode} mono />
+                    <Item label="Nhóm bài" value={GROUP_LABELS[s.exerciseGroup]} />
+                    <Item label="Tuyến" value={(s.routeCodes ?? []).join(', ') || '—'} mono />
+                    <Item label="Điểm xuất phát" value={(s.startPointCodes ?? []).join(', ') || '—'} mono />
+                    <Item label="Bản đồ" value={s.mapCode} mono />
+                    <Item
+                      label="Giáo trình"
+                      value={[s.syllabusCode, s.manualSection && `§${s.manualSection}`, s.manualPages]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      mono
+                    />
+                  </dl>
+                </Card>
+              </Branch>
+              <Branch>
+                {/* data-canvas-node: bấm nút tạm dừng / chọn trong khung mà không bắt đầu kéo sơ đồ */}
+                <div data-canvas-node className="cursor-default">
+                  <Card icon={Play} title="Xem trước">
+                    <LessonPreview codes={[s.code]} />
+                  </Card>
+                </div>
+              </Branch>
+              <Branch last>
+                <Card icon={Users} title="Thực thể tham gia">
+                  <ParticipantsView traffic={s.apronTraffic ?? null} />
+                </Card>
+              </Branch>
+            </Tree>
+          </div>
         </div>
       </div>
 
       <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex flex-wrap items-end justify-between gap-2">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1.5 text-xs text-muted-foreground shadow-sm max-sm:hidden">
-          <Lock className="size-3" aria-hidden /> Khung kịch bản do đội phát triển dựng · Bấm node để xem /
-          sửa phần được phép
+          <Lock className="size-3" aria-hidden /> Chỉ xem — kịch bản do đội phát triển dựng sẵn · Kéo để di
+          chuyển · Ctrl + lăn chuột để phóng to / thu nhỏ
         </p>
         <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-card p-1 shadow-sm">
           <ToolButton label="Thu nhỏ" onClick={zoomOut}>
@@ -277,137 +351,62 @@ export function ScenarioCanvas({ scenario: s, initialTab = null }: ScenarioCanva
           </ToolButton>
         </div>
       </div>
-
-      {tab ? (
-        <FloatingPanel
-          title={`Kịch bản ${s.code}`}
-          boundsRef={frameRef}
-          mode={panelMode}
-          onModeChange={setPanelMode}
-          onClose={() => setTab(null)}
-        >
-          <div
-            role="tablist"
-            aria-label="Phần của kịch bản"
-            className="mb-3 flex flex-wrap gap-1 rounded-3xl bg-secondary p-1"
-          >
-            {TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                onClick={() => setTab(key)}
-                className={cn(
-                  'h-8 flex-1 cursor-pointer rounded-full px-3 text-xs font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  tab === key
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {tab === 'info' ? (
-            <LessonPreview codes={[s.code]} showSteps={false} className="mb-4 max-w-md" />
-          ) : null}
-          {/* một form cho Thông tin / Bước / Tốc độ (cùng một lần lưu PUT /scenarios/{id}); ẩn khi ở tab Sự cố, Chấm điểm */}
-          <div className={tab === 'info' || tab === 'steps' || tab === 'speed' ? undefined : 'hidden'}>
-            <ScenarioEditForm
-              scenarioId={s.id}
-              section={(tab === 'steps' || tab === 'speed' ? tab : 'info') as EditSection}
-              onSectionError={(sec) => setTab(sec)}
-            />
-          </div>
-          {tab === 'faults' ? <FaultOptionsPanel scenarioId={s.id} /> : null}
-          {tab === 'rules' ? (
-            <div className="grid gap-3">
-              <p className="text-xs text-muted-foreground">
-                Loại lỗi bài học của kịch bản này ghi được (theo Unity). Mức độ tự theo điểm trừ.
-              </p>
-              <ul className="grid divide-y divide-border rounded-2xl border border-border">
-                {s.ruleOptions.map((o) => {
-                  const def = scoring.data?.rules.find((r) => r.mistakeType === o.ruleKey);
-                  const penalty = o.penalty ?? def?.defaultPenalty;
-                  const sev =
-                    o.severity === 'CRITICAL' || def?.critical ? 'CRITICAL' : severityOf(penalty ?? 0, false);
-                  return (
-                    <li key={o.ruleKey} className="flex items-center gap-3 px-3 py-2 text-sm">
-                      <span className="min-w-0 flex-1 truncate">
-                        {MISTAKE_LABELS[o.ruleKey] ?? o.ruleKey}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{REQUIREMENT[o.requirement]}</span>
-                      <span
-                        className={cn('w-24 text-right text-xs', sev === 'CRITICAL' && 'text-destructive')}
-                      >
-                        {SEVERITY_LABELS[sev]}
-                      </span>
-                      <span className="w-10 text-right font-mono">
-                        {penalty != null ? `−${penalty}` : '—'}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Link
-                to={`${ROUTES.simulationSettings}?tab=penalties&vehicle=${s.vehicleId}&scenario=${s.id}`}
-                className="inline-flex items-center gap-1.5 justify-self-start rounded-full bg-secondary px-3 py-1.5 text-xs font-medium hover:bg-accent"
-              >
-                <ExternalLink className="size-3.5" aria-hidden /> Chỉnh điểm trừ ở Cấu hình mô phỏng
-              </Link>
-            </div>
-          ) : null}
-        </FloatingPanel>
-      ) : null}
     </div>
   );
 }
 
-function NodeButton({
-  rect,
-  onClick,
-  label,
-  className,
-  active,
-  plain,
-  children,
-}: {
-  rect: Rect;
-  onClick: () => void;
-  label: string;
-  className?: string;
-  active?: boolean;
-  plain?: boolean;
-  children: ReactNode;
-}) {
+/** Trục dọc rẽ nhánh như sơ đồ giai đoạn: mỗi nhánh một nét ngang nối vào thẻ, nhánh cuối bo góc. */
+function Tree({ children }: { children: ReactNode }) {
+  return <ul className="grid gap-4 pt-4 pl-[19px]">{children}</ul>;
+}
+
+function Branch({ last = false, children }: { last?: boolean; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      data-canvas-node
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      style={place(rect)}
-      className={cn(
-        'absolute cursor-pointer overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        !plain && 'transition-shadow hover:ring-2 hover:ring-foreground/15',
-        !plain && active && 'ring-2 ring-foreground',
-        className,
-      )}
-    >
+    <li className="relative pl-9">
+      <span
+        aria-hidden
+        className={cn(
+          'absolute -top-4 left-0 w-0 border-l-2 border-tree',
+          last ? 'h-[calc(1rem+28px)]' : '-bottom-4',
+        )}
+      />
+      <span aria-hidden className="absolute top-[26px] left-0 w-9 border-t-2 border-tree" />
       {children}
-    </button>
+    </li>
   );
 }
 
-function Stat({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Card({
+  icon: Icon,
+  title,
+  aside,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  aside?: string;
+  children: ReactNode;
+}) {
   return (
-    <span className="flex min-w-0 flex-col">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className={cn('truncate text-sm font-medium', mono && 'font-mono text-xs')}>{value}</span>
-    </span>
+    <section className="grid gap-2 rounded-[1.75rem] bg-card p-4 shadow-sm">
+      <header className="flex items-center gap-2">
+        <span className="grid size-9 flex-none place-items-center rounded-full bg-secondary">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        <h2 className="flex-1 text-[15px] font-medium">{title}</h2>
+        {aside ? <span className="text-xs text-muted-foreground">{aside}</span> : null}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Item({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="grid min-w-0 gap-0.5">
+      <dt className="text-[10px] text-muted-foreground">{label}</dt>
+      <dd className={cn('break-words', mono && 'font-mono text-[11px]')}>{value || '—'}</dd>
+    </div>
   );
 }
 

@@ -67,3 +67,24 @@ export function openImage(blob: Blob) {
   window.open(url, '_blank', 'noopener');
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+/**
+ * Tham chiếu của một kịch bản: API chỉ tra theo phiên bản bài, nên đọc qua bài học (LEARN) cùng mã kịch bản — mỗi kịch bản
+ * một bài học một giai đoạn, bước bắt buộc là mọi bước, quy tắc theo kịch bản. Không có bài học thì trả null.
+ */
+export function useScenarioLessonVersion(scenarioCode: string | undefined) {
+  return useQuery({
+    queryKey: ['manuals', 'lesson', scenarioCode ?? ''] as const,
+    queryFn: async () => {
+      const page = (
+        await http.get<{ items: { code?: string | null; currentApprovedVersionId?: string | null }[] }>(
+          '/exercises',
+          { params: { purpose: 'LEARN', q: scenarioCode, page: 1, pageSize: 5 } },
+        )
+      ).data;
+      return page.items.find((e) => e.code === scenarioCode)?.currentApprovedVersionId ?? null;
+    },
+    enabled: Boolean(scenarioCode),
+    staleTime: 5 * 60_000,
+  });
+}

@@ -2,19 +2,17 @@ import { AlertTriangle, BookOpen, LoaderCircle, Quote } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
+import { ManualPageViewer, useManual, useVersionReferences } from '@/features/manuals';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
-import { useManual, useVersionReferences } from '../api/referencesApi';
 import {
   USE_KIND_LABELS,
   type ExerciseReference,
   type ExerciseReferences,
   type ManualReferenceGroup,
 } from '../types';
-
-import { ManualPageViewer } from './ManualPageViewer';
 
 interface Selection {
   group: ManualReferenceGroup;

@@ -5,7 +5,7 @@ import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 
-import { openImage, usePageImage } from '../api/referencesApi';
+import { openImage, usePageImage } from '../api/manualsApi';
 import type { ManualBox } from '../types';
 
 interface ManualPageViewerProps {

@@ -1,19 +1,40 @@
-import { LoaderCircle, RotateCcw, X } from 'lucide-react';
+import { BookOpen, Eye, LoaderCircle, RotateCcw, X } from 'lucide-react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  buildReferenceTree,
+  ReferencePanel,
+  useScenarioLessonVersion,
+  useVersionReferences,
+  type StageInfo,
+} from '@/features/manuals';
 import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
+import { FormField } from '@/shared/components/FormField';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { cn } from '@/shared/utils/cn';
 
 import { useScenario } from '../api/scenariosApi';
-import { ScenarioCanvas } from '../components/ScenarioCanvas';
-import { GROUP_LABELS } from '../types';
+import {
+  ScenarioParticipantsCard,
+  ScenarioScoringSection,
+  ScenarioSpeedCard,
+  ScenarioStepsSection,
+} from '../components/ScenarioSections';
+import { GROUP_LABELS, type Scenario } from '../types';
+
+const TABS = ['Thông tin', 'Các bước', 'Chấm điểm'] as const;
 
 /**
- * W-05 chi tiết kịch bản (/portal/scenarios/:id) — sơ đồ chỉ xem, cùng kiểu sơ đồ giai đoạn của W-08. Kịch bản do đội phát triển
- * dựng sẵn cùng bản client nên Portal không sửa (BR-09, Duy 25/11); điểm trừ riêng chỉnh ở W-06.
+ * W-05 chi tiết kịch bản (/portal/scenarios/:id) — chỉ xem, cùng bố cục trình soạn bài W-08 (đầu trang, hàng số liệu, tab
+ * dạng viên, Xem trước bên phải). Kịch bản do đội phát triển dựng sẵn cùng bản client nên Portal không sửa (BR-09, Duy 25/11);
+ * điểm trừ riêng chỉnh ở W-06. Tham chiếu giáo trình đọc qua bài học cùng mã (API tra theo phiên bản bài).
  */
 export function ScenarioDetailPage() {
   const { id } = useParams();
@@ -37,7 +58,7 @@ export function ScenarioDetailPage() {
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {s ? (
               <>
-                <span className="font-mono">{s.code}</span>· {s.vehicleCode} · {GROUP_LABELS[s.exerciseGroup]}
+                <span className="font-mono">{s.code}</span>
                 <ActiveStatusBadge status={s.status} />
               </>
             ) : (
@@ -62,18 +83,189 @@ export function ScenarioDetailPage() {
           </Button>
         </StateBox>
       ) : (
-        <>
-          <ScenarioCanvas key={s.id} scenario={s} />
-          {/* sơ đồ là hình: danh sách bước cho trình đọc màn hình */}
-          <ol className="sr-only" aria-label={`Các bước của kịch bản ${s.code}`}>
-            {[...s.steps]
-              .sort((a, b) => a.order - b.order)
-              .map((st) => (
-                <li key={st.order}>{st.instruction}</li>
-              ))}
-          </ol>
-        </>
+        <ScenarioView key={s.id} scenario={s} />
       )}
     </>
+  );
+}
+
+function ScenarioView({ scenario: s }: { scenario: Scenario }) {
+  const [tab, setTab] = useState(0);
+  const [refsOpen, setRefsOpen] = useState(false);
+  const closeRefs = useCallback(() => setRefsOpen(false), []);
+
+  // bài học cùng mã: một giai đoạn, mọi bước là bước bắt buộc
+  const lesson = useScenarioLessonVersion(s.code);
+  const versionId = lesson.data ?? undefined;
+  const refStages = useMemo<StageInfo[]>(
+    () => [
+      {
+        number: 1,
+        scenarioCode: s.code,
+        scenarioName: s.name,
+        steps: [...s.steps]
+          .sort((a, b) => a.order - b.order)
+          .map((st) => ({ order: st.order, instruction: st.instruction })),
+      },
+    ],
+    [s.code, s.name, s.steps],
+  );
+  const references = useVersionReferences(versionId);
+  const referenceCount = useMemo(
+    () => (references.data ? buildReferenceTree(references.data, refStages, 'scenario').total : undefined),
+    [references.data, refStages],
+  );
+
+  const maxSpeed = Math.max(0, ...(s.speedZones ?? []).map((z) => z.limitKmh));
+  const manual = [s.syllabusCode, s.manualSection && `§${s.manualSection}`, s.manualPages]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,30rem)]">
+      <div className="grid min-w-0 gap-5">
+        {/* một hàng như W-08: thiếu chỗ thì chữ và khoảng cách thu theo bề rộng (cqi) */}
+        <div className="@container min-w-0 overflow-x-auto">
+          <dl
+            className="flex flex-nowrap"
+            style={{
+              columnGap: 'clamp(0.5rem, 3cqi, 2.5rem)',
+              ['--stat-size' as string]: 'clamp(0.8rem, 2.6cqi, 1.25rem)',
+              ['--stat-label' as string]: 'clamp(0.625rem, 1.7cqi, 0.75rem)',
+            }}
+          >
+            <Stat label="Xe">{s.vehicleCode}</Stat>
+            <Stat label="Nhóm bài">{GROUP_LABELS[s.exerciseGroup]}</Stat>
+            <Stat label="Số bước">{s.steps.length}</Stat>
+            <Stat label="Sự cố">{s.faultOptions.length}</Stat>
+            <Stat label="Tốc độ tối đa">{maxSpeed ? `${maxSpeed} km/h` : '—'}</Stat>
+            <Stat label="Loại lỗi chấm">{s.ruleOptions.length}</Stat>
+          </dl>
+        </div>
+
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Eye className="size-4 flex-none" aria-hidden /> Kịch bản do đội phát triển dựng sẵn cùng bản mô
+          phỏng, chỉ xem được.
+        </p>
+
+        <ol className="flex flex-wrap gap-2" aria-label="Nội dung kịch bản">
+          {TABS.map((label, i) => (
+            <li key={label}>
+              <button
+                type="button"
+                onClick={() => setTab(i)}
+                aria-current={i === tab ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  i === tab ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary',
+                )}
+              >
+                <span
+                  className={cn(
+                    'grid size-8 place-items-center rounded-full text-xs',
+                    i === tab ? 'bg-primary-foreground text-primary' : 'bg-secondary',
+                  )}
+                >
+                  {i + 1}
+                </span>
+                {label}
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div className="min-w-0">
+          {tab === 0 ? (
+            <div className="grid gap-6">
+              <div className="grid max-w-2xl gap-5">
+                <FormField id="sc-name" label="Tên kịch bản">
+                  <Input value={s.name} readOnly />
+                </FormField>
+                <FormField id="sc-desc" label="Mô tả">
+                  <Textarea rows={4} value={s.description ?? ''} readOnly />
+                </FormField>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField id="sc-route" label="Tuyến">
+                    <Input value={(s.routeCodes ?? []).join(', ') || '—'} readOnly className="font-mono" />
+                  </FormField>
+                  <FormField id="sc-start" label="Điểm xuất phát">
+                    <Input
+                      value={(s.startPointCodes ?? []).join(', ') || '—'}
+                      readOnly
+                      className="font-mono"
+                    />
+                  </FormField>
+                </div>
+                {/* nút đặt ngoài FormField: FormField gắn id của ô nhập vào con duy nhất của nó */}
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
+                  <FormField
+                    id="sc-manual"
+                    label="Giáo trình"
+                    className="min-w-0 flex-1"
+                    hint={`Bản đồ ${s.mapCode}.`}
+                  >
+                    <Input value={manual || '—'} readOnly className="font-mono" />
+                  </FormField>
+                  <button
+                    type="button"
+                    onClick={() => setRefsOpen(true)}
+                    disabled={!versionId}
+                    title={
+                      versionId
+                        ? 'Xem các mục M-095 / M-096 kịch bản này trích, theo từng bước và quy tắc'
+                        : lesson.isPending
+                          ? 'Đang tìm bài học của kịch bản…'
+                          : 'Kịch bản chưa có bài học đã đăng để tra tham chiếu'
+                    }
+                    className="inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full bg-card pr-4 pl-1 text-sm font-medium whitespace-nowrap outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card sm:mt-[1.625rem]"
+                  >
+                    <span className="grid size-8 place-items-center rounded-full bg-secondary">
+                      <BookOpen className="size-4" aria-hidden />
+                    </span>
+                    Tham chiếu giáo trình
+                    {referenceCount !== undefined ? (
+                      <span className="text-muted-foreground">· {referenceCount}</span>
+                    ) : null}
+                  </button>
+                </div>
+              </div>
+              <ScenarioSpeedCard scenario={s} />
+              <ScenarioParticipantsCard scenario={s} />
+            </div>
+          ) : null}
+          {tab === 1 ? <ScenarioStepsSection scenario={s} /> : null}
+          {tab === 2 ? <ScenarioScoringSection scenario={s} /> : null}
+        </div>
+      </div>
+
+      <section aria-label="Xem trước kịch bản" className="grid gap-2 xl:sticky xl:top-4">
+        <h2 className="text-sm font-semibold xl:sr-only">Xem trước</h2>
+        <LessonPreview codes={[s.code]} />
+      </section>
+
+      {refsOpen && versionId ? (
+        <ReferencePanel
+          versionId={versionId}
+          exerciseCode={s.code}
+          exerciseName={s.name}
+          stages={refStages}
+          subject="scenario"
+          onClose={closeRefs}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function Stat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-0.5">
+      <dt className="text-[length:var(--stat-label,0.75rem)] whitespace-nowrap text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="flex h-9 items-center whitespace-nowrap text-[length:var(--stat-size,1.25rem)]">
+        {children}
+      </dd>
+    </div>
   );
 }

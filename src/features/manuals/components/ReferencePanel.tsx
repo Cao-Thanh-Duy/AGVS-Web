@@ -5,7 +5,7 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
-import { useManual, useVersionReferences } from '../api/referencesApi';
+import { useManual, useVersionReferences } from '../api/manualsApi';
 import {
   buildReferenceTree,
   type RefChip,
@@ -22,7 +22,9 @@ interface ReferencePanelProps {
   exerciseName: string;
   stages: readonly StageInfo[];
   /** Bài đang có thay đổi chưa lưu: tham chiếu là của bản đã lưu. */
-  dirty: boolean;
+  dirty?: boolean;
+  /** `scenario`: panel của trang kịch bản (đọc qua bài học cùng mã, một giai đoạn). */
+  subject?: 'exercise' | 'scenario';
   onClose: () => void;
 }
 
@@ -49,7 +51,7 @@ function readWidth() {
 const shortCode = (code: string) => code.replace(/^VJC-VJAA-/, '');
 
 /**
- * Panel "Tham chiếu giáo trình" của W-08: đè lên màn soạn bài (chừa thanh bên Portal). Trái là cây Bài tập → Giai đoạn
+ * Panel "Tham chiếu giáo trình" của W-08 và trang kịch bản: đè lên vùng nội dung (chừa thanh bên Portal). Trái là cây Bài tập → Giai đoạn
  * → Bước / Quy tắc kèm mục M-095 / M-096 được trích; phải là ảnh trang của mục đang chọn, khoanh tiêu đề, tô câu trích.
  */
 export function ReferencePanel({
@@ -57,11 +59,16 @@ export function ReferencePanel({
   exerciseCode,
   exerciseName,
   stages,
-  dirty,
+  dirty = false,
+  subject = 'exercise',
   onClose,
 }: ReferencePanelProps) {
   const refs = useVersionReferences(versionId);
-  const tree = useMemo(() => (refs.data ? buildReferenceTree(refs.data, stages) : null), [refs.data, stages]);
+  const tree = useMemo(
+    () => (refs.data ? buildReferenceTree(refs.data, stages, subject) : null),
+    [refs.data, stages, subject],
+  );
+  const scenario = subject === 'scenario';
   const left = useMainLeft();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -102,7 +109,7 @@ export function ReferencePanel({
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Đóng tham chiếu, về màn soạn bài"
+          aria-label={scenario ? 'Đóng tham chiếu, về trang kịch bản' : 'Đóng tham chiếu, về màn soạn bài'}
           title="Đóng (Esc)"
           className="grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-card shadow-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -111,7 +118,9 @@ export function ReferencePanel({
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold tracking-tight">Tham chiếu giáo trình</h2>
           <p className="truncate text-sm text-muted-foreground">
-            {[exerciseCode, exerciseName || 'Bài tập', ...editions].filter(Boolean).join(' · ')}
+            {[exerciseCode, exerciseName || (scenario ? 'Kịch bản' : 'Bài tập'), ...editions]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
       </header>
@@ -132,11 +141,13 @@ export function ReferencePanel({
           <StateBox tone="error">{describeApiError(refs.error)}</StateBox>
         </div>
       ) : tree && tree.total > 0 ? (
-        <PanelBody tree={tree} exerciseName={exerciseName} />
+        <PanelBody tree={tree} exerciseName={exerciseName} scenario={scenario} />
       ) : (
         <div className="p-6">
           <StateBox>
-            Bài này chưa trích mục giáo trình nào ở quy trình tham chiếu, bước hay quy tắc chấm.
+            {scenario
+              ? 'Kịch bản này chưa trích mục giáo trình nào ở bước hay quy tắc chấm.'
+              : 'Bài này chưa trích mục giáo trình nào ở quy trình tham chiếu, bước hay quy tắc chấm.'}
           </StateBox>
         </div>
       )}
@@ -144,7 +155,15 @@ export function ReferencePanel({
   );
 }
 
-function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string }) {
+function PanelBody({
+  tree,
+  exerciseName,
+  scenario,
+}: {
+  tree: RefTree;
+  exerciseName: string;
+  scenario: boolean;
+}) {
   const first = useMemo(() => {
     const all = [tree.exercise, ...tree.stages.flatMap((s) => [...s.steps, ...s.rules])];
     const node = all.find((n) => n.refs.length);
@@ -197,7 +216,7 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
       className="grid min-h-0 flex-1 grid-rows-[minmax(0,42%)_minmax(0,1fr)] min-[1100px]:grid-cols-[var(--tw)_12px_minmax(0,1fr)] min-[1100px]:grid-rows-1"
     >
       <nav
-        aria-label="Bài tập, giai đoạn, bước, quy tắc"
+        aria-label={scenario ? 'Kịch bản, bước, quy tắc' : 'Bài tập, giai đoạn, bước, quy tắc'}
         className="min-h-0 overflow-auto border-b border-border px-4 pt-5 pb-10 min-[1100px]:border-b-0 lg:pl-7"
       >
         <button
@@ -210,12 +229,14 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
             isOn(tree.exercise) && 'ring-2 ring-mark ring-inset',
           )}
         >
-          <span className="block text-[11px] tracking-[0.08em] uppercase opacity-60">Bài tập</span>
-          <span className="mt-1 block font-bold">{exerciseName || 'Bài tập'}</span>
+          <span className="block text-[11px] tracking-[0.08em] uppercase opacity-60">
+            {scenario ? 'Kịch bản' : 'Bài tập'}
+          </span>
+          <span className="mt-1 block font-bold">{exerciseName || (scenario ? 'Kịch bản' : 'Bài tập')}</span>
           <span className="mt-1.5 block text-xs opacity-70">
             {tree.exercise.refs.length
-              ? `Quy trình tham chiếu · ${tree.exercise.refs.length} mục`
-              : 'Quy trình tham chiếu chưa ghi mục giáo trình.'}
+              ? `${tree.exercise.title} · ${tree.exercise.refs.length} mục`
+              : `${tree.exercise.title} chưa ghi mục giáo trình.`}
           </span>
         </button>
 
@@ -226,14 +247,16 @@ function PanelBody({ tree, exerciseName }: { tree: RefTree; exerciseName: string
             className="group/stage mb-3 overflow-hidden rounded-[20px] border border-border bg-card"
           >
             <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <span className="grid size-7 flex-none place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                {s.number}
-              </span>
+              {scenario ? null : (
+                <span className="grid size-7 flex-none place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  {s.number}
+                </span>
+              )}
               <span className="min-w-0 font-semibold leading-tight">
-                Giai đoạn {s.number} · {s.title}
+                {scenario ? 'Bước và quy tắc chấm' : `Giai đoạn ${s.number} · ${s.title}`}
               </span>
               <span className="ml-auto grid flex-none justify-items-end gap-0.5 text-[11px] whitespace-nowrap text-muted-foreground">
-                {s.shortCode ? (
+                {s.shortCode && !scenario ? (
                   <b className="rounded-full bg-secondary px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
                     {s.shortCode}
                   </b>

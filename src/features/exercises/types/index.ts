@@ -85,18 +85,14 @@ export const FAULT_LABELS: Record<FaultCode, string> = {
   HEADSET_LOST: 'Mất liên lạc headset',
 };
 
-// Tham chiếu giáo trình (contract.18)
-export type ExerciseReferences = Schema<'ExerciseReferences'>;
-export type ManualReferenceGroup = Schema<'ManualReferenceGroup'>;
-export type ExerciseReference = Schema<'ExerciseReference'>;
-export type ReferenceUse = Schema<'ReferenceUse'>;
-export type ReferenceUseKind = Schema<'ReferenceUseKind'>;
-export type ManualBox = Schema<'ManualBox'>;
-export type Manual = Schema<'Manual'>;
-
-export const USE_KIND_LABELS: Record<ReferenceUseKind, string> = {
-  EXERCISE: 'Bài tập',
-  STAGE: 'Kịch bản',
-  STEP: 'Bước',
-  RULE: 'Quy tắc chấm',
-};
+// Tham chiếu giáo trình (contract.18): kiểu ở feature manuals, P-10 dùng lại
+export type {
+  ExerciseReference,
+  ExerciseReferences,
+  Manual,
+  ManualBox,
+  ManualReferenceGroup,
+  ReferenceUse,
+  ReferenceUseKind,
+} from '@/features/manuals';
+export { USE_KIND_LABELS } from '@/features/manuals';

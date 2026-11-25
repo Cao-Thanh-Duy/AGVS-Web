@@ -7,6 +7,13 @@ import { toast } from 'sonner';
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth';
+import {
+  buildReferenceTree,
+  ReferencePanel,
+  referencesKeys,
+  useVersionReferences,
+  type StageInfo,
+} from '@/features/manuals';
 import { useScoreRules, useWeatherPresets, type ScoringSettings } from '@/features/simulation-settings';
 import { useVehicles } from '@/features/vehicles';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -26,9 +33,6 @@ import {
 } from '../api/exercisesApi';
 import { IssuesChip, NumberStat, TimeOfDayStat, type Issue } from '../components/EditorHeader';
 import { InfoStep } from '../components/InfoStep';
-import { ReferencePanel } from '../components/ReferencePanel';
-import { referencesKeys, useVersionReferences } from '../api/referencesApi';
-import { buildReferenceTree, type StageInfo } from '../utils/referenceTree';
 import { StageCanvas, type StageFocus } from '../components/StageCanvas';
 import { useStageScenarios } from '../hooks/useStageScenarios';
 import {

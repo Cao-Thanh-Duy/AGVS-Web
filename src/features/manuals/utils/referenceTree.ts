@@ -54,8 +54,18 @@ const isSectionRef = (item: ExerciseReference) => Boolean(item.sectionCode) && !
 const STEP_RE = /· Bước (\d+):/;
 const RULE_RE = /· Quy tắc (.+)$/;
 
-/** Đảo "mục → chỗ dùng" của API thành cây Bài tập → Giai đoạn → Bước / Quy tắc → mục giáo trình. */
-export function buildReferenceTree(data: ExerciseReferences, stages: readonly StageInfo[]): RefTree {
+/**
+ * Đảo "mục → chỗ dùng" của API thành cây Bài tập → Giai đoạn → Bước / Quy tắc → mục giáo trình.
+ * `scenario`: cây của một kịch bản (đọc qua bài học cùng mã, một giai đoạn): nút đầu là mục giáo trình của kịch bản, bỏ chữ
+ * "Giai đoạn 1" ở dòng "Đang xem từ".
+ */
+export function buildReferenceTree(
+  data: ExerciseReferences,
+  stages: readonly StageInfo[],
+  subject: 'exercise' | 'scenario' = 'exercise',
+): RefTree {
+  const scenario = subject === 'scenario';
+  const at = (n: number) => (scenario ? '' : `Giai đoạn ${n} · `);
   const exercise: RefChip[] = [];
   const steps = new Map<string, RefChip[]>();
   const rules = new Map<string, RefChip[]>();
@@ -70,7 +80,8 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
       if (!isSectionRef(item)) continue;
       for (const use of item.uses) {
         const chip: RefChip = { group, item, note: use.note, label: chipLabel(item, use.note) };
-        if (use.kind === 'EXERCISE') {
+        // kịch bản: mục của cả kịch bản (STAGE) và quy trình của bài học cùng mã gộp vào nút đầu
+        if (use.kind === 'EXERCISE' || (scenario && use.kind === 'STAGE')) {
           if (!exercise.some((c) => c.item === item && c.note === use.note)) exercise.push(chip);
         } else if (use.kind === 'STEP' && use.stageNumber != null) {
           const order = STEP_RE.exec(use.label)?.[1];
@@ -79,7 +90,7 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
           const key = RULE_RE.exec(use.label)?.[1];
           if (key) push(rules, `${use.stageNumber}:${key}`, chip);
         }
-        // STAGE (mục của cả kịch bản) không hiện riêng: bước và quy tắc đã trỏ tới mục cụ thể hơn
+        // bài tập: STAGE (mục của cả kịch bản) không hiện riêng, bước và quy tắc đã trỏ tới mục cụ thể hơn
       }
     }
 
@@ -89,7 +100,7 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
   const outStages = stages.map<RefStage>((s) => {
     const stepNodes = s.steps.map<RefNode>((st) => ({
       id: `s${s.number}-b${st.order}`,
-      where: `Giai đoạn ${s.number} · Bước ${st.order}: ${st.instruction}`,
+      where: `${at(s.number)}Bước ${st.order}: ${st.instruction}`,
       title: st.instruction,
       order: st.order,
       refs: sort(steps.get(`${s.number}:${st.order}`) ?? []),
@@ -100,7 +111,7 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
       if (n !== s.number || stepNodes.some((x) => x.order === order)) continue;
       stepNodes.push({
         id: `s${n}-b${order}`,
-        where: `Giai đoạn ${n} · Bước ${order}`,
+        where: `${at(n)}Bước ${order}`,
         title: '',
         order,
         refs,
@@ -114,7 +125,7 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
       const title = MISTAKE_LABELS[ruleKey as MistakeType] ?? ruleKey;
       ruleNodes.push({
         id: `s${n}-r${ruleKey}`,
-        where: `Giai đoạn ${n} · Quy tắc: ${title}`,
+        where: `${at(s.number)}Quy tắc: ${title}`,
         title,
         refs: sort(refs),
       });
@@ -132,8 +143,8 @@ export function buildReferenceTree(data: ExerciseReferences, stages: readonly St
   return {
     exercise: {
       id: 'ex',
-      where: 'Bài tập · Quy trình tham chiếu',
-      title: 'Quy trình tham chiếu',
+      where: scenario ? 'Kịch bản · Mục giáo trình' : 'Bài tập · Quy trình tham chiếu',
+      title: scenario ? 'Mục giáo trình' : 'Quy trình tham chiếu',
       refs: exercise,
     },
     stages: outStages,

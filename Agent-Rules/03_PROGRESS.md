@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-REF (phần 4) · Trang kịch bản theo bố cục trình soạn bài, có Tham chiếu giáo trình
+
+**Đã làm** (Hoàng: trang kịch bản không để dạng sơ đồ, dùng bố cục như trang bài tập, có cả tham chiếu): `/portal/scenarios/:id` bỏ sơ đồ node (`ScenarioCanvas` → `ScenarioSections`), dựng như W-08: đầu trang (nút đóng, mã · trạng thái, tên), hàng số liệu một hàng (Xe, Nhóm bài, Số bước, Sự cố, Tốc độ tối đa, Loại lỗi chấm), 3 tab dạng viên Thông tin (ô chỉ đọc: tên, mô tả, tuyến, điểm xuất phát, giáo trình + nút Tham chiếu giáo trình · N; thẻ Tốc độ và hoàn thành, Thực thể tham gia) · Các bước (theo mục tiêu, mục giáo trình, sự cố gài ở bước; thẻ sự cố) · Chấm điểm (bảng loại lỗi, áp dụng, mức độ, điểm trừ, ghi "riêng" khi khác mặc định); Xem trước bên phải, dính khi cuộn.
+Panel tham chiếu, ảnh trang, cây tham chiếu và API chuyển sang feature mới `manuals` (exercises và scenarios cùng dùng; scenarios import exercises sẽ vòng import). Kịch bản tra tham chiếu qua bài học LEARN cùng mã (`useScenarioLessonVersion`); panel chế độ `scenario`: thẻ đầu "Kịch bản · Mục giáo trình" (mục của kịch bản + quy trình bài học), một khối "Bước và quy tắc chấm", dòng "Đang xem từ" bỏ chữ "Giai đoạn 1".
+**Kiểm tra**: typecheck, lint sạch. Backend local + Chromium 1440 × 900 (`manager`), S07-F16D: 3 tab đúng nội dung, nút "· 18", panel mở §8.5, bấm Bước 2 → §8.5.3 tr. 8-22; 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-25 · WEB-REF (phần 3) · Bỏ trang xem bài riêng
 
 **Đã làm** (Hoàng: nút Mở trình soạn không có trong bản chính, panel là chính thức): xoá `ExerciseViewPage` (`/portal/exercises/:id` với tab Nội dung / Tham chiếu / Lịch sử, nút Danh sách / Mở trình soạn); W-07 trả nút về như develop (bài định sẵn: Xem, bài khác: Sửa, đều mở `/:id/edit`); `/:id` cũ chuyển sang `/:id/edit`. Tham chiếu giáo trình xem bằng panel ở tab Thông tin (bài chỉ đọc vẫn mở được); P-10 giữ tab Tham chiếu.

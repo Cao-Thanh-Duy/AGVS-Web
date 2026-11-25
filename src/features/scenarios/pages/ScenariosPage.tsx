@@ -1,4 +1,4 @@
-import { LoaderCircle, Pencil, RotateCcw, TriangleAlert } from 'lucide-react';
+import { Eye, LoaderCircle, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -44,9 +44,8 @@ export function ScenariosPage() {
   const setStatus = useSetScenarioStatus();
 
   const navigate = useNavigate();
-  // Sửa / Sự cố mở sơ đồ kịch bản với bảng chỉnh ở đúng tab (thay hộp thoại cũ)
-  const openMap = (id: string, panel: 'info' | 'faults') =>
-    void navigate(`${ROUTES.scenarios}/${id}?panel=${panel}`);
+  // Xem mở sơ đồ kịch bản (chỉ xem — kịch bản do đội phát triển dựng sẵn)
+  const openMap = (id: string) => void navigate(`${ROUTES.scenarios}/${id}`);
   const [retiring, setRetiring] = useState<ScenarioSummary | null>(null);
   const [message, setMessage] = useState<{ title: string; description: string } | null>(null);
 
@@ -145,21 +144,8 @@ export function ScenariosPage() {
       className: 'text-right',
       cell: (s) => (
         <div className="flex flex-wrap justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => openMap(s.id, 'info')}
-            aria-label={`Sửa ${s.code}`}
-          >
-            <Pencil aria-hidden /> Sửa
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => openMap(s.id, 'faults')}
-            aria-label={`Sự cố của ${s.code}`}
-          >
-            <TriangleAlert aria-hidden /> Sự cố
+          <Button variant="ghost" size="sm" onClick={() => openMap(s.id)} aria-label={`Xem ${s.code}`}>
+            <Eye aria-hidden /> Xem
           </Button>
           {s.status === 'ACTIVE' ? (
             <Button variant="ghost" size="sm" onClick={() => setRetiring(s)}>

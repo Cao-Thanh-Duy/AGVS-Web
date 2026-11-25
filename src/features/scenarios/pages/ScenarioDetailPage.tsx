@@ -1,5 +1,5 @@
 import { LoaderCircle, RotateCcw, X } from 'lucide-react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { ActiveStatusBadge } from '@/shared/components/ActiveStatusBadge';
@@ -8,22 +8,18 @@ import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
 import { useScenario } from '../api/scenariosApi';
-import { ScenarioCanvas, type ScenarioTab } from '../components/ScenarioCanvas';
+import { ScenarioCanvas } from '../components/ScenarioCanvas';
 import { GROUP_LABELS } from '../types';
 
-const TABS: readonly ScenarioTab[] = ['info', 'steps', 'faults', 'speed', 'rules'];
-
 /**
- * W-05 chi tiết kịch bản (/portal/scenarios/:id) — sơ đồ kịch bản như sơ đồ giai đoạn của W-08; xem và sửa phần được phép trong
- * bảng chỉnh nổi (thay hộp thoại Sửa kịch bản / Sự cố cũ). `?panel=` mở sẵn một tab (nút Sửa / Sự cố của danh sách).
+ * W-05 chi tiết kịch bản (/portal/scenarios/:id) — sơ đồ chỉ xem, cùng kiểu sơ đồ giai đoạn của W-08. Kịch bản do đội phát triển
+ * dựng sẵn cùng bản client nên Portal không sửa (BR-09, Duy 25/11); điểm trừ riêng chỉnh ở W-06.
  */
 export function ScenarioDetailPage() {
   const { id } = useParams();
-  const [params] = useSearchParams();
   const navigate = useNavigate();
   const scenario = useScenario(id);
   const s = scenario.data;
-  const panel = TABS.find((t) => t === params.get('panel')) ?? null;
 
   return (
     <>
@@ -67,8 +63,7 @@ export function ScenarioDetailPage() {
         </StateBox>
       ) : (
         <>
-          {/* key theo kịch bản: đổi kịch bản thì bảng chỉnh / tab mở lại từ đầu */}
-          <ScenarioCanvas key={s.id} scenario={s} initialTab={panel} />
+          <ScenarioCanvas key={s.id} scenario={s} />
           {/* sơ đồ là hình: danh sách bước cho trình đọc màn hình */}
           <ol className="sr-only" aria-label={`Các bước của kịch bản ${s.code}`}>
             {[...s.steps]

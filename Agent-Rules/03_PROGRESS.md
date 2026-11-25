@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · WEB-SCENARIO-VIEW · Kịch bản chỉ xem, bày hết nội dung trên sơ đồ
+
+**Đã làm** (nhánh `feature/WEB-SCENARIO-VIEW-chi-xem`; Duy: kịch bản không cho chỉnh gì hết, hiện ra hết trong sơ đồ cho dễ nhìn; đổi nút Sửa thành Xem)
+
+- `ScenarioCanvas` viết lại, chỉ xem: cột trái (tiêu đề "(●) Kịch bản" + trục rẽ nhánh) gồm thẻ Các bước (theo mục tiêu, đủ chữ, mục giáo trình, nhãn "Có thể gài: <sự cố>" ở bước có sự cố), Sự cố có thể gài (trigger, thời gian phản ứng), Tốc độ và hoàn thành, Chấm điểm (loại lỗi, bắt buộc / tuỳ chọn, mức độ, điểm trừ); cột phải gồm Thông tin, Xem trước (hoạt cảnh), Thực thể tham gia. Thẻ xếp theo luồng CSS, nét trục / nhánh bằng viền; cỡ khung đo bằng ResizeObserver cho Vừa khung. Kéo / phóng như sơ đồ giai đoạn.
+- Bỏ `ScenarioEditForm`, `FaultOptionsPanel`, `useUpdateScenario`, `toUpdateRequest`, `useApronMaps`. Danh sách W-05: nút Sửa → Xem (mở sơ đồ), bỏ nút Sự cố; giữ Ngừng dùng / Dùng lại.
+
+**Quyết định**: điểm trừ riêng theo kịch bản vẫn chỉnh ở W-06 (tab Điểm trừ theo kịch bản) — đó là cấu hình chấm, không sửa khung kịch bản. API `PUT /scenarios/{id}` của Backend vẫn còn, Web không gọi nữa.
+**Kiểm tra**: lint, typecheck sạch. Backend local + Edge chạy ẩn (`manager`): dòng S07-F16D chỉ còn Xem, Ngừng dùng; Xem → 7 thẻ, 8 bước, bước 2 có 2 nhãn sự cố, không ô nhập nào; S10-F4D 2 mục tiêu, 7 bước; mở ở 60 %; 390 px không cuộn ngang; console không lỗi.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-25 · WEB-SCENARIO-EDIT · Sửa kịch bản ngay trên sơ đồ, bỏ hộp thoại
 
 **Đã làm** (nhánh `feature/WEB-SCENARIO-EDIT-sua-tren-so-do`; Duy: bỏ hộp Sửa kịch bản, sơ đồ kịch bản giống sơ đồ giai đoạn của bài tập cho dễ khớp)

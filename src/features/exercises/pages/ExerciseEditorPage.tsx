@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useScoreRules, useWeatherPresets, type ScoringSettings } from '@/features/simulation-settings';
 import { useVehicles } from '@/features/vehicles';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
@@ -149,6 +150,11 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
 
   const stageScenarios = useStageScenarios(draft.stages);
   const vehicle = vehicles.data?.find((v) => v.id === vehicleId);
+  // mã kịch bản từng giai đoạn cho hoạt cảnh xem trước cả bài (chiếu lần lượt như S-10 của Unity)
+  const previewCodes = useMemo(
+    () => draft.stages.map((s) => stageScenarios.get(s.scenarioId)?.code).filter((c): c is string => !!c),
+    [draft.stages, stageScenarios],
+  );
   const speedCap = useMemo(() => {
     let cap = 0;
     for (const s of stageScenarios.values())
@@ -492,15 +498,23 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
 
       <div className="min-w-0">
         {step === 0 ? (
-          <InfoStep
-            draft={draft}
-            vehicleId={vehicleId}
-            vehicleLocked={draft.stages.length > 0}
-            errors={errors}
-            readOnly={readOnly}
-            onChange={change}
-            onVehicleChange={setVehicleId}
-          />
+          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
+            <InfoStep
+              draft={draft}
+              vehicleId={vehicleId}
+              vehicleLocked={draft.stages.length > 0}
+              errors={errors}
+              readOnly={readOnly}
+              onChange={change}
+              onVehicleChange={setVehicleId}
+            />
+            {previewCodes.length > 0 ? (
+              <section aria-label="Xem trước bài" className="grid max-w-2xl gap-2">
+                <h2 className="text-sm font-semibold">Xem trước bài</h2>
+                <LessonPreview codes={previewCodes} />
+              </section>
+            ) : null}
+          </div>
         ) : null}
         {step === 1 ? (
           <StageCanvas

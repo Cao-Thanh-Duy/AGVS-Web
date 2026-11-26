@@ -25,7 +25,7 @@ import { cn } from '@/shared/utils/cn';
 
 import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { CONDITION_LABELS, FAULT_LABELS, type ExerciseStageInput } from '../types';
-import { newStage, renumber, type Draft, type Errors } from '../utils/draft';
+import { newStage, renumber, stageSpeedCap, type Draft, type Errors } from '../utils/draft';
 import {
   contentSize,
   linkEdge,
@@ -259,7 +259,7 @@ export function StageCanvas({
             const scenario = scenarios.get(stage.scenarioId);
             const hasError = Object.keys(errors).some((k) => k.startsWith(`stages.${i}.`));
             const active = selected === i;
-            const maxSpeed = Math.max(0, ...(scenario?.speedZones ?? []).map((z) => z.limitKmh));
+            const maxSpeed = stageSpeedCap(scenario);
             const steps = stage.requiredStepOrders.length;
             const pills: {
               icon: LucideIcon;

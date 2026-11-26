@@ -45,6 +45,7 @@ import {
 import type { Orientation } from '@/shared/utils/stageLayout';
 import {
   emptyDraft,
+  exerciseSpeedCap,
   locateField,
   normalizeRules,
   targetLabel,
@@ -191,12 +192,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const closeRefs = useCallback(() => setRefsOpen(false), []);
   // tab Thông tin có giai đoạn: Xem trước bài là cột phải ngang hàng số liệu
   const showAside = step === 0 && previewCodes.length > 0;
-  const speedCap = useMemo(() => {
-    let cap = 0;
-    for (const s of stageScenarios.values())
-      for (const z of s.speedZones ?? []) cap = Math.max(cap, z.limitKmh);
-    return cap || 40;
-  }, [stageScenarios]);
+  const speedCap = useMemo(() => exerciseSpeedCap(stageScenarios.values()), [stageScenarios]);
   const readOnly =
     status === 'PENDING' ||
     Boolean(detail?.isPredefined) ||
@@ -499,7 +495,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
                   label="Tốc độ tối đa"
                   unit="km/h"
                   value={draft.speedLimitKmh}
-                  hint={`Tối đa ${speedCap} km/h theo vùng của các kịch bản đã chọn.`}
+                  hint={`Tối đa ${speedCap} km/h theo mục tiêu và vùng tốc độ của các kịch bản đã chọn.`}
                   error={errors['speedLimitKmh']}
                   readOnly={readOnly}
                   openSignal={envSignal('speedLimitKmh')}

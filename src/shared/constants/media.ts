@@ -54,6 +54,7 @@ export const MEDIA = {
       front34: media('/media/images/vehicles/f4d-front-34.webp'),
     },
     // Thiết bị kéo đẩy (W-04 tab "Thiết bị kéo đẩy"), chụp trong cảnh Tìm hiểu thiết bị của Unity, nền trong suốt
+    towbarAero: { front34: media('/media/images/vehicles/towbar-aero-front-34.webp') },
     towbarHydro: { front34: media('/media/images/vehicles/towbar-hydro-front-34.webp') },
     dolly: { front34: media('/media/images/vehicles/dolly-front-34.webp') },
   },

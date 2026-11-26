@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-EQUIP (sửa) · Ảnh cần kéo AERO 2011067 ở W-04
+
+**Đã làm** (nhánh `fix/WEB-EQUIP-anh-can-aero`): thẻ AERO 2011067 có ảnh tách nền `towbar-aero-front-34.webp` thay biểu tượng cờ-lê. Ảnh trước ra một màu vì lúc chụp batchmode SRP Batcher dùng chung thông số một vật liệu cho cả cần (Unlit thì đúng màu từng bộ phận); chụp lại với SRP Batcher tắt.
+**Cách test**: `npm run dev` → Phương tiện ▸ Thiết bị kéo đẩy: thẻ AERO SPECIALTIES 2011067 có ảnh cần vàng, lốp đen, logo AERO.
+**Đã kiểm**: typecheck, lint, build.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-EQUIP · W-04 có tab "Thiết bị kéo đẩy" (cần kéo AERO 2011067, HYDRO, dolly 5 feet)
 
 **Đã làm** (nhánh `feature/WEB-EQUIP-thiet-bi-keo-day`, cần Backend BE-EQUIP / contract.25; Hoàng Nguyễn Thái An: Web chưa có thông tin cần kéo / dolly như Unity):

@@ -30,11 +30,11 @@ Chụp trong bản mô phỏng Unity (22/11), không dùng ảnh đội xe thậ
 camera riêng chỉ vẽ lớp của xe, nền trong suốt, 3200 × 2400, ánh sáng ban ngày của sân đỗ. Cắt sát xe theo kênh alpha (chừa 2,5 %),
 thu về rộng tối đa 1400 px, WebP chất lượng 85 có alpha (40 – 130 KB mỗi ảnh).
 
-| File                                                                        | Góc                                                                                                                 |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `f16d-front-34.webp`, `f16d-front.webp`, `f16d-side.webp`, `f16d-rear.webp` | BLISS-FOX F16D: chéo trước, trước, hông, sau                                                                        |
-| `f4d-front-34.webp`, `f4d-side.webp`                                        | BLISS-FOX F4D: chéo trước, hông                                                                                     |
-| `towbar-hydro-front-34.webp`, `dolly-front-34.webp`                         | Cần kéo HYDRO, dolly 5 feet: chéo trước (27/11, batchmode trong cảnh Tìm hiểu thiết bị, camera chỉ vẽ lớp thiết bị) |
+| File                                                                             | Góc                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `f16d-front-34.webp`, `f16d-front.webp`, `f16d-side.webp`, `f16d-rear.webp`      | BLISS-FOX F16D: chéo trước, trước, hông, sau                                                                                                                                                       |
+| `f4d-front-34.webp`, `f4d-side.webp`                                             | BLISS-FOX F4D: chéo trước, hông                                                                                                                                                                    |
+| `towbar-aero-front-34.webp`, `towbar-hydro-front-34.webp`, `dolly-front-34.webp` | Cần kéo AERO 2011067, HYDRO, dolly 5 feet: chéo trước (27/11, batchmode trong cảnh Tìm hiểu thiết bị, camera chỉ vẽ lớp thiết bị; AERO phải tắt SRP Batcher khi chụp, không thì cả cần ra một màu) |
 
 ```bash
 # tìm khung cắt trên kênh alpha, rồi cắt + chừa lề + xuất WebP có alpha

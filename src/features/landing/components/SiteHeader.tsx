@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
 import { SimulationLogo } from '@/shared/components/BrandLogos';
-import { ROUTES } from '@/shared/constants/routes';
 
 import { useHealth } from '../api/landingApi';
 import { MenuIcon } from './Icons';
@@ -57,9 +55,6 @@ export function SiteHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
             <span className={styles.dot} aria-hidden="true" />
             <span className="visually-hidden">{STATUS_LABEL[status]}</span>
           </span>
-          <Link to={ROUTES.portal} className={styles.portal}>
-            Portal
-          </Link>
           <a href="#tai-launcher" className={styles.cta}>
             Tải Launcher
           </a>

@@ -22,7 +22,7 @@ import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
-import { ROUTES } from '@/shared/constants/routes';
+import { ROUTES, siteHref } from '@/shared/constants/routes';
 
 import {
   useCreateExercise,
@@ -342,7 +342,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
       description: 'Vào mô phỏng ▸ Chạy thử để mở bài này. Máy chưa có Launcher thì tải ở trang giới thiệu.',
       action: {
         label: 'Tải Launcher',
-        onClick: () => window.open(`${ROUTES.home}#tai-launcher`, '_blank', 'noopener'),
+        onClick: () => window.open(`${siteHref()}#tai-launcher`, '_blank', 'noopener'),
       },
       duration: 10_000,
     });

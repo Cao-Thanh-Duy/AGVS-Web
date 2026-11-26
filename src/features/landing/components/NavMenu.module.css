@@ -129,15 +129,6 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
-.portal {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.portal:hover {
-  color: #fff;
-  text-decoration: underline;
-}
-
 @media (min-width: 640px) {
   .top {
     padding-block: 1.5rem;

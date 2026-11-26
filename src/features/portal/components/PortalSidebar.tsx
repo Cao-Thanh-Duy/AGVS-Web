@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 
 import { useCurrentUser } from '@/features/auth';
 import { SimulationLogo } from '@/shared/components/BrandLogos';
-import { ROUTES } from '@/shared/constants/routes';
+import { ROUTES, siteHref } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
 
 import { useDashboard } from '../api/dashboardApi';
@@ -186,15 +186,15 @@ export function PortalSidebar({
             </span>
           )}
         </button>
-        <Link
-          to={ROUTES.home}
+        <a
+          href={siteHref()}
           title={collapsed ? 'Trang chủ AGVS' : undefined}
           aria-label={collapsed ? 'Trang chủ AGVS' : undefined}
           className={rowClass(false, collapsed)}
         >
           <RowIcon icon={House} active={false} className="bg-sidebar-item text-foreground" />
           {collapsed ? null : <span>Trang chủ</span>}
-        </Link>
+        </a>
         <button
           type="button"
           onClick={onLogout}

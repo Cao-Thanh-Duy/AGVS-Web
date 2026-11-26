@@ -13,14 +13,14 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { VehicleModelView } from '@/shared/components/VehicleModelView';
 import { usePortalTheme } from '@/shared/hooks/portalTheme';
 import { LAP_MS, type VehicleModelId } from '@/shared/constants/vehicleModels';
-import { ROUTES } from '@/shared/constants/routes';
+import { ROUTES, siteHref } from '@/shared/constants/routes';
 import { cn } from '@/shared/utils/cn';
 
 import { FullPageSpinner } from '../components/FullPageSpinner';
@@ -108,12 +108,12 @@ export function LoginPage() {
 
       <section className="flex min-h-[calc(100dvh-14rem)] flex-col px-3 py-8 sm:px-8 lg:min-h-0 lg:py-6">
         <div className="login-rise flex items-center justify-between gap-3">
-          <Link
-            to={ROUTES.home}
+          <a
+            href={siteHref()}
             className="inline-flex w-fit items-center gap-2 rounded-full py-2 pr-4 pl-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="size-4" aria-hidden /> Về trang giới thiệu
-          </Link>
+          </a>
           <button
             type="button"
             onClick={toggleTheme}

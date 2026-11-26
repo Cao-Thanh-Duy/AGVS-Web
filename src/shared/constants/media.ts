@@ -25,10 +25,12 @@ export const MEDIA = {
     data: media('/media/previews/lesson-previews.json'),
     sprite: (id: string) => media(`/media/previews/sprites/${id}.png`),
   },
-  // Bản đồ sân đỗ TSN nhìn thẳng từ trên xuống, chụp trong Unity (cảnh con Apron_TSN_*, 26/11): 4200 × 2700 = 3 px / mét,
-  // phủ x −450 … 950, z −350 … 550 (toạ độ thế giới Unity — cùng hệ với telemetry phiên tập); +z lên trên, +x sang phải.
-  // Đổi sân đỗ thì chụp lại và sửa APRON_MAP_BOUNDS (features/results).
-  apronMap: media('/media/images/results/apron-tsn-map.webp'),
+  // Bản đồ sân đỗ cho đường chạy W-13, mỗi cảnh bài một ảnh nhìn thẳng từ trên xuống (có tàu bay / dolly của bài), chụp
+  // trong Unity bằng tools/apron-maps (tự nhận diện cảnh, vùng phủ, điểm xuất phát) — đổi sân đỗ / thêm bài thì chạy lại công cụ
+  apronMaps: {
+    data: media('/media/images/results/maps/apron-maps.json'),
+    image: (scene: string) => media(`/media/images/results/maps/${scene}.webp`),
+  },
   // Clip nền đầu trang: 6 đoạn 2 s ghép từ các cảnh quay (12 s lặp liền, 1600 × 900), phát mờ sau tiêu đề trên màn ≥ 768 px
   hero: {
     video: media('/media/videos/hero/hero-loop.mp4'),

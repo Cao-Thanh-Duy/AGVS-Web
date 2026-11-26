@@ -85,6 +85,12 @@ Chụp trong Unity bằng `PlayModeCapture` (camera + mọi canvas HUD, 1920 × 
 `tim-hieu-xe` (F16D_Explore xem 360°, thẻ móc kéo trước), `hoc-quy-trinh` (G-07 đẩy lùi, thẻ bước + EDM), `luyen-tap` (HUD lái F16D số F2),
 `bai-duoc-giao` (thẻ kết quả S-06, chạy thử trên cảnh lái nên tên bài là tên cảnh).
 
+## Bản đồ sân đỗ — `images/results/apron-tsn-map.webp`
+
+Nền cho đường chạy ở W-13 (26/11). Mở các cảnh con `Apron_TSN_*` trong cảnh trống, camera trực giao nhìn thẳng xuống, render
+4200 × 2700 (3 px / mét) phủ x −450 … 950, z −350 … 550 (toạ độ thế giới Unity, cùng hệ với telemetry), +z lên trên, rồi WebP (~100 KB).
+Đổi sân đỗ / vùng chụp thì sửa `APRON_MAP_BOUNDS` trong `src/features/results/components/TrackMap.tsx`.
+
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 
 Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file

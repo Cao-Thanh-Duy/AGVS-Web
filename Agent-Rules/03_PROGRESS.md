@@ -61,6 +61,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · WEB-RESULTS · Kết quả có cả tự luyện, đường chạy trên bản đồ sân đỗ, xem trước bài
+
+**Đã làm** (nhánh `feature/WEB-RESULTS-tu-luyen-ban-do`, đi cùng Backend `feature/BE-RESULTS-tu-luyen` (contract.24); Duy 26/11):
+
+- Trang đăng nhập: "Về trang giới thiệu" mở landing ở **tab mới** như nút ở thanh bên Portal.
+- W-12: mặc định hiện **hết** — bài giao qua lớp và lượt tự luyện ngoài lớp (Học quy trình, Luyện tập); chọn lớp mới thu hẹp. Ô Lớp: "Tất cả (lớp và tự luyện)", "Chỉ bài giao qua lớp", "Tự luyện (ngoài lớp)", rồi nhóm "Theo lớp" (URL `source=CLASS|SELF`, bỏ qua khi đã chọn lớp). Dòng tự luyện: cột Lớp "Tự luyện (ngoài lớp)", dưới tên bài ghi loại. Cột "Xem" + bấm dòng mở phiên gần nhất (`lastSessionId`). `npm run gen:api` theo contract.24.
+- W-13 mục Đường chạy: vẽ trên **ảnh sân đỗ TSN** chụp từ trên xuống trong Unity (`public/media/images/results/apron-tsn-map.webp`, 4200 × 2700, 3 px/m, 100 KB; vùng phủ `APRON_MAP_BOUNDS`), khung tự cắt quanh đường chạy (lề 25 m, tối thiểu 120 m, giữ tỉ lệ), đường chạy viền trắng cho nổi; ngoài vùng ảnh thì vẽ nền trơn như cũ. Dưới bản đồ là **chú thích** (xuất phát, kết thúc, đường chạy, 5 mức độ kèm số điểm; SEVERE đổi màu riêng cho khỏi trùng MAJOR). Bên phải là **hoạt cảnh xem trước** của bài (`LessonPreview`, mã kịch bản từng giai đoạn). Phiên không có đường chạy: "Phiên này không có đường chạy…" nhưng vẫn có xem trước. Bấm một lỗi ở Dòng thời gian thì vòng đánh dấu điểm đó trên bản đồ.
+  **Kiểm tra**: typecheck, lint, build sạch. Backend nhánh trên + DB `agvs_qa`, Edge ẩn 1440 × 900 (`manager`): W-12 ô Lớp đủ 3 lựa chọn + nhóm lớp, 21 dòng (3 dòng tự luyện); W-13 với đường chạy + 2 lỗi chèn thử vào DB QA (đã xoá sau khi chụp): điểm xuất phát rơi đúng mũi tàu bay ở bãi đỗ, chú thích đếm "Nặng (1)", "Nghiêm trọng (1)", bấm dòng "Lệch tuyến" hiện vòng đánh dấu; 390 px không tràn ngang.
+  **Ảnh hưởng Agent-Rules**: 01 §8 (feature `results`); 03.
+
 ### 2026-11-26 · WEB-PORTAL (sửa 2) · Tiêu đề tab Portal "AGVS Cổng quản lí"
 
 **Đã làm** (nhánh `fix/WEB-PORTAL-tieu-de-cong-quan-ly`; Duy 26/11: vào từ cổng Portal thì tiêu đề là "AGVS Cổng quản lí"): `usePortalDocumentClass` (gốc chung /login + /portal/*) đặt `document.title` = "AGVS Cổng quản lí", rời Portal trong cùng tab thì trả tiêu đề landing. `index.html` có đoạn script nhỏ đặt sẵn tiêu đề này khi đường dẫn là `/portal…` hoặc `/login` — tab đúng tên ngay cả lúc JS còn đang tải (lần đầu sau mỗi lần triển khai có thể lâu). Landing giữ "AGVS Mô phỏng phương tiện mặt đất sân bay".

@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · WEB-PORTAL (sửa) · Nút về landing trong Portal mở tab mới; tiêu đề trang bỏ dấu gạch
+
+**Đã làm** (nhánh `fix/WEB-PORTAL-tab-moi-tieu-de`; Duy 26/11: vào Portal bấm Trang chủ thì không quay lại được — landing đã bỏ nút Portal): mục "Trang chủ" ở thanh bên Portal đổi thành "Trang giới thiệu" kèm biểu tượng mở ngoài, mở landing ở **tab mới** (`target="_blank"`, `rel="noopener noreferrer"`) — tab Portal và phiên đăng nhập giữ nguyên, đóng tab là quay lại. Tiêu đề tab trình duyệt "AGVS — Mô phỏng…" bỏ dấu gạch thành "AGVS Mô phỏng phương tiện mặt đất sân bay"; mô tả trang cũng bỏ dấu gạch.
+**Kiểm tra**: typecheck, lint, build sạch. Backend local + Edge 1440 × 900 (`manager`): tiêu đề tab đúng; bấm "Trang giới thiệu" mở trang thứ hai ở `/`, tab Portal vẫn `/portal`; ảnh thanh bên.
+**Ảnh hưởng Agent-Rules**: 01 §8 (khung Portal v2); 03.
+
 ### 2026-11-26 · WEB-PORTAL · Tách Portal khỏi landing page
 
 **Đã làm** (nhánh `feature/WEB-PORTAL-tach-ten-mien`; Duy 26/11: tách cổng Portal ra khỏi landing page, nội bộ vào qua `agvs-portal.hisoft.vn`): landing bỏ mọi lối vào Portal — nút "Portal" trên thanh đầu, "Cổng quản trị →" trong menu điện thoại, "Cổng quản trị" ở chân trang (bỏ CSS `.portal` không còn dùng). Biến mới `VITE_SITE_URL` (`env.siteUrl`, trống = cùng tên miền khi dev / mock) + `siteHref()` ở `shared/constants/routes.ts`: các chỗ từ Portal về landing — "Trang chủ" ở thanh bên, "Về trang giới thiệu" ở trang đăng nhập, "Về trang chủ" của `StatusPage`, mở mục tải Launcher ở W-08 — dùng `<a href={siteHref()}>` (Portal và landing khác tên miền nên không dùng `<Link>`). Backend (`build-web.sh`) đặt `VITE_SITE_URL` từ `SITE_DOMAIN`; nginx chuyển `agvs.hisoft.vn/portal`, `/login` sang `agvs-portal`.

@@ -1,4 +1,12 @@
-import { ChevronsLeft, ChevronsRight, House, LogOut, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  ExternalLink,
+  House,
+  LogOut,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 import { useCurrentUser } from '@/features/auth';
@@ -50,7 +58,7 @@ function RowIcon({
 
 /**
  * Thanh bên Portal: nhóm có tiêu đề chữ hoa, mọi màn luôn hiện; màn đang mở là viên sáng có bóng, biểu tượng trong vòng mực.
- * Thu gọn chỉ còn biểu tượng (tên hiện qua title + aria-label), nhóm ngăn bằng vạch mảnh. Dưới cùng: Hồ sơ, Trang chủ, Đăng xuất.
+ * Thu gọn chỉ còn biểu tượng (tên hiện qua title + aria-label), nhóm ngăn bằng vạch mảnh. Dưới cùng: Hồ sơ, Trang giới thiệu (mở landing ở tab mới), Đăng xuất.
  */
 export function PortalSidebar({
   collapsed,
@@ -186,14 +194,23 @@ export function PortalSidebar({
             </span>
           )}
         </button>
+        {/* Landing ở tên miền khác Portal: mở tab mới để tab Portal (và phiên đăng nhập) vẫn còn, đóng tab là quay lại */}
         <a
           href={siteHref()}
-          title={collapsed ? 'Trang chủ AGVS' : undefined}
-          aria-label={collapsed ? 'Trang chủ AGVS' : undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={collapsed ? 'Trang giới thiệu AGVS (mở tab mới)' : 'Mở ở tab mới'}
+          aria-label={collapsed ? 'Trang giới thiệu AGVS (mở tab mới)' : undefined}
           className={rowClass(false, collapsed)}
         >
           <RowIcon icon={House} active={false} className="bg-sidebar-item text-foreground" />
-          {collapsed ? null : <span>Trang chủ</span>}
+          {collapsed ? null : (
+            <span className="inline-flex items-center gap-1.5">
+              Trang giới thiệu
+              <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden />
+              <span className="sr-only">(mở tab mới)</span>
+            </span>
+          )}
         </a>
         <button
           type="button"

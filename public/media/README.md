@@ -85,11 +85,13 @@ Chụp trong Unity bằng `PlayModeCapture` (camera + mọi canvas HUD, 1920 × 
 `tim-hieu-xe` (F16D_Explore xem 360°, thẻ móc kéo trước), `hoc-quy-trinh` (G-07 đẩy lùi, thẻ bước + EDM), `luyen-tap` (HUD lái F16D số F2),
 `bai-duoc-giao` (thẻ kết quả S-06, chạy thử trên cảnh lái nên tên bài là tên cảnh).
 
-## Bản đồ sân đỗ — `images/results/apron-tsn-map.webp`
+## Bản đồ sân đỗ — `images/results/maps/`
 
-Nền cho đường chạy ở W-13 (26/11). Mở các cảnh con `Apron_TSN_*` trong cảnh trống, camera trực giao nhìn thẳng xuống, render
-4200 × 2700 (3 px / mét) phủ x −450 … 950, z −350 … 550 (toạ độ thế giới Unity, cùng hệ với telemetry), +z lên trên, rồi WebP (~100 KB).
-Đổi sân đỗ / vùng chụp thì sửa `APRON_MAP_BOUNDS` trong `src/features/results/components/TrackMap.tsx`.
+Nền cho đường chạy ở W-13 (27/11): mỗi cảnh bài một ảnh nhìn thẳng từ trên xuống, có tàu bay / dolly / vật cản đặt sẵn của bài
+(xe người lái và UI ẩn), cộng bản đồ nền `_base.webp`; `apron-maps.json` ghi vùng phủ (toạ độ thế giới Unity, cùng hệ telemetry,
++z lên trên), cỡ ảnh, mã bài → cảnh và điểm xuất phát. 6 px / mét, ~190 KB / ảnh.
+Không sửa tay: đổi sân đỗ hoặc thêm / bỏ bài thì chạy `tools/apron-maps/ExportApronMaps.cs` trong Unity Editor (tự nhận diện cảnh, vùng
+phủ, điểm xuất phát; xem đầu file) rồi `node tools/apron-maps/build.mjs`.
 
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 

@@ -61,6 +61,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-RESULTS (phần 2) · Bản đồ theo từng cảnh bài, phóng / kéo bản đồ, khối tổng hợp mới
+
+**Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-theo-bai`; Duy 26 – 27/11: chỗ đánh dấu trên máy có tàu bay mà bản đồ không có; đổi map thì ảnh phải tự đổi; công cụ chụp phải tự nhận diện; bản đồ có viền, kéo to nhỏ, mặc định nhỏ hơn 20 %, nét hơn; khối tổng hợp W-12 khó nhìn):
+
+- **Công cụ chụp bản đồ** `tools/apron-maps`: `ExportApronMaps.cs` chạy trong Unity Editor (RunCommand, không sửa / lưu asset, xong mở lại cảnh cũ) tự nhận diện mọi thứ — cảnh của từng bài từ `ScenarioStates.All`, cảnh con sân đỗ từ `ApronSceneSet`, vùng phủ = vùng / điểm / tuyến của ApronMap + vật thể trong cảnh bài (lề 60 m), điểm xuất phát = vị trí xe (`IDrivableVehicle`) đặt sẵn; mỗi cảnh bài chụp cùng tàu bay / dolly / vật cản của bài (ẩn xe người lái và UI), thêm bản đồ nền `_base`. 6 px/m, 4500 × 2580 px. `build.mjs` đổi PNG → WebP vào `public/media/images/results/maps` (19 ảnh, ~190 KB / ảnh, 3,5 MB) + `apron-maps.json`, xoá ảnh của cảnh không còn. PNG gốc (`tools/apron-maps/out`) không commit. Bỏ ảnh chung `apron-tsn-map.webp` và `APRON_MAP_BOUNDS`.
+- **Chọn bản đồ** (`utils/apronMaps.pickApronMap`, `useApronMaps`): theo mã kịch bản giai đoạn đầu (`S07-F16D`), một mã nhiều cảnh (nhánh ĐI / VỀ) thì cảnh có điểm xuất phát gần điểm đầu đường chạy nhất, không tra được thì bản đồ nền.
+- **Bản đồ phóng / kéo** (`TrackMap`): khung có viền; nút + / − / về khung ban đầu, Ctrl + lăn chuột phóng quanh con trỏ (như sơ đồ giai đoạn W-08), kéo chuột để di chuyển, bấm đúp về khung đầu; mở ở 80 % khung vừa khít đường chạy; ký hiệu giữ nguyên cỡ khi phóng; góc dưới ghi % phóng.
+- **Khối tổng hợp W-12** (`SummaryTiles`): hàng 4 ô số gọn (Học viên, Điểm trung bình, Tỉ lệ đạt chung = trung bình các bài, Bài có kết quả) + 2 thẻ thanh ngang: Tỉ lệ đạt theo bài (thấp nhất trước, thanh xanh ≥ 50 %, cam > 0, đỏ 0 %) và Lỗi hay gặp (thanh theo lỗi nhiều nhất); quá 6 dòng thì "Xem tất cả (N)".
+- Unity (UVC): bỏ các bài "Bản 2" (G-01, G-01 có hư hỏng, G-03, G-04) khỏi menu S-09, `ScenarioStates` và hoạt cảnh riêng; cảnh và script giữ lại. Bản đồ xuất lại còn 19 cảnh / 29 bài, nên bài S03 F16D không còn hai cảnh trùng điểm xuất phát.
+
+**Kiểm tra**: typecheck, lint, build sạch. Backend local + DB `agvs_qa`, Edge ẩn 1440 × 900 (`manager`) với đường chạy đẩy lùi + 2 lỗi chèn thử vào phiên S07 (đã xoá sau khi chụp): bản đồ `Apron_S07_Pushback.webp` có tàu bay ở stand 20, bấm Phóng to 2 lần → 196 %, ảnh vẫn nét; W-12 khối tổng hợp 2 thẻ, "Xem tất cả (7)"; 390 px không tràn ngang.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature `results`); 03.
+
 ### 2026-11-26 · WEB-RESULTS · Kết quả có cả tự luyện, đường chạy trên bản đồ sân đỗ, xem trước bài
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-tu-luyen-ban-do`, đi cùng Backend `feature/BE-RESULTS-tu-luyen` (contract.24); Duy 26/11):

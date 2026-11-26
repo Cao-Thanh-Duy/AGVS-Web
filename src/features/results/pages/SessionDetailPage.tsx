@@ -169,7 +169,13 @@ export function SessionDetailPage() {
             {track.isError ? <StateBox tone="error">{describeApiError(track.error)}</StateBox> : null}
             {track.data && hasTrack ? (
               <>
-                <TrackMap samples={track.data} violations={shown} highlight={highlight} map={map} />
+                <TrackMap
+                  key={d.sessionId}
+                  samples={track.data}
+                  violations={shown}
+                  highlight={highlight}
+                  map={map}
+                />
                 <TrackLegend violations={shown} />
                 <p className="text-xs text-muted-foreground">
                   Điểm vi phạm theo bộ lọc mức độ ở trên; bấm một lỗi trong dòng thời gian để đánh dấu nó trên

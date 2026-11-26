@@ -27,8 +27,8 @@ internal class CommandScript : IRunCommand
 {
     // Unity project ở AGVS-Simulation/AGVS-Simuation-Unity, Web ở AGVS_Web (cùng thư mục AGVS_Project)
     private const string OutDir = "../../AGVS_Web/tools/apron-maps/out";
-    private const float PxPerM = 3f;   // độ nét bản đồ
-    private const int MaxSide = 4800;  // sân đỗ to hơn thì giảm px / m cho vừa
+    private const float PxPerM = 6f;   // độ nét bản đồ (Duy 27/11: nét hơn bản 3 px / m)
+    private const int MaxSide = 8000;  // sân đỗ to hơn thì giảm px / m cho vừa (WebP tối đa 16383)
     private const string BaseKey = "_base";
 
     private static string F(float v) => v.ToString("0.##", CultureInfo.InvariantCulture);

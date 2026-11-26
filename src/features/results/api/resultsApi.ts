@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
+import { MEDIA } from '@/shared/constants/media';
 
 import type {
   InProgressSession,
@@ -11,6 +12,7 @@ import type {
   TelemetrySample,
   TraineeResultPage,
 } from '../types';
+import type { ApronMapManifest } from '../utils/apronMaps';
 
 export interface ResultQuery extends ResultFilters {
   page: number;
@@ -96,4 +98,17 @@ export function useSaveComment(id: string) {
 export async function exportResults(format: 'CSV' | 'PDF', filters: ResultFilters): Promise<Blob> {
   return (await http.get<Blob>('/results/export', { params: { format, ...filters }, responseType: 'blob' }))
     .data;
+}
+
+/** Danh mục bản đồ sân đỗ (file tĩnh trong public/media, sinh từ Unity bằng tools/apron-maps). */
+export function useApronMaps() {
+  return useQuery({
+    queryKey: ['results', 'apron-maps'] as const,
+    queryFn: async () => {
+      const res = await fetch(MEDIA.apronMaps.data);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as ApronMapManifest;
+    },
+    staleTime: Infinity,
+  });
 }

@@ -1,6 +1,5 @@
-import { MEDIA } from '@/shared/constants/media';
-
 import { SEVERITY_LABELS, type SessionViolation, type Severity, type TelemetrySample } from '../types';
+import type { ApronMap } from '../utils/apronMaps';
 import { formatElapsed } from '../utils/format';
 
 /** Năm mức độ lỗi, nhạt → đậm; MAJOR và SEVERE không dùng chung màu để chú thích không trùng. */
@@ -11,12 +10,6 @@ const SEVERITY_COLOR: Record<Severity, string> = {
   SERIOUS: 'var(--c-accent-to)',
   CRITICAL: 'var(--c-error)',
 };
-
-/**
- * Vùng sân đỗ mà ảnh MEDIA.apronMap phủ (toạ độ thế giới Unity, mét) — chụp lại ảnh thì sửa ở đây.
- * Ảnh 4200 × 2700 = 3 px / mét, +z lên trên.
- */
-const APRON_MAP_BOUNDS = { minX: -450, maxX: 950, minZ: -350, maxZ: 550 } as const;
 
 const W = 640;
 const H = 420;
@@ -29,20 +22,16 @@ interface TrackMapProps {
   violations: readonly SessionViolation[];
   /** Vi phạm đang chọn ở dòng thời gian: vẽ vòng nổi bật. */
   highlight?: SessionViolation | null;
+  /** Bản đồ cảnh bài (pickApronMap); không có thì vẽ trên nền trơn. */
+  map?: ApronMap | null;
 }
 
-const inMap = (x: number, z: number) =>
-  x >= APRON_MAP_BOUNDS.minX &&
-  x <= APRON_MAP_BOUNDS.maxX &&
-  z >= APRON_MAP_BOUNDS.minZ &&
-  z <= APRON_MAP_BOUNDS.maxZ;
-
 /**
- * Đường chạy của phiên (x, z trên sân đỗ) kèm điểm vi phạm, đặt trên bản đồ sân đỗ TSN chụp từ Unity.
+ * Đường chạy của phiên (x, z trên sân đỗ) kèm điểm vi phạm, đặt trên bản đồ cảnh bài chụp từ Unity (tools/apron-maps).
  * Khung cắt quanh đường chạy và giữ tỉ lệ x : z để quãng đường không méo; trục z hướng lên như bản đồ.
- * Đường chạy nằm ngoài vùng ảnh (sân đỗ khác) thì vẽ trên nền trơn.
+ * Phần khung ra ngoài vùng ảnh để nền trơn; đường chạy không chạm vùng ảnh nào (sân đỗ khác) thì bỏ ảnh.
  */
-export function TrackMap({ samples, violations, highlight }: TrackMapProps) {
+export function TrackMap({ samples, violations, highlight, map }: TrackMapProps) {
   const marks = violations.filter((v) => v.x != null && v.z != null);
   const xs = [...samples.map((s) => s.x), ...marks.map((v) => v.x as number)];
   const zs = [...samples.map((s) => s.z), ...marks.map((v) => v.z as number)];
@@ -63,8 +52,12 @@ export function TrackMap({ samples, violations, highlight }: TrackMapProps) {
   const line = samples.map((s) => `${px(s.x).toFixed(1)},${py(s.z).toFixed(1)}`).join(' ');
   const first = samples[0];
   const last = samples[samples.length - 1];
-  const onMap = xs.every((x, i) => inMap(x, zs[i] as number));
-  const b = APRON_MAP_BOUNDS;
+  const b = map?.bounds;
+  const onMap =
+    !!b &&
+    xs.some(
+      (x, i) => x >= b.minX && x <= b.maxX && (zs[i] as number) >= b.minZ && (zs[i] as number) <= b.maxZ,
+    );
 
   return (
     <svg
@@ -73,13 +66,13 @@ export function TrackMap({ samples, violations, highlight }: TrackMapProps) {
       aria-label={`Đường chạy của phiên${onMap ? ' trên bản đồ sân đỗ' : ''} với ${marks.length} điểm vi phạm`}
       className="w-full rounded-lg border bg-surface"
     >
-      {onMap ? (
+      {onMap && map ? (
         <image
-          href={MEDIA.apronMap}
-          x={px(b.minX)}
-          y={py(b.maxZ)}
-          width={(b.maxX - b.minX) * scale}
-          height={(b.maxZ - b.minZ) * scale}
+          href={map.image}
+          x={px(map.bounds.minX)}
+          y={py(map.bounds.maxZ)}
+          width={(map.bounds.maxX - map.bounds.minX) * scale}
+          height={(map.bounds.maxZ - map.bounds.minZ) * scale}
           preserveAspectRatio="none"
         />
       ) : null}

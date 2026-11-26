@@ -13,10 +13,11 @@ import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDateTime } from '@/shared/utils/format';
 
-import { useSessionDetail, useSessionTrack } from '../api/resultsApi';
+import { useApronMaps, useSessionDetail, useSessionTrack } from '../api/resultsApi';
 import { CommentBox } from '../components/CommentBox';
 import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
+import { pickApronMap } from '../utils/apronMaps';
 import { formatElapsed } from '../utils/format';
 
 interface TimelineRow extends SessionViolation {
@@ -31,6 +32,7 @@ export function SessionDetailPage() {
   const { id = '' } = useParams();
   const detail = useSessionDetail(id);
   const track = useSessionTrack(id);
+  const maps = useApronMaps();
   const [severity, setSeverity] = useState<'' | Severity>('');
   const [picked, setPicked] = useState<TimelineRow | null>(null);
 
@@ -54,6 +56,8 @@ export function SessionDetailPage() {
   const previewCodes = [...new Set(d.stages.map((s) => s.scenarioCode).filter((c): c is string => !!c))];
   if (previewCodes.length === 0 && d.scenarioCode) previewCodes.push(d.scenarioCode);
   const hasTrack = (track.data?.length ?? 0) > 0;
+  // bản đồ đúng cảnh của bài (tàu bay, dolly đặt sẵn); chưa tải xong danh mục thì vẽ nền trơn
+  const map = maps.data ? pickApronMap(maps.data, previewCodes, track.data?.[0]) : null;
 
   const timelineColumns: DataTableColumn<TimelineRow>[] = [
     {
@@ -165,7 +169,7 @@ export function SessionDetailPage() {
             {track.isError ? <StateBox tone="error">{describeApiError(track.error)}</StateBox> : null}
             {track.data && hasTrack ? (
               <>
-                <TrackMap samples={track.data} violations={shown} highlight={highlight} />
+                <TrackMap samples={track.data} violations={shown} highlight={highlight} map={map} />
                 <TrackLegend violations={shown} />
                 <p className="text-xs text-muted-foreground">
                   Điểm vi phạm theo bộ lọc mức độ ở trên; bấm một lỗi trong dòng thời gian để đánh dấu nó trên

@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 !.vscode/settings.json
+
+# Ảnh PNG gốc của bản đồ sân đỗ (tools/apron-maps): chỉ giữ WebP trong public/media
+tools/apron-maps/out

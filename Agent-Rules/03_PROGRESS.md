@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · WEB-PORTAL · Tách Portal khỏi landing page
+
+**Đã làm** (nhánh `feature/WEB-PORTAL-tach-ten-mien`; Duy 26/11: tách cổng Portal ra khỏi landing page, nội bộ vào qua `agvs-portal.hisoft.vn`): landing bỏ mọi lối vào Portal — nút "Portal" trên thanh đầu, "Cổng quản trị →" trong menu điện thoại, "Cổng quản trị" ở chân trang (bỏ CSS `.portal` không còn dùng). Biến mới `VITE_SITE_URL` (`env.siteUrl`, trống = cùng tên miền khi dev / mock) + `siteHref()` ở `shared/constants/routes.ts`: các chỗ từ Portal về landing — "Trang chủ" ở thanh bên, "Về trang giới thiệu" ở trang đăng nhập, "Về trang chủ" của `StatusPage`, mở mục tải Launcher ở W-08 — dùng `<a href={siteHref()}>` (Portal và landing khác tên miền nên không dùng `<Link>`). Backend (`build-web.sh`) đặt `VITE_SITE_URL` từ `SITE_DOMAIN`; nginx chuyển `agvs.hisoft.vn/portal`, `/login` sang `agvs-portal`.
+**Kiểm tra**: typecheck, lint, build sạch. Edge 1440 × 900 (Vite dev): landing không còn link nào tới `/portal` hay `/login`, không chữ "Portal" / "Cổng quản trị"; trang đăng nhập "Về trang giới thiệu" trỏ `/` (dev không đặt `VITE_SITE_URL`); không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §3 (biến môi trường), §8 (landing); 03.
+
 ### 2026-11-26 · QA-1126 · Trang Kết quả không gọi /classes//members, tốc độ tối đa theo mục tiêu kịch bản
 
 **Đã làm** (nhánh `fix/QA-1126-ket-qua-toc-do`, từ báo cáo kiểm thử `_qa/QA_ToanBo_2026-11-26.md`):

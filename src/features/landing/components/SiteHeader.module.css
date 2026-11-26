@@ -133,13 +133,6 @@
   background: var(--c-error);
 }
 
-.portal {
-  padding: 0.55rem 0.9rem;
-  color: var(--lp-fg);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
 .cta {
   display: none;
   padding: 0.65rem 1.15rem;
@@ -163,9 +156,6 @@
   .cta:hover {
     background: var(--lp-accent-2);
     transform: translateY(-1px);
-  }
-  .portal:hover {
-    color: var(--lp-accent);
   }
 }
 

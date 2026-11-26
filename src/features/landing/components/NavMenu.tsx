@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 
 import { SimulationLogo } from '@/shared/components/BrandLogos';
-import { ROUTES } from '@/shared/constants/routes';
 import { formatClock } from '@/shared/utils/format';
 
 import { lockScroll, scrollToId, unlockScroll } from '../hooks/smoothScroll';
@@ -93,9 +91,6 @@ export function NavMenu({ onClose }: { onClose: () => void }) {
 
       <div className={`shell ${styles.bottom}`}>
         <span>Giờ địa phương — {formatClock(now)}</span>
-        <Link to={ROUTES.portal} className={styles.portal}>
-          Cổng quản trị →
-        </Link>
       </div>
     </div>
   );

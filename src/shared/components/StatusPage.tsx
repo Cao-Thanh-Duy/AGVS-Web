@@ -1,6 +1,4 @@
-import { Link } from 'react-router';
-
-import { ROUTES } from '@/shared/constants/routes';
+import { siteHref } from '@/shared/constants/routes';
 
 import styles from './StatusPage.module.css';
 
@@ -15,9 +13,9 @@ export function StatusPage({ title, message }: StatusPageProps) {
     <main className={styles.page}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.message}>{message}</p>
-      <Link className={styles.link} to={ROUTES.home}>
+      <a className={styles.link} href={siteHref()}>
         Về trang chủ
-      </Link>
+      </a>
     </main>
   );
 }

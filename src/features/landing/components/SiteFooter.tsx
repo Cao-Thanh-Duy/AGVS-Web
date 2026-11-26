@@ -1,7 +1,4 @@
-import { Link } from 'react-router';
-
 import { SimulationLogo } from '@/shared/components/BrandLogos';
-import { ROUTES } from '@/shared/constants/routes';
 
 import { NAV_ITEMS } from './nav';
 import { PillButton } from './PillButton';
@@ -48,11 +45,6 @@ export function SiteFooter() {
           <nav aria-label="Hệ thống">
             <p className={styles.colTitle}>Hệ thống</p>
             <ul className={styles.links}>
-              <li>
-                <Link to={ROUTES.portal} className={styles.link}>
-                  <span>Cổng quản trị</span>
-                </Link>
-              </li>
               <li>
                 <a href="#tai-launcher" className={styles.link}>
                   <span>Tải Launcher</span>

@@ -69,7 +69,7 @@ npm run format       # prettier toàn repo
 
 Biến môi trường: `VITE_API_URL=/api/v1` ở mọi mode (`.env.development`, `.env.mock`, `.env.production`) — API luôn cùng
 tên miền với Web, Vite proxy chọn đích. Đổi đích proxy trên máy mình: `API_PROXY_TARGET` / `MOCK_PROXY_TARGET` trong
-`.env.development.local` (không commit; chỉ `vite.config.ts` đọc, không vào bundle). Biến mới: khai báo type ở `src/vite-env.d.ts` + `.env.example`, đọc
+`.env.development.local` (không commit; chỉ `vite.config.ts` đọc, không vào bundle). `VITE_SITE_URL` (tuỳ chọn): địa chỉ landing page khi Portal chạy ở tên miền riêng (`agvs-portal.hisoft.vn`, Duy 26/11) — `build-web.sh` của Backend đặt từ `SITE_DOMAIN`, trống = cùng tên miền; chỗ nào từ Portal dẫn về landing dùng `siteHref()` (`shared/constants/routes.ts`) với thẻ `<a href>`, không `<Link>`; landing không có lối vào Portal. Biến mới: khai báo type ở `src/vite-env.d.ts` + `.env.example`, đọc
 qua `src/shared/constants/env.ts`. **Không đặt secret vào biến `VITE_*`** (bị bundle ra trình duyệt).
 
 ## 4. Cấu trúc thư mục

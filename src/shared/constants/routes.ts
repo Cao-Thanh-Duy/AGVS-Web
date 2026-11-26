@@ -1,3 +1,5 @@
+import { env } from './env';
+
 // Mọi đường dẫn của app. Không viết chuỗi route rải rác trong component.
 export const ROUTES = {
   home: '/',
@@ -14,3 +16,11 @@ export const ROUTES = {
   classes: '/portal/classes',
   results: '/portal/results',
 } as const;
+
+/**
+ * Đường dẫn tới landing page (trang chủ, mục tải Launcher). Portal chạy ở tên miền riêng (agvs-portal.hisoft.vn) nên
+ * từ Portal phải về tên miền chính bằng địa chỉ đầy đủ — dùng thẻ `<a href>`, không dùng `<Link>` của router.
+ */
+export function siteHref(path: string = ROUTES.home): string {
+  return env.siteUrl + path;
+}

@@ -46,6 +46,8 @@ export function useMembers(id: string) {
   return useQuery({
     queryKey: classesKeys.members(id),
     queryFn: async () => (await http.get<ClassMember[]>(`/classes/${id}/members`)).data,
+    // trang Kết quả gọi khi chưa chọn lớp (id rỗng) → không gọi /classes//members
+    enabled: !!id,
   });
 }
 

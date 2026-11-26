@@ -61,6 +61,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · QA-1126 · Trang Kết quả không gọi /classes//members, tốc độ tối đa theo mục tiêu kịch bản
+
+**Đã làm** (nhánh `fix/QA-1126-ket-qua-toc-do`, từ báo cáo kiểm thử `_qa/QA_ToanBo_2026-11-26.md`):
+
+- **M5**: `useMembers` chỉ gọi khi có id (`enabled: !!id`), nên W-12 lúc chưa chọn lớp hết 2 request 404 và lỗi console.
+- **M1**: giới hạn tốc độ của bài trên W-08 tính bằng `exerciseSpeedCap` (`utils/draft.ts`, cùng công thức với Backend `ExerciseService.SpeedCap`). Mỗi stage lấy mục tiêu `maxSpeedKmh` của kịch bản, không có thì lấy vùng nhanh nhất; bài lấy stage nhanh nhất nhưng không vượt vùng nhỏ nhất. Trước đây chỉ tính theo vùng, nên bài đẩy lùi hiện tối đa 25 km/h. Viên "Tối đa" của từng giai đoạn trên sơ đồ dùng `stageSpeedCap`.
+  **Kiểm tra**: lint, build sạch. Chạy với Backend nhánh `fix/QA-1126-…` trên Edge 1440 × 900 (`manager`): `/portal/results` không còn request lỗi; bài 1 stage S07 bấm ô Tốc độ tối đa thì hiện "Tối đa 5 km/h theo mục tiêu và vùng tốc độ của các kịch bản đã chọn."
+  **Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-25 · WEB-REF (phần 4) · Trang kịch bản theo bố cục trình soạn bài, có Tham chiếu giáo trình
 
 **Đã làm** (Hoàng: trang kịch bản không để dạng sơ đồ, dùng bố cục như trang bài tập, có cả tham chiếu): `/portal/scenarios/:id` bỏ sơ đồ node (`ScenarioCanvas` → `ScenarioSections`), dựng như W-08: đầu trang (nút đóng, mã · trạng thái, tên), hàng số liệu một hàng (Xe, Nhóm bài, Số bước, Sự cố, Tốc độ tối đa, Loại lỗi chấm), 3 tab dạng viên Thông tin (ô chỉ đọc: tên, mô tả, tuyến, điểm xuất phát, giáo trình + nút Tham chiếu giáo trình · N; thẻ Tốc độ và hoàn thành, Thực thể tham gia) · Các bước (theo mục tiêu, mục giáo trình, sự cố gài ở bước; thẻ sự cố) · Chấm điểm (bảng loại lỗi, áp dụng, mức độ, điểm trừ, ghi "riêng" khi khác mặc định); Xem trước bên phải, dính khi cuộn.

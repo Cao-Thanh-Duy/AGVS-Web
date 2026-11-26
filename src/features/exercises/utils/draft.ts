@@ -230,6 +230,31 @@ export function validateStages(draft: Draft, vehicleLabel: string): Errors {
   return e;
 }
 
+/** Tốc độ tối đa của một stage: mục tiêu của kịch bản (vd. đẩy lùi 5 km/h), không có thì vùng nhanh nhất của xe. 0 = chưa biết. */
+export function stageSpeedCap(scenario: Scenario | undefined): number {
+  const zone = Math.max(0, ...(scenario?.speedZones ?? []).map((z) => z.limitKmh));
+  const objective = (scenario?.objectives ?? [])
+    .map((o) => o.maxSpeedKmh)
+    .filter((v): v is number => v != null);
+  if (zone === 0) return objective.length ? Math.min(...objective) : 0;
+  return objective.length ? Math.min(zone, ...objective) : zone;
+}
+
+/**
+ * Giới hạn tốc độ tối đa của bài, cùng công thức với Backend (ExerciseService.SpeedCap): bài = stage nhanh nhất,
+ * nhưng không vượt vùng nhanh nhất nhỏ nhất qua các stage. Chưa chọn kịch bản nào → 40.
+ */
+export function exerciseSpeedCap(scenarios: Iterable<Scenario>): number {
+  const list = [...scenarios];
+  const zones = list
+    .map((s) => Math.max(0, ...(s.speedZones ?? []).map((z) => z.limitKmh)))
+    .filter((z) => z > 0);
+  const stages = list.map(stageSpeedCap).filter((c) => c > 0);
+  if (stages.length === 0) return 40;
+  const fastest = Math.max(...stages);
+  return zones.length ? Math.min(fastest, ...zones) : fastest;
+}
+
 export function validateEnvironment(
   draft: Draft,
   scoring: ScoringSettings | undefined,

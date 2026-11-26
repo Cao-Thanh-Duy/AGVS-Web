@@ -1630,8 +1630,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Kết quả học viên theo bài giao (W-12)
-         * @description Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39). Mỗi dòng = một học viên × một bài giao (bài giao đã huỷ bị bỏ). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ). `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
+         * Kết quả học viên (W-12) — bài giao qua lớp + tự luyện ngoài lớp
+         * @description Hai loại dòng (`kind`): ASSIGNED = một học viên × một bài giao của lớp (enrollment ASSIGNED, bài giao đã huỷ bị bỏ); LEARN / PRACTICE = một học viên × một bài tự luyện ngoài lớp đã làm ít nhất một lần (`className`, `assignmentId` null). Chạy thử, trình diễn không tính. Mặc định trả cả hai; `source` = CLASS chỉ bài giao, SELF chỉ tự luyện; lọc `classId` thì chỉ còn bài giao của lớp đó. Tự luyện: giảng viên thấy học viên các lớp mình, Training Manager thấy mọi học viên. `lastSessionId` = phiên đã kết thúc gần nhất (mở W-13). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ). `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
          */
         get: operations["listTraineeResults"];
         put?: never;
@@ -3110,12 +3110,23 @@ export interface components {
             traineeId: string;
             traineeUsername: string;
             traineeName: string;
-            className: string;
+            /** @description null = tự luyện ngoài lớp */
+            className: string | null;
             /** Format: uuid */
             exerciseId: string;
             exerciseName: string;
-            /** Format: uuid */
-            assignmentId: string;
+            /**
+             * Format: uuid
+             * @description null = tự luyện ngoài lớp
+             */
+            assignmentId: string | null;
+            /** @description ASSIGNED = bài giao qua lớp, LEARN = Học quy trình, PRACTICE = Luyện tập */
+            kind: components["schemas"]["EnrollmentType"];
+            /**
+             * Format: uuid
+             * @description Phiên đã kết thúc gần nhất — mở W-13; null khi chưa làm
+             */
+            lastSessionId?: string | null;
             status: components["schemas"]["EnrollmentStatus"];
             attemptCount: number;
             bestScore?: number | null;
@@ -3350,7 +3361,7 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Quá 10 lần đăng nhập / phút / IP (`RATE_LIMITED`) */
+        /** @description Quá giới hạn theo IP (`RATE_LIMITED`) — đăng nhập 60 lần / phút, đổi vé Unity 120 lần / phút (cấu hình `RateLimit:*`) */
         RateLimited: {
             headers: {
                 [name: string]: unknown;
@@ -5877,6 +5888,8 @@ export interface operations {
                 traineeId?: string;
                 exerciseId?: string;
                 outcome?: components["schemas"]["EnrollmentStatus"];
+                /** @description CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai */
+                source?: "CLASS" | "SELF";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };
@@ -5905,6 +5918,8 @@ export interface operations {
                 traineeId?: string;
                 exerciseId?: string;
                 outcome?: components["schemas"]["EnrollmentStatus"];
+                /** @description CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai */
+                source?: "CLASS" | "SELF";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };
@@ -5933,6 +5948,8 @@ export interface operations {
                 traineeId?: string;
                 exerciseId?: string;
                 outcome?: components["schemas"]["EnrollmentStatus"];
+                /** @description CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai */
+                source?: "CLASS" | "SELF";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };

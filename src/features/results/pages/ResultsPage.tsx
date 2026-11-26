@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import { PageHeader } from '@/features/portal';
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
+import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { saveBlob } from '@/shared/utils/files';
 import { formatDateTime } from '@/shared/utils/format';
@@ -20,7 +21,15 @@ import { formatDateTime } from '@/shared/utils/format';
 import { exportResults, useResults } from '../api/resultsApi';
 import { InProgressPanel } from '../components/InProgressPanel';
 import { SummaryTiles } from '../components/SummaryTiles';
-import { ENROLLMENT_LABELS, type EnrollmentStatus, type ResultFilters, type TraineeResult } from '../types';
+import {
+  ENROLLMENT_LABELS,
+  SELF_KIND_LABELS,
+  SELF_PRACTICE_LABEL,
+  type EnrollmentStatus,
+  type ResultFilters,
+  type ResultSource,
+  type TraineeResult,
+} from '../types';
 import { blobErrorCode } from '../utils/blobError';
 
 const SORTS: Record<string, string> = {
@@ -36,15 +45,27 @@ const SORTS: Record<string, string> = {
 const dayStart = (d: string) => new Date(`${d}T00:00:00`).toISOString();
 const dayEnd = (d: string) => new Date(`${d}T23:59:59.999`).toISOString();
 
-/** W-12 Trainee Results (SRS 3.13.2): mỗi dòng = học viên × bài giao. */
+/** Giá trị của ô Lớp ngoài id lớp: lọc theo nguồn kết quả (bài giao qua lớp / tự luyện ngoài lớp). */
+const SOURCE_OPTIONS: Record<ResultSource, string> = { CLASS: '__class', SELF: '__self' };
+const sessionHref = (id: string) => `${ROUTES.results}/sessions/${id}`;
+
+/**
+ * W-12 Trainee Results (SRS 3.13.2): mỗi dòng = học viên × bài giao của lớp, hoặc học viên × bài tự luyện ngoài lớp
+ * (Duy 26/11 — mặc định hiện hết, chọn lớp mới thu hẹp). Bấm dòng mở phiên gần nhất (W-13).
+ */
 export function ResultsPage() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [exporting, setExporting] = useState<'CSV' | 'PDF' | null>(null);
   const classId = params.get('classId') ?? undefined;
   const fromDay = params.get('from') ?? '';
   const toDay = params.get('to') ?? '';
+  const sourceParam = params.get('source');
+  const source: ResultSource | undefined =
+    sourceParam === 'CLASS' || sourceParam === 'SELF' ? sourceParam : undefined;
   const filters: ResultFilters = {
     classId,
+    source: classId ? undefined : source,
     traineeId: params.get('traineeId') ?? undefined,
     exerciseId: params.get('exerciseId') ?? undefined,
     outcome: (params.get('outcome') as EnrollmentStatus | null) ?? undefined,
@@ -66,6 +87,19 @@ export function ResultsPage() {
     else next.delete(key);
     if (key === 'classId') next.delete('traineeId'); // học viên thuộc lớp đã chọn
     if (key !== 'page') next.delete('page');
+    setParams(next, { replace: true });
+  }
+
+  /** Ô Lớp: một lớp cụ thể, hoặc một nguồn (chỉ bài giao / chỉ tự luyện), hoặc tất cả. */
+  function setClassOrSource(value: string) {
+    const next = new URLSearchParams(params);
+    next.delete('classId');
+    next.delete('source');
+    next.delete('traineeId');
+    next.delete('page');
+    const picked = (Object.keys(SOURCE_OPTIONS) as ResultSource[]).find((k) => SOURCE_OPTIONS[k] === value);
+    if (picked) next.set('source', picked);
+    else if (value) next.set('classId', value);
     setParams(next, { replace: true });
   }
 
@@ -98,8 +132,24 @@ export function ResultsPage() {
         </div>
       ),
     },
-    { key: 'class', header: 'Lớp', cell: (r) => r.className, className: 'hidden md:table-cell' },
-    { key: 'exercise', header: 'Bài tập', cell: (r) => r.exerciseName },
+    {
+      key: 'class',
+      header: 'Lớp',
+      cell: (r) => r.className ?? <span className="text-muted-foreground">{SELF_PRACTICE_LABEL}</span>,
+      className: 'hidden md:table-cell',
+    },
+    {
+      key: 'exercise',
+      header: 'Bài tập',
+      cell: (r) => (
+        <div className="grid gap-0.5">
+          <span>{r.exerciseName}</span>
+          {SELF_KIND_LABELS[r.kind] ? (
+            <span className="text-xs text-muted-foreground">{SELF_KIND_LABELS[r.kind]}</span>
+          ) : null}
+        </div>
+      ),
+    },
     {
       key: 'status',
       header: 'Kết quả',
@@ -127,13 +177,28 @@ export function ResultsPage() {
         r.frequentMistakes?.length ? r.frequentMistakes.map((m) => MISTAKE_LABELS[m]).join(', ') : '—',
       className: 'hidden xl:table-cell',
     },
+    {
+      key: 'open',
+      header: <span className="sr-only">Xem phiên</span>,
+      cell: (r) =>
+        r.lastSessionId ? (
+          <Link
+            to={sessionHref(r.lastSessionId)}
+            className="text-sm font-medium underline-offset-4 hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Xem
+          </Link>
+        ) : null,
+      className: 'w-16 text-right',
+    },
   ];
 
   return (
     <>
       <PageHeader
         title="Kết quả học viên"
-        description="Kết quả các bài đã giao, theo học viên."
+        description="Kết quả bài giao qua lớp và các lượt tự luyện của học viên. Bấm một dòng để xem lần làm gần nhất."
         actions={
           <>
             <Button disabled={exporting !== null || invalidRange} onClick={() => void runExport('CSV')}>
@@ -154,13 +219,22 @@ export function ResultsPage() {
         onSubmit={(e) => e.preventDefault()}
       >
         <FormField id="rs-class" label="Lớp">
-          <NativeSelect value={classId ?? ''} onChange={(e) => setParam('classId', e.target.value)}>
-            <option value="">Tất cả lớp</option>
-            {classes.data?.items.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+          <NativeSelect
+            value={classId ?? (source ? SOURCE_OPTIONS[source] : '')}
+            onChange={(e) => setClassOrSource(e.target.value)}
+          >
+            <option value="">Tất cả (lớp và tự luyện)</option>
+            <option value={SOURCE_OPTIONS.CLASS}>Chỉ bài giao qua lớp</option>
+            <option value={SOURCE_OPTIONS.SELF}>{SELF_PRACTICE_LABEL}</option>
+            {classes.data?.items.length ? (
+              <optgroup label="Theo lớp">
+                {classes.data.items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
           </NativeSelect>
         </FormField>
         <FormField
@@ -237,10 +311,13 @@ export function ResultsPage() {
       <DataTable
         columns={columns}
         rows={results.data?.items}
-        getRowId={(r) => `${r.traineeId}-${r.assignmentId}`}
+        getRowId={(r) => `${r.traineeId}-${r.assignmentId ?? `${r.kind}-${r.exerciseId}`}`}
+        onRowClick={(r) => (r.lastSessionId ? void navigate(sessionHref(r.lastSessionId)) : undefined)}
         loading={results.isPending}
         error={results.isError ? describeApiError(results.error) : null}
-        emptyMessage="Không có kết quả nào khớp bộ lọc."
+        emptyMessage={
+          source === 'SELF' ? 'Chưa có lượt tự luyện nào khớp bộ lọc.' : 'Không có kết quả nào khớp bộ lọc.'
+        }
         pagination={
           results.data
             ? {

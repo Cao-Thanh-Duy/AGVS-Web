@@ -7,6 +7,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { PageHeader } from '@/features/portal';
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
+import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
@@ -14,7 +15,7 @@ import { formatDateTime } from '@/shared/utils/format';
 
 import { useSessionDetail, useSessionTrack } from '../api/resultsApi';
 import { CommentBox } from '../components/CommentBox';
-import { TrackMap } from '../components/TrackMap';
+import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
 import { formatElapsed } from '../utils/format';
 
@@ -22,12 +23,16 @@ interface TimelineRow extends SessionViolation {
   stageNumber: number;
 }
 
-/** W-13 Session Detail (SRS 3.13.3): điểm từng giai đoạn, dòng thời gian lỗi, đường chạy, nhận xét. */
+/**
+ * W-13 Session Detail (SRS 3.13.3): điểm từng giai đoạn, dòng thời gian lỗi, đường chạy trên bản đồ sân đỗ
+ * kèm chú thích và hoạt cảnh xem trước bài (Duy 26/11), nhận xét. Bấm một lỗi ở dòng thời gian để đánh dấu trên bản đồ.
+ */
 export function SessionDetailPage() {
   const { id = '' } = useParams();
   const detail = useSessionDetail(id);
   const track = useSessionTrack(id);
   const [severity, setSeverity] = useState<'' | Severity>('');
+  const [picked, setPicked] = useState<TimelineRow | null>(null);
 
   const timeline = useMemo<TimelineRow[]>(
     () =>
@@ -44,6 +49,11 @@ export function SessionDetailPage() {
   if (detail.isError) return <StateBox tone="error">{describeApiError(detail.error)}</StateBox>;
   const d = detail.data;
   const shown = severity ? timeline.filter((v) => v.severity === severity) : timeline;
+  const highlight = picked && shown.includes(picked) ? picked : null;
+  // Mã kịch bản từng giai đoạn (bộ luyện tập chiếu lần lượt), phiên cũ chỉ có mã chung
+  const previewCodes = [...new Set(d.stages.map((s) => s.scenarioCode).filter((c): c is string => !!c))];
+  if (previewCodes.length === 0 && d.scenarioCode) previewCodes.push(d.scenarioCode);
+  const hasTrack = (track.data?.length ?? 0) > 0;
 
   const timelineColumns: DataTableColumn<TimelineRow>[] = [
     {
@@ -140,6 +150,7 @@ export function SessionDetailPage() {
           columns={timelineColumns}
           rows={shown}
           getRowId={(v) => `${v.stageNumber}-${v.atSec}-${v.mistakeType}`}
+          onRowClick={(v) => setPicked((p) => (p === v ? null : v))}
           emptyMessage={severity ? 'Không có lỗi nào ở mức độ này.' : 'Phiên này không có lỗi nào.'}
         />
       </section>
@@ -148,12 +159,33 @@ export function SessionDetailPage() {
         <h2 id="track-h" className="text-lg font-semibold">
           Đường chạy
         </h2>
-        {track.isPending ? <StateBox>Đang tải đường chạy…</StateBox> : null}
-        {track.isError ? <StateBox tone="error">{describeApiError(track.error)}</StateBox> : null}
-        {track.data ? <TrackMap samples={track.data} violations={shown} /> : null}
-        <p className="text-xs text-muted-foreground">
-          Chấm xanh là điểm xuất phát, ô đen là điểm cuối; điểm vi phạm theo bộ lọc mức độ ở trên.
-        </p>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
+          <div className="grid gap-3">
+            {track.isPending ? <StateBox>Đang tải đường chạy…</StateBox> : null}
+            {track.isError ? <StateBox tone="error">{describeApiError(track.error)}</StateBox> : null}
+            {track.data && hasTrack ? (
+              <>
+                <TrackMap samples={track.data} violations={shown} highlight={highlight} />
+                <TrackLegend violations={shown} />
+                <p className="text-xs text-muted-foreground">
+                  Điểm vi phạm theo bộ lọc mức độ ở trên; bấm một lỗi trong dòng thời gian để đánh dấu nó trên
+                  bản đồ.
+                </p>
+              </>
+            ) : null}
+            {track.data && !hasTrack ? (
+              <StateBox>Phiên này không có đường chạy — bài không ghi lại vị trí xe.</StateBox>
+            ) : null}
+          </div>
+          <div className="grid gap-2 lg:sticky lg:top-4">
+            <h3 className="text-sm font-semibold">Xem trước bài</h3>
+            {previewCodes.length ? (
+              <LessonPreview codes={previewCodes} />
+            ) : (
+              <StateBox>Không có hoạt cảnh xem trước cho phiên này.</StateBox>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="grid gap-3" aria-labelledby="comment-h">

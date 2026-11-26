@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · WEB-PORTAL (sửa 2) · Tiêu đề tab Portal "AGVS Cổng quản lí"
+
+**Đã làm** (nhánh `fix/WEB-PORTAL-tieu-de-cong-quan-ly`; Duy 26/11: vào từ cổng Portal thì tiêu đề là "AGVS Cổng quản lí"): `usePortalDocumentClass` (gốc chung /login + /portal/*) đặt `document.title` = "AGVS Cổng quản lí", rời Portal trong cùng tab thì trả tiêu đề landing. `index.html` có đoạn script nhỏ đặt sẵn tiêu đề này khi đường dẫn là `/portal…` hoặc `/login` — tab đúng tên ngay cả lúc JS còn đang tải (lần đầu sau mỗi lần triển khai có thể lâu). Landing giữ "AGVS Mô phỏng phương tiện mặt đất sân bay".
+**Kiểm tra**: typecheck, lint, build sạch. Edge (Vite dev): landing → tiêu đề mô phỏng; `/login` trước khi JS chạy (chặn file JS) và sau khi chạy → "AGVS Cổng quản lí"; bấm "Về trang giới thiệu" → tiêu đề landing.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-26 · WEB-PORTAL (sửa) · Nút về landing trong Portal mở tab mới; tiêu đề trang bỏ dấu gạch
 
 **Đã làm** (nhánh `fix/WEB-PORTAL-tab-moi-tieu-de`; Duy 26/11: vào Portal bấm Trang chủ thì không quay lại được — landing đã bỏ nút Portal): mục "Trang chủ" ở thanh bên Portal đổi thành "Trang giới thiệu" kèm biểu tượng mở ngoài, mở landing ở **tab mới** (`target="_blank"`, `rel="noopener noreferrer"`) — tab Portal và phiên đăng nhập giữ nguyên, đóng tab là quay lại. Tiêu đề tab trình duyệt "AGVS — Mô phỏng…" bỏ dấu gạch thành "AGVS Mô phỏng phương tiện mặt đất sân bay"; mô tả trang cũng bỏ dấu gạch.

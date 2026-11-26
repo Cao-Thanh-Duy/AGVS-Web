@@ -17,3 +17,18 @@ export function vehicleModelId(code: string | null | undefined): VehicleModelId 
   const id = code?.toLowerCase();
   return id === 'f16d' || id === 'f4d' ? id : undefined;
 }
+
+/**
+ * Ảnh tách nền của thiết bị kéo đẩy theo mã Backend (chưa có model 3D cho web). Cần kéo AERO 2011067 chưa có ảnh: chụp batchmode
+ * ra sai màu vật liệu (26/11) — chụp lại trong Unity Editor rồi thêm vào MEDIA.vehicles.
+ */
+export function equipmentStill(code: string | null | undefined): string | undefined {
+  switch (code) {
+    case 'TOWBAR_HYDRO':
+      return MEDIA.vehicles.towbarHydro.front34;
+    case 'DOLLY_5FT':
+      return MEDIA.vehicles.dolly.front34;
+    default:
+      return undefined;
+  }
+}

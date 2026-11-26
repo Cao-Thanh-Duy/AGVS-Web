@@ -12,7 +12,7 @@ import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useUpdateVehicle } from '../api/vehiclesApi';
-import { CATEGORY_LABELS, type VehicleDetail } from '../types';
+import { CATEGORY_LABELS, isDrivable, type VehicleDetail } from '../types';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Ô Tên xe là bắt buộc.').max(100, 'Tên xe dài tối đa 100 ký tự.'),
@@ -45,6 +45,8 @@ const emptyToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
 /** W-04 tab Information (SRS 3.4.1): mã, nhóm, asset 3D chỉ đọc; tên, hãng, bảng thông số, hướng dẫn sửa được. */
 export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
+  // Thiết bị kéo đẩy (cần kéo, dolly) dùng cùng form với xe, chỉ đổi chữ
+  const noun = isDrivable(vehicle.category) ? 'xe' : 'thiết bị';
   const update = useUpdateVehicle(vehicle.id);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -85,8 +87,8 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <dl className="grid gap-4 rounded-lg border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <ReadOnly label="Mã xe" value={vehicle.code} mono />
-        <ReadOnly label="Nhóm xe" value={CATEGORY_LABELS[vehicle.category]} />
+        <ReadOnly label={`Mã ${noun}`} value={vehicle.code} mono />
+        <ReadOnly label={`Nhóm ${noun}`} value={CATEGORY_LABELS[vehicle.category]} />
         <ReadOnly label="Asset 3D" value={vehicle.modelAssetKey} mono />
         <ReadOnly label="Giáo trình" value={vehicle.syllabusCode ?? '—'} mono />
         <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
@@ -95,7 +97,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
       </dl>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="vehicle-name" label="Tên xe" error={errors.name?.message}>
+        <FormField id="vehicle-name" label={`Tên ${noun}`} error={errors.name?.message}>
           <Input {...register('name')} autoComplete="off" />
         </FormField>
         <FormField id="vehicle-manufacturer" label="Hãng sản xuất" error={errors.manufacturer?.message}>
@@ -175,7 +177,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
       <FormField
         id="vehicle-guidelines"
         label="Hướng dẫn vận hành"
-        hint="Hiển thị trong màn tìm hiểu xe của client."
+        hint={`Hiển thị trong màn tìm hiểu ${noun} của client.`}
         error={errors.guidelines?.message}
       >
         <Textarea {...register('guidelines')} rows={6} />

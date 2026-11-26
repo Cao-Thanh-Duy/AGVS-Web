@@ -1,4 +1,4 @@
-import { CircleAlert, Info, LoaderCircle, Puzzle, RotateCcw } from 'lucide-react';
+import { CircleAlert, Info, LoaderCircle, Puzzle, RotateCcw, Truck, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -13,14 +13,14 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { VehicleModelView } from '@/shared/components/VehicleModelView';
-import { vehicleModelId } from '@/shared/constants/vehicleModels';
+import { equipmentStill, vehicleModelId } from '@/shared/constants/vehicleModels';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
 import { useSetVehicleStatus, useVehicle, useVehicles } from '../api/vehiclesApi';
 import { ComponentsTab } from '../components/ComponentsTab';
 import { VehicleInfoForm } from '../components/VehicleInfoForm';
-import { CATEGORY_LABELS, type Vehicle } from '../types';
+import { CATEGORY_LABELS, isDrivable, type Vehicle } from '../types';
 
 const LAST_ACTIVE = {
   title: 'Không thể ngừng dùng xe',
@@ -28,24 +28,65 @@ const LAST_ACTIVE = {
 };
 
 type Tab = 'info' | 'components';
+type Group = 'vehicles' | 'equipment';
 
-/** W-04 Vehicle Management (SRS 3.4.1, 3.4.2). Không có “Thêm xe”: xe do nhóm phát triển tạo cùng bản client. */
+const groupOf = (v: Vehicle): Group => (isDrivable(v.category) ? 'vehicles' : 'equipment');
+
+/**
+ * W-04 Vehicle Management (SRS 3.4.1, 3.4.2). Không có “Thêm xe”: xe do nhóm phát triển tạo cùng bản client. Hai nhóm như Unity
+ * S-02: Phương tiện (F16D, F4D) và Thiết bị kéo đẩy (cần kéo AERO 2011067, HYDRO, dolly 5 feet — BE-EQUIP).
+ */
 export function VehiclesPage() {
   const [params, setParams] = useSearchParams();
   const vehicles = useVehicles();
-  const list = vehicles.data ?? [];
-  const selectedId = params.get('vehicle') ?? list[0]?.id;
+  const all = vehicles.data ?? [];
+  const picked = all.find((v) => v.id === params.get('vehicle'));
+  // Nhóm theo xe đang chọn trong URL (link cũ chỉ có ?vehicle=) rồi tới ?group=
+  const group: Group = picked
+    ? groupOf(picked)
+    : params.get('group') === 'equipment'
+      ? 'equipment'
+      : 'vehicles';
+  const list = all.filter((v) => groupOf(v) === group);
+  const selectedId = picked?.id ?? list[0]?.id;
   const tab: Tab = params.get('tab') === 'components' ? 'components' : 'info';
+  const counts = {
+    vehicles: all.filter((v) => groupOf(v) === 'vehicles').length,
+    equipment: all.filter((v) => groupOf(v) === 'equipment').length,
+  };
 
   function select(id: string, nextTab: Tab = tab) {
     setParams({ vehicle: id, tab: nextTab }, { replace: true });
+  }
+
+  function switchGroup(next: Group) {
+    const first = all.find((v) => groupOf(v) === next);
+    setParams(first ? { group: next, vehicle: first.id, tab } : { group: next }, { replace: true });
   }
 
   return (
     <>
       <PageHeader
         title="Phương tiện"
-        description="Thông tin và bộ phận của các xe trong client. Xe mới đến cùng bản phát hành client, Portal không thêm xe."
+        titleAddon={
+          <Tabs value={group} onValueChange={(g) => switchGroup(g as Group)}>
+            <TabsList aria-label="Loại">
+              <TabsTrigger value="vehicles">
+                <Truck aria-hidden /> Phương tiện
+                <Badge variant="secondary">{counts.vehicles}</Badge>
+              </TabsTrigger>
+              <TabsTrigger value="equipment">
+                <Wrench aria-hidden /> Thiết bị kéo đẩy
+                <Badge variant="secondary">{counts.equipment}</Badge>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        }
+        description={
+          group === 'vehicles'
+            ? 'Thông tin và bộ phận của các xe trong client. Xe mới đến cùng bản phát hành client, Portal không thêm xe.'
+            : 'Cần kéo đẩy tàu bay và dolly hành lý dùng cùng xe: thông tin, thông số và bộ phận học viên tìm hiểu trong client.'
+        }
       />
       {vehicles.isPending ? (
         <StateBox>
@@ -59,10 +100,17 @@ export function VehiclesPage() {
           </Button>
         </StateBox>
       ) : list.length === 0 ? (
-        <StateBox>Chưa có xe nào. Xe được tạo sẵn khi cài bản client.</StateBox>
+        <StateBox>
+          {group === 'vehicles'
+            ? 'Chưa có xe nào. Xe được tạo sẵn khi cài bản client.'
+            : 'Chưa có thiết bị kéo đẩy nào. Thiết bị được tạo sẵn khi cài bản Backend mới.'}
+        </StateBox>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-          <nav aria-label="Chọn xe" className="grid content-start gap-2">
+          <nav
+            aria-label={group === 'vehicles' ? 'Chọn xe' : 'Chọn thiết bị'}
+            className="grid content-start gap-2"
+          >
             {list.map((v) => (
               <VehicleCard
                 key={v.id}
@@ -78,7 +126,7 @@ export function VehiclesPage() {
               id={selectedId}
               tab={tab}
               onTabChange={(t) => select(selectedId, t)}
-              activeCount={list.filter((v) => v.status === 'ACTIVE').length}
+              activeCount={all.filter((v) => isDrivable(v.category) && v.status === 'ACTIVE').length}
             />
           ) : null}
         </div>
@@ -97,6 +145,7 @@ function VehicleCard({
   onSelect: () => void;
 }) {
   const model = vehicleModelId(vehicle.code);
+  const still = model ? undefined : equipmentStill(vehicle.code);
   return (
     <button
       type="button"
@@ -110,7 +159,18 @@ function VehicleCard({
       )}
     >
       <span className="block aspect-[16/10] overflow-hidden rounded-2xl bg-[radial-gradient(70%_55%_at_50%_65%,var(--p-card),var(--p-surface))]">
-        {model ? <VehicleModelView vehicle={model} /> : null}
+        {model ? (
+          <VehicleModelView vehicle={model} />
+        ) : still ? (
+          <img src={still} alt="" loading="lazy" className="size-full object-contain p-3" />
+        ) : (
+          <span className="grid size-full place-items-center">
+            <Wrench
+              className={cn('size-10', selected ? 'text-on-ink-muted' : 'text-muted-foreground')}
+              aria-hidden
+            />
+          </span>
+        )}
       </span>
       <span className="grid min-w-0 gap-1 px-1 pb-1">
         <span className="truncate text-base font-semibold">{vehicle.name}</span>
@@ -156,6 +216,8 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
 
   const v = vehicle.data;
   const active = v.status === 'ACTIVE';
+  // Thiết bị kéo đẩy không có kịch bản / bài tập và không tính vào "còn ít nhất một xe đang dùng" (MSG-27)
+  const drivable = isDrivable(v.category);
 
   async function retire() {
     try {
@@ -193,7 +255,7 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
         {active ? (
           <Button
             variant="outline"
-            onClick={() => (activeCount <= 1 ? setMessage(LAST_ACTIVE) : setConfirmRetire(true))}
+            onClick={() => (drivable && activeCount <= 1 ? setMessage(LAST_ACTIVE) : setConfirmRetire(true))}
           >
             Ngừng dùng
           </Button>
@@ -207,8 +269,9 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
       {!active ? (
         <p className="flex gap-2 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Xe đang ngừng dùng: học viên không thấy xe này cùng kịch bản và bài tập của nó. Lịch sử phiên tập
-          vẫn giữ.
+          {drivable
+            ? 'Xe đang ngừng dùng: học viên không thấy xe này cùng kịch bản và bài tập của nó. Lịch sử phiên tập vẫn giữ.'
+            : 'Thiết bị đang ngừng dùng: chỉ ẩn trên Portal, không ảnh hưởng kịch bản và bài tập.'}
         </p>
       ) : null}
 
@@ -234,8 +297,12 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
       <ConfirmDialog
         open={confirmRetire}
         onOpenChange={setConfirmRetire}
-        title="Ngừng dùng xe"
-        description={`Bạn có chắc muốn ngừng dùng ${v.name}? Học viên sẽ không thấy xe này cùng kịch bản và bài tập của nó; bài đã giao còn mở vẫn hiện tới khi đóng.`}
+        title={drivable ? 'Ngừng dùng xe' : 'Ngừng dùng thiết bị'}
+        description={
+          drivable
+            ? `Bạn có chắc muốn ngừng dùng ${v.name}? Học viên sẽ không thấy xe này cùng kịch bản và bài tập của nó; bài đã giao còn mở vẫn hiện tới khi đóng.`
+            : `Bạn có chắc muốn ngừng dùng ${v.name}? Thiết bị sẽ hiện là ngừng dùng trên Portal; kịch bản và bài tập không đổi.`
+        }
         confirmLabel="Ngừng dùng"
         destructive
         onConfirm={retire}

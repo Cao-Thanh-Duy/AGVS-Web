@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
 
-import type {
-  UpdateVehicleRequest,
-  Vehicle,
-  VehicleComponent,
-  VehicleComponentInput,
-  VehicleDetail,
-  VehicleStatus,
+import {
+  isDrivable,
+  type UpdateVehicleRequest,
+  type Vehicle,
+  type VehicleComponent,
+  type VehicleComponentInput,
+  type VehicleDetail,
+  type VehicleStatus,
 } from '../types';
 
 export const vehiclesKeys = {
@@ -29,6 +30,15 @@ export async function getVehicle(id: string): Promise<VehicleDetail> {
 
 export function useVehicles() {
   return useQuery({ queryKey: vehiclesKeys.list(), queryFn: listVehicles });
+}
+
+/** Chỉ xe lái được (F16D, F4D) — cho bộ lọc / chọn xe của màn khác; thiết bị kéo đẩy không có kịch bản, bài tập. */
+export function useDrivableVehicles() {
+  return useQuery({
+    queryKey: vehiclesKeys.list(),
+    queryFn: listVehicles,
+    select: (list: Vehicle[]) => list.filter((v) => isDrivable(v.category)),
+  });
 }
 
 export function useVehicle(id: string | undefined) {

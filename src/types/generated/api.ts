@@ -512,7 +512,7 @@ export interface paths {
         get?: never;
         /**
          * Ngừng dùng / dùng lại xe
-         * @description Phải còn ít nhất một xe ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27).
+         * @description Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy không tính.
          */
         put: operations["setVehicleStatus"];
         post?: never;
@@ -2009,8 +2009,11 @@ export interface components {
         AuditLogPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["AuditLogEntry"][];
         };
-        /** @enum {string} */
-        VehicleCategory: "BAGGAGE_TRACTOR" | "TOWBAR_TUG";
+        /**
+         * @description BAGGAGE_TRACTOR (F4D), TOWBAR_TUG (F16D) là xe lái được. TOWBAR (cần kéo đẩy AERO 2011067, HYDRO TOWA320S20RH1), DOLLY (dolly 5 feet) là thiết bị kéo đẩy: có bộ phận + thông số như xe, không có kịch bản / giới hạn tốc độ, không tính vào LAST_ACTIVE_VEHICLE và không có trong gói nội dung client.
+         * @enum {string}
+         */
+        VehicleCategory: "BAGGAGE_TRACTOR" | "TOWBAR_TUG" | "TOWBAR" | "DOLLY";
         Vehicle: {
             /** Format: uuid */
             id: string;

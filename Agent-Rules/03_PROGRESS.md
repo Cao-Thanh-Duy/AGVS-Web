@@ -74,6 +74,25 @@
 **Kiểm tra**: typecheck, lint, build sạch. Backend local + DB `agvs_qa`, Edge ẩn 1440 × 900 (`manager`) với đường chạy đẩy lùi + 2 lỗi chèn thử vào phiên S07 (đã xoá sau khi chụp): bản đồ `Apron_S07_Pushback.webp` có tàu bay ở stand 20, bấm Phóng to 2 lần → 196 %, ảnh vẫn nét; W-12 khối tổng hợp 2 thẻ, "Xem tất cả (7)"; 390 px không tràn ngang.
 **Ảnh hưởng Agent-Rules**: 01 §4 (feature `results`); 03.
 
+### 2026-11-27 · WEB-EQUIP (sửa) · Ảnh cần kéo AERO 2011067 ở W-04
+
+**Đã làm** (nhánh `fix/WEB-EQUIP-anh-can-aero`): thẻ AERO 2011067 có ảnh tách nền `towbar-aero-front-34.webp` thay biểu tượng cờ-lê. Ảnh trước ra một màu vì lúc chụp batchmode SRP Batcher dùng chung thông số một vật liệu cho cả cần (Unlit thì đúng màu từng bộ phận); chụp lại với SRP Batcher tắt.
+**Cách test**: `npm run dev` → Phương tiện ▸ Thiết bị kéo đẩy: thẻ AERO SPECIALTIES 2011067 có ảnh cần vàng, lốp đen, logo AERO.
+**Đã kiểm**: typecheck, lint, build.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-27 · WEB-EQUIP · W-04 có tab "Thiết bị kéo đẩy" (cần kéo AERO 2011067, HYDRO, dolly 5 feet)
+
+**Đã làm** (nhánh `feature/WEB-EQUIP-thiet-bi-keo-day`, cần Backend BE-EQUIP / contract.25; Hoàng Nguyễn Thái An: Web chưa có thông tin cần kéo / dolly như Unity):
+
+- `gen:api` theo openapi BE-EQUIP: `VehicleCategory` thêm `TOWBAR`, `DOLLY`; nhãn "Cần kéo đẩy tàu bay", "Dolly hành lý"; `isDrivable`.
+- W-04: 2 tab cạnh tiêu đề "Phương tiện (2)" · "Thiết bị kéo đẩy (3)" (`PageHeader.titleAddon`), `?group=equipment`; link cũ `?vehicle=` tự chọn đúng nhóm. Thiết bị dùng cùng form Thông tin (nhãn "Mã / Nhóm / Tên thiết bị"), thông số, tab Bộ phận. Ngừng dùng thiết bị không bị chặn MSG-27 (chỉ đếm xe lái được), câu xác nhận riêng.
+- Ảnh tách nền `towbar-hydro-front-34.webp`, `dolly-front-34.webp` (chụp batchmode trong cảnh Tìm hiểu thiết bị của Unity). AERO 2011067 chưa có ảnh: chụp batchmode ra sai màu vật liệu (cả cần một màu) — hiện biểu tượng cờ-lê, chụp lại trong Unity Editor.
+- `useVehicles` của feature (W-05, W-06 điểm trừ, W-07, W-08, dashboard) chỉ trả xe lái được.
+  **Cách test**: Backend nhánh BE-EQUIP + `npm run dev` → Phương tiện: tab Phương tiện 2 xe, F16D có 6 thông số + 35 bộ phận; bấm "Thiết bị kéo đẩy" → 3 thiết bị, mỗi cái 12 bộ phận + thông số; Ngừng dùng Dolly → được. Kịch bản / Bài tập: bộ lọc xe chỉ F16D, F4D.
+  **Đã kiểm**: `typecheck`, `eslint` sạch; chạy `dev:mock` (Prism + proxy trả `/vehicles` đúng dữ liệu BE-EQUIP sinh ra): 2 tab, chọn nhóm, link `?vehicle=` dolly mở nhóm thiết bị, 12 bộ phận, trang Kịch bản không có thiết bị. Chưa chạy với Backend thật (Docker Desktop không khởi động được trên máy).
+  **Ảnh hưởng Agent-Rules**: 01 (feature vehicles), 03.
+
 ### 2026-11-26 · WEB-RESULTS · Kết quả có cả tự luyện, đường chạy trên bản đồ sân đỗ, xem trước bài
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-tu-luyen-ban-do`, đi cùng Backend `feature/BE-RESULTS-tu-luyen` (contract.24); Duy 26/11):

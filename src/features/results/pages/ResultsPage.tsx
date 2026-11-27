@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useCurrentUser } from '@/features/auth';
 import { useClasses, useMembers } from '@/features/classes';
 import { EXERCISE_PURPOSE_LABELS, useAssignableExercises } from '@/features/exercises';
 import { PageHeader } from '@/features/portal';
@@ -57,6 +58,8 @@ const openId = (r: TraineeResult) => r.bestSessionId ?? r.lastSessionId ?? null;
  */
 export function ResultsPage() {
   const navigate = useNavigate();
+  // Duy 27/11: giảng viên chỉ thấy kết quả bài mình giao cho lớp mình; tự luyện ngoài lớp chỉ Training Manager xem
+  const selfVisible = useCurrentUser().role === 'TRAINING_MANAGER';
   const [params, setParams] = useSearchParams();
   const [exporting, setExporting] = useState<'CSV' | 'PDF' | null>(null);
   const classId = params.get('classId') ?? undefined;
@@ -64,7 +67,7 @@ export function ResultsPage() {
   const toDay = params.get('to') ?? '';
   const sourceParam = params.get('source');
   const source: ResultSource | undefined =
-    sourceParam === 'CLASS' || sourceParam === 'SELF' ? sourceParam : undefined;
+    selfVisible && (sourceParam === 'CLASS' || sourceParam === 'SELF') ? sourceParam : undefined;
   const filters: ResultFilters = {
     classId,
     source: classId ? undefined : source,
@@ -225,9 +228,13 @@ export function ResultsPage() {
             value={classId ?? (source ? SOURCE_OPTIONS[source] : '')}
             onChange={(e) => setClassOrSource(e.target.value)}
           >
-            <option value="">Tất cả (lớp và tự luyện)</option>
-            <option value={SOURCE_OPTIONS.CLASS}>Chỉ bài giao qua lớp</option>
-            <option value={SOURCE_OPTIONS.SELF}>{SELF_PRACTICE_LABEL}</option>
+            <option value="">{selfVisible ? 'Tất cả (lớp và tự luyện)' : 'Tất cả lớp của tôi'}</option>
+            {selfVisible ? (
+              <>
+                <option value={SOURCE_OPTIONS.CLASS}>Chỉ bài giao qua lớp</option>
+                <option value={SOURCE_OPTIONS.SELF}>{SELF_PRACTICE_LABEL}</option>
+              </>
+            ) : null}
             {classes.data?.items.length ? (
               <optgroup label="Theo lớp">
                 {classes.data.items.map((c) => (

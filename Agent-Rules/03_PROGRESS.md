@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-CLASS · Lớp có 2 tab, bài đã giao xem được người giao và nhận xét; W-13 ghi lớp
+
+**Đã làm** (nhánh `feature/WEB-CLASS-tab-bai-giao`, đi cùng Backend #169 / contract.29; Duy 28/11)
+
+- W-11: 2 tab Học viên · Bài đã giao kèm số lượng (`?tab=assignments`). Bài đã giao thêm cột Người giao; bấm một bài mở "Kết quả · <bài>" (`AssignmentResults`, `useAssignmentResults` = `GET /results?classId&exerciseId`): người giao, lúc giao, hạn; mỗi học viên một dòng — kết quả, điểm cao nhất, số lượt (từ lúc lớp giao), nhận xét mới nhất kèm người viết + thời điểm, nút Xem mở lượt có nhận xét.
+- W-07: nút Đăng bài, Rút bài, Ngừng dùng có icon như Sửa / Nhân bản.
+- W-13: dòng mô tả ghi "Lớp … · giao bởi …" với phiên bài giao; nhận xét ghi "Nhận xét của … · thời điểm".
+
+**Kiểm tra**: typecheck, lint sạch. Backend local nhánh #169: lớp K17 tab Bài đã giao, bài "Làm quen xe F4D" hiện nhận xét "Trần Thị Bình · 13:11 12/10/2026", bấm Xem mở W-13 có "Lớp K17 · … · giao bởi Trần Thị Bình".
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature classes); 03.
+
 ### 2026-11-27 · WEB-LOGIN · Ô tên đăng nhập không lấy tài khoản thật làm ví dụ
 
 **Đã làm** (nhánh `fix/WEB-LOGIN-an-ten-mau`; Duy 27/11: ô đăng nhập hiện "vd. AGVS.CT-Duy" lộ tài khoản): W-01 gợi ý đổi thành "Nhập tên đăng nhập"; P-07 ví dụ tên tự tạo dùng tên giả (Lê Minh Khoa → AGVS.LM-Khoa).

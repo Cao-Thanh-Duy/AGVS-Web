@@ -11,7 +11,16 @@ import { useSaveComment } from '../api/resultsApi';
 const MAX = 1000;
 
 /** Nhận xét của giảng viên cho phiên (≤ 1.000 ký tự; để trống = xoá nhận xét). */
-export function CommentBox({ sessionId, initial }: { sessionId: string; initial: string }) {
+export function CommentBox({
+  sessionId,
+  initial,
+  author,
+}: {
+  sessionId: string;
+  initial: string;
+  /** "Nhận xét của … · thời điểm" của nhận xét đang lưu (contract.29). */
+  author?: string | null;
+}) {
   const save = useSaveComment(sessionId);
   const [text, setText] = useState(initial);
   const [error, setError] = useState<string>();
@@ -34,7 +43,7 @@ export function CommentBox({ sessionId, initial }: { sessionId: string; initial:
         id="session-comment"
         label="Nhận xét của giảng viên"
         error={error}
-        hint={`${text.length} / ${MAX} ký tự`}
+        hint={author ? `${author} · ${text.length} / ${MAX} ký tự` : `${text.length} / ${MAX} ký tự`}
       >
         <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
       </FormField>

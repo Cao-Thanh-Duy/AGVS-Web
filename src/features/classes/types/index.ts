@@ -19,3 +19,14 @@ export const ASSIGNMENT_STATUS_LABELS: Record<AssignmentStatus, string> = {
   CANCELLED: 'Đã huỷ',
   CLOSED: 'Đã đóng',
 };
+
+/** Kết quả của học viên lớp với một bài giao (dòng W-12 lọc theo lớp + bài) — tab Bài đã giao ở W-11. */
+export type AssignmentResult = Schema<'TraineeResult'>;
+export type AssignmentResultPage = Schema<'TraineeResultPage'>;
+
+export const RESULT_STATUS_LABELS: Record<AssignmentResult['status'], string> = {
+  NOT_STARTED: 'Chưa làm',
+  PASSED: 'Đạt',
+  NOT_PASSED: 'Chưa đạt',
+  COMPLETED: 'Hoàn thành',
+};

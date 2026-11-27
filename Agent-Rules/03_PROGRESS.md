@@ -67,6 +67,12 @@
 **Kiểm tra**: typecheck, lint sạch. Dữ liệu API local đúng (BE-ATTEMPTS). **Chưa kiểm**: xem giao diện trên trình duyệt.
 **Ảnh hưởng Agent-Rules**: 01 §4 (feature results); 03.
 
+### 2026-11-27 · WEB-ASSIGN · Hộp Giao bài không liệt kê bài học quy trình
+
+**Đã làm** (nhánh `fix/WEB-ASSIGN-khong-giao-bai-hoc`; Duy 27/11: chỉ cho giao bài tập, bài học làm xong không hiện trên Web): P-12 Giao bài (`AssignmentsPanel`) bỏ bài `purpose = LEARN` khỏi danh sách chọn — chỉ còn bài luyện tập và bài tự soạn. `useAssignableExercises` giữ nguyên vì W-12 vẫn lọc theo bài học (lượt tự học). Backend cũng chặn (BE-ASSIGN).
+**Kiểm tra**: typecheck, lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-MANUAL (sửa) · Worker pdf.js đuôi .js để nginx trả đúng kiểu MIME
 
 **Đã làm** (nhánh `fix/WEB-MANUAL-pdf-worker-js`; Duy 27/11: trên VPS không xem được PDF giáo trình): nginx trên VPS không có kiểu MIME cho `.mjs`, trả worker `pdf.worker.min-*.mjs` dạng `application/octet-stream` nên trình duyệt từ chối nạp module worker ("Failed to load module script"); pdf.js chuyển sang fake worker cũng nạp lại đúng file đó nên báo "Không tải được giáo trình". `vite.config.ts` đổi đuôi tài nguyên `.mjs` thành `.js` khi build (`build.rollupOptions.output.assetFileNames`) — nginx trả `application/javascript`, không phải sửa cấu hình VPS.

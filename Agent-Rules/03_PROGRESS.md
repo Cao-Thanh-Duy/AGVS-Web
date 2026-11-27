@@ -71,6 +71,11 @@
 
 **Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
 **Còn lưu ý**: ranh giới giai đoạn là ước lượng; muốn chính xác cần Unity gửi `startedAtSec` mỗi giai đoạn (Unity đã có `StartedAt`) và Backend lưu.
+
+### 2026-11-28 · WEB-MANUAL (sửa 3) · Trang Giáo trình có nút Xem tài liệu
+
+**Đã làm** (nhánh `feature/WEB-MANUAL-xem-tai-lieu`; Duy 28/11: phần Giáo trình nên có nút xem toàn bộ tài liệu): mỗi bản giáo trình đã có PDF có nút "Xem tài liệu" ở cuối dòng — mở cả PDF ở thẻ mới bằng trình xem PDF của trình duyệt (mục lục, tìm, in, tải về). `useOpenManualPdf`: mở thẻ trống ngay lúc bấm rồi mới tải file (mở sau khi chờ tải thì trình duyệt chặn cửa sổ bật lên), file cần Bearer nên tải bằng `http` rồi đưa object URL vào thẻ; đang tải thì nút quay, lỗi thì đóng thẻ trống và báo toast.
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
 **Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-28 · WEB-EXERCISES · W-07 cột Người soạn

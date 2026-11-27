@@ -20,6 +20,7 @@ import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
 import { pickApronMap } from '../utils/apronMaps';
 import { formatElapsed } from '../utils/format';
+import { stageSpans } from '../utils/stageSpans';
 
 interface TimelineRow extends SessionViolation {
   stageNumber: number;
@@ -187,11 +188,14 @@ export function SessionDetailPage() {
                   violations={shown}
                   highlight={highlight}
                   map={map}
+                  stages={
+                    d.stages.length > 1 ? stageSpans(d.stages, track.data[track.data.length - 1]?.t ?? 0) : []
+                  }
                 />
                 <TrackLegend violations={shown} />
                 <p className="text-xs text-muted-foreground">
                   Điểm vi phạm theo bộ lọc mức độ ở trên; bấm một lỗi trong dòng thời gian để đánh dấu nó trên
-                  bản đồ.
+                  bản đồ. Bấm hoặc giữ một giai đoạn để tô phần đường của giai đoạn đó.
                 </p>
               </>
             ) : null}

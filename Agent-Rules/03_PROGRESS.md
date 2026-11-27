@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-RESULTS (phần 3) · Bản đồ W-13 nhỏ lại, toàn màn hình, tô đường theo giai đoạn
+
+**Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-giai-doan`; Duy 28/11: bản đồ to quá, nhỏ lại khoảng 30 %, có nút toàn màn hình; hiện các giai đoạn, bấm hoặc giữ giai đoạn nào thì sáng đường của giai đoạn đó)
+
+- `TrackMap`: khung thường 640 × 300 (trước 640 × 420). Nút Toàn màn hình (Fullscreen API trên khung bản đồ, Esc / nút để thoát) — khung lấy đúng tỉ lệ màn hình, các nút phóng / kéo vẫn dùng được.
+- Hàng nút giai đoạn trên bản đồ (bài từ 2 giai đoạn): giữ chuột trên nút thì tô tạm, bấm thì giữ chọn (bấm lại để bỏ); phần đường của giai đoạn tô màu nhấn có viền trắng, phần còn lại mờ đi. Rê chuột hiện khoảng thời gian.
+- `utils/stageSpans`: bản ghi phiên không có lúc bắt đầu giai đoạn (Unity chỉ gửi thời điểm bước / lỗi tính từ đầu phiên) nên giai đoạn kết thúc ở bước / lỗi cuối cùng của nó, giai đoạn sau bắt đầu từ đó; giai đoạn cuối tới hết đường chạy, giai đoạn không có mốc thì gộp vào giai đoạn kế.
+
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
+**Còn lưu ý**: ranh giới giai đoạn là ước lượng; muốn chính xác cần Unity gửi `startedAtSec` mỗi giai đoạn (Unity đã có `StartedAt`) và Backend lưu.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-EXERCISES · W-07 cột Người soạn
 
 **Đã làm** (nhánh `fix/WEB-EXERCISES-nguoi-soan`; Duy 28/11: biết ai soạn bài, bài của chính mình ghi "(tôi)"): `ExercisesPage` thêm cột "Người soạn" (họ tên `ownerName`, không có thì tên đăng nhập; dòng dưới là tên đăng nhập), thêm "(tôi)" khi `ownerUsername` trùng người đang đăng nhập (không phân biệt hoa thường); ẩn dưới `sm`. `gen:api` theo contract.30 (Backend PR #170: giảng viên chỉ thấy bài mình + bài đã đăng; bài định sẵn thuộc AGVS.CT-Duy).

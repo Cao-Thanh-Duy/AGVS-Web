@@ -91,7 +91,7 @@ export function useSaveClass() {
   });
 }
 
-/** Lưu trữ lớp hoặc tạo lại mã lớp (mã cũ hết hiệu lực). */
+/** Kết thúc (lưu trữ) lớp hoặc tạo lại mã lớp (mã cũ hết hiệu lực). */
 export function useClassAction() {
   const invalidate = useInvalidate();
   return useMutation({

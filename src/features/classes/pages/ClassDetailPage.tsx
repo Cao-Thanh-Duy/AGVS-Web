@@ -1,4 +1,14 @@
-import { ArrowLeft, ClipboardList, Copy, Pencil, RefreshCw, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  ClipboardList,
+  Copy,
+  DoorClosed,
+  DoorOpen,
+  Flag,
+  Pencil,
+  RefreshCw,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -12,7 +22,7 @@ import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
-import { useAssignments, useClass, useClassAction, useMembers } from '../api/classesApi';
+import { useAssignments, useClass, useClassAction, useMembers, useSaveClass } from '../api/classesApi';
 import { AssignmentsPanel } from '../components/AssignmentsPanel';
 import { ClassDialog } from '../components/ClassDialog';
 import { MembersPanel } from '../components/MembersPanel';
@@ -20,7 +30,36 @@ import { CLASS_STATUS_LABELS } from '../types';
 
 type Tab = 'members' | 'assignments';
 
-/** W-11: chi tiết lớp — mã lớp; 2 tab Học viên · Bài đã giao (Duy 28/11, giữ trên URL `?tab=`). */
+const CONFIRM: Record<
+  'archive' | 'class-code' | 'joining',
+  {
+    title: (open: boolean) => string;
+    description: (open: boolean) => string;
+    label: (open: boolean) => string;
+  }
+> = {
+  archive: {
+    title: () => 'Kết thúc lớp này?',
+    description: () =>
+      'Lớp chuyển sang Đã kết thúc: không sửa, không thêm học viên, không giao bài mới, học viên không vào lớp được nữa. Bài giao đang mở vẫn mở và kết quả được giữ.',
+    label: () => 'Kết thúc lớp',
+  },
+  'class-code': {
+    title: () => 'Tạo mã lớp mới?',
+    description: () => 'Mã cũ hết hiệu lực ngay. Học viên đã vào lớp không bị ảnh hưởng.',
+    label: () => 'Tạo mã mới',
+  },
+  joining: {
+    title: (open) => (open ? 'Đóng lớp?' : 'Mở lại lớp?'),
+    description: (open) =>
+      open
+        ? 'Học viên không vào lớp bằng mã được nữa. Bạn vẫn giao bài, đổi hạn và thêm học viên bằng tay như bình thường.'
+        : 'Học viên lại vào lớp được bằng mã lớp.',
+    label: (open) => (open ? 'Đóng lớp' : 'Mở lại lớp'),
+  },
+};
+
+/** W-11: chi tiết lớp — mã lớp; 2 tab Học viên · Bài đã giao (Duy 28/11, giữ trên URL `?tab=`). Đóng lớp / Kết thúc ở đầu trang. */
 export function ClassDetailPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -29,8 +68,9 @@ export function ClassDetailPage() {
   const members = useMembers(id);
   const assignments = useAssignments(id);
   const action = useClassAction();
+  const save = useSaveClass();
   const [editing, setEditing] = useState(false);
-  const [confirm, setConfirm] = useState<'archive' | 'class-code' | null>(null);
+  const [confirm, setConfirm] = useState<'archive' | 'class-code' | 'joining' | null>(null);
 
   if (cls.isPending) return <StateBox>Đang tải…</StateBox>;
   if (cls.isError || !cls.data) return <StateBox tone="error">{describeApiError(cls.error)}</StateBox>;
@@ -62,8 +102,13 @@ export function ClassDetailPage() {
             <Button variant="outline" onClick={() => setEditing(true)} disabled={archived}>
               <Pencil aria-hidden /> Sửa
             </Button>
+            {/* Duy 28/11: Đóng lớp = không nhận học viên mới (vào bằng mã) nhưng vẫn giao bài; Kết thúc = lưu trữ lớp */}
+            <Button variant="outline" onClick={() => setConfirm('joining')} disabled={archived}>
+              {c.joiningOpen ? <DoorClosed aria-hidden /> : <DoorOpen aria-hidden />}
+              {c.joiningOpen ? 'Đóng lớp' : 'Mở lại lớp'}
+            </Button>
             <Button variant="outline" onClick={() => setConfirm('archive')} disabled={archived}>
-              Lưu trữ lớp
+              <Flag aria-hidden /> Kết thúc
             </Button>
           </>
         }
@@ -101,7 +146,9 @@ export function ClassDetailPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge variant={archived ? 'secondary' : 'default'}>{CLASS_STATUS_LABELS[c.status]}</Badge>
-          <Badge variant="secondary">{c.joiningOpen ? 'Đang nhận thành viên' : 'Đóng nhận thành viên'}</Badge>
+          <Badge variant="secondary">
+            {c.joiningOpen ? 'Đang nhận học viên' : 'Đã đóng · không nhận học viên mới'}
+          </Badge>
         </div>
       </div>
       <Tabs
@@ -130,18 +177,24 @@ export function ClassDetailPage() {
       <ConfirmDialog
         open={confirm !== null}
         onOpenChange={(o) => !o && setConfirm(null)}
-        title={confirm === 'archive' ? 'Lưu trữ lớp này?' : 'Tạo mã lớp mới?'}
-        description={
-          confirm === 'archive'
-            ? 'Học viên không vào lớp được nữa. Bài giao đang mở vẫn mở.'
-            : 'Mã cũ hết hiệu lực ngay. Học viên đã vào lớp không bị ảnh hưởng.'
-        }
-        confirmLabel={confirm === 'archive' ? 'Lưu trữ' : 'Tạo mã mới'}
+        title={CONFIRM[confirm ?? 'class-code'].title(c.joiningOpen)}
+        description={CONFIRM[confirm ?? 'class-code'].description(c.joiningOpen)}
+        confirmLabel={CONFIRM[confirm ?? 'class-code'].label(c.joiningOpen)}
         destructive={confirm === 'archive'}
         onConfirm={async () => {
           if (!confirm) return;
           try {
-            await action.mutateAsync({ id, action: confirm });
+            if (confirm === 'joining')
+              await save.mutateAsync({
+                id,
+                body: {
+                  name: c.name,
+                  description: c.description ?? null,
+                  joiningOpen: !c.joiningOpen,
+                  rowVersion: c.rowVersion ?? null,
+                },
+              });
+            else await action.mutateAsync({ id, action: confirm });
             toast.success('Đã lưu thành công.');
           } catch (err) {
             toast.error(describeApiError(err));

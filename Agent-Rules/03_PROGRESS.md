@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-CLASS (sửa 2) · Lớp: nút Đóng lớp, "Lưu trữ" đổi thành Kết thúc
+
+**Đã làm** (nhánh `feature/WEB-CLASS-ket-thuc-dong-lop`; Duy 28/11: nút Lưu trữ lớp đổi thành Kết thúc; thêm nút Đóng lớp — không nhận học viên nữa nhưng vẫn giao bài được): W-11 đầu trang có **Đóng lớp** / **Mở lại lớp** (đổi `joiningOpen` qua `PUT /classes/{id}` kèm `rowVersion`, có hộp xác nhận) và **Kết thúc** (thay "Lưu trữ lớp", vẫn `POST /classes/{id}/archive`; hộp xác nhận nói rõ lớp không sửa / thêm học viên / giao bài mới được, kết quả giữ nguyên). Trạng thái ARCHIVED hiện "Đã kết thúc" (W-10, W-11); nhãn tham gia "Đang nhận học viên" / "Đã đóng · không nhận học viên mới". Backend không đổi: `joiningOpen = false` chỉ chặn vào lớp bằng mã, giao bài / thêm học viên bằng tay vẫn được.
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-RESULTS (phần 3) · Bản đồ W-13 nhỏ lại, toàn màn hình, tô đường theo giai đoạn
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-giai-doan`; Duy 28/11: bản đồ to quá, nhỏ lại khoảng 30 %, có nút toàn màn hình; hiện các giai đoạn, bấm hoặc giữ giai đoạn nào thì sáng đường của giai đoạn đó)

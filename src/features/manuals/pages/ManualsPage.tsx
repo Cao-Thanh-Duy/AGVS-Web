@@ -1,5 +1,6 @@
-import { Upload } from 'lucide-react';
+import { BookOpen, LoaderCircle, Upload } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
 
-import { useManuals } from '../api/manualsApi';
+import { useManuals, useOpenManualPdf } from '../api/manualsApi';
 import { UploadManualDialog } from '../components/UploadManualDialog';
 import type { ManualSummary } from '../types';
 
@@ -19,6 +20,7 @@ import type { ManualSummary } from '../types';
  */
 export function ManualsPage() {
   const manuals = useManuals();
+  const openPdf = useOpenManualPdf();
   const [open, setOpen] = useState(false);
 
   const columns: DataTableColumn<ManualSummary>[] = [
@@ -88,6 +90,32 @@ export function ManualsPage() {
         ) : (
           <span className="text-xs text-muted-foreground">—</span>
         ),
+    },
+    {
+      // Duy 28/11: xem toàn bộ tài liệu (mở PDF ở thẻ mới, trình xem PDF của trình duyệt có mục lục, tìm, in)
+      key: 'open',
+      header: <span className="sr-only">Xem tài liệu</span>,
+      className: 'text-right',
+      cell: (m) =>
+        m.hasImages ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={openPdf.isPending && openPdf.variables === m.syllabusId}
+            onClick={() =>
+              openPdf.mutate(m.syllabusId, {
+                onError: (error) => toast.error(describeApiError(error)),
+              })
+            }
+          >
+            {openPdf.isPending && openPdf.variables === m.syllabusId ? (
+              <LoaderCircle className="animate-spin" aria-hidden />
+            ) : (
+              <BookOpen aria-hidden />
+            )}
+            Xem tài liệu
+          </Button>
+        ) : null,
     },
   ];
 

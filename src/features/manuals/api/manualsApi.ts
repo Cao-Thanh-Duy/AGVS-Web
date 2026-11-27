@@ -70,6 +70,33 @@ export function openPdfTab(data: ArrayBuffer, page: number) {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/**
+ * Mở toàn bộ PDF của bản giáo trình ở thẻ mới (Duy 28/11: trang Giáo trình xem được cả tài liệu). Mở thẻ trống ngay lúc bấm rồi
+ * mới tải file — mở sau khi chờ tải thì trình duyệt chặn cửa sổ bật lên. File cần Bearer token nên không mở thẳng đường dẫn API.
+ */
+export function useOpenManualPdf() {
+  return useMutation({
+    mutationFn: async (syllabusId: string) => {
+      const tab = window.open('', '_blank');
+      try {
+        const data = (
+          await http.get<ArrayBuffer>(`/syllabi/${syllabusId}/manual/file`, {
+            responseType: 'arraybuffer',
+            timeout: 120_000,
+          })
+        ).data;
+        const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+        if (tab) tab.location.href = url;
+        else window.open(url, '_blank', 'noopener');
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } catch (error) {
+        tab?.close();
+        throw error;
+      }
+    },
+  });
+}
+
 /** Mọi bản giáo trình (trang Giáo trình). */
 export function useManuals() {
   return useQuery({

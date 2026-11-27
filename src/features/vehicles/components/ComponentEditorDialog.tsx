@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
+import { Info, LoaderCircle, Lock } from 'lucide-react';
 import { useState } from 'react';
-import { useForm, useWatch, type FieldPath } from 'react-hook-form';
+import { useForm, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
-import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -16,32 +15,24 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useSaveComponent } from '../api/vehiclesApi';
-import { ZONE_LABELS, type ComponentZone, type VehicleComponent } from '../types';
-
-const ZONES = Object.keys(ZONE_LABELS) as ComponentZone[];
+import { ZONE_LABELS, type VehicleComponent } from '../types';
 
 const required = (label: string) => z.string().trim().min(1, `Ô ${label} là bắt buộc.`); // MSG-06
 
+// Duy 28/11 (contract.31): chỉ phần chữ hiện cho học viên sửa được — bản mô phỏng phủ chữ này lên màn tìm hiểu xe theo
+// highlight key. Mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity nên chỉ xem (Backend cũng giữ nguyên).
 const schema = z.object({
-  code: z.string().trim(),
   name: required('Tên bộ phận'),
   location: required('Vị trí'),
-  zone: z.enum(ZONES as [ComponentZone, ...ComponentZone[]]),
   function: required('Chức năng'),
   operation: z.string(),
   inspection: z.string(),
   safetyNote: z.string(),
-  highlightKey: required('Highlight key').regex(/^\S+$/, 'Highlight key không chứa dấu cách.'),
-  displayOrder: z
-    .number({ error: 'Nhập số thứ tự.' })
-    .int('Thứ tự là số nguyên.')
-    .min(0, 'Thứ tự từ 0 trở lên.'),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -49,8 +40,6 @@ interface ComponentEditorDialogProps {
   vehicleId: string;
   /** Bộ phận đang sửa (Portal không thêm bộ phận: danh mục lấy từ Unity). */
   component: VehicleComponent | null;
-  /** Mọi bộ phận của xe — kiểm tra trùng highlight key ngay trên form (MSG-08). */
-  siblings: readonly VehicleComponent[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -71,72 +60,70 @@ export function ComponentEditorDialog(props: ComponentEditorDialogProps) {
 
 function toForm(c: VehicleComponent): FormValues {
   return {
-    code: c.code ?? '',
     name: c.name,
     location: c.location,
-    zone: c.zone,
     function: c.function,
     operation: c.operation ?? '',
     inspection: c.inspection ?? '',
     safetyNote: c.safetyNote ?? '',
-    highlightKey: c.highlightKey,
-    displayOrder: c.displayOrder,
   };
 }
 
 const emptyToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
+/** Trường gắn với mô hình 3D của bản mô phỏng: chỉ xem. */
+function LockedValue({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="grid content-start gap-1.5">
+      <span className="flex items-center gap-1.5 text-sm font-medium">
+        {label}
+        <Lock className="size-3.5 text-muted-foreground" aria-label="Chỉ xem" />
+      </span>
+      <span
+        className={`flex min-h-10 items-center rounded-xl bg-surface px-3 text-sm break-all text-muted-foreground ${mono ? 'font-mono' : ''}`}
+      >
+        {value || '—'}
+      </span>
+    </div>
+  );
+}
+
 function ComponentForm({
   vehicleId,
   component,
-  siblings,
   onOpenChange,
 }: ComponentEditorDialogProps & { component: VehicleComponent }) {
   const save = useSaveComponent(vehicleId);
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
-    control,
     handleSubmit,
     setError,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(component) });
-  const highlightKey = useWatch({ control, name: 'highlightKey' }).trim();
-  const keyChanged = highlightKey !== '' && highlightKey !== component.highlightKey;
-
-  const duplicateMessage = (key: string) => `${key} đã tồn tại. Chọn highlight key khác.`; // MSG-08
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const key = values.highlightKey.trim();
-    // Highlight key duy nhất trong một xe — so không phân biệt hoa thường để bắt cả lỗi gõ khác kiểu chữ
-    if (siblings.some((c) => c.id !== component.id && c.highlightKey.toLowerCase() === key.toLowerCase())) {
-      setError('highlightKey', { message: duplicateMessage(key) });
-      return;
-    }
     try {
       await save.mutateAsync({
         componentId: component.id,
         body: {
-          code: emptyToNull(values.code),
+          // gửi lại nguyên các trường gắn với mô hình (Backend bỏ qua nếu khác)
+          code: component.code ?? null,
+          zone: component.zone,
+          highlightKey: component.highlightKey,
+          displayOrder: component.displayOrder,
           name: values.name.trim(),
           location: values.location.trim(),
-          zone: values.zone,
           function: values.function.trim(),
           operation: emptyToNull(values.operation),
           inspection: emptyToNull(values.inspection),
           safetyNote: emptyToNull(values.safetyNote),
-          highlightKey: key,
-          displayOrder: values.displayOrder,
         },
       });
       toast.success('Đã lưu thành công.'); // MSG-09
       onOpenChange(false);
     } catch (error) {
-      if (toApiError(error)?.code === 'DUPLICATE') {
-        setError('highlightKey', { message: duplicateMessage(key) });
-        return;
-      }
       for (const [field, message] of Object.entries(fieldErrors(error))) {
         setError(field as FieldPath<FormValues>, { message });
       }
@@ -149,8 +136,8 @@ function ComponentForm({
       <DialogHeader>
         <DialogTitle>{`Sửa bộ phận “${component.name}”`}</DialogTitle>
         <DialogDescription>
-          Bộ phận hiện trong màn tìm hiểu xe 360° và chế độ học của client; client tô sáng mesh theo highlight
-          key.
+          Chữ ở đây hiện trong màn tìm hiểu xe của bản mô phỏng. Học viên thấy nội dung mới ở lần mở màn tìm
+          hiểu tiếp theo — bản mô phỏng tải lại mỗi khi về Main Menu, không cần mở lại.
         </DialogDescription>
       </DialogHeader>
 
@@ -158,20 +145,8 @@ function ComponentForm({
         <FormField id="component-name" label="Tên bộ phận" error={errors.name?.message}>
           <Input {...register('name')} autoComplete="off" />
         </FormField>
-        <FormField id="component-code" label="Mã (không bắt buộc)" error={errors.code?.message}>
-          <Input {...register('code')} placeholder="F16D-009" className="font-mono" autoComplete="off" />
-        </FormField>
         <FormField id="component-location" label="Vị trí" error={errors.location?.message}>
           <Input {...register('location')} placeholder="Cabin bên trái, khung sau…" autoComplete="off" />
-        </FormField>
-        <FormField id="component-zone" label="Khu vực" error={errors.zone?.message}>
-          <NativeSelect {...register('zone')}>
-            {ZONES.map((z) => (
-              <option key={z} value={z}>
-                {ZONE_LABELS[z]}
-              </option>
-            ))}
-          </NativeSelect>
         </FormField>
       </div>
 
@@ -190,34 +165,20 @@ function ComponentForm({
         </FormField>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-        <FormField
-          id="component-key"
-          label="Highlight key (tên mesh trong model)"
-          error={errors.highlightKey?.message}
-        >
-          <Input
-            {...register('highlightKey')}
-            placeholder="Part_banh_xe"
-            className="font-mono"
-            autoComplete="off"
-          />
-        </FormField>
-        <FormField id="component-order" label="Thứ tự hiển thị" error={errors.displayOrder?.message}>
-          <Input type="number" min={0} step={1} {...register('displayOrder', { valueAsNumber: true })} />
-        </FormField>
+      <div className="grid gap-4 sm:grid-cols-4">
+        <LockedValue label="Mã" value={component.code ?? ''} mono />
+        <LockedValue label="Khu vực" value={ZONE_LABELS[component.zone]} />
+        <LockedValue label="Highlight key" value={component.highlightKey} mono />
+        <LockedValue label="Thứ tự" value={String(component.displayOrder)} />
       </div>
-      {keyChanged ? (
-        // SRS 3.4.2: key không có trong model vẫn được lưu nhưng phải cảnh báo — Portal không đọc được model 3D
-        <p className="flex gap-2 rounded-md border border-brand/40 bg-brand/8 px-3 py-2 text-sm">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          <span>
-            Portal không kiểm tra được <span className="font-mono">{highlightKey}</span> có trong model 3D hay
-            không. Nếu sai tên mesh, client sẽ không tô sáng bộ phận này — đối chiếu với tên mesh trong model
-            trước khi lưu.
-          </span>
-        </p>
-      ) : null}
+      <p className="flex gap-2 text-xs text-muted-foreground">
+        <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>
+          Mã, khu vực, highlight key và thứ tự gắn với mô hình 3D trong bản mô phỏng (highlight key là tên bộ
+          phận để bản mô phỏng ghép chữ và tô sáng), nên không sửa ở Portal — đổi các trường này cần phát hành
+          bản mô phỏng mới.
+        </span>
+      </p>
 
       {formError ? (
         <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">

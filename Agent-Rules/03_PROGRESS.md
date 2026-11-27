@@ -61,6 +61,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-REVIEW · Duyệt bài xem như soạn bài, có sơ đồ giai đoạn
+
+**Đã làm** (nhánh `feature/WEB-REVIEW-duyet-bai-so-do`, tách từ `feature/WEB-MANUAL-pdf-ban-giao-trinh` — merge sau PR #89; Duy 27/11: phần duyệt bài làm lại, hiện như xem bài tập, có sơ đồ giai đoạn)
+
+- W-09 còn danh sách hàng chờ (phiên bản, tên bài, tác giả, lúc nộp, nút Xem xét). Bấm Xem xét mở `/portal/reviews/:versionId` (`ExerciseReviewPage` trong `ExerciseEditorPage.tsx`, dùng lại `EditorForm` ở chế độ `review`): hàng số liệu, tab Thông tin + Sơ đồ giai đoạn (bấm giai đoạn xem quy tắc chấm, điều kiện hoàn thành), Xem trước bài, Tham chiếu giáo trình — đúng phiên bản chờ duyệt, chỉ xem.
+- `ReviewActions` thay Lưu / Nộp ở đầu trang: nút "N thay đổi so với vX" / "Bản đầu tiên" mở danh sách thay đổi, Trả lại mở hộp nhập lý do (≥ 10 ký tự, MSG-51), Duyệt. Xong thì về hàng chờ.
+- Bỏ `ReviewPanel`, `VersionView`, `ManualReferences` (tab tham chiếu cũ dạng ảnh).
+  **Kiểm tra**: typecheck, lint sạch. Backend local (`AGVS.CT-Duy`): hàng chờ 1 bài, mở xem xét → nút Bản đầu tiên / Trả lại / Duyệt, tab Sơ đồ giai đoạn hiện giai đoạn S06-F4D, Trả lại với lý do "ngan" báo lỗi; chưa bấm Duyệt / Trả lại thật (giữ bài chờ duyệt của dữ liệu demo).
+  **Ảnh hưởng Agent-Rules**: 01 §4, §8; 03.
+
 ### 2026-11-27 · WEB-MANUAL · Trang Giáo trình tải PDF, xem trang bằng pdf.js, bài tập không gõ tham chiếu
 
 **Đã làm** (nhánh `feature/WEB-MANUAL-pdf-ban-giao-trinh`, đi cùng Backend BE-MANUAL / contract.27; Duy 27/11)

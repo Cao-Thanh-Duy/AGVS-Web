@@ -14,6 +14,9 @@ export const PORTAL_ROLES = [
   'INSTRUCTOR',
 ] as const satisfies readonly UserRole[];
 
+/** Neo khối đổi mật khẩu trên trang Hồ sơ (menu tài khoản ▸ Đổi mật khẩu mở `/portal/profile#doi-mat-khau`). */
+export const PASSWORD_SECTION_ID = 'doi-mat-khau';
+
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Quản trị viên',
   TRAINING_MANAGER: 'Quản lý đào tạo',

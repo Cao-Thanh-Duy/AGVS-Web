@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 
 import { AuditLogPage } from '@/features/audit';
-import { RequireAuth } from '@/features/auth';
+import { ProfilePage, RequireAuth } from '@/features/auth';
 import { ClassesRoutes } from '@/features/classes';
 import { ExercisesRoutes, ReviewsPage } from '@/features/exercises';
 import { ReleasesPage } from '@/features/releases';
@@ -44,6 +44,8 @@ export function PortalApp() {
       <Routes>
         <Route element={<PortalLayout />}>
           <Route index element={<PortalHomePage />} />
+          {/* P-13 Hồ sơ: mọi vai trò Portal, không nằm trong menu theo vai trò */}
+          <Route path={relative(ROUTES.profile)} element={<ProfilePage />} />
           {NAV_ITEMS.filter((i) => i.to !== ROUTES.portal).map((item) => (
             <Route
               key={item.to}

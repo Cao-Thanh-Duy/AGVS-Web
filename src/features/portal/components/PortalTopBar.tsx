@@ -13,7 +13,6 @@ import { UserMenu } from './UserMenu';
 
 interface PortalTopBarProps {
   onOpenMenu: () => void;
-  onOpenProfile: () => void;
   onLogout: () => void;
 }
 
@@ -24,7 +23,7 @@ const circle =
  * Thanh trên Portal: tìm màn hình, các màn của nhóm đang mở (thanh ngang), việc chính theo vai trò,
  * nút sáng / tối, menu tài khoản. Ô tìm chỉ tìm màn hình được phép — Portal chưa có API tìm kiếm chung.
  */
-export function PortalTopBar({ onOpenMenu, onOpenProfile, onLogout }: PortalTopBarProps) {
+export function PortalTopBar({ onOpenMenu, onLogout }: PortalTopBarProps) {
   const user = useCurrentUser();
   const { theme, toggle } = usePortalTheme();
   const { pathname } = useLocation();
@@ -88,7 +87,7 @@ export function PortalTopBar({ onOpenMenu, onOpenProfile, onLogout }: PortalTopB
       >
         {theme === 'dark' ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
       </button>
-      <UserMenu onOpenProfile={onOpenProfile} onLogout={onLogout} />
+      <UserMenu onLogout={onLogout} />
     </header>
   );
 }

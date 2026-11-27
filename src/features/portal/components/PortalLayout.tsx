@@ -1,9 +1,10 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
-import { ProfileDialog, useAuth } from '@/features/auth';
+import { useAuth, useCurrentUser } from '@/features/auth';
+import { ROUTES } from '@/shared/constants/routes';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { cn } from '@/shared/utils/cn';
 
@@ -20,9 +21,10 @@ const COLLAPSE_KEY = 'agvs.portal.sidebarCollapsed';
  */
 export function PortalLayout() {
   const { logout } = useAuth();
+  const user = useCurrentUser();
+  const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(() => readPref(COLLAPSE_KEY) === '1');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const toggleCollapsed = () =>
@@ -55,12 +57,7 @@ export function PortalLayout() {
           collapsed ? 'px-5' : 'px-4',
         )}
       >
-        <PortalSidebar
-          collapsed={collapsed}
-          onToggle={toggleCollapsed}
-          onOpenProfile={() => setProfileOpen(true)}
-          onLogout={askLogout}
-        />
+        <PortalSidebar collapsed={collapsed} onToggle={toggleCollapsed} onLogout={askLogout} />
       </aside>
 
       <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -77,29 +74,23 @@ export function PortalLayout() {
             >
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
-            <PortalSidebar
-              collapsed={false}
-              onNavigate={() => setMenuOpen(false)}
-              onOpenProfile={() => setProfileOpen(true)}
-              onLogout={askLogout}
-            />
+            <PortalSidebar collapsed={false} onNavigate={() => setMenuOpen(false)} onLogout={askLogout} />
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
 
       <div className="flex min-w-0 flex-col">
-        <PortalTopBar
-          onOpenMenu={() => setMenuOpen(true)}
-          onOpenProfile={() => setProfileOpen(true)}
-          onLogout={askLogout}
-        />
+        <PortalTopBar onOpenMenu={() => setMenuOpen(true)} onLogout={askLogout} />
         <main id="portal-main" className="flex-1 px-4 pb-8 lg:px-7">
-          <Outlet />
+          {/* BR-05 / MSG-20: tài khoản phải đổi mật khẩu thì mọi màn khác chuyển về trang Hồ sơ cho tới khi đổi xong */}
+          {user.mustChangePassword && pathname !== ROUTES.profile ? (
+            <Navigate to={ROUTES.profile} replace />
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
 
-      {/* Tài khoản mustChangePassword: ProfileDialog tự mở và không đóng được (BR-05, MSG-20) */}
-      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
       <ConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}

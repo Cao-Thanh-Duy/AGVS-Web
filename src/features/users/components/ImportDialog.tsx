@@ -109,8 +109,10 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
         <DialogTitle>Import tài khoản học viên</DialogTitle>
         <DialogDescription>
           File gồm 3 cột fullName, userName, email (tối đa 2.000 dòng). Để trống userName thì hệ thống tự tạo
-          dạng AGVS.CT-Duy theo họ tên. Tài khoản tạo ra là Học viên, mỗi người có mật khẩu khởi tạo riêng và
-          phải đổi khi đăng nhập lần đầu.
+          dạng AGVS.dạng AGVS.CT-Duy theo họ tênlt;chữ đầu họ và đệmdạng AGVS.CT-Duy theo họ têngt;-dạng
+          AGVS.CT-Duy theo họ tênlt;têndạng AGVS.CT-Duy theo họ têngt; theo họ tên (vd. Lê Minh Khoa →
+          AGVS.LM-Khoa). Tài khoản tạo ra là Học viên, mỗi người có mật khẩu khởi tạo riêng và phải đổi khi
+          đăng nhập lần đầu.
         </DialogDescription>
       </DialogHeader>
 

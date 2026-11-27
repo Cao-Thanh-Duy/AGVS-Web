@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-LOGIN · Ô tên đăng nhập không lấy tài khoản thật làm ví dụ
+
+**Đã làm** (nhánh `fix/WEB-LOGIN-an-ten-mau`; Duy 27/11: ô đăng nhập hiện "vd. AGVS.CT-Duy" lộ tài khoản): W-01 gợi ý đổi thành "Nhập tên đăng nhập"; P-07 ví dụ tên tự tạo dùng tên giả (Lê Minh Khoa → AGVS.LM-Khoa).
+**Kiểm tra**: typecheck, lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-RESULTS (sửa) · Giảng viên chỉ thấy kết quả bài mình giao
 
 **Đã làm** (nhánh `fix/WEB-RESULTS-giang-vien-chi-bai-giao`, đi cùng Backend #167; Duy 27/11: giảng viên chỉ thấy kết quả học viên lớp mình đã giao bài, Manager thấy hết cả ngoài lớp): W-12 với giảng viên bỏ "Chỉ bài giao qua lớp" và "Tự luyện (ngoài lớp)" ở ô Lớp, mục đầu đổi thành "Tất cả lớp của tôi", bỏ qua `source` trên URL. Training Manager giữ nguyên.

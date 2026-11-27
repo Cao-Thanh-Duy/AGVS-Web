@@ -177,7 +177,7 @@ export function LoginPage() {
                 id="username"
                 autoComplete="username"
                 autoFocus
-                placeholder="vd. AGVS.CT-Duy"
+                placeholder="Nhập tên đăng nhập"
                 aria-invalid={errors.username ? true : undefined}
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 className={inputClass}

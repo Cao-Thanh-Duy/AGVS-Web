@@ -160,8 +160,8 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 - **Cài đặt (WEB-01):** `src/api/client.ts` giữ access token trong biến module; `refreshSession()` gộp mọi lời gọi
   refresh đồng thời thành MỘT request (refresh token xoay vòng — gửi trùng bị coi là đánh cắp, Backend thu hồi mọi
   phiên). Feature `auth`: `AuthProvider` khôi phục phiên bằng refresh khi tải trang; `RequireAuth roles={…}` chặn route;
-  lỗi đăng nhập ánh xạ theo `code` ở `features/auth/utils/authErrors.ts`. P-13 là hộp thoại `ProfileDialog` (mở từ
-  header); `mustChangePassword` làm hộp thoại tự mở và không đóng được tới khi đổi xong (WEB-02). Màn hình Portal mới: thêm mục vào
+  lỗi đăng nhập ánh xạ theo `code` ở `features/auth/utils/authErrors.ts`. P-13 là trang `ProfilePage` `/portal/profile` (WEB-PROFILE, Duy 27/11: trang riêng thay hộp thoại; mở từ thanh bên Hồ sơ,
+  menu tài khoản; "Đổi mật khẩu" mở `/portal/profile#doi-mat-khau`); `mustChangePassword` thì `PortalLayout` chuyển mọi màn về trang này tới khi đổi xong (MSG-20). Màn hình Portal mới: thêm mục vào
   `features/portal/navigation.ts` (nguồn vai trò cho cả menu và guard) rồi thay `ComingSoonPage` trong `PortalApp`.
 
 ## 8. Phong cách giao diện
@@ -188,7 +188,7 @@ luyện tập).
 - Thanh bên ngà `--p-side`, thu gọn / mở rộng (nhớ trên máy, khoá `agvs.portal.sidebarCollapsed`); mỗi nhóm tính năng một
   tiêu đề chữ hoa, mọi màn luôn hiện (WEB-SIDEBAR, Duy 25/11); màn đang mở là viên `bg-sidebar-item` có bóng, biểu tượng trong
   vòng mực; Duyệt bài tập có số bài chờ (`Dashboard.pendingReviewCount`, chỉ Training Manager); thu gọn chỉ còn biểu tượng, nhóm
-  ngăn bằng vạch mảnh. Dưới cùng Hồ sơ (mở P-13, kèm họ tên) + Trang giới thiệu (mở landing ở tab mới, tab Portal giữ nguyên — Portal và landing khác tên miền) + Đăng xuất (hỏi xác nhận). Màn < lg dùng ngăn kéo.
+  ngăn bằng vạch mảnh. Dưới cùng Hồ sơ (trang P-13 `/portal/profile`, kèm họ tên, sáng khi đang mở) + Trang giới thiệu (mở landing ở tab mới, tab Portal giữ nguyên — Portal và landing khác tên miền) + Đăng xuất (hỏi xác nhận). Màn < lg dùng ngăn kéo.
 - Thanh trên: tìm màn hình (chỉ trong menu được phép — chưa có API tìm kiếm chung), tab các màn của nhóm đang mở, việc chính
   theo vai trò (Admin: Phát hành bản mới → `/portal/releases?upload=1`; TM / Instructor: Soạn bài mới), nút sáng / tối,
   menu tài khoản (hồ sơ, đổi mật khẩu, giao diện, đăng xuất).

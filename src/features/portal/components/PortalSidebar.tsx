@@ -22,7 +22,6 @@ interface PortalSidebarProps {
   /** Không truyền thì ẩn nút thu gọn (ngăn kéo trên màn hình nhỏ luôn mở rộng). */
   onToggle?: () => void;
   onNavigate?: () => void;
-  onOpenProfile: () => void;
   onLogout: () => void;
 }
 
@@ -60,15 +59,10 @@ function RowIcon({
  * Thanh bên Portal: nhóm có tiêu đề chữ hoa, mọi màn luôn hiện; màn đang mở là viên sáng có bóng, biểu tượng trong vòng mực.
  * Thu gọn chỉ còn biểu tượng (tên hiện qua title + aria-label), nhóm ngăn bằng vạch mảnh. Dưới cùng: Hồ sơ, Trang giới thiệu (mở landing ở tab mới), Đăng xuất.
  */
-export function PortalSidebar({
-  collapsed,
-  onToggle,
-  onNavigate,
-  onOpenProfile,
-  onLogout,
-}: PortalSidebarProps) {
+export function PortalSidebar({ collapsed, onToggle, onNavigate, onLogout }: PortalSidebarProps) {
   const user = useCurrentUser();
   const { pathname } = useLocation();
+  const profileOn = pathname === ROUTES.profile;
   const groups = navForRole(user.role);
   // số bài chờ duyệt cạnh mục Duyệt bài tập (chỉ Training Manager có số này)
   const dashboard = useDashboard();
@@ -176,24 +170,26 @@ export function PortalSidebar({
 
       <div className="flex-1" />
       <div className="grid gap-1 border-t border-border pt-3">
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate?.();
-            onOpenProfile();
-          }}
+        <Link
+          to={ROUTES.profile}
+          onClick={onNavigate}
+          aria-current={profileOn ? 'page' : undefined}
           title={collapsed ? 'Hồ sơ của tôi' : undefined}
           aria-label={collapsed ? 'Hồ sơ của tôi' : undefined}
-          className={cn(rowClass(false, collapsed), 'w-full cursor-pointer text-left')}
+          className={cn(rowClass(profileOn, collapsed), profileOn && 'bg-sidebar-item shadow-sm')}
         >
-          <RowIcon icon={UserRound} active={false} className="bg-sidebar-item text-foreground" />
+          <RowIcon
+            icon={UserRound}
+            active={profileOn}
+            className={profileOn ? undefined : 'bg-sidebar-item text-foreground'}
+          />
           {collapsed ? null : (
             <span className="grid min-w-0">
               <span>Hồ sơ</span>
               <span className="truncate text-xs font-normal text-muted-foreground">{user.fullName}</span>
             </span>
           )}
-        </button>
+        </Link>
         {/* Landing ở tên miền khác Portal: mở tab mới để tab Portal (và phiên đăng nhập) vẫn còn, đóng tab là quay lại */}
         <a
           href={siteHref()}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, FileX, LoaderCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, FileX, LoaderCircle, RotateCw } from 'lucide-react';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
@@ -141,7 +141,12 @@ export function ManualPageViewer({
                 <FileX className="size-6" aria-hidden />
                 {missing
                   ? 'Bản giáo trình này chưa có PDF. Training Manager nạp PDF ở trang Giáo trình.'
-                  : 'Không tải được giáo trình. Kiểm tra mạng rồi chọn lại trang.'}
+                  : 'Không mở được giáo trình. Bấm Thử lại; vẫn lỗi thì tải lại trang (Ctrl + F5).'}
+                {missing ? null : (
+                  <Button variant="outline" size="sm" onClick={() => void pdf.refetch()}>
+                    <RotateCw aria-hidden /> Thử lại
+                  </Button>
+                )}
               </span>
             )}
           </div>

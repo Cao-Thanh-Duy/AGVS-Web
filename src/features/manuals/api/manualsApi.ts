@@ -47,6 +47,8 @@ export function useManualPdf(syllabusId: string | null | undefined) {
       const data = (
         await http.get<ArrayBuffer>(`/syllabi/${syllabusId ?? ''}/manual/file`, {
           responseType: 'arraybuffer',
+          // PDF giáo trình 5 – 13 MB: 15 giây mặc định của http không đủ khi mạng chậm
+          timeout: 120_000,
         })
       ).data;
       const { openPdf } = await import('../utils/pdf');

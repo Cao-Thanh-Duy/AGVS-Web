@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-MANUAL (sửa 2) · PDF giáo trình không còn quay mãi "Đang tải"
+
+**Đã làm** (nhánh `fix/WEB-MANUAL-pdf-treo-thu-lai`; Duy 27/11: trang duyệt bài đứng ở "Đang tải giáo trình…"): tải PDF dùng timeout 120 giây (mặc định 15 giây của `http` không đủ cho PDF 12,8 MB khi mạng chậm); `openPdf` quá 30 giây chưa mở xong thì báo lỗi (worker không nạp được, trình duyệt giữ chunk cũ) thay vì quay mãi; khung lỗi có nút Thử lại và nhắc Ctrl + F5.
+**Kiểm tra**: typecheck, lint sạch. Bản build production + Backend local: panel tham chiếu ở trang duyệt bài vẽ trang 5-1 M-095. VPS (Duy): PDF M-096 hiện bình thường sau khi tải lại.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-ATTEMPTS · Kết quả mở lượt điểm cao nhất, chi tiết phiên có các lượt làm
 
 **Đã làm** (nhánh `feature/WEB-ATTEMPTS-cac-luot-lam`, đi cùng Backend BE-ATTEMPTS / contract.28; Duy 27/11): `gen:api`. W-12 bấm dòng / "Xem" mở `bestSessionId` (lượt tính điểm), Backend cũ thì `lastSessionId`. W-13 thêm dải "Các lượt làm" (`AttemptStrip`) khi học viên làm từ 2 lượt: mỗi lượt một viên (lượt thứ mấy, điểm, kết quả, thời gian), cúp ở lượt tính điểm, bóng thoại ở lượt có nhận xét, "mới nhất"; bấm để chuyển lượt — nhận xét gắn từng lượt nên giảng viên thấy lại đúng lượt mình đã nhận xét.

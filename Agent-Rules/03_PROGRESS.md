@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-RESULTS (phần 3) · Bản đồ W-13 nhỏ lại, toàn màn hình, tô đường theo giai đoạn
+
+**Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-giai-doan`; Duy 28/11: bản đồ to quá, nhỏ lại khoảng 30 %, có nút toàn màn hình; hiện các giai đoạn, bấm hoặc giữ giai đoạn nào thì sáng đường của giai đoạn đó)
+
+- `TrackMap`: khung thường 640 × 300 (trước 640 × 420). Nút Toàn màn hình (Fullscreen API trên khung bản đồ, Esc / nút để thoát) — khung lấy đúng tỉ lệ màn hình, các nút phóng / kéo vẫn dùng được.
+- Hàng nút giai đoạn trên bản đồ (bài từ 2 giai đoạn): giữ chuột trên nút thì tô tạm, bấm thì giữ chọn (bấm lại để bỏ); phần đường của giai đoạn tô màu nhấn có viền trắng, phần còn lại mờ đi. Rê chuột hiện khoảng thời gian.
+- `utils/stageSpans`: bản ghi phiên không có lúc bắt đầu giai đoạn (Unity chỉ gửi thời điểm bước / lỗi tính từ đầu phiên) nên giai đoạn kết thúc ở bước / lỗi cuối cùng của nó, giai đoạn sau bắt đầu từ đó; giai đoạn cuối tới hết đường chạy, giai đoạn không có mốc thì gộp vào giai đoạn kế.
+
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
+**Còn lưu ý**: ranh giới giai đoạn là ước lượng; muốn chính xác cần Unity gửi `startedAtSec` mỗi giai đoạn (Unity đã có `StartedAt`) và Backend lưu.
+
 ### 2026-11-28 · WEB-MANUAL (sửa 3) · Trang Giáo trình có nút Xem tài liệu
 
 **Đã làm** (nhánh `feature/WEB-MANUAL-xem-tai-lieu`; Duy 28/11: phần Giáo trình nên có nút xem toàn bộ tài liệu): mỗi bản giáo trình đã có PDF có nút "Xem tài liệu" ở cuối dòng — mở cả PDF ở thẻ mới bằng trình xem PDF của trình duyệt (mục lục, tìm, in, tải về). `useOpenManualPdf`: mở thẻ trống ngay lúc bấm rồi mới tải file (mở sau khi chờ tải thì trình duyệt chặn cửa sổ bật lên), file cần Bearer nên tải bằng `http` rồi đưa object URL vào thẻ; đang tải thì nút quay, lỗi thì đóng thẻ trống và báo toast.

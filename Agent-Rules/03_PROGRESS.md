@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-RESULTS (sửa) · Giảng viên chỉ thấy kết quả bài mình giao
+
+**Đã làm** (nhánh `fix/WEB-RESULTS-giang-vien-chi-bai-giao`, đi cùng Backend #167; Duy 27/11: giảng viên chỉ thấy kết quả học viên lớp mình đã giao bài, Manager thấy hết cả ngoài lớp): W-12 với giảng viên bỏ "Chỉ bài giao qua lớp" và "Tự luyện (ngoài lớp)" ở ô Lớp, mục đầu đổi thành "Tất cả lớp của tôi", bỏ qua `source` trên URL. Training Manager giữ nguyên.
+**Kiểm tra**: typecheck, lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-MANUAL (sửa 2) · PDF giáo trình không còn quay mãi "Đang tải"
 
 **Đã làm** (nhánh `fix/WEB-MANUAL-pdf-treo-thu-lai`; Duy 27/11: trang duyệt bài đứng ở "Đang tải giáo trình…"): tải PDF dùng timeout 120 giây (mặc định 15 giây của `http` không đủ cho PDF 12,8 MB khi mạng chậm); `openPdf` quá 30 giây chưa mở xong thì báo lỗi (worker không nạp được, trình duyệt giữ chunk cũ) thay vì quay mãi; khung lỗi có nút Thử lại và nhắc Ctrl + F5.

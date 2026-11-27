@@ -156,7 +156,9 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
 }
 
 function AssignForm({ classId, onClose }: { classId: string; onClose: () => void }) {
-  const { exercises, isPending, error: loadError } = useAssignableExercises();
+  const { exercises: approved, isPending, error: loadError } = useAssignableExercises();
+  // Duy 27/11: chỉ giao bài tập — bài học quy trình (LEARN) chạy chế độ học, kết quả không vào bài giao (Backend cũng chặn)
+  const exercises = approved.filter((e) => e.purpose !== 'LEARN');
   const assign = useAssignExercise();
   const [exerciseId, setExerciseId] = useState('');
   const [due, setDue] = useState('');

@@ -7,6 +7,7 @@ export const ROUTES = {
   portal: '/portal',
   users: '/portal/users',
   releases: '/portal/releases',
+  manuals: '/portal/manuals',
   auditLogs: '/portal/audit-logs',
   vehicles: '/portal/vehicles',
   scenarios: '/portal/scenarios',

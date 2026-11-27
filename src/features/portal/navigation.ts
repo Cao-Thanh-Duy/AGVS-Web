@@ -1,5 +1,6 @@
 import {
   BookOpenCheck,
+  BookOpenText,
   ChartColumn,
   ClipboardCheck,
   ClipboardList,
@@ -69,6 +70,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: ROUTES.vehicles, label: 'Phương tiện', screen: 'W-04', icon: Truck, roles: [TM] },
       { to: ROUTES.scenarios, label: 'Kịch bản', screen: 'W-05', icon: Map, roles: [TM] },
+      { to: ROUTES.manuals, label: 'Giáo trình', screen: 'W-16', icon: BookOpenText, roles: [TM] },
       {
         to: ROUTES.simulationSettings,
         label: 'Cấu hình mô phỏng',

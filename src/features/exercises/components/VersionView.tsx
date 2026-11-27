@@ -36,7 +36,7 @@ export function VersionView({ version, changes }: VersionViewProps) {
         <dt className="text-muted-foreground">Mục tiêu</dt>
         <dd>{version.learningObjective}</dd>
         <dt className="text-muted-foreground">Mục giáo trình</dt>
-        <dd>{version.referenceProcedure}</dd>
+        <dd>{version.referenceProcedure || 'Theo kịch bản các giai đoạn'}</dd>
         <dt className="text-muted-foreground">Môi trường</dt>
         <dd>
           {TIME_OF_DAY_LABELS[version.timeOfDay]} · tối đa {version.timeLimitMin} phút ·{' '}

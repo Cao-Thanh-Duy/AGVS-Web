@@ -33,6 +33,19 @@ function useInvalidateUsers() {
   return () => queryClient.invalidateQueries({ queryKey: usersKeys.all });
 }
 
+/** Gợi ý tên đăng nhập AGVS.<viết tắt họ đệm>-<Tên> theo họ tên, Backend đã tránh trùng (thêm số). */
+export function useUsernameSuggestion(fullName: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['users', 'username-suggestion', fullName] as const,
+    queryFn: async () =>
+      (await http.get<{ username: string | null }>('/users/username-suggestion', { params: { fullName } }))
+        .data,
+    enabled: enabled && fullName.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 10_000,
+  });
+}
+
 export function useCreateUser() {
   const invalidate = useInvalidateUsers();
   return useMutation({

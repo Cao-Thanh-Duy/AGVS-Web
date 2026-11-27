@@ -108,8 +108,9 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>Import tài khoản học viên</DialogTitle>
         <DialogDescription>
-          File gồm 3 cột fullName, userName, email (tối đa 2.000 dòng). Tài khoản tạo ra là Học viên, mỗi
-          người có mật khẩu khởi tạo riêng và phải đổi khi đăng nhập lần đầu.
+          File gồm 3 cột fullName, userName, email (tối đa 2.000 dòng). Để trống userName thì hệ thống tự tạo
+          dạng AGVS.CT-Duy theo họ tên. Tài khoản tạo ra là Học viên, mỗi người có mật khẩu khởi tạo riêng và
+          phải đổi khi đăng nhập lần đầu.
         </DialogDescription>
       </DialogHeader>
 
@@ -188,8 +189,13 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
                     <TableCell>
                       <div className="grid gap-0.5">
                         <span>{r.fullName}</span>
-                        <span className="font-mono text-xs break-all text-muted-foreground">
+                        <span className="flex flex-wrap items-center gap-1.5 font-mono text-xs break-all text-muted-foreground">
                           {r.username}
+                          {r.usernameGenerated ? (
+                            <span className="rounded-full bg-info/10 px-1.5 py-px font-sans text-[0.6875rem] text-info">
+                              tự tạo
+                            </span>
+                          ) : null}
                         </span>
                       </div>
                     </TableCell>

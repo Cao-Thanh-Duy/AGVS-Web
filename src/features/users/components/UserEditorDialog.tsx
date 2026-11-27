@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LoaderCircle, Sparkles } from 'lucide-react';
-import { useState } from 'react';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { LoaderCircle, PencilLine, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -21,12 +21,14 @@ import { ROLE_LABELS } from '@/features/auth';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
-import { useCreateUser, useUpdateUser } from '../api/usersApi';
+import { useCreateUser, useUpdateUser, useUsernameSuggestion } from '../api/usersApi';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
   PASSWORD_MESSAGE,
   ASSIGNABLE_ROLES,
   STATUS_LABELS,
   USERNAME_PATTERN,
+  USERNAME_RULE,
   type AccountStatus,
   type User,
 } from '../types';
@@ -46,7 +48,7 @@ const createSchema = baseSchema.extend({
   username: required('Tên đăng nhập')
     .min(4, 'Tên đăng nhập dài 4–32 ký tự.')
     .max(32, 'Tên đăng nhập dài 4–32 ký tự.')
-    .regex(USERNAME_PATTERN, 'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm và gạch dưới.'), // BR-04
+    .regex(USERNAME_PATTERN, USERNAME_RULE), // BR-04
   role: z.enum(ASSIGNABLE_ROLES),
   initialPassword: required('Mật khẩu khởi tạo')
     .min(8, PASSWORD_MESSAGE)
@@ -102,17 +104,28 @@ function CreateForm({ onOpenChange }: UserEditorDialogProps) {
     handleSubmit,
     setError,
     setValue,
-    formState: { errors },
+    control,
+    formState: { errors, isSubmitted },
   } = useForm<CreateValues>({
     resolver: zodResolver(createSchema),
     defaultValues: { username: '', fullName: '', email: '', role: 'TRAINEE', initialPassword: '' },
   });
 
+  // Tên đăng nhập tự tạo theo họ tên (AGVS.CT-Duy, Duy 27/11); bấm Sửa thì gõ tay, "Dùng tên tự tạo" quay lại
+  const [manual, setManual] = useState(false);
+  const fullName = useDebouncedValue((useWatch({ control, name: 'fullName' }) ?? '').trim(), 350);
+  const suggestion = useUsernameSuggestion(fullName, !manual);
+  const username = useWatch({ control, name: 'username' });
+  const suggested = fullName.length > 0 ? suggestion.data?.username : undefined;
+  useEffect(() => {
+    if (!manual) setValue('username', suggested ?? '', { shouldValidate: isSubmitted });
+  }, [manual, suggested, setValue, isSubmitted]);
+
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
     try {
       await create.mutateAsync({
-        username: values.username.trim().toLowerCase(),
+        username: values.username.trim(),
         fullName: values.fullName.trim(),
         email: values.email.trim(),
         role: values.role,
@@ -144,14 +157,62 @@ function CreateForm({ onOpenChange }: UserEditorDialogProps) {
         </DialogDescription>
       </DialogHeader>
 
+      <FormField id="user-fullname" label="Họ tên" error={errors.fullName?.message}>
+        <Input {...register('fullName')} autoComplete="off" placeholder="vd. Cao Thành Duy" />
+      </FormField>
+      <FormField
+        id="user-username"
+        label={manual ? 'Tên đăng nhập' : 'Tên đăng nhập (tự tạo)'}
+        error={errors.username?.message}
+        hint={
+          manual
+            ? '4–32 ký tự: chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.'
+            : 'Tạo từ họ tên: AGVS.<chữ đầu họ và đệm>-<Tên>, trùng thì thêm số. Đăng nhập không phân biệt hoa thường.'
+        }
+      >
+        {manual ? (
+          <div className="flex gap-2">
+            <Input
+              {...register('username')}
+              className="font-mono"
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus
+            />
+            <Button type="button" variant="outline" onClick={() => setManual(false)} className="shrink-0">
+              <RotateCcw aria-hidden /> Dùng tên tự tạo
+            </Button>
+          </div>
+        ) : (
+          <div className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 py-1.5 pr-1.5 pl-4">
+            <output
+              aria-live="polite"
+              className={
+                username
+                  ? 'min-w-0 flex-1 truncate font-mono text-base font-semibold'
+                  : 'min-w-0 flex-1 text-sm text-muted-foreground'
+              }
+            >
+              {username || (fullName ? 'Họ tên chưa có chữ để tạo tên' : 'Nhập họ tên để tạo tên đăng nhập')}
+            </output>
+            {suggestion.isFetching ? (
+              <LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="Đang tạo tên" />
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setManual(true)}
+              aria-label="Sửa tên đăng nhập"
+            >
+              <PencilLine aria-hidden /> Sửa
+            </Button>
+          </div>
+        )}
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          id="user-username"
-          label="Tên đăng nhập"
-          error={errors.username?.message}
-          hint="4–32 ký tự: chữ không dấu, số, dấu chấm, gạch dưới."
-        >
-          <Input {...register('username')} className="font-mono" autoComplete="off" spellCheck={false} />
+        <FormField id="user-email" label="Email" error={errors.email?.message}>
+          <Input {...register('email')} type="email" autoComplete="off" />
         </FormField>
         <FormField id="user-role" label="Vai trò" error={errors.role?.message}>
           <NativeSelect {...register('role')}>
@@ -163,12 +224,6 @@ function CreateForm({ onOpenChange }: UserEditorDialogProps) {
           </NativeSelect>
         </FormField>
       </div>
-      <FormField id="user-fullname" label="Họ tên" error={errors.fullName?.message}>
-        <Input {...register('fullName')} autoComplete="off" />
-      </FormField>
-      <FormField id="user-email" label="Email" error={errors.email?.message}>
-        <Input {...register('email')} type="email" autoComplete="off" />
-      </FormField>
       <div className="grid gap-2">
         <FormField
           id="user-password"

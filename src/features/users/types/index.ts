@@ -42,7 +42,11 @@ export const STATUS_LABELS: Record<AccountStatus, string> = {
   INACTIVE: 'Đã vô hiệu',
 };
 
-/** Luật tài khoản dùng chung với Backend (SRS BR-04, BR-05). */
-export const USERNAME_PATTERN = /^[A-Za-z0-9._]+$/;
+/**
+ * Luật tài khoản dùng chung với Backend (SRS BR-04, BR-05). Tên đăng nhập dạng AGVS.CT-Duy (Duy 27/11): có dấu gạch ngang, giữ chữ hoa,
+ * đăng nhập không phân biệt hoa thường.
+ */
+export const USERNAME_PATTERN = /^[A-Za-z0-9._-]+$/;
+export const USERNAME_RULE = 'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới và gạch ngang.';
 export const PASSWORD_MESSAGE = 'Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số.'; // MSG-24
 export const IMPORT_MAX_MB = 5;

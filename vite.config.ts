@@ -52,5 +52,17 @@ export default defineConfig(({ mode }) => {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: { port: 5173, proxy },
+    build: {
+      rollupOptions: {
+        output: {
+          // Worker pdf.js là file .mjs; nginx mặc định không có kiểu MIME cho .mjs (trả application/octet-stream) nên
+          // trình duyệt từ chối nạp module worker → đổi đuôi thành .js khi build.
+          assetFileNames: (info) =>
+            (info.names[0] ?? '').endsWith('.mjs')
+              ? 'assets/[name]-[hash].js'
+              : 'assets/[name]-[hash][extname]',
+        },
+      },
+    },
   };
 });

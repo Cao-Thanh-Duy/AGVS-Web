@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-MANUAL (sửa) · Worker pdf.js đuôi .js để nginx trả đúng kiểu MIME
+
+**Đã làm** (nhánh `fix/WEB-MANUAL-pdf-worker-js`; Duy 27/11: trên VPS không xem được PDF giáo trình): nginx trên VPS không có kiểu MIME cho `.mjs`, trả worker `pdf.worker.min-*.mjs` dạng `application/octet-stream` nên trình duyệt từ chối nạp module worker ("Failed to load module script"); pdf.js chuyển sang fake worker cũng nạp lại đúng file đó nên báo "Không tải được giáo trình". `vite.config.ts` đổi đuôi tài nguyên `.mjs` thành `.js` khi build (`build.rollupOptions.output.assetFileNames`) — nginx trả `application/javascript`, không phải sửa cấu hình VPS.
+**Kiểm tra**: lint, build sạch; `dist/assets/pdf.worker.min-*.js`, chunk `pdf` trỏ đúng tên mới.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-REVIEW · Duyệt bài xem như soạn bài, có sơ đồ giai đoạn
 
 **Đã làm** (nhánh `feature/WEB-REVIEW-duyet-bai-so-do`, tách từ `feature/WEB-MANUAL-pdf-ban-giao-trinh` — merge sau PR #89; Duy 27/11: phần duyệt bài làm lại, hiện như xem bài tập, có sơ đồ giai đoạn)

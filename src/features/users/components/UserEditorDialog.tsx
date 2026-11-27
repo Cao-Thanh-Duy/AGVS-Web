@@ -24,7 +24,7 @@ import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 import { useCreateUser, useUpdateUser } from '../api/usersApi';
 import {
   PASSWORD_MESSAGE,
-  ROLES,
+  ASSIGNABLE_ROLES,
   STATUS_LABELS,
   USERNAME_PATTERN,
   type AccountStatus,
@@ -47,7 +47,7 @@ const createSchema = baseSchema.extend({
     .min(4, 'Tên đăng nhập dài 4–32 ký tự.')
     .max(32, 'Tên đăng nhập dài 4–32 ký tự.')
     .regex(USERNAME_PATTERN, 'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm và gạch dưới.'), // BR-04
-  role: z.enum(ROLES),
+  role: z.enum(ASSIGNABLE_ROLES),
   initialPassword: required('Mật khẩu khởi tạo')
     .min(8, PASSWORD_MESSAGE)
     .regex(/\p{L}/u, PASSWORD_MESSAGE)
@@ -155,7 +155,7 @@ function CreateForm({ onOpenChange }: UserEditorDialogProps) {
         </FormField>
         <FormField id="user-role" label="Vai trò" error={errors.role?.message}>
           <NativeSelect {...register('role')}>
-            {ROLES.map((r) => (
+            {ASSIGNABLE_ROLES.map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS[r]}
               </option>

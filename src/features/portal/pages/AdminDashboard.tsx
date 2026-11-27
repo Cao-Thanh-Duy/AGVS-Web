@@ -54,7 +54,7 @@ export function AdminDashboard() {
 
       {dashboard.isError ? <StateBox tone="error">{describeApiError(dashboard.error)}</StateBox> : null}
 
-      <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 xl:grid-cols-5">
         <Stat
           label="Tài khoản đang hoạt động"
           value={dashboard.data?.activeUserCount}
@@ -77,6 +77,17 @@ export function AdminDashboard() {
           value={lau?.version ?? dashboard.data?.publishedClientVersion}
           mono
           sub={lau ? `Phát hành ${formatDate(lau.releasedAt)}` : undefined}
+        />
+        <Stat
+          // Ô thứ 5: dưới xl lưới 2 cột nên chiếm cả hàng, khỏi để trống một bên
+          className="col-span-2 xl:col-span-1"
+          label="Lượt tải Launcher"
+          value={dashboard.data?.launcherDownloadCount?.toLocaleString('vi-VN')}
+          sub={
+            lau
+              ? `${lau.downloadCount.toLocaleString('vi-VN')} lượt tải bản ${lau.version}`
+              : 'Tổng mọi phiên bản'
+          }
         />
       </dl>
 

@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · W-ADMIN · Không tạo thêm Quản trị viên; lượt tải Launcher ở tổng quan Admin
+
+**Đã làm**: Hộp "Tạo tài khoản" và "Đổi vai trò" chỉ còn Quản lý đào tạo / Giảng viên / Học viên (`ASSIGNABLE_ROLES`; bộ lọc danh sách vẫn đủ 4 vai trò). Tổng quan Admin thêm ô "Lượt tải Launcher" (`Dashboard.launcherDownloadCount`, dòng phụ: lượt tải bản đang phát hành); ô thứ 5 chiếm cả hàng khi lưới 2 cột. Kiểu API sinh lại theo Backend contract.26 (AGVS-Backend #160).
+**Cách test**: `npm run dev:mock` → đăng nhập → Tổng quan: ô Lượt tải Launcher 1.250 · 128 lượt tải bản 1.0.0; Người dùng → Tạo tài khoản: ô Vai trò không có Quản trị viên. `npm run typecheck`, `lint`, `build` qua.
+**Phụ thuộc**: Backend #160 merge trước (Backend cũ không có `launcherDownloadCount` → ô hiện "—").
+
 ### 2026-11-27 · WEB-RESULTS (phần 2) · Bản đồ theo từng cảnh bài, phóng / kéo bản đồ, khối tổng hợp mới
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-theo-bai`; Duy 26 – 27/11: chỗ đánh dấu trên máy có tàu bay mà bản đồ không có; đổi map thì ảnh phải tự đổi; công cụ chụp phải tự nhận diện; bản đồ có viền, kéo to nhỏ, mặc định nhỏ hơn 20 %, nét hơn; khối tổng hợp W-12 khó nhìn):

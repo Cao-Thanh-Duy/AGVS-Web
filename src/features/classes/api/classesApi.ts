@@ -5,6 +5,7 @@ import { http } from '@/api/client';
 import type {
   AddMembersResult,
   Assignment,
+  AssignmentResultPage,
   ClassInput,
   ClassMember,
   ClassPage,
@@ -25,6 +26,8 @@ export const classesKeys = {
   detail: (id: string) => ['classes', 'detail', id] as const,
   members: (id: string) => ['classes', 'members', id] as const,
   assignments: (id: string) => ['classes', 'assignments', id] as const,
+  assignmentResults: (id: string, exerciseId: string) =>
+    ['classes', 'assignment-results', id, exerciseId] as const,
 };
 
 export function useClasses(filters: ClassFilters) {
@@ -55,6 +58,20 @@ export function useAssignments(id: string) {
   return useQuery({
     queryKey: classesKeys.assignments(id),
     queryFn: async () => (await http.get<Assignment[]>(`/classes/${id}/assignments`)).data,
+  });
+}
+
+/** Kết quả của học viên lớp với một bài giao (GET /results lọc lớp + bài): trạng thái, điểm, nhận xét mới nhất (contract.29). */
+export function useAssignmentResults(classId: string, exerciseId: string | undefined) {
+  return useQuery({
+    queryKey: classesKeys.assignmentResults(classId, exerciseId ?? ''),
+    queryFn: async () =>
+      (
+        await http.get<AssignmentResultPage>('/results', {
+          params: { classId, exerciseId, pageSize: 200, sort: 'traineeName' },
+        })
+      ).data,
+    enabled: !!classId && !!exerciseId,
   });
 }
 

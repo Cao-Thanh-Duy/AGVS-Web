@@ -97,7 +97,16 @@ export function SessionDetailPage() {
       </Link>
       <PageHeader
         title={d.exerciseName ?? d.scenarioCode ?? 'Chi tiết phiên'}
-        description={`${d.traineeUsername ?? ''} · ${MODE_LABELS[d.mode]} · ${formatDateTime(d.startedAt)}`}
+        // Duy 28/11: phiên bài giao ghi rõ của lớp nào, ai giao
+        description={[
+          d.traineeUsername,
+          MODE_LABELS[d.mode],
+          d.className ? `Lớp ${d.className}` : null,
+          d.assignedBy ? `giao bởi ${d.assignedBy}` : null,
+          formatDateTime(d.startedAt),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="Kết quả" value={OUTCOME_LABELS[d.outcome] + (d.late ? ' (nộp trễ)' : '')} />
@@ -211,12 +220,20 @@ export function SessionDetailPage() {
             key={d.sessionId + (d.instructorComment ?? '')}
             sessionId={d.sessionId}
             initial={d.instructorComment ?? ''}
+            author={commentAuthor(d.commentedBy, d.commentedAt)}
           />
         ) : (
           <div className="grid gap-1.5 rounded-3xl border border-border bg-card px-5 py-4">
             <p className="text-sm font-medium">Nhận xét của giảng viên</p>
             {d.instructorComment ? (
-              <p className="text-sm whitespace-pre-line">{d.instructorComment}</p>
+              <>
+                <p className="text-sm whitespace-pre-line">{d.instructorComment}</p>
+                {commentAuthor(d.commentedBy, d.commentedAt) ? (
+                  <p className="text-xs text-muted-foreground">
+                    {commentAuthor(d.commentedBy, d.commentedAt)}
+                  </p>
+                ) : null}
+              </>
             ) : null}
             <p className="text-xs text-muted-foreground">
               {d.mode === 'ASSIGNED'
@@ -228,6 +245,12 @@ export function SessionDetailPage() {
       </section>
     </>
   );
+}
+
+/** "Nhận xét của Trần Thị Bình · 23:12 28/11/2026"; nhận xét viết trước 28/11 không có người viết → null. */
+function commentAuthor(by?: string | null, at?: string | null): string | null {
+  if (!by) return null;
+  return `Nhận xét của ${by}${at ? ` · ${formatDateTime(at)}` : ''}`;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {

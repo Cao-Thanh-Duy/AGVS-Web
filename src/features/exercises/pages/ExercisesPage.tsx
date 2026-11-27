@@ -1,4 +1,4 @@
-import { Copy, Eye, Pencil, Plus, Search } from 'lucide-react';
+import { Ban, Copy, Eye, Pencil, Plus, Search, Send, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -201,9 +201,12 @@ export function ExercisesPage() {
           </Button>
           {isManager && !e.isPredefined && e.currentApprovedVersionId
             ? [
-                e.status === 'READY' ? (['publish', 'Đăng bài'] as const) : null,
-                e.status === 'PUBLISHED' ? (['withdraw', 'Rút bài'] as const) : null,
-                e.status === 'READY' || e.status === 'PUBLISHED' ? (['retire', 'Ngừng dùng'] as const) : null,
+                // mỗi nút một icon như Sửa / Nhân bản (Duy 28/11)
+                e.status === 'READY' ? (['publish', 'Đăng bài', Send] as const) : null,
+                e.status === 'PUBLISHED' ? (['withdraw', 'Rút bài', Undo2] as const) : null,
+                e.status === 'READY' || e.status === 'PUBLISHED'
+                  ? (['retire', 'Ngừng dùng', Ban] as const)
+                  : null,
               ].map((a) =>
                 a ? (
                   <Button
@@ -213,7 +216,7 @@ export function ExercisesPage() {
                     onClick={() => setPending({ exercise: e, action: a[0] })}
                     aria-label={`${a[1]} ${e.code}`}
                   >
-                    {a[1]}
+                    <ActionIcon icon={a[2]} /> {a[1]}
                   </Button>
                 ) : null,
               )
@@ -339,4 +342,8 @@ export function ExercisesPage() {
       />
     </>
   );
+}
+
+function ActionIcon({ icon: Icon }: { icon: typeof Send }) {
+  return <Icon aria-hidden />;
 }

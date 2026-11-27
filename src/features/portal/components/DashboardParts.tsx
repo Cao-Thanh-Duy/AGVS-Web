@@ -14,18 +14,21 @@ export function Stat({
   sub,
   mono,
   ink,
+  className,
 }: {
   label: string;
   value: number | string | null | undefined;
   sub?: string;
   mono?: boolean;
   ink?: boolean;
+  className?: string;
 }) {
   return (
     <div
       className={cn(
         'grid content-start gap-1.5 rounded-3xl p-5',
         ink ? 'bg-primary text-primary-foreground' : 'border border-border bg-card',
+        className,
       )}
     >
       <dt className={cn('text-[0.8125rem]', ink ? 'text-on-ink-muted' : 'text-muted-foreground')}>{label}</dt>

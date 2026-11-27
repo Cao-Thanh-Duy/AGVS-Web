@@ -1854,6 +1854,7 @@ export interface components {
             fullName: string;
             /** Format: email */
             email: string;
+            /** @description Không nhận ADMIN (VALIDATION_FAILED): tài khoản Quản trị viên chỉ có từ khởi tạo hệ thống */
             role: components["schemas"]["UserRole"];
             /** Format: password */
             initialPassword: string;
@@ -1866,6 +1867,7 @@ export interface components {
             rowVersion: string;
         };
         AssignRoleRequest: {
+            /** @description Không nhận ADMIN (VALIDATION_FAILED) */
             role: components["schemas"]["UserRole"];
             reason?: string;
             rowVersion: string;
@@ -1983,6 +1985,12 @@ export interface components {
             fileName: string;
             /** @description Có chữ ký (bắt buộc với LAUNCHER, BR-45) */
             signed: boolean;
+            /**
+             * Format: int64
+             * @description Số lượt tải file qua /downloads (lượt tải từ đầu file; tải tiếp đoạn sau bằng Range không tính)
+             * @example 128
+             */
+            downloadCount: number;
         };
         ClientReleasePage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ClientRelease"][];
@@ -3165,6 +3173,12 @@ export interface components {
             activeUserCount?: number | null;
             /** @description ADMIN */
             publishedClientVersion?: string | null;
+            /**
+             * Format: int64
+             * @description ADMIN — tổng lượt tải Launcher của mọi phiên bản
+             * @example 1250
+             */
+            launcherDownloadCount?: number | null;
             /** @description TRAINING_MANAGER */
             pendingReviewCount?: number | null;
             /** @description INSTRUCTOR / TRAINING_MANAGER */

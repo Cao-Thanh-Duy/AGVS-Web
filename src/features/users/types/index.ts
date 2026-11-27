@@ -27,6 +27,16 @@ export const ROLES = [
   'TRAINEE',
 ] as const satisfies readonly UserRole[];
 
+/**
+ * Vai trò chọn được khi tạo tài khoản / đổi vai trò. Không có ADMIN: Backend từ chối tạo thêm Quản trị viên (BE-ADMIN 27/11),
+ * tài khoản Quản trị viên chỉ có từ khởi tạo hệ thống. `ROLES` vẫn đủ 4 vai trò cho bộ lọc danh sách.
+ */
+export const ASSIGNABLE_ROLES = ROLES.filter((r) => r !== 'ADMIN') as [
+  'TRAINING_MANAGER',
+  'INSTRUCTOR',
+  'TRAINEE',
+];
+
 export const STATUS_LABELS: Record<AccountStatus, string> = {
   ACTIVE: 'Đang hoạt động',
   INACTIVE: 'Đã vô hiệu',

@@ -20,7 +20,7 @@ import { FormField } from '@/shared/components/FormField';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
 import { useAssignRole } from '../api/usersApi';
-import { ROLES, type User, type UserRole } from '../types';
+import { ASSIGNABLE_ROLES, type User, type UserRole } from '../types';
 import { lastAdminMessage } from '../utils/messages';
 
 interface RoleDialogProps {
@@ -42,7 +42,7 @@ export function RoleDialog({ user, onClose, onBlocked }: RoleDialogProps) {
 
 function RoleForm({ user, onClose, onBlocked }: RoleDialogProps & { user: User }) {
   const assign = useAssignRole();
-  const [role, setRole] = useState<UserRole>(ROLES.find((r) => r !== user.role) ?? 'TRAINEE');
+  const [role, setRole] = useState<UserRole>(ASSIGNABLE_ROLES.find((r) => r !== user.role) ?? 'TRAINEE');
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +85,7 @@ function RoleForm({ user, onClose, onBlocked }: RoleDialogProps & { user: User }
       </DialogHeader>
       <FormField id="role-new" label="Vai trò mới">
         <NativeSelect value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
-          {ROLES.filter((r) => r !== user.role).map((r) => (
+          {ASSIGNABLE_ROLES.filter((r) => r !== user.role).map((r) => (
             <option key={r} value={r}>
               {ROLE_LABELS[r]}
             </option>

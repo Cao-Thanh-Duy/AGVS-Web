@@ -202,11 +202,26 @@ export function SessionDetailPage() {
         <h2 id="comment-h" className="sr-only">
           Nhận xét
         </h2>
-        <CommentBox
-          key={d.sessionId + (d.instructorComment ?? '')}
-          sessionId={d.sessionId}
-          initial={d.instructorComment ?? ''}
-        />
+        {/* Duy 27/11: nhận xét chỉ cho kết quả bài giao, và chỉ người đã giao bài đó (Backend báo canComment) */}
+        {d.canComment ? (
+          <CommentBox
+            key={d.sessionId + (d.instructorComment ?? '')}
+            sessionId={d.sessionId}
+            initial={d.instructorComment ?? ''}
+          />
+        ) : (
+          <div className="grid gap-1.5 rounded-3xl border border-border bg-card px-5 py-4">
+            <p className="text-sm font-medium">Nhận xét của giảng viên</p>
+            {d.instructorComment ? (
+              <p className="text-sm whitespace-pre-line">{d.instructorComment}</p>
+            ) : null}
+            <p className="text-xs text-muted-foreground">
+              {d.mode === 'ASSIGNED'
+                ? 'Chỉ giảng viên đã giao bài này cho lớp mới viết được nhận xét.'
+                : 'Lượt tự luyện không có nhận xét — nhận xét chỉ dành cho kết quả bài giao.'}
+            </p>
+          </div>
+        )}
       </section>
     </>
   );

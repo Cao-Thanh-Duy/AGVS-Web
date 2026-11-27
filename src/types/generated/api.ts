@@ -190,6 +190,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/username-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gợi ý tên đăng nhập theo họ tên (P-06)
+         * @description Dạng `AGVS.<chữ đầu họ và đệm>-<Tên>` (Cao Thành Duy → AGVS.CT-Duy, Hoàng Nguyễn Thái An → AGVS.HNT-An), bỏ dấu, tên một chữ →
+         *     AGVS.Madonna, họ đệm tối đa 4 chữ. Trùng (không phân biệt hoa thường) thì thêm số: AGVS.CT-Duy2. Họ tên không có chữ dùng được → `username: null`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    fullName?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UsernameSuggestion"];
+                    };
+                };
+                401: components["responses"]["AuthRequired"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{userId}": {
         parameters: {
             query?: never;
@@ -1596,7 +1640,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Nhận xét của giảng viên (học viên thấy trong S-07) */
+        /**
+         * Nhận xét của giảng viên (học viên thấy trong S-07)
+         * @description Chỉ cho kết quả bài giao (phiên ASSIGNED), và chỉ người đã giao phiên bản bài đó cho lớp có học viên này (giảng viên hoặc
+         *     Training Manager tự giao). Phiên tự luyện / bài của người khác giao → 403 FORBIDDEN (contract.26, Duy 27/11).
+         */
         put: operations["commentSession"];
         post?: never;
         delete?: never;
@@ -1850,6 +1898,10 @@ export interface components {
             items: components["schemas"]["User"][];
         };
         CreateUserRequest: {
+            /**
+             * @description Lưu đúng chữ hoa / thường; trùng và đăng nhập so không phân biệt hoa thường (contract.26)
+             * @example AGVS.CT-Duy
+             */
             username: string;
             fullName: string;
             /** Format: email */
@@ -1858,6 +1910,10 @@ export interface components {
             role: components["schemas"]["UserRole"];
             /** Format: password */
             initialPassword: string;
+        };
+        UsernameSuggestion: {
+            /** @example AGVS.CT-Duy */
+            username: string | null;
         };
         UpdateUserRequest: {
             fullName: string;
@@ -1895,6 +1951,8 @@ export interface components {
                 email: string;
                 valid: boolean;
                 errors: components["schemas"]["ErrorDetail"][];
+                /** @description Ô userName trong file để trống, tên do hệ thống sinh (AGVS.CT-Duy) */
+                usernameGenerated?: boolean;
             }[];
         };
         ConfirmUserImportRequest: {
@@ -3070,6 +3128,8 @@ export interface components {
             clientVersion?: string;
             /** Format: uuid */
             exerciseVersionId?: string | null;
+            /** @description contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên */
+            canComment?: boolean;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;

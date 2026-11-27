@@ -177,7 +177,7 @@ export function LoginPage() {
                 id="username"
                 autoComplete="username"
                 autoFocus
-                placeholder="vd. nguyenvana"
+                placeholder="vd. AGVS.CT-Duy"
                 aria-invalid={errors.username ? true : undefined}
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 className={inputClass}

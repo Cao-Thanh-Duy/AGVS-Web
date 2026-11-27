@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-USERNAME · Tên đăng nhập AGVS.CT-Duy tự tạo, nhận xét chỉ của người giao bài
+
+**Đã làm** (nhánh `feature/WEB-USERNAME-ten-dang-nhap-agvs`, đi cùng Backend `feature/BE-DEMO-tai-khoan-du-lieu` (contract.26); Duy 27/11)
+
+- P-06 Tạo tài khoản: Họ tên lên đầu; ô "Tên đăng nhập (tự tạo)" hiện tên Backend gợi ý (`useUsernameSuggestion`, `hooks/useDebouncedValue`), trùng thì đã có số (`AGVS.CT-Duy2`); nút Sửa để gõ tay, "Dùng tên tự tạo" quay lại. Luật tên nhận `-` (`USERNAME_PATTERN`, `USERNAME_RULE`), gửi đúng chữ hoa (bỏ `toLowerCase`).
+- P-07 Import: mô tả "để trống userName thì hệ thống tự tạo", dòng xem trước có chip "tự tạo" (`usernameGenerated`).
+- W-13: ô nhận xét chỉ khi `canComment` (phiên bài giao, người xem đã giao bài đó); còn lại hiện nhận xét (nếu có) chỉ đọc kèm lý do.
+- Trang đăng nhập: ví dụ tên "vd. AGVS.CT-Duy".
+  **Kiểm tra**: typecheck, lint sạch. Backend local (CSDL demo mới): đăng nhập `agvs.admin`; P-06 "Hoàng Nguyễn Thái Bảo" → `AGVS.HNT-Bao`, "Cao Thành Duy" → `AGVS.CT-Duy2`; W-02 Training Manager, W-12 (78 % đạt chung), W-13 đường chạy; `AGVS.TM-Hoang`: phiên bài giao lớp K18-A có ô nhận xét, phiên tự luyện không có.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-27 · WEB-PROFILE · Hồ sơ là trang riêng thay hộp thoại
 
 **Đã làm** (nhánh `feature/WEB-PROFILE-trang-ho-so`; Duy 27/11: phần profile nên có một trang cho chuyên nghiệp thay vì hiện panel)

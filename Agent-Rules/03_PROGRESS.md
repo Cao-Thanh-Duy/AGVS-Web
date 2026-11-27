@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-ATTEMPTS · Kết quả mở lượt điểm cao nhất, chi tiết phiên có các lượt làm
+
+**Đã làm** (nhánh `feature/WEB-ATTEMPTS-cac-luot-lam`, đi cùng Backend BE-ATTEMPTS / contract.28; Duy 27/11): `gen:api`. W-12 bấm dòng / "Xem" mở `bestSessionId` (lượt tính điểm), Backend cũ thì `lastSessionId`. W-13 thêm dải "Các lượt làm" (`AttemptStrip`) khi học viên làm từ 2 lượt: mỗi lượt một viên (lượt thứ mấy, điểm, kết quả, thời gian), cúp ở lượt tính điểm, bóng thoại ở lượt có nhận xét, "mới nhất"; bấm để chuyển lượt — nhận xét gắn từng lượt nên giảng viên thấy lại đúng lượt mình đã nhận xét.
+**Kiểm tra**: typecheck, lint sạch. Dữ liệu API local đúng (BE-ATTEMPTS). **Chưa kiểm**: xem giao diện trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature results); 03.
+
 ### 2026-11-27 · WEB-MANUAL (sửa) · Worker pdf.js đuôi .js để nginx trả đúng kiểu MIME
 
 **Đã làm** (nhánh `fix/WEB-MANUAL-pdf-worker-js`; Duy 27/11: trên VPS không xem được PDF giáo trình): nginx trên VPS không có kiểu MIME cho `.mjs`, trả worker `pdf.worker.min-*.mjs` dạng `application/octet-stream` nên trình duyệt từ chối nạp module worker ("Failed to load module script"); pdf.js chuyển sang fake worker cũng nạp lại đúng file đó nên báo "Không tải được giáo trình". `vite.config.ts` đổi đuôi tài nguyên `.mjs` thành `.js` khi build (`build.rollupOptions.output.assetFileNames`) — nginx trả `application/javascript`, không phải sửa cấu hình VPS.

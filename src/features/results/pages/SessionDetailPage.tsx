@@ -14,6 +14,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { useApronMaps, useSessionDetail, useSessionTrack } from '../api/resultsApi';
+import { AttemptStrip } from '../components/AttemptStrip';
 import { CommentBox } from '../components/CommentBox';
 import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
@@ -104,6 +105,8 @@ export function SessionDetailPage() {
         <Fact label="Thời tiết" value={d.weatherPresetName ?? '—'} />
         <Fact label="Phản ứng sự cố" value={d.reactionTimeSec == null ? '—' : `${d.reactionTimeSec} giây`} />
       </div>
+
+      <AttemptStrip attempts={d.attempts ?? []} currentId={d.sessionId} />
 
       <section className="mb-8 grid gap-3" aria-labelledby="stages-h">
         <h2 id="stages-h" className="text-lg font-semibold">

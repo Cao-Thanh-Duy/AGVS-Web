@@ -2850,6 +2850,8 @@ export interface components {
             purpose: components["schemas"]["ExercisePurpose"];
             isPredefined: boolean;
             ownerUsername: string;
+            /** @description contract.30 — họ tên người soạn (W-07 cột Người soạn); bài định sẵn thuộc Training Manager AGVS.CT-Duy khi có */
+            ownerName?: string | null;
             /** @description Trạng thái phiên bản mới nhất */
             status: components["schemas"]["ExerciseVersionStatus"];
             /** Format: uuid */

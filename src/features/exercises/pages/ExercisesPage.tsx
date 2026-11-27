@@ -54,7 +54,10 @@ export function ExercisesPage() {
   const vehicles = useVehicles();
   const duplicate = useDuplicateExercise();
   const lifecycle = useLifecycle();
-  const isManager = useCurrentUser().role === 'TRAINING_MANAGER';
+  const me = useCurrentUser();
+  const isManager = me.role === 'TRAINING_MANAGER';
+  // Username so không phân biệt hoa thường (BE lưu đúng chữ hoa, đăng nhập không phân biệt)
+  const isMine = (e: ExerciseSummary) => e.ownerUsername.toLowerCase() === me.username.toLowerCase();
   const [pending, setPending] = useState<{ exercise: ExerciseSummary; action: LifecycleAction } | null>(null);
 
   function setFilter(key: string, value: string) {
@@ -137,6 +140,21 @@ export function ExercisesPage() {
       header: 'Xe',
       cell: (e) => <span className="font-mono">{e.vehicleCode}</span>,
       className: 'w-20',
+    },
+    {
+      // Duy 28/11: biết ai soạn bài; bài của chính người xem thêm "(tôi)"
+      key: 'owner',
+      header: 'Người soạn',
+      cell: (e) => (
+        <div className="grid gap-0.5">
+          <span className="whitespace-nowrap">
+            {e.ownerName ?? e.ownerUsername}
+            {isMine(e) ? <span className="text-muted-foreground"> (tôi)</span> : null}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">{e.ownerUsername}</span>
+        </div>
+      ),
+      className: 'hidden sm:table-cell',
     },
     {
       key: 'stages',

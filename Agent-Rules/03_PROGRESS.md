@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-EXERCISES · W-07 cột Người soạn
+
+**Đã làm** (nhánh `fix/WEB-EXERCISES-nguoi-soan`; Duy 28/11: biết ai soạn bài, bài của chính mình ghi "(tôi)"): `ExercisesPage` thêm cột "Người soạn" (họ tên `ownerName`, không có thì tên đăng nhập; dòng dưới là tên đăng nhập), thêm "(tôi)" khi `ownerUsername` trùng người đang đăng nhập (không phân biệt hoa thường); ẩn dưới `sm`. `gen:api` theo contract.30 (Backend PR #170: giảng viên chỉ thấy bài mình + bài đã đăng; bài định sẵn thuộc AGVS.CT-Duy).
+**Kiểm tra**: typecheck, eslint, prettier sạch. Backend thật (nhánh PR #170) ở 1440 px: AGVS.CT-Duy thấy "Cao Thành Duy (tôi)" ở bài định sẵn; API cho AGVS.TM-Hoang 32 bài = 30 bài đã đăng của CT-Duy + 2 bài của mình.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · WEB-LOGIN · Ô tên đăng nhập không lấy tài khoản thật làm ví dụ
 
 **Đã làm** (nhánh `fix/WEB-LOGIN-an-ten-mau`; Duy 27/11: ô đăng nhập hiện "vd. AGVS.CT-Duy" lộ tài khoản): W-01 gợi ý đổi thành "Nhập tên đăng nhập"; P-07 ví dụ tên tự tạo dùng tên giả (Lê Minh Khoa → AGVS.LM-Khoa).

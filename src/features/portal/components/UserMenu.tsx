@@ -1,4 +1,5 @@
 import { KeyRound, LogOut, Moon, Sun, UserRound } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
 import {
   DropdownMenu,
@@ -8,7 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ROLE_LABELS, useCurrentUser } from '@/features/auth';
+import { PASSWORD_SECTION_ID, ROLE_LABELS, useCurrentUser } from '@/features/auth';
+import { ROUTES } from '@/shared/constants/routes';
 
 import { usePortalTheme } from '@/shared/hooks/portalTheme';
 
@@ -21,14 +23,13 @@ function initials(fullName: string): string {
 }
 
 interface UserMenuProps {
-  /** P-13 hồ sơ + đổi mật khẩu (hộp thoại, SRS 3.2.3). */
-  onOpenProfile: () => void;
   onLogout: () => void;
 }
 
 /** Ảnh đại diện góc trên phải: hồ sơ, đổi mật khẩu, giao diện sáng / tối, đăng xuất (3.2.2). */
-export function UserMenu({ onOpenProfile, onLogout }: UserMenuProps) {
+export function UserMenu({ onLogout }: UserMenuProps) {
   const user = useCurrentUser();
+  const navigate = useNavigate();
   const { theme, toggle } = usePortalTheme();
 
   return (
@@ -47,10 +48,10 @@ export function UserMenu({ onOpenProfile, onLogout }: UserMenuProps) {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onOpenProfile}>
+        <DropdownMenuItem onSelect={() => void navigate(ROUTES.profile)}>
           <UserRound aria-hidden /> Hồ sơ của tôi
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onOpenProfile}>
+        <DropdownMenuItem onSelect={() => void navigate(`${ROUTES.profile}#${PASSWORD_SECTION_ID}`)}>
           <KeyRound aria-hidden /> Đổi mật khẩu
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={toggle}>

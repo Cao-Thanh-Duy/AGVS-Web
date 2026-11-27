@@ -15,6 +15,7 @@ export const ROUTES = {
   reviews: '/portal/reviews',
   classes: '/portal/classes',
   results: '/portal/results',
+  profile: '/portal/profile',
 } as const;
 
 /**

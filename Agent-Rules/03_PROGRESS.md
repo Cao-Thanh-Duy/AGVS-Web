@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-PROFILE · Hồ sơ là trang riêng thay hộp thoại
+
+**Đã làm** (nhánh `feature/WEB-PROFILE-trang-ho-so`; Duy 27/11: phần profile nên có một trang cho chuyên nghiệp thay vì hiện panel)
+
+- Trang `/portal/profile` (`ProfilePage`, feature `auth`) thay hộp thoại `ProfileDialog` (đã xoá). Cột trái: thẻ tài khoản (đầu thẻ mực có chữ viết tắt, họ tên, tên đăng nhập, vai trò; họ tên / tên đăng nhập / email chỉ xem, ghi chú do quản trị viên quản lý) và thẻ Giao diện (sáng / tối). Cột phải: Đổi mật khẩu (giữ nguyên kiểm BR-05, MSG-01 / MSG-24 / MSG-09) và Bảo mật tài khoản (phiên 8 giờ, khoá 15 phút sau 5 lần sai, quên mật khẩu, không dùng chung mật khẩu).
+- Thanh bên Hồ sơ là link, sáng khi đang ở trang; menu tài khoản "Hồ sơ của tôi" mở trang, "Đổi mật khẩu" mở `/portal/profile#doi-mat-khau` và cuộn + đặt con trỏ vào khối đổi mật khẩu.
+- `mustChangePassword`: `PortalLayout` chuyển mọi màn Portal về trang Hồ sơ (dải MSG-20, ẩn nút về tổng quan và thẻ Giao diện, có Đăng xuất) tới khi đổi xong.
+
+**Kiểm tra**: typecheck, lint sạch. `dev:mock` Edge 1440 × 900: thanh bên Hồ sơ sáng, đủ 4 thẻ; 390 px không cuộn ngang.
+**Chưa kiểm**: luồng bắt đổi mật khẩu với Backend thật (Prism trả `mustChangePassword` cố định).
+**Ảnh hưởng Agent-Rules**: 01 §7, §8; 03.
+
 ### 2026-11-27 · WEB-RESULTS (phần 2) · Bản đồ theo từng cảnh bài, phóng / kéo bản đồ, khối tổng hợp mới
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-theo-bai`; Duy 26 – 27/11: chỗ đánh dấu trên máy có tàu bay mà bản đồ không có; đổi map thì ảnh phải tự đổi; công cụ chụp phải tự nhận diện; bản đồ có viền, kéo to nhỏ, mặc định nhỏ hơn 20 %, nét hơn; khối tổng hợp W-12 khó nhìn):

@@ -2850,6 +2850,8 @@ export interface components {
             purpose: components["schemas"]["ExercisePurpose"];
             isPredefined: boolean;
             ownerUsername: string;
+            /** @description contract.30 — họ tên người soạn (W-07 cột Người soạn); bài định sẵn thuộc Training Manager AGVS.CT-Duy khi có */
+            ownerName?: string | null;
             /** @description Trạng thái phiên bản mới nhất */
             status: components["schemas"]["ExerciseVersionStatus"];
             /** Format: uuid */
@@ -3035,7 +3037,7 @@ export interface components {
             learn: components["schemas"]["ClientExercise"][];
             /** @description TRAINEE */
             predefined: components["schemas"]["ClientExercise"][];
-            /** @description TRAINEE */
+            /** @description TRAINEE. Mỗi bài giao một dòng (Duy 28/11): học viên ở nhiều lớp cùng được giao một phiên bản thấy nhiều dòng, kết quả mỗi dòng chỉ tính phiên nộp với assignmentId của dòng đó */
             assigned: components["schemas"]["ClientExercise"][];
             /** @description INSTRUCTOR / TRAINING_MANAGER */
             demo: components["schemas"]["ClientExercise"][];

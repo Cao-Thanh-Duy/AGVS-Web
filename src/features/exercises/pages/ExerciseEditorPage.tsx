@@ -22,6 +22,7 @@ import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
+import { formatDateTime } from '@/shared/utils/format';
 import { ROUTES, siteHref } from '@/shared/constants/routes';
 
 import {
@@ -29,10 +30,12 @@ import {
   useExercise,
   useSaveDraft,
   useSubmitVersion,
+  useVersion,
   validateVersion,
 } from '../api/exercisesApi';
 import { IssuesChip, NumberStat, TimeOfDayStat, type Issue } from '../components/EditorHeader';
 import { InfoStep } from '../components/InfoStep';
+import { ReviewActions } from '../components/ReviewActions';
 import { StageCanvas, type StageFocus } from '../components/StageCanvas';
 import { useStageScenarios } from '../hooks/useStageScenarios';
 import {
@@ -123,15 +126,57 @@ export function ExerciseEditorPage() {
   );
 }
 
+/**
+ * W-09 / P-10 xem xét bài chờ duyệt (Duy 27/11): cùng bố cục xem bài tập — hàng số liệu, tab Thông tin + Sơ đồ giai đoạn, Xem trước,
+ * Tham chiếu giáo trình — ở chế độ chỉ xem, đúng phiên bản đang chờ duyệt; nút Duyệt / Trả lại và thay đổi so với bản trước trên đầu.
+ */
+export function ExerciseReviewPage() {
+  const { versionId } = useParams();
+  const version = useVersion(versionId);
+  const existing = useExercise(version.data?.exerciseId);
+  const scoring = useScoreRules();
+  const vehicles = useVehicles();
+  const presets = useWeatherPresets();
+
+  const error = version.error ?? existing.error ?? scoring.error ?? vehicles.error ?? presets.error;
+  if (error) return <StateBox tone="error">{describeApiError(error)}</StateBox>;
+  if (!version.data || !existing.data || !scoring.data || !vehicles.data || !presets.data) {
+    return (
+      <StateBox>
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải bài chờ duyệt…
+      </StateBox>
+    );
+  }
+  const vehicleId = vehicles.data.find((v) => v.code === existing.data.vehicleCode)?.id ?? '';
+  return (
+    <EditorForm
+      key={version.data.id}
+      id={version.data.exerciseId}
+      onCreated={() => undefined}
+      detail={existing.data}
+      scoring={scoring.data}
+      review={version.data}
+      initial={{
+        draft: toInput(version.data),
+        vehicleId,
+        versionId: version.data.id,
+        status: version.data.status,
+      }}
+    />
+  );
+}
+
 interface EditorFormProps {
   id: string | undefined;
   detail: ExerciseDetail | undefined;
   scoring: ScoringSettings;
   onCreated: (id: string) => void;
   initial: { draft: Draft; vehicleId: string; versionId?: string; status?: ExerciseVersion['status'] };
+  /** Đang xem xét phiên bản chờ duyệt (W-09): chỉ xem, nút Duyệt / Trả lại thay Lưu / Nộp. */
+  review?: ExerciseVersion;
 }
 
-function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }: EditorFormProps) {
+function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, review }: EditorFormProps) {
   const navigate = useNavigate();
   const user = useCurrentUser();
   const presetsQuery = useWeatherPresets();
@@ -194,6 +239,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
   const showAside = step === 0 && previewCodes.length > 0;
   const speedCap = useMemo(() => exerciseSpeedCap(stageScenarios.values()), [stageScenarios]);
   const readOnly =
+    Boolean(review) ||
     status === 'PENDING' ||
     Boolean(detail?.isPredefined) ||
     (detail != null && detail.ownerUsername !== user.username && user.role !== 'TRAINING_MANAGER');
@@ -373,9 +419,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
           <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
-              onClick={() => void navigate(ROUTES.exercises)}
-              aria-label="Đóng, về danh sách bài tập"
-              title="Về danh sách bài tập"
+              onClick={() => void navigate(review ? ROUTES.reviews : ROUTES.exercises)}
+              aria-label={review ? 'Đóng, về hàng chờ duyệt' : 'Đóng, về danh sách bài tập'}
+              title={review ? 'Về hàng chờ duyệt' : 'Về danh sách bài tập'}
               className="grid size-12 flex-none cursor-pointer place-items-center rounded-full bg-card shadow-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-5" aria-hidden />
@@ -390,7 +436,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
               </h1>
             </div>
           </div>
-          {readOnly ? null : (
+          {review ? (
+            <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+          ) : readOnly ? null : (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <IssuesChip
@@ -510,7 +558,14 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial }
             </div>
           </div>
 
-          {readOnly || editsNewVersion ? (
+          {review ? (
+            <p className="text-sm text-muted-foreground">
+              Đang xem xét phiên bản {review.versionNumber} của {review.authorUsername ?? '—'}
+              {review.submittedAt ? `, nộp lúc ${formatDateTime(review.submittedAt)}` : ''}. Xem thông tin, sơ
+              đồ giai đoạn (bấm từng giai đoạn để xem quy tắc chấm) và tham chiếu giáo trình trước khi quyết
+              định.
+            </p>
+          ) : readOnly || editsNewVersion ? (
             <p className="text-sm text-muted-foreground">
               {readOnly
                 ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'

@@ -3234,6 +3234,17 @@ export interface components {
             canComment?: boolean;
             /** @description contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt */
             attempts?: components["schemas"]["SessionAttempt"][] | null;
+            /** @description contract.29 — phiên bài giao: lớp của bài giao gần nhất trước lúc bắt đầu phiên; null với phiên khác */
+            className?: string | null;
+            /** @description contract.29 — họ tên người giao bài đó cho lớp */
+            assignedBy?: string | null;
+            /** @description contract.29 — họ tên người viết nhận xét */
+            commentedBy?: string | null;
+            /**
+             * Format: date-time
+             * @description contract.29 — lúc viết nhận xét
+             */
+            commentedAt?: string | null;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;
@@ -3325,6 +3336,17 @@ export interface components {
              * @description contract.28 — lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau, BR-27) — W-12 mở lượt này; null khi chưa làm
              */
             bestSessionId?: string | null;
+            /** @description contract.29 — dòng bài giao: nhận xét mới nhất trong các lượt từ lúc lớp giao bài */
+            latestComment?: string | null;
+            /** @description contract.29 — họ tên người viết nhận xét đó */
+            commentedBy?: string | null;
+            /** Format: date-time */
+            commentedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description contract.29 — lượt có nhận xét đó (mở W-13)
+             */
+            commentedSessionId?: string | null;
             status: components["schemas"]["EnrollmentStatus"];
             attemptCount: number;
             bestScore?: number | null;

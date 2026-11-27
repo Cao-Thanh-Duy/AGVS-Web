@@ -1,26 +1,33 @@
-import { ArrowLeft, Copy, Pencil, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Copy, Pencil, RefreshCw, Users } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/features/portal';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
-import { useClass, useClassAction } from '../api/classesApi';
+import { useAssignments, useClass, useClassAction, useMembers } from '../api/classesApi';
 import { AssignmentsPanel } from '../components/AssignmentsPanel';
 import { ClassDialog } from '../components/ClassDialog';
 import { MembersPanel } from '../components/MembersPanel';
 import { CLASS_STATUS_LABELS } from '../types';
 
-/** W-11: chi tiết lớp — mã lớp, học viên, bài giao. */
+type Tab = 'members' | 'assignments';
+
+/** W-11: chi tiết lớp — mã lớp; 2 tab Học viên · Bài đã giao (Duy 28/11, giữ trên URL `?tab=`). */
 export function ClassDetailPage() {
   const { id = '' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('tab') === 'assignments' ? 'assignments' : 'members';
   const cls = useClass(id);
+  const members = useMembers(id);
+  const assignments = useAssignments(id);
   const action = useClassAction();
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<'archive' | 'class-code' | null>(null);
@@ -97,10 +104,28 @@ export function ClassDetailPage() {
           <Badge variant="secondary">{c.joiningOpen ? 'Đang nhận thành viên' : 'Đóng nhận thành viên'}</Badge>
         </div>
       </div>
-      <div className="grid items-start gap-6 2xl:grid-cols-2">
-        <MembersPanel classId={id} archived={archived} />
-        <AssignmentsPanel classId={id} archived={archived} />
-      </div>
+      <Tabs
+        className="min-w-0"
+        value={tab}
+        onValueChange={(t) => setParams(t === 'members' ? {} : { tab: t }, { replace: true })}
+      >
+        <TabsList className="h-auto w-full justify-start gap-1.5 rounded-3xl p-1.5 sm:w-fit">
+          <TabsTrigger value="members" className="h-auto gap-2 rounded-2xl px-4 py-2">
+            <Users aria-hidden /> Học viên
+            <span className="font-mono text-xs opacity-70">{members.data?.length ?? '…'}</span>
+          </TabsTrigger>
+          <TabsTrigger value="assignments" className="h-auto gap-2 rounded-2xl px-4 py-2">
+            <ClipboardList aria-hidden /> Bài đã giao
+            <span className="font-mono text-xs opacity-70">{assignments.data?.length ?? '…'}</span>
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="members" className="mt-4 min-w-0">
+          <MembersPanel classId={id} archived={archived} />
+        </TabsContent>
+        <TabsContent value="assignments" className="mt-4 min-w-0">
+          <AssignmentsPanel classId={id} archived={archived} />
+        </TabsContent>
+      </Tabs>
       <ClassDialog open={editing} value={c} onOpenChange={setEditing} />
       <ConfirmDialog
         open={confirm !== null}

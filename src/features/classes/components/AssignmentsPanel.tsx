@@ -30,6 +30,8 @@ import {
 } from '../api/classesApi';
 import { ASSIGNMENT_STATUS_LABELS, type Assignment } from '../types';
 
+import { AssignmentResults } from './AssignmentResults';
+
 /** Giá trị <input type="datetime-local"> (giờ máy) ↔ ISO UTC. */
 function toLocalInput(iso?: string | null): string {
   if (!iso) return '';
@@ -51,6 +53,9 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
   const list = useAssignments(classId);
   const cancel = useCancelAssignment();
   const [dialog, setDialog] = useState<Dialog>(null);
+  // bài giao đang xem kết quả (Duy 28/11: xem người giao, nhận xét, người nhận xét)
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = list.data?.find((a) => a.id === openId);
 
   const columns: DataTableColumn<Assignment>[] = [
     {
@@ -62,6 +67,12 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
           <span className="text-xs text-muted-foreground">Phiên bản {a.versionNumber}</span>
         </div>
       ),
+    },
+    {
+      key: 'by',
+      header: 'Người giao',
+      cell: (a) => <span className="font-mono text-xs">{a.assignedBy}</span>,
+      className: 'hidden md:table-cell',
     },
     {
       key: 'due',
@@ -91,10 +102,24 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
       cell: (a) =>
         a.status === 'OPEN' ? (
           <div className="flex justify-end gap-1">
-            <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'due', value: a })}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDialog({ kind: 'due', value: a });
+              }}
+            >
               Đổi hạn
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'cancel', value: a })}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDialog({ kind: 'cancel', value: a });
+              }}
+            >
               Huỷ giao
             </Button>
           </div>
@@ -119,7 +144,16 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
         loading={list.isPending}
         error={list.isError ? describeApiError(list.error) : null}
         emptyMessage="Lớp chưa được giao bài nào."
+        onRowClick={(a) => setOpenId((cur) => (cur === a.id ? null : a.id))}
+        caption="Bấm một bài để xem kết quả và nhận xét của từng học viên."
       />
+      {opened ? (
+        <AssignmentResults classId={classId} assignment={opened} onClose={() => setOpenId(null)} />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Bấm một bài để xem kết quả và nhận xét của từng học viên.
+        </p>
+      )}
       <Dialog
         open={dialog?.kind === 'assign' || dialog?.kind === 'due'}
         onOpenChange={(o) => !o && setDialog(null)}

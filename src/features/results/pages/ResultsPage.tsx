@@ -48,6 +48,8 @@ const dayEnd = (d: string) => new Date(`${d}T23:59:59.999`).toISOString();
 /** Giá trị của ô Lớp ngoài id lớp: lọc theo nguồn kết quả (bài giao qua lớp / tự luyện ngoài lớp). */
 const SOURCE_OPTIONS: Record<ResultSource, string> = { CLASS: '__class', SELF: '__self' };
 const sessionHref = (id: string) => `${ROUTES.results}/sessions/${id}`;
+// Duy 27/11: mở lượt tính điểm (điểm cao nhất, BR-27), không phải lượt mới nhất; Backend cũ chưa có bestSessionId thì lượt mới nhất
+const openId = (r: TraineeResult) => r.bestSessionId ?? r.lastSessionId ?? null;
 
 /**
  * W-12 Trainee Results (SRS 3.13.2): mỗi dòng = học viên × bài giao của lớp, hoặc học viên × bài tự luyện ngoài lớp
@@ -181,9 +183,9 @@ export function ResultsPage() {
       key: 'open',
       header: <span className="sr-only">Xem phiên</span>,
       cell: (r) =>
-        r.lastSessionId ? (
+        openId(r) ? (
           <Link
-            to={sessionHref(r.lastSessionId)}
+            to={sessionHref(openId(r)!)}
             className="text-sm font-medium underline-offset-4 hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
@@ -312,7 +314,10 @@ export function ResultsPage() {
         columns={columns}
         rows={results.data?.items}
         getRowId={(r) => `${r.traineeId}-${r.assignmentId ?? `${r.kind}-${r.exerciseId}`}`}
-        onRowClick={(r) => (r.lastSessionId ? void navigate(sessionHref(r.lastSessionId)) : undefined)}
+        onRowClick={(r) => {
+          const sid = openId(r);
+          if (sid) void navigate(sessionHref(sid));
+        }}
         loading={results.isPending}
         error={results.isError ? describeApiError(results.error) : null}
         emptyMessage={

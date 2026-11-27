@@ -7,6 +7,7 @@ export type InProgressSession = Schema<'InProgressSession'>;
 export type SessionDetail = Schema<'SessionDetail'>;
 export type SessionSummary = Schema<'SessionSummary'>;
 export type SessionViolation = Schema<'SessionViolation'>;
+export type SessionAttempt = Schema<'SessionAttempt'>;
 export type TelemetrySample = Schema<'TelemetrySample'>;
 export type EnrollmentStatus = Schema<'EnrollmentStatus'>;
 export type SessionMode = Schema<'SessionMode'>;

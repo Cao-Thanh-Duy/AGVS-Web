@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-ATTEMPTS · Kết quả mở lượt điểm cao nhất, chi tiết phiên có các lượt làm
+
+**Đã làm** (nhánh `feature/WEB-ATTEMPTS-cac-luot-lam`, đi cùng Backend BE-ATTEMPTS / contract.28; Duy 27/11): `gen:api`. W-12 bấm dòng / "Xem" mở `bestSessionId` (lượt tính điểm), Backend cũ thì `lastSessionId`. W-13 thêm dải "Các lượt làm" (`AttemptStrip`) khi học viên làm từ 2 lượt: mỗi lượt một viên (lượt thứ mấy, điểm, kết quả, thời gian), cúp ở lượt tính điểm, bóng thoại ở lượt có nhận xét, "mới nhất"; bấm để chuyển lượt — nhận xét gắn từng lượt nên giảng viên thấy lại đúng lượt mình đã nhận xét.
+**Kiểm tra**: typecheck, lint sạch. Dữ liệu API local đúng (BE-ATTEMPTS). **Chưa kiểm**: xem giao diện trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature results); 03.
+
 ### 2026-11-27 · WEB-ASSIGN · Hộp Giao bài không liệt kê bài học quy trình
 
 **Đã làm** (nhánh `fix/WEB-ASSIGN-khong-giao-bai-hoc`; Duy 27/11: chỉ cho giao bài tập, bài học làm xong không hiện trên Web): P-12 Giao bài (`AssignmentsPanel`) bỏ bài `purpose = LEARN` khỏi danh sách chọn — chỉ còn bài luyện tập và bài tự soạn. `useAssignableExercises` giữ nguyên vì W-12 vẫn lọc theo bài học (lượt tự học). Backend cũng chặn (BE-ASSIGN).

@@ -3232,6 +3232,8 @@ export interface components {
             exerciseVersionId?: string | null;
             /** @description contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên */
             canComment?: boolean;
+            /** @description contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt */
+            attempts?: components["schemas"]["SessionAttempt"][] | null;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;
@@ -3265,6 +3267,24 @@ export interface components {
             /** Format: date-time */
             lastHeartbeatAt: string;
         };
+        /** @description contract.28 — một lượt trong dải "Các lượt làm" của W-13 */
+        SessionAttempt: {
+            /** Format: uuid */
+            sessionId: string;
+            /** @description Lượt thứ mấy (từ 1 */
+            number: number;
+            score?: number | null;
+            outcome: components["schemas"]["SessionOutcome"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: string | null;
+            late: boolean;
+            hasComment: boolean;
+            /** @description Lượt tính điểm (điểm cao nhất) */
+            isBest: boolean;
+            isLatest: boolean;
+        };
         PracticeHistory: {
             learnedScenarios: {
                 scenarioCode: string;
@@ -3297,9 +3317,14 @@ export interface components {
             kind: components["schemas"]["EnrollmentType"];
             /**
              * Format: uuid
-             * @description Phiên đã kết thúc gần nhất — mở W-13; null khi chưa làm
+             * @description Phiên đã kết thúc gần nhất; null khi chưa làm
              */
             lastSessionId?: string | null;
+            /**
+             * Format: uuid
+             * @description contract.28 — lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau, BR-27) — W-12 mở lượt này; null khi chưa làm
+             */
+            bestSessionId?: string | null;
             status: components["schemas"]["EnrollmentStatus"];
             attemptCount: number;
             bestScore?: number | null;

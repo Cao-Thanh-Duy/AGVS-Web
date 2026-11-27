@@ -646,6 +646,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mọi bản giáo trình (trang Giáo trình)
+         * @description contract.27 (Duy 27/11): mỗi dòng syllabi là một bản giáo trình (mã + lần ban hành + sửa đổi + ngày); kịch bản gắn với bản nó được dựng
+         *     theo. `scenarioCount` = số kịch bản ACTIVE theo bản này, `isLatest` = bản mới nhất của mã, `hasImages` = đã nạp PDF.
+         */
+        get: operations["listManuals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/manuals/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đọc PDF giáo trình (mã, lần ban hành, ngày, mục lục) để xác nhận — chưa lưu gì
+         * @description Máy chủ đọc PDF (đầu trang "Ban hành / Sửa đổi: 03/00 · ngày", bookmark, số trang in "Trang: 8-21", vị trí tiêu đề, câu trích) và giữ
+         *     30 phút chờ xác nhận. PDF không có bookmark / dòng ban hành → 400.
+         */
+        post: operations["previewManualUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/manuals/preview/{uploadId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uploadId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lưu PDF đã xem trước thành bản giáo trình
+         * @description Cùng mã + lần ban hành + sửa đổi thì thay file cũ; khác thì thêm bản mới (bản cũ giữ nguyên). Audit `MANUAL_UPLOADED`.
+         */
+        post: operations["confirmManualUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/syllabi/{syllabusId}/manual": {
         parameters: {
             query?: never;
@@ -656,39 +720,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Lần ban hành đã nạp ảnh, danh sách trang có ảnh, mục lục của giáo trình
-         * @description Chỉ có ảnh các trang được kịch bản / bài tập trích (không phải cả cuốn). `edition = null` khi chưa nạp gói.
+         * Bản giáo trình — PDF đã nạp, các trang (số in, cỡ trang), mục lục
+         * @description `edition = null` khi bản này chưa nạp PDF.
          */
         get: operations["getManual"];
-        put?: never;
-        /**
-         * Nạp gói ảnh trang + mục lục do `tools/manuals` xuất từ PDF
-         * @description Gói zip gồm `manifest.json` (format 1) và `pages/pNNN.webp`. Mã giáo trình trong manifest phải trùng giáo trình
-         *     của đường dẫn; nạp lại cùng lần ban hành / sửa đổi thì thay bản cũ. Audit `MANUAL_UPLOADED`.
-         */
-        post: operations["uploadManual"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/syllabi/{syllabusId}/manual/pages/{pageIndex}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                syllabusId: components["parameters"]["SyllabusId"];
-                /** @description Số thứ tự trang trong PDF (từ 1) */
-                pageIndex: number;
-            };
-            cookie?: never;
-        };
-        /**
-         * Ảnh một trang giáo trình (WebP, rộng 1600 px)
-         * @description Cần đăng nhập (giáo trình nội bộ VJC / VJAA). `ETag` = SHA-256 của ảnh, `Cache-Control private`; `If-None-Match` khớp → 304.
-         */
-        get: operations["getManualPage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -697,15 +732,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/manuals/usage": {
+    "/syllabi/{syllabusId}/manual/file": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                syllabusId: components["parameters"]["SyllabusId"];
+            };
             cookie?: never;
         };
-        /** Mọi mục giáo trình đang được trích (đầu vào của script xuất ảnh `tools/manuals`) */
-        get: operations["getManualUsage"];
+        /**
+         * File PDF của bản giáo trình (Web hiển thị bằng pdf.js, không tạo ảnh)
+         * @description Cần đăng nhập (giáo trình nội bộ VJC / VJAA). `ETag` = SHA-256 của PDF, `Cache-Control private`, hỗ trợ Range.
+         */
+        get: operations["getManualFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2184,9 +2224,12 @@ export interface components {
              * @example 8-22
              */
             label: string | null;
-            /** @example 1600 */
+            /**
+             * @description Cỡ trang (điểm PDF)
+             * @example 595
+             */
             width: number;
-            /** @example 2263 */
+            /** @example 842 */
             height: number;
             labelBox: components["schemas"]["ManualBox"] | null;
         };
@@ -2221,7 +2264,7 @@ export interface components {
             /** Format: date-time */
             uploadedAt: string;
             uploadedBy: string;
-            /** @description Chỉ các trang có ảnh */
+            /** @description Mọi trang của PDF */
             pages: components["schemas"]["ManualPage"][];
             sections: components["schemas"]["ManualSection"][];
         };
@@ -2239,15 +2282,67 @@ export interface components {
             /** @description Ảnh của lần ban hành khác danh mục giáo trình */
             editionMismatch: boolean;
         };
-        ManualUsage: {
-            syllabi: {
-                syllabusCode: string;
-                references: {
-                    code: string;
-                    endCode: string | null;
-                    pageLabels: string[];
-                }[];
-            }[];
+        ManualSummary: {
+            /** Format: uuid */
+            syllabusId: string;
+            /** @example VJC-VJAA-M-096 */
+            syllabusCode: string;
+            title: string;
+            /** @example 03 */
+            issue: string;
+            /** @example 00 */
+            revision: string;
+            /** Format: date */
+            issueDate: string;
+            isLatest: boolean;
+            /** @description Số kịch bản ACTIVE theo bản này */
+            scenarioCount: number;
+            /** @description Đã nạp PDF */
+            hasImages: boolean;
+            pageCount: number;
+            sectionCount: number;
+            /** Format: date-time */
+            uploadedAt: string | null;
+            uploadedBy: string | null;
+        };
+        ManualUploadPreview: {
+            /**
+             * Format: uuid
+             * @description Hết hạn sau 30 phút
+             */
+            uploadId: string;
+            fileName: string;
+            syllabusCode: string;
+            /** @description Tên của bản cùng mã đang có (người nạp sửa được) */
+            title: string | null;
+            issue: string;
+            revision: string;
+            /** Format: date */
+            issueDate: string | null;
+            pageCount: number;
+            sectionCount: number;
+            /** @description Số trang đọc được số in */
+            labelCount: number;
+            quoteCount: number;
+            quoteFound: number;
+            /**
+             * Format: uuid
+             * @description Đã có bản cùng mã + lần ban hành + sửa đổi
+             */
+            existingSyllabusId: string | null;
+            existingHasImages: boolean;
+            scenarioCount: number;
+            /** @example 03/00 · 13/03/2026 */
+            latestEdition: string | null;
+            warnings: string[];
+        };
+        ConfirmManualUploadRequest: {
+            title: string;
+            /**
+             * Format: date
+             * @description Bỏ trống thì dùng ngày đọc được từ PDF
+             */
+            issueDate?: string | null;
         };
         /** @enum {string} */
         ReferenceUseKind: "EXERCISE" | "STAGE" | "STEP" | "RULE";
@@ -2367,6 +2462,11 @@ export interface components {
             status: components["schemas"]["ActiveStatus"];
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * @description contract.27 — bản giáo trình kịch bản được dựng theo
+             * @example VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026
+             */
+            syllabusEdition?: string | null;
         };
         /** @enum {string} */
         ObjectiveType: "REACH_ZONE" | "STOP_AT_LINE" | "PARK_IN_BOX" | "HITCH_TOWBAR" | "HITCH_DOLLY" | "FOLLOW_PATH" | "COMPLETE_STEPS";
@@ -2699,8 +2799,8 @@ export interface components {
             /** @example Đẩy lùi A320 ban đêm */
             name: string;
             learningObjective: string;
-            /** @example VJC-VJAA-M-096 mục 7.4 */
-            referenceProcedure: string;
+            /** @description Ghi chú thêm, không bắt buộc (contract.27) — tham chiếu giáo trình của bài suy từ kịch bản các giai đoạn */
+            referenceProcedure?: string | null;
             timeOfDay: components["schemas"]["TimeOfDay"];
             /** @example 15 */
             timeLimitMin: number;
@@ -2758,6 +2858,8 @@ export interface components {
             stageCount?: number;
             /** Format: date-time */
             updatedAt: string;
+            /** @description contract.27 — kịch bản của bài theo bản giáo trình đã có bản mới hơn (Web gắn nhãn Theo giáo trình cũ) */
+            outdatedSyllabus?: boolean;
         };
         ExerciseDetail: components["schemas"]["ExerciseSummary"] & {
             currentApprovedVersion?: components["schemas"]["ExerciseVersion"] | null;
@@ -4408,6 +4510,85 @@ export interface operations {
             };
         };
     };
+    listManuals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualSummary"][];
+                };
+            };
+        };
+    };
+    previewManualUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description PDF, tối đa Manuals:MaxUploadBytes (mặc định 90 MB)
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualUploadPreview"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    confirmManualUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uploadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmManualUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã lưu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manual"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getManual: {
         parameters: {
             query?: never;
@@ -4431,63 +4612,27 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    uploadManual: {
+    getManualFile: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 syllabusId: components["parameters"]["SyllabusId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /**
-                     * Format: binary
-                     * @description Gói zip, tối đa Manuals:MaxUploadBytes (mặc định 300 MB)
-                     */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Đã nạp */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Manual"];
-                };
-            };
-            400: components["responses"]["ValidationFailed"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    getManualPage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                syllabusId: components["parameters"]["SyllabusId"];
-                /** @description Số thứ tự trang trong PDF (từ 1) */
-                pageIndex: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Ảnh trang */
+            /** @description File PDF */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/webp": string;
+                    "application/pdf": string;
                 };
             };
-            /** @description Ảnh không đổi */
+            /** @description File không đổi */
             304: {
                 headers: {
                     [name: string]: unknown;
@@ -4495,26 +4640,6 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["NotFound"];
-        };
-    };
-    getManualUsage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManualUsage"];
-                };
-            };
         };
     };
     listMaps: {

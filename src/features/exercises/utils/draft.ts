@@ -204,7 +204,6 @@ export function validateInfo(draft: Draft, vehicleId: string): Errors {
   if (!name) e['name'] = REQUIRED('Tên bài tập');
   else if (name.length < 3 || name.length > 120) e['name'] = 'Tên bài tập dài 3–120 ký tự.'; // MSG-07
   if (!draft.learningObjective.trim()) e['learningObjective'] = REQUIRED('Mục tiêu học tập');
-  if (!draft.referenceProcedure.trim()) e['referenceProcedure'] = REQUIRED('Quy trình tham chiếu');
   if (!vehicleId) e['vehicleId'] = REQUIRED('Xe');
   return e;
 }

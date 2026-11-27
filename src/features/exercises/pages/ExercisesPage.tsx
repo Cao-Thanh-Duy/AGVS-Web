@@ -153,6 +153,11 @@ export function ExercisesPage() {
             {STATUS_LABELS[e.status]}
           </Badge>
           {e.isPredefined ? <Badge variant="outline">Định sẵn</Badge> : null}
+          {e.outdatedSyllabus ? (
+            <Badge variant="secondary" title="Kịch bản của bài theo bản giáo trình đã có bản mới hơn">
+              Theo giáo trình cũ
+            </Badge>
+          ) : null}
         </div>
       ),
     },

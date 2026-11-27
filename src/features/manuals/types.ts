@@ -8,6 +8,9 @@ export type ReferenceUse = Schema<'ReferenceUse'>;
 export type ReferenceUseKind = Schema<'ReferenceUseKind'>;
 export type ManualBox = Schema<'ManualBox'>;
 export type Manual = Schema<'Manual'>;
+export type ManualSummary = Schema<'ManualSummary'>;
+export type ManualUploadPreview = Schema<'ManualUploadPreview'>;
+export type ConfirmManualUploadRequest = Schema<'ConfirmManualUploadRequest'>;
 
 export const USE_KIND_LABELS: Record<ReferenceUseKind, string> = {
   EXERCISE: 'Bài tập',

@@ -189,7 +189,12 @@ function ScenarioView({ scenario: s }: { scenario: Scenario }) {
                   </Field>
                 </div>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-                  <Field label="Giáo trình" mono hint={`Bản đồ ${s.mapCode}.`} className="min-w-0 flex-1">
+                  <Field
+                    label="Giáo trình"
+                    mono
+                    hint={`${s.syllabusEdition ? `Kịch bản dựng theo ${s.syllabusEdition}. ` : ''}Bản đồ ${s.mapCode}.`}
+                    className="min-w-0 flex-1"
+                  >
                     {manual}
                   </Field>
                   <button

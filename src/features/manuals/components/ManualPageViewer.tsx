@@ -1,17 +1,18 @@
-import { useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, LoaderCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, ExternalLink, FileX, LoaderCircle } from 'lucide-react';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 
-import { openImage, usePageImage } from '../api/manualsApi';
+import { openPdfTab, useManualPdf } from '../api/manualsApi';
 import type { ManualBox } from '../types';
+import type { PDFDocumentProxy } from '../utils/pdf';
 
 interface ManualPageViewerProps {
   syllabusId: string;
   page: number;
-  /** Trang của mục đang xem (chỉ trang có ảnh), theo thứ tự. */
+  /** Trang của mục đang xem, theo thứ tự. */
   pages: number[];
   labelOf: (page: number) => string | null | undefined;
   titleBox?: ManualBox | null;
@@ -19,11 +20,11 @@ interface ManualPageViewerProps {
   onPage: (page: number) => void;
   /** Nhãn cho trình đọc màn hình: "M-096 §8.5.3". */
   caption: string;
-  /** Câu trích vừa chọn: ảnh tải xong thì cuộn tới khung này. */
+  /** Câu trích vừa chọn: vẽ trang xong thì cuộn tới khung này. */
   focusBox?: ManualBox;
 }
 
-/** Ảnh một trang giáo trình, khoanh tiêu đề mục (cam) và tô câu trích (vàng) đè lên ảnh theo toạ độ tỉ lệ 0 – 1. */
+/** Một trang PDF giáo trình (pdf.js vẽ lên canvas), khoanh tiêu đề mục (cam) và tô câu trích (vàng) đè lên theo toạ độ tỉ lệ 0 – 1. */
 export function ManualPageViewer({
   syllabusId,
   page,
@@ -35,21 +36,18 @@ export function ManualPageViewer({
   caption,
   focusBox,
 }: ManualPageViewerProps) {
-  const image = usePageImage(syllabusId, page);
+  const pdf = useManualPdf(syllabusId);
   const focusRef = useRef<HTMLSpanElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const ready = Boolean(image.data);
+  const [drawn, setDrawn] = useState<number | null>(null);
   useEffect(() => {
-    const img = imgRef.current;
     const mark = focusRef.current;
-    if (!ready || focusBox?.page !== page || !img || !mark) return;
-    // ảnh chưa có kích thước thì khung cuộn chưa đủ cao: đợi ảnh tải xong mới cuộn
-    if (img.complete) scrollToCenter(mark);
-    else img.addEventListener('load', () => scrollToCenter(mark), { once: true });
-  }, [ready, focusBox, page]);
+    // trang chưa vẽ xong thì khung cuộn chưa đủ cao: đợi vẽ xong mới cuộn
+    if (drawn !== page || focusBox?.page !== page || !mark) return;
+    scrollToCenter(mark);
+  }, [drawn, focusBox, page]);
   const at = pages.indexOf(page);
   const label = labelOf(page);
-  const missing = image.isError && toApiError(image.error)?.code === 'NOT_FOUND';
+  const missing = pdf.isError && toApiError(pdf.error)?.code === 'NOT_FOUND';
 
   return (
     <figure className="grid gap-3">
@@ -78,9 +76,9 @@ export function ManualPageViewer({
             <ChevronRight aria-hidden />
           </Button>
         </div>
-        {image.data ? (
-          <Button variant="ghost" size="sm" onClick={() => image.data && openImage(image.data.blob)}>
-            <ExternalLink aria-hidden /> Mở ảnh cỡ lớn
+        {pdf.data ? (
+          <Button variant="ghost" size="sm" onClick={() => pdf.data && openPdfTab(pdf.data.data, page)}>
+            <ExternalLink aria-hidden /> Mở PDF
           </Button>
         ) : null}
       </div>
@@ -105,13 +103,13 @@ export function ManualPageViewer({
       ) : null}
 
       <div className="relative overflow-hidden rounded-2xl border border-border bg-white">
-        {image.data ? (
+        {pdf.data ? (
           <>
-            <img
-              ref={imgRef}
-              src={image.data.url}
-              alt={`${caption}, trang ${label ?? page}`}
-              className="block h-auto w-full"
+            <PdfPage
+              doc={pdf.data.doc}
+              page={page}
+              label={`${caption}, trang ${label ?? page}`}
+              onDrawn={setDrawn}
             />
             {quoteBoxes
               .filter((b) => b.page === page)
@@ -134,16 +132,16 @@ export function ManualPageViewer({
           </>
         ) : (
           <div className="grid aspect-[1/1.414] place-items-center p-6 text-center text-sm text-muted-foreground">
-            {image.isPending && !image.isError ? (
+            {pdf.isPending && !pdf.isError ? (
               <span className="flex items-center gap-2">
-                <LoaderCircle className="size-4 animate-spin" aria-hidden /> Đang tải trang…
+                <LoaderCircle className="size-4 animate-spin" aria-hidden /> Đang tải giáo trình…
               </span>
             ) : (
               <span className="grid justify-items-center gap-2">
-                <ImageOff className="size-6" aria-hidden />
+                <FileX className="size-6" aria-hidden />
                 {missing
-                  ? 'Trang này chưa có ảnh trên hệ thống. Training Manager xuất lại ảnh giáo trình để thêm trang.'
-                  : 'Không tải được ảnh trang. Kiểm tra mạng rồi chọn lại trang.'}
+                  ? 'Bản giáo trình này chưa có PDF. Training Manager nạp PDF ở trang Giáo trình.'
+                  : 'Không tải được giáo trình. Kiểm tra mạng rồi chọn lại trang.'}
               </span>
             )}
           </div>
@@ -156,7 +154,61 @@ export function ManualPageViewer({
   );
 }
 
-/** Khung tỉ lệ → % của ảnh, nới thêm một chút để nét khoanh không đè chữ. */
+/**
+ * Vẽ một trang PDF vừa bề rộng khung (nét theo mật độ điểm ảnh màn hình). Đổi trang / đổi cỡ khung thì huỷ lượt vẽ cũ.
+ * Canvas giữ đúng tỉ lệ trang nên khung tỉ lệ 0 – 1 đặt bằng % như với ảnh trước đây.
+ */
+function PdfPage({
+  doc,
+  page,
+  label,
+  onDrawn,
+}: {
+  doc: PDFDocumentProxy;
+  page: number;
+  label: string;
+  onDrawn: (page: number) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = canvasRef.current?.parentElement;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry?.contentRect.width ?? 0)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || width === 0) return;
+    let cancelled = false;
+    let task: { cancel: () => void; promise: Promise<void> } | undefined;
+    void (async () => {
+      const p = await doc.getPage(page);
+      if (cancelled) return;
+      const base = p.getViewport({ scale: 1 });
+      const ratio = window.devicePixelRatio || 1;
+      const viewport = p.getViewport({ scale: (width / base.width) * ratio });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.style.aspectRatio = `${base.width} / ${base.height}`;
+      task = p.render({ canvas, viewport });
+      try {
+        await task.promise;
+        if (!cancelled) onDrawn(page);
+      } catch {
+        // lượt vẽ bị huỷ khi đổi trang — bỏ qua
+      }
+    })();
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [doc, page, width, onDrawn]);
+  return <canvas ref={canvasRef} role="img" aria-label={label} className="block h-auto w-full" />;
+}
+
+/** Khung tỉ lệ → % của trang, nới thêm một chút để nét khoanh không đè chữ. */
 function boxStyle(b: ManualBox, pad: number) {
   return {
     left: `${(b.x - pad) * 100}%`,

@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · WEB-MANUAL · Trang Giáo trình tải PDF, xem trang bằng pdf.js, bài tập không gõ tham chiếu
+
+**Đã làm** (nhánh `feature/WEB-MANUAL-pdf-ban-giao-trinh`, đi cùng Backend BE-MANUAL / contract.27; Duy 27/11)
+
+- Trang **Giáo trình** (`/portal/manuals`, Training Manager, nhóm Nội dung mô phỏng): mỗi bản giáo trình một dòng (mã, lần ban hành / sửa đổi, ngày, Mới nhất / Bản cũ, Đã có PDF, số kịch bản theo bản đó). **Tải lên bản giáo trình**: chọn PDF → tiến độ tải lên → máy chủ đọc → xem lại (mã, lần ban hành, số trang, số mục, câu trích tìm thấy, cảnh báo bản mới / thay file) → sửa tên, ngày → lưu.
+- Xem trang giáo trình bằng pdf.js (`pdfjs-dist` 6.5.438, Apache-2.0) thay ảnh WebP: tải PDF một lần (cần Bearer), vẽ trang lên canvas theo bề rộng khung, khung tiêu đề và câu trích đè theo toạ độ tỉ lệ như cũ; "Mở PDF" mở thẻ mới tới đúng trang.
+- W-08: bỏ ô "Quy trình tham chiếu" — khung "Tham chiếu giáo trình" nói rõ lấy từ kịch bản các giai đoạn. Trang kịch bản ghi "Kịch bản dựng theo <bản giáo trình>". Danh sách bài tập có nhãn "Theo giáo trình cũ" (`outdatedSyllabus`).
+  **Kiểm tra**: typecheck, lint, build sạch (worker pdf.js 1,27 MB tách riêng, chỉ tải khi mở giáo trình). Backend local + 2 PDF thật: trang Giáo trình 2 bản (10 / 9 kịch bản), panel tham chiếu S07-F16D vẽ trang 8-20, 8-21 nét, tô câu "8.5.2 Xác định hướng xe đẩy lùi tàu bay" đúng chỗ; instructor vào /portal/manuals bị chặn.
+  **Chưa kiểm**: chọn file trong hộp tải lên trên trình duyệt (trình duyệt thử không chọn được file local — đã kiểm cùng luồng bằng API).
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-11-27 · WEB-USERNAME · Tên đăng nhập AGVS.CT-Duy tự tạo, nhận xét chỉ của người giao bài
 
 **Đã làm** (nhánh `feature/WEB-USERNAME-ten-dang-nhap-agvs`, đi cùng Backend `feature/BE-DEMO-tai-khoan-du-lieu` (contract.26); Duy 27/11)

@@ -78,22 +78,15 @@ export function InfoStep({
           onChange={(e) => onChange({ learningObjective: e.target.value })}
         />
       </FormField>
-      {/* nút đặt ngoài FormField: FormField gắn id của ô nhập vào con duy nhất của nó */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-        <FormField
-          id="ex-reference"
-          label="Quy trình tham chiếu"
-          className="min-w-0 flex-1"
-          error={errors['referenceProcedure']}
-          hint="Giáo trình và mục, vd. VJC-VJAA-M-096 mục 7.4."
-        >
-          <Input
-            value={draft.referenceProcedure}
-            disabled={readOnly}
-            onChange={(e) => onChange({ referenceProcedure: e.target.value })}
-            autoComplete="off"
-          />
-        </FormField>
+      {/* Duy 27/11: không gõ quy trình tham chiếu — tham chiếu giáo trình của bài lấy từ kịch bản các giai đoạn */}
+      <div className="flex flex-col gap-2.5 rounded-2xl bg-muted/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid gap-0.5">
+          <p className="text-sm font-medium">Tham chiếu giáo trình</p>
+          <p className="text-xs text-muted-foreground">
+            Lấy từ kịch bản của các giai đoạn (mục giáo trình của kịch bản, bước, quy tắc chấm), theo đúng bản
+            giáo trình kịch bản được dựng.
+          </p>
+        </div>
         <button
           type="button"
           onClick={onOpenReferences}
@@ -103,7 +96,7 @@ export function InfoStep({
               ? 'Xem các mục M-095 / M-096 bài này trích, theo từng giai đoạn, bước và quy tắc'
               : 'Lưu nháp bài lần đầu để xem tham chiếu giáo trình'
           }
-          className="inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full bg-card pr-4 pl-1 text-sm font-medium whitespace-nowrap outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card sm:mt-[1.625rem]"
+          className="inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full bg-card pr-4 pl-1 text-sm font-medium whitespace-nowrap outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card"
         >
           <span className="grid size-8 place-items-center rounded-full bg-secondary">
             <BookOpen className="size-4" aria-hidden />

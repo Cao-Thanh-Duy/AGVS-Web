@@ -108,7 +108,9 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
       <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
         <legend className="mb-1 text-sm font-medium">Thông số kỹ thuật</legend>
         <p className="text-xs text-muted-foreground">
-          Ghi đơn vị ngay trong giá trị (vd. “8,27 bar (120 psi)”); client hiển thị đúng như nhập.
+          Ghi đơn vị ngay trong giá trị (vd. “8,27 bar (120 psi)”). Bản mô phỏng hiện đúng như nhập ở mục Tổng
+          quan của màn tìm hiểu xe; tên xe hiện trên thẻ chọn xe. Học viên thấy nội dung mới khi về Main Menu,
+          không cần mở lại bản mô phỏng.
         </p>
         {specs.fields.length === 0 ? (
           <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">

@@ -153,7 +153,6 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
       <ComponentEditorDialog
         vehicleId={vehicle.id}
         component={editing}
-        siblings={vehicle.components}
         open={editorOpen}
         onOpenChange={setEditorOpen}
       />

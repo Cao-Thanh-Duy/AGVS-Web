@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-VEHICLE · Bộ phận chỉ sửa phần chữ; ghi rõ khi nào bản mô phỏng đổi theo
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-khoa-truong-unity`, đi cùng Backend #172 / contract.31 và Unity U-CONTENT; Duy 28/11: xác định trường nào đổi được, đổi thì Unity đổi theo): P-08 Sửa bộ phận chỉ còn sửa Tên, Vị trí, Chức năng, Cách dùng, Kiểm tra trước ca, Lưu ý an toàn — Mã, Khu vực, Highlight key, Thứ tự hiện chỉ xem (biểu tượng khoá) kèm giải thích (gắn với mô hình 3D, đổi cần phát hành bản mô phỏng mới); bỏ kiểm trùng / cảnh báo highlight key. Mô tả hộp thoại và mục Thông số kỹ thuật (W-04) ghi bản mô phỏng hiện nội dung mới ở lần mở màn tìm hiểu tiếp theo (tải lại khi về Main Menu).
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-RESULTS (phần 3) · Bản đồ W-13 nhỏ lại, toàn màn hình, tô đường theo giai đoạn
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-giai-doan`; Duy 28/11: bản đồ to quá, nhỏ lại khoảng 30 %, có nút toàn màn hình; hiện các giai đoạn, bấm hoặc giữ giai đoạn nào thì sáng đường của giai đoạn đó)

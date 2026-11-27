@@ -1,5 +1,6 @@
-import { Plus } from 'lucide-react';
+import { Eye, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
@@ -19,6 +20,7 @@ import { useAssignableExercises } from '@/features/exercises';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
+import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDateTime } from '@/shared/utils/format';
 
@@ -99,31 +101,40 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
       key: 'actions',
       header: <span className="sr-only">Thao tác</span>,
       className: 'text-right',
-      cell: (a) =>
-        a.status === 'OPEN' ? (
-          <div className="flex justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDialog({ kind: 'due', value: a });
-              }}
-            >
-              Đổi hạn
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDialog({ kind: 'cancel', value: a });
-              }}
-            >
-              Huỷ giao
-            </Button>
-          </div>
-        ) : null,
+      cell: (a) => (
+        <div className="flex justify-end gap-1">
+          {/* Duy 28/11: xem nội dung bài đã giao (mở trang bài tập, tab Thông tin) */}
+          <Button asChild variant="ghost" size="sm">
+            <Link to={`${ROUTES.exercises}/${a.exerciseId}/edit`} onClick={(e) => e.stopPropagation()}>
+              <Eye aria-hidden /> Xem bài
+            </Link>
+          </Button>
+          {a.status === 'OPEN' ? (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDialog({ kind: 'due', value: a });
+                }}
+              >
+                Đổi hạn
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDialog({ kind: 'cancel', value: a });
+                }}
+              >
+                Huỷ giao
+              </Button>
+            </>
+          ) : null}
+        </div>
+      ),
     },
   ];
 

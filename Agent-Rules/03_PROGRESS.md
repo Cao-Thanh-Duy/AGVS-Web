@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-29 · MA-HIEN-THI · Mã kịch bản Pushback-nn / Tractor-nn thống nhất với bản mô phỏng
+
+**Đã làm** (nhánh `feature/MA-hien-thi-pushback-tractor`; Duy 29/11: thống nhất mã kịch bản trên Web và Unity — F16D Pushback-01, Pushback-02…, F4D Tractor-01, Tractor-02…): `shared/utils/scenarioCode.scenarioDisplayCode` đổi mã Backend `S07-F16D-…` → `Pushback-07`, `S07-F4D-…` → `Tractor-07` (mã khác giữ nguyên). Dùng ở W-05 danh sách / trang kịch bản, hộp thêm giai đoạn (tìm được theo cả hai mã), thẻ / sơ đồ giai đoạn W-08, tham chiếu giáo trình, W-06 điểm trừ theo kịch bản, W-02 phiên gần đây, Đang tập, W-13 (tiêu đề, bảng giai đoạn, nút giai đoạn trên bản đồ), landing mục Phương tiện. Chỉ đổi chữ hiển thị — mã Backend vẫn là khoá gửi API, tra hoạt cảnh, bản đồ. Unity đổi cùng lúc (UVC).
+**Kiểm tra**: typecheck, lint, build sạch.
+**Chưa kiểm**: xem trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 §6 (mã hiển thị), 03.
+
 ### 2026-11-29 · GĐ7 · Hoạt cảnh xem trước + bản đồ sân đỗ cho T-15 – T-18
 
 **Đã làm** (nhánh `feature/GD7-moc-hang-gpu-media`; Unity nhánh GD7 moóc hàng / moóc GPU): xuất lại `lesson-previews.json` — thêm 4 khoá `S15-F4D` … `S18-F4D` (nối moóc hàng ra băng chuyền, trả moóc hàng về bãi, nối moóc GPU ra tàu bay, tháo GPU về bãi), khoá cũ không đổi. Chạy `tools/apron-maps`: thêm 4 bản đồ `Apron_S15_F4D_CargoOut`, `Apron_S16_F4D_CargoBack`, `Apron_S17_F4D_GpuOut`, `Apron_S18_F4D_GpuBack` (31 bản đồ, 44 bài); ảnh cũ chỉ lệch pixel khi chụp lại nên giữ bản cũ. Backend #192 thêm kịch bản #28 – #31.

@@ -24,6 +24,7 @@ import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules } from '../api/settingsApi';
 import { MISTAKE_LABELS, SEVERITY_LABELS, severityOf, type ScoringSettings } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const LOCKED = 'COLLISION_CRITICAL';
 
@@ -122,7 +123,7 @@ export function ScenarioPenaltiesTab() {
           >
             {list.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.code} · {s.name}
+                {scenarioDisplayCode(s.code)} · {s.name}
                 {s.status === 'RETIRED' ? ' (ngừng dùng)' : ''}
               </option>
             ))}
@@ -209,7 +210,9 @@ function PenaltyForm({ scenario, scoring }: { scenario: Scenario; scoring: Scori
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
       <div className="overflow-x-auto rounded-lg border border-border">
         <Table>
-          <caption className="sr-only">Điểm trừ theo loại lỗi của kịch bản {scenario.code}</caption>
+          <caption className="sr-only">
+            Điểm trừ theo loại lỗi của kịch bản {scenarioDisplayCode(scenario.code)}
+          </caption>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Loại lỗi</TableHead>

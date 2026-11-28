@@ -27,6 +27,7 @@ import type { Errors } from '../utils/draft';
 
 import { TriggerFields } from './TriggerFields';
 import { WeatherPicker } from './WeatherPicker';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 type Attached = NonNullable<ExerciseStageInput['attachedAtStart']>;
 const ATTACHED = Object.keys(ATTACHED_LABELS) as Attached[];
@@ -87,7 +88,8 @@ export function StageCard({
           <h3 className="font-medium">
             {scenario ? (
               <>
-                <span className="font-mono text-sm">{scenario.code}</span> · {scenario.name}
+                <span className="font-mono text-sm">{scenarioDisplayCode(scenario.code)}</span> ·{' '}
+                {scenario.name}
               </>
             ) : (
               <span className="inline-flex items-center gap-2 text-muted-foreground">

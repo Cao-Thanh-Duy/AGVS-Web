@@ -18,6 +18,7 @@ import { formatDateTime, formatLongDate } from '@/shared/utils/format';
 import { useDashboard, type Dashboard } from '../api/dashboardApi';
 import { CardTitle, Stat, dashboardCard } from '../components/DashboardParts';
 import { DASHBOARD_TILES } from '../dashboardTiles';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const initials = (name: string) =>
   name
@@ -105,7 +106,7 @@ function RecentSessions({ data, pending }: { data: Dashboard | undefined; pendin
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <span className="truncate text-sm font-semibold">{r.traineeUsername}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {r.exerciseName ?? r.scenarioCode ?? MODE_LABELS[r.mode]} ·{' '}
+                      {r.exerciseName ?? scenarioDisplayCode(r.scenarioCode) ?? MODE_LABELS[r.mode]} ·{' '}
                       {formatDateTime(r.startedAt)}
                     </span>
                   </span>
@@ -325,7 +326,7 @@ function LiveCard() {
               <span className="grid min-w-0 flex-1">
                 <span className="truncate text-sm font-semibold">{r.traineeName ?? r.traineeUsername}</span>
                 <span className="truncate text-xs text-on-ink-muted">
-                  {r.exerciseName ?? r.scenarioCode ?? MODE_LABELS[r.mode]}
+                  {r.exerciseName ?? scenarioDisplayCode(r.scenarioCode) ?? MODE_LABELS[r.mode]}
                 </span>
               </span>
               <span className="text-xs text-on-ink-muted">Giai đoạn {r.currentStage}</span>

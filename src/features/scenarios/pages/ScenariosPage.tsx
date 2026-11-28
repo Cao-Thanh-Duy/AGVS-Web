@@ -25,6 +25,7 @@ import {
   type ScenarioStatus,
   type ScenarioSummary,
 } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const GROUPS = Object.keys(GROUP_LABELS) as ExerciseGroup[];
 
@@ -70,7 +71,7 @@ export function ScenariosPage() {
     if (!retiring) return;
     try {
       await setStatus.mutateAsync({ id: retiring.id, status: 'RETIRED' });
-      toast.success(`Đã ngừng dùng ${retiring.code}.`);
+      toast.success(`Đã ngừng dùng ${scenarioDisplayCode(retiring.code)}.`);
     } catch (error) {
       const api = toApiError(error);
       if (api?.code === 'IN_USE') {
@@ -91,7 +92,7 @@ export function ScenariosPage() {
   async function reactivate(s: ScenarioSummary) {
     try {
       await setStatus.mutateAsync({ id: s.id, status: 'ACTIVE' });
-      toast.success(`${s.code} đã dùng lại.`);
+      toast.success(`${scenarioDisplayCode(s.code)} đã dùng lại.`);
     } catch (error) {
       toast.error(describeApiError(error));
     }
@@ -110,7 +111,9 @@ export function ScenariosPage() {
           >
             {s.name}
           </Link>
-          <span className="font-mono text-xs break-all text-muted-foreground">{s.code}</span>
+          <span className="font-mono text-xs break-all text-muted-foreground">
+            {scenarioDisplayCode(s.code)}
+          </span>
         </div>
       ),
     },
@@ -144,7 +147,12 @@ export function ScenariosPage() {
       className: 'text-right',
       cell: (s) => (
         <div className="flex flex-wrap justify-end gap-1">
-          <Button variant="ghost" size="sm" onClick={() => openMap(s.id)} aria-label={`Xem ${s.code}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => openMap(s.id)}
+            aria-label={`Xem ${scenarioDisplayCode(s.code)}`}
+          >
             <Eye aria-hidden /> Xem
           </Button>
           {s.status === 'ACTIVE' ? (

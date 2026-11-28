@@ -145,8 +145,8 @@ function VehicleRow({
             {v.lessons.map((l, i) => (
               <li key={l}>
                 <span className={styles.code}>
-                  {/* mã kịch bản S01-F16D…, S10-F4D (đổi 09/11) */}S{String(i + 1).padStart(2, '0')}-
-                  {v.short}
+                  {/* mã hiển thị Pushback-01… / Tractor-01… như bản mô phỏng (Duy 29/11) */}
+                  {v.short === 'F16D' ? 'Pushback' : 'Tractor'}-{String(i + 1).padStart(2, '0')}
                 </span>
                 {l}
               </li>

@@ -3264,6 +3264,11 @@ export interface components {
             /** @description Chỉ số các điều kiện hoàn thành đã đạt */
             completionMet?: number[];
             provisionalScore?: number | null;
+            /**
+             * @description contract.36 — cách vào giai đoạn: nối tiếp giai đoạn trước, hay bản mô phỏng đặt lại xe vì không khớp (không trừ điểm); null với giai đoạn 1 và phiên cũ
+             * @enum {string|null}
+             */
+            entry?: "CONTINUED" | "AUTO_TRANSITION" | null;
             steps: components["schemas"]["StepProgressRecord"][];
             violations: components["schemas"]["ViolationRecord"][];
         };

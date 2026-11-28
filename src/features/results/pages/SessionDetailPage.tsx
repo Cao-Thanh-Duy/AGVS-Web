@@ -126,6 +126,31 @@ export function SessionDetailPage() {
           columns={[
             { key: 'n', header: 'Giai đoạn', cell: (s) => s.stageNumber, className: 'w-28' },
             { key: 'sc', header: 'Kịch bản', cell: (s) => s.scenarioCode ?? '—' },
+            // GĐ4 (contract.36): giai đoạn vào bằng chuyển cảnh = bản mô phỏng đặt lại xe vì không khớp giai đoạn trước, không trừ điểm
+            ...(d.stages.length > 1
+              ? [
+                  {
+                    key: 'entry',
+                    header: 'Cách vào',
+                    cell: (s: (typeof d.stages)[number]) =>
+                      s.entry === 'AUTO_TRANSITION' ? (
+                        <Badge
+                          variant="outline"
+                          className="border-chart-2 text-foreground"
+                          title="Giai đoạn này không bắt đầu ở chỗ giai đoạn trước kết thúc nên bản mô phỏng đã đặt lại xe. Không trừ điểm."
+                        >
+                          Chuyển cảnh
+                        </Badge>
+                      ) : s.entry === 'CONTINUED' ? (
+                        <span className="text-muted-foreground">Nối tiếp</span>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {s.stageNumber === 1 ? 'Bắt đầu bài' : '—'}
+                        </span>
+                      ),
+                  },
+                ]
+              : []),
             { key: 'score', header: 'Điểm', cell: (s) => s.score, className: 'w-24' },
             {
               key: 'out',

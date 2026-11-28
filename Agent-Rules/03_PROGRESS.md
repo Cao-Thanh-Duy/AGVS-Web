@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-29 · MA-HIEN-THI · Mã kịch bản Pushback-nn / Tractor-nn thống nhất với bản mô phỏng
+
+**Đã làm** (nhánh `feature/MA-hien-thi-pushback-tractor`; Duy 29/11: thống nhất mã kịch bản trên Web và Unity — F16D Pushback-01, Pushback-02…, F4D Tractor-01, Tractor-02…): `shared/utils/scenarioCode.scenarioDisplayCode` đổi mã Backend `S07-F16D-…` → `Pushback-07`, `S07-F4D-…` → `Tractor-07` (mã khác giữ nguyên). Dùng ở W-05 danh sách / trang kịch bản, hộp thêm giai đoạn (tìm được theo cả hai mã), thẻ / sơ đồ giai đoạn W-08, tham chiếu giáo trình, W-06 điểm trừ theo kịch bản, W-02 phiên gần đây, Đang tập, W-13 (tiêu đề, bảng giai đoạn, nút giai đoạn trên bản đồ), landing mục Phương tiện. Chỉ đổi chữ hiển thị — mã Backend vẫn là khoá gửi API, tra hoạt cảnh, bản đồ. Unity đổi cùng lúc (UVC).
+**Kiểm tra**: typecheck, lint, build sạch.
+**Chưa kiểm**: xem trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 §6 (mã hiển thị), 03.
+
 ### 2026-11-29 · GĐ6 · Bản đồ sân đỗ W-13 cho các cảnh nối mới
 
 **Đã làm** (nhánh `feature/GD6-B2-ban-do-ke-noi` từ develop; Unity develop cs:575): chạy lại `tools/apron-maps` — 27 bản đồ, 40 bài (trước 19 bản đồ). Thêm 8 cảnh: G-10 F16D (`Apron_S10_F16D_YardFit`), G-11 F16D (`Apron_S11_F16D_BarTransfer`), G-12 F16D (`Apron_S12_F16D_StowBar`), G-13 (`Apron_S13_F16D_RearRemove`), T-11…T-14 F4D (`Apron_S11_F4D_YardStart`, `Apron_S12_F4D_YardCouple`, `Apron_S13_F4D_UldLeave`, `Apron_S14_F4D_DollyReturn`). `ExportApronMaps.cs` thêm `PlaceAircraftAtStart`: cảnh mà bản mô phỏng dời tàu bay lúc vào bài (điểm xuất phát của kịch bản gắn với tàu bay) thì đặt A320 đúng chỗ đó trước khi chụp — G-13 ở cuối TW-01 (hướng 90°), G-09 ở cuối PB-01 (hướng 270°); trước đây hai bản đồ này vẽ tàu bay ở stand 30. 19 ảnh cũ chụp lại (đổi pixel nhỏ, vùng phủ giữ nguyên).

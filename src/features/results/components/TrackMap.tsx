@@ -7,6 +7,7 @@ import { SEVERITY_LABELS, type SessionViolation, type Severity, type TelemetrySa
 import type { ApronMap } from '../utils/apronMaps';
 import { formatElapsed } from '../utils/format';
 import type { StageSpan } from '../utils/stageSpans';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 /** Năm mức độ lỗi, nhạt → đậm; MAJOR và SEVERE không dùng chung màu để chú thích không trùng. */
 const SEVERITY_COLOR: Record<Severity, string> = {
@@ -219,7 +220,7 @@ export function TrackMap({ samples, violations, highlight, map, stages = [] }: T
               >
                 <span className="font-semibold tabular-nums">{st.stageNumber}</span>
                 {st.scenarioCode ? (
-                  <span className="font-mono">{st.scenarioCode.split('-').slice(0, 2).join('-')}</span>
+                  <span className="font-mono">{scenarioDisplayCode(st.scenarioCode)}</span>
                 ) : null}
               </button>
             );

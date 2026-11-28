@@ -19,6 +19,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
 import { FAULT_LABELS } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const GROUPS = Object.keys(GROUP_LABELS) as ExerciseGroup[];
 
@@ -45,7 +46,11 @@ export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd, onPickVehicl
   const preview = useScenario(previewId);
   const needle = fold(query.trim());
   const shown = (scenarios.data ?? []).filter(
-    (s) => !needle || fold(`${s.code} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(needle),
+    (s) =>
+      !needle ||
+      fold(`${s.code} ${scenarioDisplayCode(s.code)} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(
+        needle,
+      ),
   );
 
   // kịch bản lọc theo xe: chưa chọn xe thì không tải được danh sách (Duy 28/11 — trước đây báo "Chưa lưu được")
@@ -131,7 +136,9 @@ export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd, onPickVehicl
                     s.id === previewId ? 'border-primary bg-muted' : 'border-border hover:bg-accent',
                   )}
                 >
-                  <span className="block font-mono text-xs text-muted-foreground">{s.code}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">
+                    {scenarioDisplayCode(s.code)}
+                  </span>
                   <span className="block font-medium">{s.name}</span>
                   <span className="text-xs text-muted-foreground">{GROUP_LABELS[s.exerciseGroup]}</span>
                 </button>
@@ -165,7 +172,7 @@ function ScenarioPreview({ scenario, onAdd }: { scenario: Scenario; onAdd: () =>
     <div className="grid gap-3">
       <LessonPreview codes={[scenario.code]} showSteps={false} />
       <div>
-        <p className="font-mono text-xs text-muted-foreground">{scenario.code}</p>
+        <p className="font-mono text-xs text-muted-foreground">{scenarioDisplayCode(scenario.code)}</p>
         <p className="font-medium">{scenario.name}</p>
         <p className="text-muted-foreground">{scenario.description}</p>
       </div>

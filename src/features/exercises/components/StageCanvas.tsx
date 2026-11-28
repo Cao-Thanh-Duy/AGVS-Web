@@ -41,6 +41,7 @@ import { FloatingPanel, type PanelMode } from '@/shared/components/FloatingPanel
 import { ScenarioPicker } from './ScenarioPicker';
 import { StageCard } from './StageCard';
 import { StageCompletion, StageRules } from './StageRules';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 interface StageCanvasProps {
   draft: Draft;
@@ -333,7 +334,7 @@ export function StageCanvas({
                 <NodeButton
                   rect={box.head}
                   onClick={() => open(i, 'start')}
-                  label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenario.code}` : ''}. Bấm để chỉnh.`}
+                  label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenarioDisplayCode(scenario.code)}` : ''}. Bấm để chỉnh.`}
                   className={cn('flex items-center gap-3 rounded-full', readOnly ? 'pr-4' : 'pr-12')}
                   active={active}
                   error={hasError}

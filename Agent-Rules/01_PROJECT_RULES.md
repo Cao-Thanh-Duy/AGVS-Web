@@ -131,6 +131,7 @@ shared ──╳──▶ features      (shared KHÔNG được biết feature n
 - Code ngắn gọn. **Comment tiếng Việt ở chỗ dễ sai / có lý do không hiển nhiên**, không comment điều hiển nhiên.
 - Định danh (biến, hàm, file) tiếng Anh; nội dung hiển thị cho người dùng tiếng Việt (MR-5 sẽ thêm i18n).
 - Ngày giờ, số: dùng `shared/utils/format.ts` (vi-VN), không tự `toLocaleString` rải rác.
+- Mã kịch bản hiển thị cho người dùng qua `scenarioDisplayCode` (`shared/utils/scenarioCode.ts`): F16D `Pushback-07`, F4D `Tractor-07` như bản mô phỏng (Duy 29/11); mã Backend `S07-F16D-…` chỉ dùng làm khoá.
 
 ## 7. Gọi API
 

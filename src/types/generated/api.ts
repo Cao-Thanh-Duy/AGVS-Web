@@ -2579,6 +2579,64 @@ export interface components {
             faultOptions: components["schemas"]["ScenarioFaultOption"][];
             readonly ruleOptions: components["schemas"]["ScenarioRuleOption"][];
             rowVersion: string;
+            /** @description contract.35 — trạng thái đầu / cuối theo nhánh, sinh từ bảng ScenarioStates của Unity (bản chốt). Một phần tử với branch rỗng = kịch bản một cách làm. */
+            readonly stateVariants?: components["schemas"]["ScenarioStateVariant"][];
+        };
+        ScenarioStateVariant: {
+            /**
+             * @description Nhánh của kịch bản (TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…); rỗng khi chỉ một cách làm
+             * @example TIẾN vào (để đẩy lùi)
+             */
+            branch: string;
+            start: components["schemas"]["ScenarioState"];
+            end: components["schemas"]["ScenarioState"];
+        };
+        ScenarioState: {
+            /**
+             * @description Mã chỗ đỗ dùng chung (ApronSpots của Unity) — cùng mã = cùng chỗ, cùng hướng
+             * @example F16D_STAND20_NOSE
+             */
+            position: string;
+            positionNote?: string | null;
+            /** @enum {string} */
+            player: "ON_FOOT" | "IN_CAB";
+            engineRunning: boolean;
+            powered: boolean;
+            parkingBrake: boolean;
+            /** @example N */
+            gear: string;
+            /** @enum {string} */
+            hitch: "NONE" | "DOLLY_EMPTY" | "DOLLY_ULD" | "CARGO_TRAILER" | "GPU_TRAILER" | "TOWBAR_REAR_HITCH" | "TOWBAR_FRONT_HITCH" | "AIRCRAFT_FRONT_HITCH" | "AIRCRAFT_REAR_HITCH" | "TOWBAR_ON_GROUND";
+            chocked: boolean;
+            /** @description Cần kéo đã nối cả xe và càng mũi, bánh đỡ đã thu (M-096 §8.3.1 f) */
+            towbarWheelsUp: boolean;
+            spot?: {
+                /**
+                 * @description Đo theo tâm xe, moóc hay bánh mũi tàu bay
+                 * @enum {string}
+                 */
+                reference: "VEHICLE" | "TRAILER" | "AIRCRAFT";
+                x: number;
+                z: number;
+                yaw?: number | null;
+                positionTolerance: number;
+                yawTolerance: number;
+            } | null;
+        };
+        /** @description contract.35 — cuối giai đoạn fromStage có khớp đầu giai đoạn toStage không. Chỉ cảnh báo, không chặn lưu / nộp (Unity tự chuyển cảnh khi không khớp). */
+        StageContinuity: {
+            fromStage: number;
+            toStage: number;
+            matches: boolean;
+            /**
+             * @example [
+             *       "Móc kéo: giai đoạn 1 kết thúc đã nối tàu bay (móc sau), giai đoạn 2 bắt đầu đã nối tàu bay (móc trước)"
+             *     ]
+             */
+            differences: string[];
+            /** @description Nhánh đã dùng để so; tác giả để trống thì là nhánh gợi ý (khớp nhất) */
+            fromBranch?: string | null;
+            toBranch?: string | null;
         };
         UpdateRulePenaltiesRequest: {
             penalties: {
@@ -2804,6 +2862,8 @@ export interface components {
             } | null;
             rules: components["schemas"]["EvaluationRule"][];
             completionConditions: components["schemas"]["CompletionCondition"][];
+            /** @description contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch */
+            branch?: string | null;
         };
         /** @description Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH). */
         ExerciseVersionInput: {
@@ -2843,7 +2903,10 @@ export interface components {
             /** Format: date-time */
             retiredAt?: string | null;
         };
-        ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"];
+        ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"] & {
+            /** @description contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau */
+            continuity?: components["schemas"]["StageContinuity"][];
+        };
         ExerciseVersionPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ExerciseVersionSummary"][];
         };
@@ -2886,6 +2949,8 @@ export interface components {
         ExerciseValidationResult: {
             valid: boolean;
             problems: components["schemas"]["ErrorDetail"][];
+            /** @description contract.35 — cảnh báo, không làm valid = false */
+            continuity?: components["schemas"]["StageContinuity"][];
         };
         ReviewDecisionRequest: {
             /** @enum {string} */

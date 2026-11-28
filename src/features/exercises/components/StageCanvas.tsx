@@ -25,6 +25,7 @@ import { cn } from '@/shared/utils/cn';
 
 import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { CONDITION_LABELS, FAULT_LABELS, type ExerciseStageInput } from '../types';
+import type { StageContinuity } from '../utils/continuity';
 import { newStage, renumber, stageSpeedCap, type Draft, type Errors } from '../utils/draft';
 import {
   contentSize,
@@ -57,6 +58,8 @@ interface StageCanvasProps {
   fullscreenBar?: ReactNode;
   /** Bài chưa có xe: hộp thêm giai đoạn đưa người soạn về tab Thông tin chọn xe. */
   onPickVehicle?: () => void;
+  /** Liền mạch giữa các giai đoạn (GĐ3): nét nối chỗ không khớp tô vàng + nút xem chỗ lệch. */
+  continuity?: readonly StageContinuity[];
 }
 
 /** Nhóm trong bảng chỉnh giai đoạn: 5 nhóm của tab Thiết lập (id `stage-<i>-sec-<nhóm>` ở StageCard), tab Quy tắc, tab Hoàn thành. */
@@ -97,8 +100,14 @@ export function StageCanvas({
   focusRequest,
   fullscreenBar,
   onPickVehicle,
+  continuity = [],
 }: StageCanvasProps) {
   const { stages } = draft;
+  // cặp giai đoạn không liền mạch, theo số giai đoạn đứng trước
+  const gapAfter = (n: number) => continuity.find((c) => c.fromStage === n && !c.matches);
+  const branchHint = (n: number) =>
+    continuity.find((c) => c.toStage === n)?.toBranch ??
+    continuity.find((c) => c.fromStage === n)?.fromBranch;
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   // giai đoạn đang hỏi xoá (chỉ số trong mảng)
@@ -249,13 +258,39 @@ export function StageCanvas({
                 {readOnly && i === boxes.length - 1 ? null : (
                   <path
                     d={linkEdge(box, boxes[i + 1] ?? null, plus, orientation).d}
-                    strokeDasharray={boxes[i + 1] ? undefined : '4 5'}
+                    strokeDasharray={
+                      boxes[i + 1] ? (gapAfter(stages[i]!.stageNumber) ? '7 5' : undefined) : '4 5'
+                    }
                     markerEnd="url(#stage-arrow)"
+                    className={boxes[i + 1] && gapAfter(stages[i]!.stageNumber) ? 'text-chart-2' : undefined}
+                    strokeWidth={boxes[i + 1] && gapAfter(stages[i]!.stageNumber) ? 2.5 : undefined}
                   />
                 )}
               </g>
             ))}
           </svg>
+
+          {stages.map((stage, i) => {
+            const gap = gapAfter(stage.stageNumber);
+            const next = boxes[i + 1];
+            if (!gap || !next) return null;
+            // giữa nét nối (đoạn thẳng M x1 y1 L x2 y2)
+            const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (
+              linkEdge(boxes[i]!, next, plus, orientation).d.match(/-?[\d.]+/g) ?? []
+            ).map(Number);
+            return (
+              <NodeButton
+                key={`gap-${i}`}
+                rect={{ x: (x1 + x2) / 2 - 17, y: (y1 + y2) / 2 - 17, w: 34, h: 34 }}
+                onClick={() => open(i + 1, 'start')}
+                label={`Giai đoạn ${gap.fromStage} và ${gap.toStage} chưa liền mạch: ${gap.differences.join('; ')}`}
+                className="grid place-items-center rounded-full bg-chart-2 text-white shadow-sm"
+                plain
+              >
+                <TriangleAlert className="size-4" aria-hidden />
+              </NodeButton>
+            );
+          })}
 
           {stages.map((stage, i) => {
             const box = boxes[i]!;
@@ -587,6 +622,7 @@ export function StageCanvas({
                 onChange={(stage) => onStagesChange(stages.map((x, j) => (j === selected ? stage : x)))}
                 onMove={(d) => move(selected, d)}
                 onRemove={() => setRemoving(selected)}
+                suggestedBranch={branchHint(current.stageNumber)}
               />
             </>
           )}

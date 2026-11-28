@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ3 · W-08 cảnh báo liền mạch giữa các giai đoạn, chọn cách làm của kịch bản
+
+**Đã làm** (nhánh `feature/GD3-canh-bao-lien-mach`, cần Backend GĐ2 / contract.35 — AGVS-Backend #176; Duy 28/11: plan bài tập nhiều giai đoạn liền mạch, giai đoạn 3)
+
+- `gen:api` theo contract.35 (`Scenario.stateVariants`, `ExerciseStageInput.branch`, `StageContinuity`).
+- `utils/continuity.ts`: `checkContinuity` chép thuật toán Backend (một nhánh cho mỗi giai đoạn trên cả chuỗi, ít chỗ lệch nhất) và câu chữ (vị trí kèm khoảng cách / lệch hướng, người học, máy, điện, phanh tay, số, móc kéo, bánh đỡ cần, chèn) — báo ngay khi soạn, không phải lưu.
+- W-08: chip "N chỗ chưa liền mạch" cạnh "N vấn đề" (cả khi chỉ xem và ở P-10 duyệt bài), bấm một mục mở điều kiện bắt đầu của giai đoạn sau; sơ đồ giai đoạn tô vàng nét nối không khớp + nút cảnh báo giữa nét. Bảng chỉnh giai đoạn có ô "Cách làm" (nhánh TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…; trống = mô phỏng tự chọn, gợi ý nhánh khớp nhất), chỉ với kịch bản nhiều nhánh.
+
+**Kiểm tra**: lint, build sạch. Backend local nhánh GĐ2 + Edge chạy ẩn (puppeteer, 1440 × 900, `AGVS.TM-Hoang`), bài S05 → S06 (LÙI) → S07-F16D: chip "1 chỗ chưa liền mạch", câu "Móc kéo: giai đoạn 2 kết thúc đã nối tàu bay (móc sau)…" trùng từng chữ với `continuity` Backend trả; nút cảnh báo giữa giai đoạn 2 – 3; ô Cách làm có 2 nhánh; đổi sang TIẾN thì cảnh báo chuyển sang cặp 1 – 2 (cần ở móc sau ↔ móc trước); 390 px không cuộn ngang; không lỗi JS. Đã xoá bài thử.
+**Ảnh hưởng Agent-Rules**: 01 §8 (liền mạch giữa các giai đoạn); 03.
+**Gợi ý cho người làm tiếp**: merge sau Backend #176. Unity GĐ4 đọc `branch` của stage.
+
 ### 2026-11-28 · WEB-ASSIGN · Giao bài có chọn số lần làm, cách tính điểm, cho làm trễ
 
 **Đã làm** (nhánh `feature/WEB-ASSIGN-tuy-chon-giao-bai`, tách từ WEB-TESTRUN #105, cần Backend BE-ASSIGN / contract.34; Duy 28/11: lúc giao bài thêm số lần làm tối thiểu 1, lấy điểm cao nhất hay trung bình, thêm tính năng cần thiết)

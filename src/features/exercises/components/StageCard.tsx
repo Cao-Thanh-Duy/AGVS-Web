@@ -22,6 +22,7 @@ import { FormField } from '@/shared/components/FormField';
 import { cn } from '@/shared/utils/cn';
 
 import { ATTACHED_LABELS, FAULT_LABELS, type ExerciseStageInput, type FaultCode } from '../types';
+import { branchesOf } from '../utils/continuity';
 import type { Errors } from '../utils/draft';
 
 import { TriggerFields } from './TriggerFields';
@@ -44,6 +45,8 @@ interface StageCardProps {
   onRemove: () => void;
   /** Hiện trong bảng hẹp bên cạnh node map: không viền, ô nhập tối đa 2 cột. */
   compact?: boolean;
+  /** Nhánh khớp nhất với giai đoạn liền kề (GĐ3) — gợi ý khi tác giả để trống nhánh. */
+  suggestedBranch?: string | null;
 }
 
 /** Một giai đoạn của bài: điều kiện bắt đầu, tuyến, bước bắt buộc, sự cố, thời tiết (SRS 3.6.1). Chỉnh ở đây chỉ lưu trong bài, không đổi kịch bản. */
@@ -59,6 +62,7 @@ export function StageCard({
   onMove,
   onRemove,
   compact = false,
+  suggestedBranch,
 }: StageCardProps) {
   const at = `stages.${index}`;
   const id = `stage-${index}`;
@@ -70,6 +74,7 @@ export function StageCard({
     return missing ? [...usable, missing] : usable;
   };
   const routes = scenario?.routeCodes ?? [];
+  const branches = branchesOf(scenario);
 
   return (
     <article
@@ -130,6 +135,34 @@ export function StageCard({
         <Group id={`${id}-sec-start`} icon={Flag} title="Điều kiện bắt đầu">
           {/* trong bảng nổi: xếp cột theo bề rộng bảng (container query), không theo màn hình */}
           <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
+            {branches.length > 0 ? (
+              // kịch bản nhiều cách làm (TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…): để trống thì mô phỏng chọn theo giai đoạn trước
+              <FormField
+                id={`${id}-branch`}
+                label="Cách làm"
+                error={errors[`${at}.branch`]}
+                hint={
+                  !stage.branch && suggestedBranch
+                    ? `Để trống: mô phỏng chọn theo giai đoạn trước (gợi ý: ${suggestedBranch}).`
+                    : 'Để trống: mô phỏng chọn theo giai đoạn trước.'
+                }
+              >
+                <NativeSelect
+                  value={stage.branch ?? ''}
+                  onChange={(e) => set({ branch: e.target.value || null })}
+                >
+                  <option value="">Tự chọn theo giai đoạn trước</option>
+                  {stage.branch && !branches.includes(stage.branch) ? (
+                    <option value={stage.branch}>{stage.branch} (không còn trong kịch bản)</option>
+                  ) : null}
+                  {branches.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+            ) : null}
             <FormField
               id={`${id}-start`}
               label="Điểm xuất phát"

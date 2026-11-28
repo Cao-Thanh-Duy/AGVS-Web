@@ -41,7 +41,14 @@ import {
   useVersion,
   validateVersion,
 } from '../api/exercisesApi';
-import { IssuesChip, NumberStat, TimeOfDayStat, type Issue } from '../components/EditorHeader';
+import {
+  ContinuityChip,
+  IssuesChip,
+  NumberStat,
+  TimeOfDayStat,
+  type Issue,
+} from '../components/EditorHeader';
+import { checkContinuity } from '../utils/continuity';
 import { InfoStep } from '../components/InfoStep';
 import { ReviewActions } from '../components/ReviewActions';
 import { StageCanvas, type StageFocus } from '../components/StageCanvas';
@@ -330,6 +337,18 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     }),
     [draft, vehicleId, vehicle?.code, scoringSettings, speedCap],
   );
+  // liền mạch giữa các giai đoạn (GĐ3): tính lại ngay khi đổi giai đoạn / cách làm, chỉ cảnh báo
+  const continuity = useMemo(
+    () => checkContinuity(draft.stages, stageScenarios),
+    [draft.stages, stageScenarios],
+  );
+  const gaps = useMemo(() => continuity.filter((c) => !c.matches), [continuity]);
+  const openStage = (stageNumber: number) => {
+    const index = draft.stages.findIndex((s) => s.stageNumber === stageNumber);
+    if (index < 0) return;
+    setStep(1);
+    setStageFocus((f) => ({ stage: index, section: 'start', n: (f?.n ?? 0) + 1 }));
+  };
   const issues = useMemo<Issue[]>(() => {
     const numbers = draft.stages.map((x) => x.stageNumber);
     const list: Issue[] = Object.entries(liveErrors).map(([field, message]) => {
@@ -535,10 +554,16 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </div>
           </div>
           {review ? (
-            <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
-          ) : readOnly ? null : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ContinuityChip gaps={gaps} onPick={openStage} />
+              <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+            </div>
+          ) : readOnly ? (
+            <ContinuityChip gaps={gaps} onPick={openStage} />
+          ) : (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
+                <ContinuityChip gaps={gaps} onPick={openStage} />
                 <IssuesChip
                   issues={issues}
                   open={issuesOpen}
@@ -740,6 +765,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                 errors={errors}
                 readOnly={readOnly}
                 orientation={orientation}
+                continuity={continuity}
                 onPickVehicle={() => {
                   // về tab Thông tin, ô Xe đỏ để thấy ngay chỗ cần chọn
                   setErrors({ vehicleId: 'Chọn xe để lọc kịch bản cho các giai đoạn.' });

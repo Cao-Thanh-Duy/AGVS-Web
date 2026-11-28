@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-29 · GĐ7 · Hoạt cảnh xem trước + bản đồ sân đỗ cho T-15 – T-18
+
+**Đã làm** (nhánh `feature/GD7-moc-hang-gpu-media`; Unity nhánh GD7 moóc hàng / moóc GPU): xuất lại `lesson-previews.json` — thêm 4 khoá `S15-F4D` … `S18-F4D` (nối moóc hàng ra băng chuyền, trả moóc hàng về bãi, nối moóc GPU ra tàu bay, tháo GPU về bãi), khoá cũ không đổi. Chạy `tools/apron-maps`: thêm 4 bản đồ `Apron_S15_F4D_CargoOut`, `Apron_S16_F4D_CargoBack`, `Apron_S17_F4D_GpuOut`, `Apron_S18_F4D_GpuBack` (31 bản đồ, 44 bài); ảnh cũ chỉ lệch pixel khi chụp lại nên giữ bản cũ. Backend #192 thêm kịch bản #28 – #31.
+**Kiểm tra**: so JSON với bản trước: 4 khoá mới, 0 khoá đổi / mất; vùng phủ bản đồ cũ không đổi; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-29 · GĐ6 · Bản đồ sân đỗ W-13 cho các cảnh nối mới
 
 **Đã làm** (nhánh `feature/GD6-B2-ban-do-ke-noi` từ develop; Unity develop cs:575): chạy lại `tools/apron-maps` — 27 bản đồ, 40 bài (trước 19 bản đồ). Thêm 8 cảnh: G-10 F16D (`Apron_S10_F16D_YardFit`), G-11 F16D (`Apron_S11_F16D_BarTransfer`), G-12 F16D (`Apron_S12_F16D_StowBar`), G-13 (`Apron_S13_F16D_RearRemove`), T-11…T-14 F4D (`Apron_S11_F4D_YardStart`, `Apron_S12_F4D_YardCouple`, `Apron_S13_F4D_UldLeave`, `Apron_S14_F4D_DollyReturn`). `ExportApronMaps.cs` thêm `PlaceAircraftAtStart`: cảnh mà bản mô phỏng dời tàu bay lúc vào bài (điểm xuất phát của kịch bản gắn với tàu bay) thì đặt A320 đúng chỗ đó trước khi chụp — G-13 ở cuối TW-01 (hướng 90°), G-09 ở cuối PB-01 (hướng 270°); trước đây hai bản đồ này vẽ tàu bay ở stand 30. 19 ảnh cũ chụp lại (đổi pixel nhỏ, vùng phủ giữ nguyên).

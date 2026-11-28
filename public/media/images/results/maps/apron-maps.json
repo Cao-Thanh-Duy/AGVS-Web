@@ -162,6 +162,30 @@
       "width": 4500,
       "height": 2580,
       "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S15_F4D_CargoOut": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S16_F4D_CargoBack": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S17_F4D_GpuOut": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S18_F4D_GpuBack": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
     }
   },
   "scenarios": [
@@ -484,6 +508,38 @@
       "branch": "",
       "scene": "Apron_S14_F4D_DollyReturn",
       "start": [42.5, 118]
+    },
+    {
+      "key": "S15-F4D",
+      "code": "S15-F4D-NoiMoocHangRaBangChuyen",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S15_F4D_CargoOut",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S16-F4D",
+      "code": "S16-F4D-TraMoocHangVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S16_F4D_CargoBack",
+      "start": [321, 288]
+    },
+    {
+      "key": "S17-F4D",
+      "code": "S17-F4D-NoiGpuRaTauBay",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S17_F4D_GpuOut",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S18-F4D",
+      "code": "S18-F4D-ThaoGpuVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S18_F4D_GpuBack",
+      "start": [298.5, 301.31]
     }
   ]
 }

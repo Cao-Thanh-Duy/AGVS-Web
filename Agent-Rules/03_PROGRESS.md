@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ4 · W-13 ghi giai đoạn vào bằng chuyển cảnh
+
+**Đã làm** (nhánh `feature/GD4-nhan-chuyen-canh`, tách từ GĐ3 #107 — merge sau #107; cần Backend GĐ4 / contract.36 — AGVS-Backend #177): `gen:api` theo contract.36. W-13 bảng "Điểm từng giai đoạn" thêm cột "Cách vào" (chỉ khi phiên có từ 2 giai đoạn): "Bắt đầu bài" ở giai đoạn 1, "Nối tiếp", hoặc nhãn viền vàng "Chuyển cảnh" kèm giải thích khi rê chuột (bản mô phỏng đặt lại xe vì không khớp giai đoạn trước, không trừ điểm). Phiên cũ không có `entry` hiện "—".
+**Kiểm tra**: typecheck, lint sạch. Backend local nhánh GĐ4 + Edge chạy ẩn (`AGVS.CT-Duy`): học viên nộp phiên EX04-F16D 2 giai đoạn (giai đoạn 2 AUTO_TRANSITION) qua API → W-13 hiện "Bắt đầu bài" / "Chuyển cảnh"; 390 px không cuộn ngang; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ3 · W-08 cảnh báo liền mạch giữa các giai đoạn, chọn cách làm của kịch bản
 
 **Đã làm** (nhánh `feature/GD3-canh-bao-lien-mach`, cần Backend GĐ2 / contract.35 — AGVS-Backend #176; Duy 28/11: plan bài tập nhiều giai đoạn liền mạch, giai đoạn 3)

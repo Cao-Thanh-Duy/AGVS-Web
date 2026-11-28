@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-14 (S14-F4D)
+
+**Đã làm** (nhánh `feature/GD5-T14-preview` tách từ `feature/GD5-T13-preview` — merge sau #113, #114): xuất lại `lesson-previews.json` từ Unity (UVC cs:561) — chỉ thêm khoá `S14-F4D` (kéo dolly vào ô để dolly, tháo, quay đầu về khung trắng trước ô 3). Backend #185 thêm kịch bản #26.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-13 (S13-F4D)
 
 **Đã làm** (nhánh `feature/GD5-T13-preview` tách từ `feature/GD5-T12-preview` — merge sau #113): xuất lại `lesson-previews.json` từ Unity (UVC cs:560) — chỉ thêm khoá `S13-F4D` (dolly cạnh xe nâng ULD, lùi qua hết xe nâng, vòng phải rồi cua trái vào điểm chờ). Backend #184 thêm kịch bản #25.

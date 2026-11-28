@@ -210,6 +210,7 @@ luyện tập).
   Hoàn thành (`StageCompletion`); viên "N quy tắc chấm" và thẻ điều kiện mở đúng tab. Chip "N vấn đề" (`IssuesChip`) thay bước Xem lại:
   gom lỗi Portal (tính lại liên tục) + vấn đề Backend báo khi kiểm tra; bấm một vấn đề tới đúng chỗ (`locateField` đổi đường dẫn field
   → tab Thông tin / ô số liệu / giai đoạn + tab + dòng quy tắc). Lỗi đỏ ở từng ô chỉ hiện sau Nộp duyệt hoặc khi bấm vấn đề.
+- **Liền mạch giữa các giai đoạn** (GĐ3, contract.35): `utils/continuity` chép đúng thuật toán + câu chữ của Backend `StageContinuity` (trạng thái từ `Scenario.stateVariants`), W-08 tính lại ngay khi đổi giai đoạn / cách làm. Chỉ cảnh báo, không chặn lưu / nộp: chip `ContinuityChip` ("N chỗ chưa liền mạch", cả khi chỉ xem / duyệt) cạnh `IssuesChip`, nét nối trên sơ đồ tô vàng nét đứt + nút cảnh báo giữa nét (bấm mở điều kiện bắt đầu của giai đoạn sau). Ô "Cách làm" (`ExerciseStageInput.branch`) ở nhóm Điều kiện bắt đầu chỉ hiện với kịch bản nhiều nhánh, trống = mô phỏng tự chọn, gợi ý nhánh khớp nhất. Đổi luật so ở Backend thì sửa cả `utils/continuity`.
 - **Mức độ lỗi 5 mức** (WEB-SEVERITY, contract.21): không có ô chọn mức — nhãn suy từ điểm trừ bằng `severityOf` (export từ
   `simulation-settings`, cùng thang Backend `SeverityScale`): 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, ≥ 31 Nghiêm trọng, Nguy hiểm (cờ critical) đánh rớt.
   Nhãn dùng chung `SEVERITY_LABELS` của `simulation-settings`. `FormField` là lưới `content-start` để ô cạnh ô có gợi ý không bị giãn lệch.

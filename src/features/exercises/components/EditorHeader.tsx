@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Pencil, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CircleCheck, Link2Off, Pencil, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { NativeSelect } from '@/components/ui/native-select';
@@ -12,6 +12,7 @@ import {
 import { cn } from '@/shared/utils/cn';
 
 import { TIME_OF_DAY_LABELS, type TimeOfDay } from '../types';
+import type { StageContinuity } from '../utils/continuity';
 import type { FieldTarget } from '../utils/draft';
 
 import { NumberField } from './NumberField';
@@ -188,6 +189,66 @@ export function IssuesChip({ issues, open, onOpenChange, onPick }: IssuesChipPro
               <span className="text-sm leading-snug">{issue.message}</span>
             </span>
             <ArrowRight className="mt-4 size-4 flex-none text-muted-foreground" aria-label="Tới chỗ sửa" />
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+interface ContinuityChipProps {
+  /** Chỉ các cặp giai đoạn chưa liền mạch. */
+  gaps: readonly StageContinuity[];
+  onPick: (toStage: number) => void;
+}
+
+/**
+ * Chip "N chỗ chưa liền mạch" (GĐ3, contract.35): cuối giai đoạn trước khác đầu giai đoạn sau (chỗ đỗ, máy, móc kéo…).
+ * Chỉ cảnh báo, không chặn nộp — mô phỏng tự chuyển cảnh và đặt lại xe khi không khớp.
+ */
+export function ContinuityChip({ gaps, onPick }: ContinuityChipProps) {
+  if (gaps.length === 0) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-chart-2/15 px-3 text-sm font-medium text-foreground outline-none hover:bg-chart-2/25 focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Link2Off className="size-4 text-chart-2" aria-hidden /> {gaps.length} chỗ chưa liền mạch
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[60vh] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto"
+      >
+        <DropdownMenuLabel className="grid gap-0.5">
+          Giai đoạn sau không bắt đầu đúng chỗ giai đoạn trước kết thúc
+          <span className="text-xs font-normal text-muted-foreground">
+            Vẫn nộp được: mô phỏng sẽ chuyển cảnh và đặt lại xe. Đổi thứ tự, cách làm hoặc thêm giai đoạn nối
+            để bài liền mạch.
+          </span>
+        </DropdownMenuLabel>
+        {gaps.map((g) => (
+          <DropdownMenuItem
+            key={`${g.fromStage}-${g.toStage}`}
+            onSelect={() => onPick(g.toStage)}
+            className="items-start gap-3 py-2"
+          >
+            <span className="grid min-w-0 flex-1 gap-1">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Giai đoạn {g.fromStage} → {g.toStage}
+                {g.fromBranch || g.toBranch
+                  ? ` · so theo ${[g.fromBranch, g.toBranch].filter(Boolean).join(' / ')}`
+                  : ''}
+              </span>
+              <ul className="grid gap-0.5 text-sm leading-snug">
+                {g.differences.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </span>
+            <ArrowRight className="mt-4 size-4 flex-none text-muted-foreground" aria-label="Tới giai đoạn" />
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

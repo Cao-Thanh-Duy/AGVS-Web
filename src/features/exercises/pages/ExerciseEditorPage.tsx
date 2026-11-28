@@ -466,6 +466,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
    * nên luôn kèm lời nhắc tải Launcher.
    */
   async function onTestRun() {
+    // bài chưa đủ điều kiện (cùng kiểm tra khi Nộp duyệt) thì mô phỏng không cho chạy thử — báo ở đây luôn (Duy 28/11)
+    if (Object.keys(liveErrors).length > 0) {
+      setErrors(liveErrors);
+      setIssuesOpen(true);
+      toast.warning('Bài còn thiếu nội dung nên chưa chạy thử được.', {
+        description: 'Sửa các vấn đề trong danh sách rồi chạy thử lại.',
+      });
+      return;
+    }
     let target = versionId;
     if (!id || dirty) {
       const saved = await save();

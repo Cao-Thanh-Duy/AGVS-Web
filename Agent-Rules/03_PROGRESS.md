@@ -61,6 +61,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-ASSIGN · Giao bài có chọn số lần làm, cách tính điểm, cho làm trễ
+
+**Đã làm** (nhánh `feature/WEB-ASSIGN-tuy-chon-giao-bai`, tách từ WEB-TESTRUN #105, cần Backend BE-ASSIGN / contract.34; Duy 28/11: lúc giao bài thêm số lần làm tối thiểu 1, lấy điểm cao nhất hay trung bình, thêm tính năng cần thiết)
+
+- P-12 Giao bài và hộp "Hạn & tuỳ chọn" (thay "Đổi hạn"): khối "Lượt làm và điểm" — Số lần làm tối đa (1 – 20, trống = không giới hạn), Cách tính điểm (Điểm cao nhất · Lượt gần nhất · Trung bình các lượt · Lượt đầu tiên, kèm câu giải thích; 1 lượt thì ghi cách nào cũng như nhau), ô tích "Cho làm sau hạn nộp" (chỉ tác dụng khi có hạn). Đổi cách tính có câu nhắc điểm mọi học viên tính lại. Hạn cũ đã qua mà không đổi vẫn lưu được tuỳ chọn khác.
+- W-11 bảng Bài đã giao thêm cột "Số lần · Cách tính điểm" (+ "Không nhận làm trễ"); phần Kết quả của bài giao: cột điểm đặt tên theo cách tính, số lượt "x / tối đa", dòng mô tả ghi tối đa bao nhiêu lần, tính theo cách nào.
+- `SCORING_METHODS`, `AssignmentOptions` (classes/types). `gen:api` theo contract.34.
+  **Kiểm tra**: typecheck, lint sạch. Backend local nhánh BE-ASSIGN (migration chạy) + trình duyệt, lớp thử: đặt 3 lần · Trung bình các lượt → Lưu → bảng và phần Kết quả hiện đúng ("tối đa 3 lần · tính theo trung bình các lượt"). **Chưa kiểm**: hộp Giao bài mới (cùng khối tuỳ chọn), 390 px.
+  **Ảnh hưởng Agent-Rules**: 01 §4 (feature classes); 03.
+
 ### 2026-11-28 · WEB-TESTRUN · Bài đang soạn chưa đủ điều kiện thì không chạy thử
 
 **Đã làm** (nhánh `feature/WEB-TESTRUN-dang-soan`, tách từ WEB-EXERCISE #104, cần Backend BE-TESTRUN / contract.33; Duy 28/11 chọn đề xuất không thêm trạng thái): W-07 bản Bản nháp / Bị trả lại có thêm chip "Đang soạn · thiếu N" (cam) hoặc "Sẵn sàng chạy thử" (xanh) theo `draftIssueCount`. W-08 nút "Chạy thử trong mô phỏng": bài còn vấn đề thì mở danh sách vấn đề + toast, không mở Launcher. Unity (U-TESTRUN) làm mờ bài thiếu, ghi lý do theo `testRunIssues`.

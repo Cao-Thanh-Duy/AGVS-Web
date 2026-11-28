@@ -30,6 +30,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   SCORING_RULE_CHANGED: 'Đổi quy tắc chấm điểm',
   SPEED_LIMIT_CHANGED: 'Đổi giới hạn tốc độ',
   EXERCISE_SAVED: 'Lưu bài tập',
+  EXERCISE_DELETED: 'Xoá bài nháp',
   EXERCISE_SUBMITTED: 'Nộp duyệt bài tập',
   EXERCISE_REVIEWED: 'Duyệt / trả lại bài tập',
   EXERCISE_PUBLISHED: 'Đăng bài tập',

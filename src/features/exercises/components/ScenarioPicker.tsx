@@ -1,4 +1,4 @@
-import { LoaderCircle, Plus, Search } from 'lucide-react';
+import { ArrowLeft, LoaderCircle, Plus, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -29,19 +29,47 @@ interface ScenarioPickerProps {
   vehicleId: string;
   nextStageNumber: number;
   onAdd: (scenario: Scenario) => void;
+  /** Chưa chọn xe ở tab Thông tin: nút đưa người soạn về đó (đóng hộp thêm giai đoạn). */
+  onPickVehicle?: () => void;
 }
 
 /** W-08 bước 2, “Select Predefined Scenarios”: lọc kịch bản ACTIVE của xe theo nhóm, xem tuyến / bước / sự cố rồi mới thêm. */
-export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd }: ScenarioPickerProps) {
+export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd, onPickVehicle }: ScenarioPickerProps) {
   const [group, setGroup] = useState<ExerciseGroup | ''>('');
   const [previewId, setPreviewId] = useState<string>();
   const [query, setQuery] = useState('');
-  const scenarios = useScenarios({ vehicleId, status: 'ACTIVE', exerciseGroup: group || undefined });
+  const scenarios = useScenarios(
+    { vehicleId, status: 'ACTIVE', exerciseGroup: group || undefined },
+    { enabled: Boolean(vehicleId) },
+  );
   const preview = useScenario(previewId);
   const needle = fold(query.trim());
   const shown = (scenarios.data ?? []).filter(
     (s) => !needle || fold(`${s.code} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(needle),
   );
+
+  // kịch bản lọc theo xe: chưa chọn xe thì không tải được danh sách (Duy 28/11 — trước đây báo "Chưa lưu được")
+  if (!vehicleId)
+    return (
+      <section
+        aria-label="Chọn kịch bản"
+        className="grid justify-items-center gap-3 rounded-lg border border-dashed border-border p-8 text-center"
+      >
+        <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+          <Truck className="size-5" aria-hidden />
+        </span>
+        <h3 className="text-base font-semibold">Chọn xe trước khi thêm giai đoạn</h3>
+        <p className="max-w-md text-sm text-muted-foreground">
+          Kịch bản của giai đoạn lọc theo xe của bài. Sang tab Thông tin, chọn xe (F16D hoặc F4D) rồi quay lại
+          sơ đồ giai đoạn để thêm.
+        </p>
+        {onPickVehicle ? (
+          <Button type="button" onClick={onPickVehicle} className="rounded-full">
+            <ArrowLeft aria-hidden /> Sang tab Thông tin chọn xe
+          </Button>
+        ) : null}
+      </section>
+    );
 
   return (
     <section aria-label="Chọn kịch bản" className="grid min-w-0 gap-4 rounded-lg border border-border p-4">

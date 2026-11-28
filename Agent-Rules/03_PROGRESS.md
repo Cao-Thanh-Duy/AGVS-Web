@@ -61,6 +61,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-EXERCISE · Xoá bài nháp, hỏi lưu khi thoát, chưa chọn xe thì nhắc, bấm dòng mở bài
+
+**Đã làm** (nhánh `feature/WEB-EXERCISE-xoa-nhap-hoi-luu`, đi cùng Backend BE-EXERCISE / contract.32; Duy 28/11)
+
+- W-08 hộp Thêm giai đoạn: chưa chọn xe ở tab Thông tin thì không gọi `/scenarios` (trước báo "Chưa lưu được. Thử lại sau ít phút.") mà nhắc chọn xe, nút "Sang tab Thông tin chọn xe" đóng hộp, về tab Thông tin, ô Xe báo đỏ (chọn xe xong thì hết báo). `useScenarios` thêm tuỳ chọn `enabled`.
+- W-07: nút Xoá (đỏ) cho bài nháp của chính mình chưa từng duyệt (trạng thái Bản nháp / Bị trả lại, không có bản duyệt), hộp xác nhận nói lượt chạy thử xoá theo, không khôi phục được (`useDeleteExercise` = `DELETE /exercises/{id}`). Bấm cả dòng mở bài (`/:id/edit`); nút thao tác không mở theo.
+- W-08: còn thay đổi chưa lưu mà rời trang (nút đóng, menu, Back) thì hỏi: Ở lại · Thoát không lưu · Lưu nháp rồi thoát (`useBlocker`; lưu lỗi thì ở lại, lỗi hiện đúng chỗ); tải lại / đóng tab thì hộp hỏi của trình duyệt. Đổi `/new` → `/:id/edit` sau lần lưu đầu không hỏi.
+- W-14: nhãn hành động `EXERCISE_DELETED` "Xoá bài nháp". `gen:api` theo contract.32.
+
+**Kiểm tra**: typecheck, lint sạch. Backend local (nhánh BE-EXERCISE) + trình duyệt, `AGVS.CT-Duy`: bài mới chưa chọn xe → Thêm giai đoạn hiện nhắc, nút đưa về tab Thông tin; gõ tên + chọn F16D rồi đóng → hộp hỏi lưu; Lưu nháp rồi thoát khi chưa có giai đoạn → ở lại, báo "Bài cần ít nhất một stage"; thêm S07-F16D rồi đóng → lưu và về danh sách (EX-0006); bấm dòng mở bài; Xoá → xác nhận → "Đã xoá bài EX-0006.". API: xoá bài người khác 403, bài đã duyệt 422.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-VEHICLE · Bộ phận chỉ sửa phần chữ; ghi rõ khi nào bản mô phỏng đổi theo
 
 **Đã làm** (nhánh `feature/WEB-VEHICLE-khoa-truong-unity`, đi cùng Backend #172 / contract.31 và Unity U-CONTENT; Duy 28/11: xác định trường nào đổi được, đổi thì Unity đổi theo): P-08 Sửa bộ phận chỉ còn sửa Tên, Vị trí, Chức năng, Cách dùng, Kiểm tra trước ca, Lưu ý an toàn — Mã, Khu vực, Highlight key, Thứ tự hiện chỉ xem (biểu tượng khoá) kèm giải thích (gắn với mô hình 3D, đổi cần phát hành bản mô phỏng mới); bỏ kiểm trùng / cảnh báo highlight key. Mô tả hộp thoại và mục Thông số kỹ thuật (W-04) ghi bản mô phỏng hiện nội dung mới ở lần mở màn tìm hiểu tiếp theo (tải lại khi về Main Menu).

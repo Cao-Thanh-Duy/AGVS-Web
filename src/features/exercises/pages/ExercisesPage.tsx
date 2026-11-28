@@ -1,4 +1,4 @@
-import { Ban, Copy, Eye, Pencil, Plus, Search, Send, Undo2 } from 'lucide-react';
+import { Ban, Copy, Eye, Pencil, Plus, Search, Send, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -18,7 +18,13 @@ import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
 
-import { useDuplicateExercise, useExercises, useLifecycle, type LifecycleAction } from '../api/exercisesApi';
+import {
+  useDeleteExercise,
+  useDuplicateExercise,
+  useExercises,
+  useLifecycle,
+  type LifecycleAction,
+} from '../api/exercisesApi';
 import {
   PURPOSE_LABELS,
   STATUS_LABELS,
@@ -54,6 +60,8 @@ export function ExercisesPage() {
   const vehicles = useVehicles();
   const duplicate = useDuplicateExercise();
   const lifecycle = useLifecycle();
+  const remove = useDeleteExercise();
+  const [deleting, setDeleting] = useState<ExerciseSummary | null>(null);
   const me = useCurrentUser();
   const isManager = me.role === 'TRAINING_MANAGER';
   // Username so không phân biệt hoa thường (BE lưu đúng chữ hoa, đăng nhập không phân biệt)
@@ -105,6 +113,28 @@ export function ExercisesPage() {
         `“${n}” sẽ không giao hay luyện được nữa, và các bài giao còn mở của bài này sẽ bị đóng. Học viên đã làm vẫn giữ kết quả.`,
     },
   };
+
+  /** Bài nháp của chính mình, chưa từng duyệt (mọi phiên bản nháp / bị trả lại) — Backend kiểm lại. */
+  const canDelete = (e: ExerciseSummary) =>
+    isMine(e) &&
+    !e.isPredefined &&
+    !e.currentApprovedVersionId &&
+    (e.status === 'DRAFT' || e.status === 'RETURNED');
+
+  async function runDelete() {
+    if (!deleting) return;
+    try {
+      await remove.mutateAsync(deleting.id);
+      toast.success(`Đã xoá bài ${deleting.code}.`);
+    } catch (error) {
+      toast.error(
+        toApiError(error)?.code === 'INVALID_STATE'
+          ? 'Bài đã được nộp hoặc duyệt nên không xoá được. Tải lại danh sách rồi thử lại.'
+          : describeApiError(error),
+      );
+      throw error;
+    }
+  }
 
   async function runLifecycle() {
     if (!pending) return;
@@ -190,7 +220,8 @@ export function ExercisesPage() {
       header: <span className="sr-only">Thao tác</span>,
       className: 'text-right',
       cell: (e) => (
-        <div className="flex flex-wrap justify-end gap-1">
+        // bấm cả dòng mở bài; nút thao tác không mở theo
+        <div className="flex flex-wrap justify-end gap-1" onClick={(ev) => ev.stopPropagation()}>
           <Button
             variant="ghost"
             size="sm"
@@ -230,6 +261,17 @@ export function ExercisesPage() {
           >
             <Copy aria-hidden /> Nhân bản
           </Button>
+          {canDelete(e) ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setDeleting(e)}
+              aria-label={`Xoá ${e.code}`}
+            >
+              <Trash2 aria-hidden /> Xoá
+            </Button>
+          ) : null}
         </div>
       ),
     },
@@ -311,6 +353,7 @@ export function ExercisesPage() {
           </>
         }
         columns={columns}
+        onRowClick={(e) => void navigate(`${ROUTES.exercises}/${e.id}/edit`)}
         rows={list.data?.items}
         getRowId={(e) => e.id}
         loading={list.isPending}
@@ -339,6 +382,19 @@ export function ExercisesPage() {
         confirmLabel={pending ? COPY[pending.action].confirm : ''}
         destructive={pending?.action === 'retire'}
         onConfirm={runLifecycle}
+      />
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title="Xoá bài nháp?"
+        description={
+          deleting
+            ? `“${deleting.name}” (${deleting.code}) và các lượt chạy thử của bài sẽ bị xoá hẳn, không khôi phục được.`
+            : ''
+        }
+        confirmLabel="Xoá bài"
+        destructive
+        onConfirm={runDelete}
       />
     </>
   );

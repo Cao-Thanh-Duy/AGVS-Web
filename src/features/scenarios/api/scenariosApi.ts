@@ -19,8 +19,9 @@ export const scenariosKeys = {
   faults: ['scenarios', 'faults'] as const,
 };
 
-export function useScenarios(filters: ScenarioFilters) {
+export function useScenarios(filters: ScenarioFilters, options?: { enabled?: boolean }) {
   return useQuery({
+    enabled: options?.enabled ?? true,
     queryKey: scenariosKeys.list(filters),
     queryFn: async () => (await http.get<ScenarioSummary[]>('/scenarios', { params: filters })).data,
   });

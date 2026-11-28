@@ -201,6 +201,26 @@ export function ExercisesPage() {
             {STATUS_LABELS[e.status]}
           </Badge>
           {e.isPredefined ? <Badge variant="outline">Định sẵn</Badge> : null}
+          {/* bản đang soạn: đủ điều kiện nộp duyệt thì mới chạy thử được trong mô phỏng (Duy 28/11) */}
+          {e.draftIssueCount != null ? (
+            e.draftIssueCount > 0 ? (
+              <Badge
+                variant="outline"
+                className="border-brand/50 text-brand"
+                title="Bài còn thiếu nội dung nên chưa chạy thử được trong mô phỏng. Mở bài để xem danh sách vấn đề."
+              >
+                Đang soạn · thiếu {e.draftIssueCount}
+              </Badge>
+            ) : (
+              <Badge
+                variant="outline"
+                className="border-success/50 text-success"
+                title="Bài đủ điều kiện: chạy thử được trong mô phỏng và nộp duyệt được."
+              >
+                Sẵn sàng chạy thử
+              </Badge>
+            )
+          ) : null}
           {e.outdatedSyllabus ? (
             <Badge variant="secondary" title="Kịch bản của bài theo bản giáo trình đã có bản mới hơn">
               Theo giáo trình cũ

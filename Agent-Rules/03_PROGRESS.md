@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · WEB-TESTRUN · Bài đang soạn chưa đủ điều kiện thì không chạy thử
+
+**Đã làm** (nhánh `feature/WEB-TESTRUN-dang-soan`, tách từ WEB-EXERCISE #104, cần Backend BE-TESTRUN / contract.33; Duy 28/11 chọn đề xuất không thêm trạng thái): W-07 bản Bản nháp / Bị trả lại có thêm chip "Đang soạn · thiếu N" (cam) hoặc "Sẵn sàng chạy thử" (xanh) theo `draftIssueCount`. W-08 nút "Chạy thử trong mô phỏng": bài còn vấn đề thì mở danh sách vấn đề + toast, không mở Launcher. Unity (U-TESTRUN) làm mờ bài thiếu, ghi lý do theo `testRunIssues`.
+**Kiểm tra**: typecheck, lint sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-EXERCISE · Xoá bài nháp, hỏi lưu khi thoát, chưa chọn xe thì nhắc, bấm dòng mở bài
 
 **Đã làm** (nhánh `feature/WEB-EXERCISE-xoa-nhap-hoi-luu`, đi cùng Backend BE-EXERCISE / contract.32; Duy 28/11)

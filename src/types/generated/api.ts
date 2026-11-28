@@ -2870,6 +2870,8 @@ export interface components {
             updatedAt: string;
             /** @description contract.27 — kịch bản của bài theo bản giáo trình đã có bản mới hơn (Web gắn nhãn Theo giáo trình cũ) */
             outdatedSyllabus?: boolean;
+            /** @description contract.33 — bản đang soạn (DRAFT / RETURNED): số vấn đề BR-23 còn thiếu; 0 = đủ điều kiện chạy thử / nộp; null với trạng thái khác */
+            draftIssueCount?: number | null;
         };
         ExerciseDetail: components["schemas"]["ExerciseSummary"] & {
             currentApprovedVersion?: components["schemas"]["ExerciseVersion"] | null;
@@ -3042,6 +3044,8 @@ export interface components {
             dueAt?: string | null;
             version: components["schemas"]["ExerciseVersion"];
             enrollment: components["schemas"]["EnrollmentInfo"];
+            /** @description contract.33 — chỉ bài ở testRun: vấn đề còn thiếu theo BR-23 (cùng kiểm tra khi Nộp duyệt), vd. "Giai đoạn 2: Cần ít nhất một quy tắc chấm". Rỗng = chạy thử được; có vấn đề thì Unity làm mờ, ghi lý do, không cho bắt đầu (Duy 28/11) */
+            testRunIssues?: string[] | null;
         };
         ClientExerciseDelivery: {
             /** @description Mọi vai trò — 19 bài học của thư viện kịch bản (S-09) */

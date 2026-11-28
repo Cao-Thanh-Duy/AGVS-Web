@@ -55,6 +55,8 @@ interface StageCanvasProps {
   focusRequest?: StageFocus | null;
   /** Thanh hiện ở đầu sơ đồ khi xem toàn màn hình: tên bài, bố cục, Lưu nháp / Nộp duyệt (trang soạn bài truyền vào). */
   fullscreenBar?: ReactNode;
+  /** Bài chưa có xe: hộp thêm giai đoạn đưa người soạn về tab Thông tin chọn xe. */
+  onPickVehicle?: () => void;
 }
 
 /** Nhóm trong bảng chỉnh giai đoạn: 5 nhóm của tab Thiết lập (id `stage-<i>-sec-<nhóm>` ở StageCard), tab Quy tắc, tab Hoàn thành. */
@@ -94,6 +96,7 @@ export function StageCanvas({
   onStagesChange,
   focusRequest,
   fullscreenBar,
+  onPickVehicle,
 }: StageCanvasProps) {
   const { stages } = draft;
   const [selected, setSelected] = useState<number | null>(null);
@@ -625,6 +628,13 @@ export function StageCanvas({
           <ScenarioPicker
             vehicleId={vehicleId}
             nextStageNumber={stages.length + 1}
+            onPickVehicle={
+              onPickVehicle &&
+              (() => {
+                setAdding(false);
+                onPickVehicle();
+              })
+            }
             onAdd={(scenario) => {
               onStagesChange([
                 ...stages,

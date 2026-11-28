@@ -596,7 +596,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sửa bộ phận */
+        /**
+         * Sửa bộ phận
+         * @description contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua.
+         */
         put: operations["updateVehicleComponent"];
         post?: never;
         /** Xoá bộ phận */
@@ -988,7 +991,12 @@ export interface paths {
         get: operations["getExercise"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Xoá bài nháp của tôi (contract.32)
+         * @description Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp). Lượt chạy thử
+         *     (TEST_RUN) trên bài xoá theo. Bài có phiên bản PENDING / READY / PUBLISHED / RETIRED → 422 `INVALID_STATE` (dùng Ngừng dùng).
+         */
+        delete: operations["deleteExercise"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2094,7 +2102,7 @@ export interface components {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -2980,7 +2988,10 @@ export interface components {
             contentVersion: string;
             /** Format: date-time */
             generatedAt: string;
+            /** @description Xe lái được (F16D, F4D). contract.31 — components có cả bộ phận RETIRED kèm status (Unity ẩn khỏi màn tìm hiểu); Unity phủ name / location / function / operation / inspection / safetyNote lên danh mục có sẵn theo highlightKey, thông số xe lên mục Tổng quan */
             vehicles: components["schemas"]["VehicleDetail"][];
+            /** @description contract.31 — thiết bị kéo đẩy (TOWBAR, DOLLY) ACTIVE, cùng dạng vehicles */
+            equipment?: components["schemas"]["VehicleDetail"][];
             maps: components["schemas"]["ApronMap"][];
             syllabi: components["schemas"]["Syllabus"][];
             scenarios: components["schemas"]["Scenario"][];
@@ -5111,6 +5122,29 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    deleteExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xoá */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
         };
     };
     saveExerciseDraft: {

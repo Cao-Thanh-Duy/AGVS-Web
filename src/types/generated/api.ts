@@ -1456,7 +1456,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Đổi hạn nộp */
+        /**
+         * Đổi hạn nộp và tuỳ chọn bài giao
+         * @description contract.34 — maxAttempts null = không giới hạn; scoringMethod / allowLate bỏ trống = giữ nguyên. Hạn đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác.
+         */
         put: operations["updateAssignment"];
         post?: never;
         delete?: never;
@@ -1814,7 +1817,7 @@ export interface components {
          * @description Mã lỗi nghiệp vụ (HTTP 422) — Web/Launcher/Unity ánh xạ sang MSG-xx tương ứng.
          * @enum {string}
          */
-        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "EXPORT_TOO_LARGE";
+        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "ATTEMPTS_EXHAUSTED" | "ASSIGNMENT_OVERDUE" | "EXPORT_TOO_LARGE";
         HealthResponse: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -2953,6 +2956,11 @@ export interface components {
          * @enum {string}
          */
         AssignmentStatus: "OPEN" | "CANCELLED" | "CLOSED";
+        /**
+         * @description contract.34 — cách lấy điểm bài giao khi làm nhiều lượt: BEST điểm cao nhất (mặc định, BR-27) · LATEST lượt gần nhất · AVERAGE trung bình các lượt có điểm (đạt khi ≥ ngưỡng đạt của bài) · FIRST lượt đầu tiên
+         * @enum {string}
+         */
+        ScoringMethod: "BEST" | "LATEST" | "AVERAGE" | "FIRST";
         AssignExerciseRequest: {
             /**
              * Format: uuid
@@ -2961,6 +2969,11 @@ export interface components {
             exerciseId: string;
             /** Format: date-time */
             dueAt?: string | null;
+            /** @description contract.34 — số lượt tối đa mỗi học viên; bỏ trống = không giới hạn */
+            maxAttempts?: number | null;
+            scoringMethod?: components["schemas"]["ScoringMethod"];
+            /** @description contract.34 — quá hạn còn cho làm (lượt ghi trễ); mặc định true */
+            allowLate?: boolean | null;
         };
         Assignment: {
             /** Format: uuid */
@@ -2980,7 +2993,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             traineeCount: number;
+            /** @description Số học viên đạt theo cách lấy điểm của bài giao */
             passedCount: number;
+            /** @description contract.34 — null = không giới hạn */
+            maxAttempts?: number | null;
+            scoringMethod?: components["schemas"]["ScoringMethod"];
+            /** @description contract.34 */
+            allowLate?: boolean;
         };
         ClientContentPackage: {
             /**
@@ -3044,6 +3063,12 @@ export interface components {
             dueAt?: string | null;
             version: components["schemas"]["ExerciseVersion"];
             enrollment: components["schemas"]["EnrollmentInfo"];
+            /** @description contract.34 — chỉ bài giao: số lượt tối đa (null = không giới hạn); đã làm = enrollment.attemptCount */
+            maxAttempts?: number | null;
+            /** @description contract.34 — chỉ bài giao */
+            scoringMethod?: components["schemas"]["ScoringMethod"] | null;
+            /** @description contract.34 — chỉ bài giao: false thì quá hạn không bắt đầu được (ASSIGNMENT_OVERDUE) */
+            allowLate?: boolean | null;
             /** @description contract.33 — chỉ bài ở testRun: vấn đề còn thiếu theo BR-23 (cùng kiểm tra khi Nộp duyệt), vd. "Giai đoạn 2: Cần ít nhất một quy tắc chấm". Rỗng = chạy thử được; có vấn đề thì Unity làm mờ, ghi lý do, không cho bắt đầu (Duy 28/11) */
             testRunIssues?: string[] | null;
         };
@@ -5815,6 +5840,9 @@ export interface operations {
                 "application/json": {
                     /** Format: date-time */
                     dueAt?: string | null;
+                    maxAttempts?: number | null;
+                    scoringMethod?: components["schemas"]["ScoringMethod"];
+                    allowLate?: boolean | null;
                 };
             };
         };

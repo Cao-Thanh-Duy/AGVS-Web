@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-12 (S12-F4D)
+
+**Đã làm** (nhánh `feature/GD5-T12-preview`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5): xuất lại `public/media/previews/lesson-previews.json` từ Unity (UVC cs:559, `tools/lesson-previews/ExportLessonPreviews.cs`) — chỉ thêm khoá `S12-F4D` (nối dolly đỗ sau ô 3 GSE-A, kéo cua trái ra ô tập kết), các bài khác và hình không đổi. Backend #183 thêm kịch bản #24.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ4 · W-13 ghi giai đoạn vào bằng chuyển cảnh
 
 **Đã làm** (nhánh `feature/GD4-nhan-chuyen-canh`, tách từ GĐ3 #107 — merge sau #107; cần Backend GĐ4 / contract.36 — AGVS-Backend #177): `gen:api` theo contract.36. W-13 bảng "Điểm từng giai đoạn" thêm cột "Cách vào" (chỉ khi phiên có từ 2 giai đoạn): "Bắt đầu bài" ở giai đoạn 1, "Nối tiếp", hoặc nhãn viền vàng "Chuyển cảnh" kèm giải thích khi rê chuột (bản mô phỏng đặt lại xe vì không khớp giai đoạn trước, không trừ điểm). Phiên cũ không có `entry` hiện "—".

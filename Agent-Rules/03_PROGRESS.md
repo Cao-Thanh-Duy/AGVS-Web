@@ -61,6 +61,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-29 · GĐ6 · Bản đồ sân đỗ W-13 cho các cảnh nối mới
+
+**Đã làm** (nhánh `feature/GD6-B2-ban-do-ke-noi` từ develop; Unity develop cs:575): chạy lại `tools/apron-maps` — 27 bản đồ, 40 bài (trước 19 bản đồ). Thêm 8 cảnh: G-10 F16D (`Apron_S10_F16D_YardFit`), G-11 F16D (`Apron_S11_F16D_BarTransfer`), G-12 F16D (`Apron_S12_F16D_StowBar`), G-13 (`Apron_S13_F16D_RearRemove`), T-11…T-14 F4D (`Apron_S11_F4D_YardStart`, `Apron_S12_F4D_YardCouple`, `Apron_S13_F4D_UldLeave`, `Apron_S14_F4D_DollyReturn`). `ExportApronMaps.cs` thêm `PlaceAircraftAtStart`: cảnh mà bản mô phỏng dời tàu bay lúc vào bài (điểm xuất phát của kịch bản gắn với tàu bay) thì đặt A320 đúng chỗ đó trước khi chụp — G-13 ở cuối TW-01 (hướng 90°), G-09 ở cuối PB-01 (hướng 270°); trước đây hai bản đồ này vẽ tàu bay ở stand 30. 19 ảnh cũ chụp lại (đổi pixel nhỏ, vùng phủ giữ nguyên).
+**Kiểm tra**: xem vùng cắt quanh tàu bay của G-13 và S09 khớp lúc vào bài; lint, build sạch.
+**Giới hạn**: một cảnh chỉ một bản đồ — G-06 LÙI hai nhánh dùng hai stand khác nhau nên chỉ đúng với nhánh đặt sẵn trong cảnh.
+**Chưa kiểm**: xem W-13 với phiên thật của các bài mới trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 (ghi chú công cụ bản đồ), 03.
+
 ### 2026-11-28 · GĐ6 · Hoạt cảnh xem trước theo nhánh (G-05 Từ TW-01)
 
 **Đã làm** (nhánh `feature/GD6-B1-preview-theo-nhanh` từ develop; Unity develop cs:573, An cs:570 thêm `LessonPreviewLibrary.BranchKeys` / `ForBranch`): `ExportLessonPreviews.cs` xuất thêm hoạt cảnh riêng theo nhánh, khoá `<mã>|<nhánh>` — hiện có `S05-F16D|Từ TW-01`. `LessonPreview` nhận `branches` (cùng thứ tự `codes`): có khoá theo nhánh thì dùng, không thì hoạt cảnh chung như cũ. Trang soạn bài (W-08) truyền nhánh từng giai đoạn: nhánh tác giả chọn, để trống thì nhánh hệ thống gợi ý (`checkContinuity`).

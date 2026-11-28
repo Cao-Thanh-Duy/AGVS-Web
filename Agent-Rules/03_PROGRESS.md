@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối G-13 (S13-F16D)
+
+**Đã làm** (nhánh `feature/GD5-G13-preview` tách từ `feature/GD5-T14-preview` — merge sau #113, #114, #115): xuất lại `lesson-previews.json` từ Unity (UVC cs:565) — chỉ thêm khoá `S13-F16D` (kéo tiến xong ở cuối TW-01: tách cần khỏi móc sau, tiến ra điểm tổ bay nhìn thấy, rút cần khỏi càng mũi, cất về móc đuôi). Backend #188 thêm kịch bản #27.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-14 (S14-F4D)
 
 **Đã làm** (nhánh `feature/GD5-T14-preview` tách từ `feature/GD5-T13-preview` — merge sau #113, #114): xuất lại `lesson-previews.json` từ Unity (UVC cs:561) — chỉ thêm khoá `S14-F4D` (kéo dolly vào ô để dolly, tháo, quay đầu về khung trắng trước ô 3). Backend #185 thêm kịch bản #26.

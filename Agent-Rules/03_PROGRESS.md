@@ -61,6 +61,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ6 · Hoạt cảnh xem trước theo nhánh (G-05 Từ TW-01)
+
+**Đã làm** (nhánh `feature/GD6-B1-preview-theo-nhanh` từ develop; Unity develop cs:573, An cs:570 thêm `LessonPreviewLibrary.BranchKeys` / `ForBranch`): `ExportLessonPreviews.cs` xuất thêm hoạt cảnh riêng theo nhánh, khoá `<mã>|<nhánh>` — hiện có `S05-F16D|Từ TW-01`. `LessonPreview` nhận `branches` (cùng thứ tự `codes`): có khoá theo nhánh thì dùng, không thì hoạt cảnh chung như cũ. Trang soạn bài (W-08) truyền nhánh từng giai đoạn: nhánh tác giả chọn, để trống thì nhánh hệ thống gợi ý (`checkContinuity`).
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có; `tsc` sạch; lint sạch.
+**Chưa kiểm**: xem hoạt cảnh trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối G-13 (S13-F16D)
 
 **Đã làm** (nhánh `feature/GD5-G13-preview` tách từ `feature/GD5-T14-preview` — merge sau #113, #114, #115): xuất lại `lesson-previews.json` từ Unity (UVC cs:565) — chỉ thêm khoá `S13-F16D` (kéo tiến xong ở cuối TW-01: tách cần khỏi móc sau, tiến ra điểm tổ bay nhìn thấy, rút cần khỏi càng mũi, cất về móc đuôi). Backend #188 thêm kịch bản #27.

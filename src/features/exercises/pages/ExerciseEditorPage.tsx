@@ -285,10 +285,25 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   const stageScenarios = useStageScenarios(draft.stages);
   const vehicle = vehicles.data?.find((v) => v.id === vehicleId);
   // mã kịch bản từng giai đoạn cho hoạt cảnh xem trước cả bài (chiếu lần lượt như S-10 của Unity)
-  const previewCodes = useMemo(
-    () => draft.stages.map((s) => stageScenarios.get(s.scenarioId)?.code).filter((c): c is string => !!c),
+  // liền mạch giữa các giai đoạn (GĐ3): tính lại ngay khi đổi giai đoạn / cách làm, chỉ cảnh báo
+  const continuity = useMemo(
+    () => checkContinuity(draft.stages, stageScenarios),
     [draft.stages, stageScenarios],
   );
+  // nhánh của từng giai đoạn cho hoạt cảnh (GĐ6): nhánh tác giả chọn, để trống thì nhánh hệ thống gợi ý cho cả chuỗi
+  const preview = useMemo(() => {
+    const suggested = new Map<number, string | null>();
+    for (const c of continuity) {
+      suggested.set(c.fromStage, c.fromBranch ?? null);
+      suggested.set(c.toStage, c.toBranch ?? null);
+    }
+    const stages = draft.stages.filter((s) => !!stageScenarios.get(s.scenarioId)?.code);
+    return {
+      codes: stages.map((s) => stageScenarios.get(s.scenarioId)!.code),
+      branches: stages.map((s) => s.branch || suggested.get(s.stageNumber) || null),
+    };
+  }, [draft.stages, stageScenarios, continuity]);
+  const previewCodes = preview.codes;
   // cây tham chiếu giáo trình: giai đoạn + bước bắt buộc theo bài đang soạn, mục trích theo bản đã lưu
   const refStages = useMemo<StageInfo[]>(
     () =>
@@ -336,11 +351,6 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
       ...validateRules(draft, scoringSettings),
     }),
     [draft, vehicleId, vehicle?.code, scoringSettings, speedCap],
-  );
-  // liền mạch giữa các giai đoạn (GĐ3): tính lại ngay khi đổi giai đoạn / cách làm, chỉ cảnh báo
-  const continuity = useMemo(
-    () => checkContinuity(draft.stages, stageScenarios),
-    [draft.stages, stageScenarios],
   );
   const gaps = useMemo(() => continuity.filter((c) => !c.matches), [continuity]);
   const openStage = (stageNumber: number) => {
@@ -818,7 +828,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
         {showAside ? (
           <section aria-label="Xem trước bài" className="grid gap-2 xl:sticky xl:top-4">
             <h2 className="text-sm font-semibold xl:sr-only">Xem trước bài</h2>
-            <LessonPreview codes={previewCodes} />
+            <LessonPreview codes={previewCodes} branches={preview.branches} />
           </section>
         ) : null}
       </div>

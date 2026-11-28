@@ -28,11 +28,13 @@ internal class CommandScript : IRunCommand
         Directory.CreateDirectory(OutDir + "/sprites");
         var sprites = new HashSet<string>();
         var parts = new List<string>();
-        foreach (var code in LessonPreviewLibrary.Codes)
+        // GĐ6: thêm hoạt cảnh riêng theo nhánh, khoá "S05-F16D|Từ TW-01" (Web dùng khi giai đoạn chọn nhánh đó)
+        var items = LessonPreviewLibrary.Codes.Select(c => (key: Key(c), script: LessonPreviewLibrary.For(c)))
+            .Concat(LessonPreviewLibrary.BranchKeys.Select(b => (key: Key(b.code) + "|" + b.branch, script: LessonPreviewLibrary.ForBranch(b.code, b.branch))));
+        foreach (var (key, s) in items)
         {
-            var s = LessonPreviewLibrary.For(code);
             var sb = new StringBuilder();
-            sb.Append(S(Key(code))).Append(":{\"duration\":").Append(F(s.Duration)).Append(",\"keyTime\":").Append(F(s.KeyTime))
+            sb.Append(S(key)).Append(":{\"duration\":").Append(F(s.Duration)).Append(",\"keyTime\":").Append(F(s.KeyTime))
               .Append(",\"ground\":").Append(C(s.Ground)).Append(",\"steps\":[")
               .Append(string.Join(",", s.Steps.Select(x => "[" + F(x.t) + "," + S(x.text) + "]"))).Append("],\"actors\":[");
             sb.Append(string.Join(",", s.Actors.Select(a =>

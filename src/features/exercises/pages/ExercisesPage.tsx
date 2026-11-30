@@ -55,6 +55,8 @@ export function ExercisesPage() {
     vehicleId: params.get('vehicle') ?? undefined,
     status: (params.get('status') as ExerciseVersionStatus | null) ?? undefined,
     purpose: (params.get('purpose') as ExercisePurpose | null) ?? undefined,
+    // Duy 01/12: danh sách theo mã bài như Unity, không theo ngày sửa
+    sort: 'code',
   };
   const list = useExercises(filters);
   const vehicles = useVehicles();

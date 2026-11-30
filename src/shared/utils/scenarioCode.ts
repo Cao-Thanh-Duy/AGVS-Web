@@ -10,3 +10,20 @@ export function scenarioDisplayCode(code: string | null | undefined): string | u
   if (!m) return code;
   return `${m[2]!.toUpperCase() === 'F16D' ? 'Pushback' : 'Tractor'}-${m[1]}`;
 }
+
+// Thứ tự kịch bản như thẻ S-09 của Unity (Duy 01/12): F4D trước F16D, mỗi xe theo số tăng dần.
+// So chữ thường ("F16D" < "F4D") đẩy F16D lên trước — không dùng localeCompare trên vehicleCode.
+const VEHICLE_RANK: Record<string, number> = { F4D: 0, F16D: 1 };
+
+export function compareVehicleCodes(a: string, b: string): number {
+  return (VEHICLE_RANK[a.toUpperCase()] ?? 9) - (VEHICLE_RANK[b.toUpperCase()] ?? 9) || a.localeCompare(b);
+}
+
+export function compareScenarioCodes(a: string, b: string): number {
+  const ma = BACKEND.exec(a);
+  const mb = BACKEND.exec(b);
+  if (ma && mb)
+    return compareVehicleCodes(ma[2]!, mb[2]!) || Number(ma[1]) - Number(mb[1]) || a.localeCompare(b);
+  if (ma || mb) return ma ? -1 : 1;
+  return a.localeCompare(b, 'vi', { numeric: true });
+}

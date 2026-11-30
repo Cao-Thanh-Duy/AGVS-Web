@@ -24,7 +24,7 @@ import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules } from '../api/settingsApi';
 import { MISTAKE_LABELS, SEVERITY_LABELS, severityOf, type ScoringSettings } from '../types';
-import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
+import { compareScenarioCodes, compareVehicleCodes, scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const LOCKED = 'COLLISION_CRITICAL';
 
@@ -49,13 +49,13 @@ export function ScenarioPenaltiesTab() {
   const [params, setParams] = useSearchParams();
   const vehicles = useVehicles();
   const vehicleList = useMemo(
-    () => [...(vehicles.data ?? [])].sort((a, b) => a.code.localeCompare(b.code)),
+    () => [...(vehicles.data ?? [])].sort((a, b) => compareVehicleCodes(a.code, b.code)),
     [vehicles.data],
   );
   const vehicleId = params.get('vehicle') ?? vehicleList[0]?.id;
   const scenarios = useScenarios({ vehicleId });
   const list = useMemo(
-    () => [...(scenarios.data ?? [])].sort((a, b) => a.code.localeCompare(b.code)),
+    () => [...(scenarios.data ?? [])].sort((a, b) => compareScenarioCodes(a.code, b.code)),
     [scenarios.data],
   );
   const scenarioId = list.some((s) => s.id === params.get('scenario'))

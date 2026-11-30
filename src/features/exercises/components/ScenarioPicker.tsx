@@ -19,7 +19,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
 
 import { FAULT_LABELS } from '../types';
-import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
+import { compareScenarioCodes, scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const GROUPS = Object.keys(GROUP_LABELS) as ExerciseGroup[];
 
@@ -45,13 +45,15 @@ export function ScenarioPicker({ vehicleId, nextStageNumber, onAdd, onPickVehicl
   );
   const preview = useScenario(previewId);
   const needle = fold(query.trim());
-  const shown = (scenarios.data ?? []).filter(
-    (s) =>
-      !needle ||
-      fold(`${s.code} ${scenarioDisplayCode(s.code)} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(
-        needle,
-      ),
-  );
+  const shown = [...(scenarios.data ?? [])]
+    .sort((a, b) => compareScenarioCodes(a.code, b.code))
+    .filter(
+      (s) =>
+        !needle ||
+        fold(`${s.code} ${scenarioDisplayCode(s.code)} ${s.name} ${GROUP_LABELS[s.exerciseGroup]}`).includes(
+          needle,
+        ),
+    );
 
   // kịch bản lọc theo xe: chưa chọn xe thì không tải được danh sách (Duy 28/11 — trước đây báo "Chưa lưu được")
   if (!vehicleId)

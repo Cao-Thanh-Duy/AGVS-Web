@@ -61,6 +61,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-01 · FIX-thu-tu-kich-ban · Danh sách kịch bản và bài tập xếp như Unity
+
+**Đã làm** (nhánh `feature/FIX-thu-tu-kich-ban`; Duy 01/12: Unity S-09 xếp theo số kịch bản, đồng bộ Web, cả mã bài): `compareScenarioCodes`, `compareVehicleCodes` (`shared/utils/scenarioCode.ts`) — F4D trước F16D (so chữ thường "F16D" < "F4D"), mỗi xe theo số. Áp ở W-05 Kịch bản, W-06 tab Điểm trừ theo kịch bản (cả danh sách xe), W-08 chọn kịch bản. W-07 Bài tập mặc định `sort=code` (Backend `feature/FIX-thu-tu-ma-bai`: bài học → định sẵn → tự soạn, F4D trước F16D, theo số).
+**Kiểm tra**: `npm run typecheck`, `npm run lint` sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-29 · MA-HIEN-THI · Mã kịch bản Pushback-nn / Tractor-nn thống nhất với bản mô phỏng
 
 **Đã làm** (nhánh `feature/MA-hien-thi-pushback-tractor`; Duy 29/11: thống nhất mã kịch bản trên Web và Unity — F16D Pushback-01, Pushback-02…, F4D Tractor-01, Tractor-02…): `shared/utils/scenarioCode.scenarioDisplayCode` đổi mã Backend `S07-F16D-…` → `Pushback-07`, `S07-F4D-…` → `Tractor-07` (mã khác giữ nguyên). Dùng ở W-05 danh sách / trang kịch bản, hộp thêm giai đoạn (tìm được theo cả hai mã), thẻ / sơ đồ giai đoạn W-08, tham chiếu giáo trình, W-06 điểm trừ theo kịch bản, W-02 phiên gần đây, Đang tập, W-13 (tiêu đề, bảng giai đoạn, nút giai đoạn trên bản đồ), landing mục Phương tiện. Chỉ đổi chữ hiển thị — mã Backend vẫn là khoá gửi API, tra hoạt cảnh, bản đồ. Unity đổi cùng lúc (UVC).

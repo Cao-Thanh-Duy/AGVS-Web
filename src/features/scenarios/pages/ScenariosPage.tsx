@@ -25,7 +25,7 @@ import {
   type ScenarioStatus,
   type ScenarioSummary,
 } from '../types';
-import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
+import { compareScenarioCodes, compareVehicleCodes, scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const GROUPS = Object.keys(GROUP_LABELS) as ExerciseGroup[];
 
@@ -54,7 +54,8 @@ export function ScenariosPage() {
     () =>
       scenarios.data
         ? [...scenarios.data].sort(
-            (a, b) => a.vehicleCode.localeCompare(b.vehicleCode) || a.code.localeCompare(b.code),
+            (a, b) =>
+              compareVehicleCodes(a.vehicleCode, b.vehicleCode) || compareScenarioCodes(a.code, b.code),
           )
         : undefined,
     [scenarios.data],

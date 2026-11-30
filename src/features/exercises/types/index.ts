@@ -27,6 +27,8 @@ export interface ExerciseFilters {
   status?: ExerciseVersionStatus;
   purpose?: ExercisePurpose;
   mine?: boolean;
+  /** Backend: `code` = thứ tự như thẻ S-09 Unity (bài học → định sẵn → tự soạn, F4D trước F16D, theo số); `-updatedAt` mặc định cũ. */
+  sort?: string;
 }
 
 /** Loại bài: 19 bài học + 10 bài luyện tập định sẵn, còn lại là bài Instructor / Training Manager tự soạn. */

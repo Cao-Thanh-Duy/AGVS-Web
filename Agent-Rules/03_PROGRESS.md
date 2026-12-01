@@ -39,6 +39,11 @@
 - [ ] W-08: thiết kế có "Thời lượng dự kiến" từng giai đoạn và "Chạy thử trong mô phỏng"; `ExerciseStageInput` chưa có field
       thời lượng, chạy thử là phiên TEST_RUN mở từ Launcher / Unity nên Web chưa có nút.
 
+### Cần chốt với Backend (FIX-nhat-ky-chi-tiet)
+
+- [ ] Backend ghi hành động `MANUAL_UPLOADED` (đối tượng `SYLLABUS`) nhưng enum `AuditAction` trong openapi chưa có, nên Web chưa lọc được
+      theo hành động này; `ACTION_LABELS` ở Tổng quan Admin cũng chưa có tên (hiện trống).
+
 ### Cần chốt với Backend (WEB-04)
 
 - [ ] W-05: SRS 3.4.3 có cột "số bài tập dựng trên kịch bản", `ScenarioSummary` chưa có field (vd. `exerciseCount`) → cột
@@ -60,6 +65,14 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-01 · FIX-nhat-ky-chi-tiet · W-14 hộp Chi tiết hiện chữ, không hiện JSON
+
+**Đã làm** (nhánh `fix/FIX-nhat-ky-chi-tiet`; Nguyễn Quang Lanh, ảnh góp ý "Chỗ này không nên hiện file json ở đây"): `AuditDetailDialog` thay khối `<pre>` JSON bằng danh sách Thời điểm, Người thực hiện (vai trò), Đối tượng (tên tài khoản thay id) và các dòng dữ liệu đã ghi. `utils/auditDetail` dịch mọi trường Backend ghi ở `audit.Record` (đọc AGVS-Backend 0f6844c): vai trò, trạng thái, ứng dụng, dung lượng, loại lỗi, vùng tốc độ, mã kịch bản hiển thị, cách tính điểm, bộ lọc xuất file. Khoá lạ vẫn hiện (tách từ), không mất dữ liệu. Thêm tên "Tải lên giáo trình" (`MANUAL_UPLOADED`), đối tượng "Giáo trình". File CSV không đổi.
+**Quyết định**: không hiện id kỹ thuật trên màn hình (cần thì xem CSV). Tên tài khoản tra trong 100 tài khoản đầu đã tải cho bộ lọc, không có thì lấy tên trong bản ghi.
+**Kiểm tra**: typecheck, lint, build sạch. Vite + API giả (dữ liệu dựng theo từng lời gọi `audit.Record`): mở 43 bản ghi đủ mọi hành động, không hộp nào còn JSON / id.
+**Chưa kiểm**: Backend thật.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-01 · FIX-thu-tu-kich-ban · Danh sách kịch bản và bài tập xếp như Unity
 

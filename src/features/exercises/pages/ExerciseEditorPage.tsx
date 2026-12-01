@@ -129,7 +129,8 @@ function LeaveDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && !saving && blocker.reset?.()}>
-      <AlertDialogContent>
+      {/* ba nút trên một hàng: rộng hơn hộp xác nhận thường */}
+      <AlertDialogContent className="max-w-xl">
         <AlertDialogHeader>
           <AlertDialogTitle>Lưu thay đổi trước khi thoát?</AlertDialogTitle>
           <AlertDialogDescription>

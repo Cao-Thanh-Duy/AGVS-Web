@@ -664,7 +664,8 @@ export function StageCanvas({
           </DialogHeader>
           <ScenarioPicker
             vehicleId={vehicleId}
-            nextStageNumber={stages.length + 1}
+            stages={stages}
+            stageScenarios={scenarios}
             onPickVehicle={
               onPickVehicle &&
               (() => {

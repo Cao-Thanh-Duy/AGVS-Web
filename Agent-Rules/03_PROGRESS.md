@@ -61,6 +61,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-02 · FIX-soan-bai · W-08 đề xuất kịch bản nối tiếp, hộp hỏi lưu không còn lòi nút
+
+**Đã làm** (nhánh `feature/FIX-soan-bai-de-xuat`; Nguyễn Quang Lanh chuyển góp ý của Hoàng):
+
+- Hộp Thêm giai đoạn có nhóm "Đề xuất · nối tiếp giai đoạn N" ở đầu danh sách: kịch bản bắt đầu đúng trạng thái giai đoạn cuối kết thúc (nhãn "Khớp giai đoạn N", ghi cách làm hợp nhất nếu có nhiều nhánh). Không có kịch bản nào khớp thì hiện tối đa 3 kịch bản lệch ít nhất kèm số chỗ lệch, bấm vào xem lệch gì. Bài chưa có giai đoạn thì không có nhóm này.
+- `utils/suggestions.suggestNextScenarios` dùng lại `checkContinuity` trên cả chuỗi nên đề xuất không bao giờ trái với chip "chưa liền mạch". Không đề xuất lặp lại kịch bản vừa làm. Nhóm bài lọc ở trình duyệt (trước gọi lại API) để đề xuất vẫn tính trên mọi kịch bản của xe.
+- Hộp "Lưu thay đổi trước khi thoát?": ba nút rộng hơn hộp `max-w-md` nên lòi ra ngoài, kéo cột lưới giãn theo làm chữ tràn. `AlertDialogContent` khoá cột `minmax(0,1fr)`, `AlertDialogFooter` tự xuống dòng (mọi hộp xác nhận), riêng hộp này `max-w-xl`.
+
+**Kiểm tra**: typecheck, lint, format, build sạch. Backend thật (develop 0f6844c, CSDL tạm, 31 kịch bản): so đề xuất với `checkContinuity` trên 524 chuỗi 1 – 2 giai đoạn, 7.998 phép so, 0 sai. Trình duyệt: Pushback-01 → 02 → 03 rồi Thêm giai đoạn 4 đề xuất Pushback-04, thêm vào không có cảnh báo; sau Pushback-04 hiện 3 kịch bản gần khớp; lọc nhóm / ô tìm; hộp hỏi lưu ở 1440, 660, 390 px nút và chữ nằm trong hộp (class cũ thì lòi 11 px); ô tìm kịch bản ở 390 px không còn bị ép; giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §8 (đề xuất kịch bản); 03.
+
 ### 2026-12-01 · FIX-thu-tu-kich-ban · Danh sách kịch bản và bài tập xếp như Unity
 
 **Đã làm** (nhánh `feature/FIX-thu-tu-kich-ban`; Duy 01/12: Unity S-09 xếp theo số kịch bản, đồng bộ Web, cả mã bài): `compareScenarioCodes`, `compareVehicleCodes` (`shared/utils/scenarioCode.ts`) — F4D trước F16D (so chữ thường "F16D" < "F4D"), mỗi xe theo số. Áp ở W-05 Kịch bản, W-06 tab Điểm trừ theo kịch bản (cả danh sách xe), W-08 chọn kịch bản. W-07 Bài tập mặc định `sort=code` (Backend `feature/FIX-thu-tu-ma-bai`: bài học → định sẵn → tự soạn, F4D trước F16D, theo số).

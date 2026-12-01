@@ -129,6 +129,25 @@ const FIELD_LABELS: Record<string, string> = {
   to: 'Đến lúc',
 };
 
+/** Cột detail là jsonb nên thứ tự khoá bị xáo: cái gì trước, rồi theo thứ tự FIELD_LABELS, khoá lạ cuối cùng. */
+const FIRST_FIELDS = [
+  'client',
+  'username',
+  'app',
+  'code',
+  'name',
+  'class',
+  'exercise',
+  'versionNumber',
+  'version',
+];
+function fieldOrder(key: string): number {
+  const first = FIRST_FIELDS.indexOf(key);
+  if (first >= 0) return first;
+  const known = Object.keys(FIELD_LABELS).indexOf(key);
+  return FIRST_FIELDS.length + (known >= 0 ? known : Number.MAX_SAFE_INTEGER / 2);
+}
+
 /** Giá trị trống vẫn có nghĩa, không được bỏ dòng. */
 const EMPTY_MEANING: Record<string, string> = {
   dueAt: 'Không có hạn',
@@ -241,7 +260,8 @@ function fieldLabel(entry: AuditLogEntry, key: string, value: unknown): string {
 
 /** `detail` của một bản ghi nhật ký → các dòng tiếng Việt. Khoá lạ vẫn hiện (tên khoá tách từ), không bỏ dữ liệu. */
 export function detailRows(entry: AuditLogEntry, userName: UserNameLookup): DetailRow[] {
-  return Object.entries(entry.detail ?? {}).flatMap(([key, value]): DetailRow[] => {
+  const fields = Object.entries(entry.detail ?? {}).sort(([a], [b]) => fieldOrder(a) - fieldOrder(b));
+  return fields.flatMap(([key, value]): DetailRow[] => {
     if (key === 'username' && value === targetName(entry, userName)) return [];
     if (key === 'filter' && value && typeof value === 'object')
       return [exportFilterRow(value as Record<string, unknown>, userName)];

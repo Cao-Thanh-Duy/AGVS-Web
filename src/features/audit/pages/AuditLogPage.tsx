@@ -19,8 +19,8 @@ import { formatDateTime } from '@/shared/utils/format';
 import { exportAuditLogs, useAuditLogs } from '../api/auditApi';
 import { AuditDetailDialog } from '../components/AuditDetailDialog';
 import {
-  ACTION_LABELS,
   actionLabel,
+  FILTER_ACTIONS,
   TARGET_LABELS,
   type AuditAction,
   type AuditFilters,
@@ -161,9 +161,9 @@ export function AuditLogPage() {
         <FormField id="au-action" label="Hành động">
           <NativeSelect value={filters.action ?? ''} onChange={(e) => setParam('action', e.target.value)}>
             <option value="">Tất cả</option>
-            {(Object.keys(ACTION_LABELS) as AuditAction[]).map((a) => (
+            {FILTER_ACTIONS.map((a) => (
               <option key={a} value={a}>
-                {ACTION_LABELS[a]}
+                {actionLabel(a)}
               </option>
             ))}
           </NativeSelect>

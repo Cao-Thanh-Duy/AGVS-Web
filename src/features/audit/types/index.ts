@@ -46,6 +46,12 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
 /** Hành động Backend đã ghi nhưng enum AuditAction của hợp đồng chưa có (xem 03 "Cần chốt với Backend"). */
 const EXTRA_ACTION_LABELS: Record<string, string> = { MANUAL_UPLOADED: 'Tải lên giáo trình' };
 
+/** Mọi hành động lọc được ở W-14 (Backend nhận cả hành động hợp đồng chưa khai báo). */
+export const FILTER_ACTIONS: readonly string[] = [
+  ...Object.keys(ACTION_LABELS),
+  ...Object.keys(EXTRA_ACTION_LABELS),
+];
+
 /** Tên hành động; mã lạ thì hiện nguyên mã thay vì để trống. */
 export function actionLabel(action: string): string {
   return (ACTION_LABELS as Record<string, string>)[action] ?? EXTRA_ACTION_LABELS[action] ?? action;

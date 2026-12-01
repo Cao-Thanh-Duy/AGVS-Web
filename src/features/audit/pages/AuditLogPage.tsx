@@ -5,7 +5,6 @@ import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ROLE_LABELS } from '@/features/auth';
@@ -18,8 +17,10 @@ import { saveBlob } from '@/shared/utils/files';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { exportAuditLogs, useAuditLogs } from '../api/auditApi';
+import { AuditDetailDialog } from '../components/AuditDetailDialog';
 import {
-  ACTION_LABELS,
+  actionLabel,
+  FILTER_ACTIONS,
   TARGET_LABELS,
   type AuditAction,
   type AuditFilters,
@@ -65,6 +66,7 @@ export function AuditLogPage() {
     to: toDay ? dayEnd(toDay) : undefined,
   };
   const users = useUsers({ page: 1, pageSize: 100 });
+  const userName = (id: string) => users.data?.items.find((u) => u.id === id)?.username;
   const logs = useAuditLogs({ ...(rangeError ? {} : filters), page, pageSize: 50 });
 
   function setParam(key: string, value: string) {
@@ -103,7 +105,7 @@ export function AuditLogPage() {
         </div>
       ),
     },
-    { key: 'action', header: 'Hành động', cell: (l) => ACTION_LABELS[l.action] },
+    { key: 'action', header: 'Hành động', cell: (l) => actionLabel(l.action) },
     {
       key: 'target',
       header: 'Đối tượng',
@@ -119,7 +121,7 @@ export function AuditLogPage() {
           variant="ghost"
           size="sm"
           onClick={() => setDetail(l)}
-          aria-label={`Chi tiết ${ACTION_LABELS[l.action]}`}
+          aria-label={`Chi tiết ${actionLabel(l.action)}`}
         >
           Chi tiết
         </Button>
@@ -159,9 +161,9 @@ export function AuditLogPage() {
         <FormField id="au-action" label="Hành động">
           <NativeSelect value={filters.action ?? ''} onChange={(e) => setParam('action', e.target.value)}>
             <option value="">Tất cả</option>
-            {(Object.keys(ACTION_LABELS) as AuditAction[]).map((a) => (
+            {FILTER_ACTIONS.map((a) => (
               <option key={a} value={a}>
-                {ACTION_LABELS[a]}
+                {actionLabel(a)}
               </option>
             ))}
           </NativeSelect>
@@ -204,27 +206,7 @@ export function AuditLogPage() {
             : undefined
         }
       />
-      <Dialog open={detail !== null} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="max-w-lg">
-          {detail ? (
-            <>
-              <DialogHeader>
-                <DialogTitle>{ACTION_LABELS[detail.action]}</DialogTitle>
-                <DialogDescription>
-                  {formatDateTime(detail.at)} · {detail.username ?? 'hệ thống'} ·{' '}
-                  {TARGET_LABELS[detail.targetType] ?? detail.targetType}
-                  {detail.targetId ? ` ${detail.targetId}` : ''}
-                </DialogDescription>
-              </DialogHeader>
-              <pre className="max-h-80 overflow-auto rounded-md bg-surface p-3 font-mono text-xs">
-                {detail.detail && Object.keys(detail.detail).length > 0
-                  ? JSON.stringify(detail.detail, null, 2)
-                  : 'Không có chi tiết thêm.'}
-              </pre>
-            </>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <AuditDetailDialog entry={detail} userName={userName} onClose={() => setDetail(null)} />
     </>
   );
 }

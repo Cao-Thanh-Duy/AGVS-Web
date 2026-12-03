@@ -73,6 +73,17 @@ export function useDuplicateExercise() {
   });
 }
 
+/** Xoá bài nháp của chính mình (contract.32): bài chưa từng duyệt, lượt chạy thử xoá theo. */
+export function useDeleteExercise() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.delete(`/exercises/${id}`);
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export async function validateVersion(versionId: string): Promise<ExerciseValidationResult> {
   return (await http.post<ExerciseValidationResult>(`/exercise-versions/${versionId}/validate`)).data;
 }

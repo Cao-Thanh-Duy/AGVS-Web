@@ -596,7 +596,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sửa bộ phận */
+        /**
+         * Sửa bộ phận
+         * @description contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua.
+         */
         put: operations["updateVehicleComponent"];
         post?: never;
         /** Xoá bộ phận */
@@ -988,7 +991,12 @@ export interface paths {
         get: operations["getExercise"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Xoá bài nháp của tôi (contract.32)
+         * @description Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp). Lượt chạy thử
+         *     (TEST_RUN) trên bài xoá theo. Bài có phiên bản PENDING / READY / PUBLISHED / RETIRED → 422 `INVALID_STATE` (dùng Ngừng dùng).
+         */
+        delete: operations["deleteExercise"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1448,7 +1456,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Đổi hạn nộp */
+        /**
+         * Đổi hạn nộp và tuỳ chọn bài giao
+         * @description contract.34 — maxAttempts null = không giới hạn; scoringMethod / allowLate bỏ trống = giữ nguyên. Hạn đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác.
+         */
         put: operations["updateAssignment"];
         post?: never;
         delete?: never;
@@ -1806,7 +1817,7 @@ export interface components {
          * @description Mã lỗi nghiệp vụ (HTTP 422) — Web/Launcher/Unity ánh xạ sang MSG-xx tương ứng.
          * @enum {string}
          */
-        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "EXPORT_TOO_LARGE";
+        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "ATTEMPTS_EXHAUSTED" | "ASSIGNMENT_OVERDUE" | "EXPORT_TOO_LARGE";
         HealthResponse: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -2094,7 +2105,7 @@ export interface components {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -2568,6 +2579,64 @@ export interface components {
             faultOptions: components["schemas"]["ScenarioFaultOption"][];
             readonly ruleOptions: components["schemas"]["ScenarioRuleOption"][];
             rowVersion: string;
+            /** @description contract.35 — trạng thái đầu / cuối theo nhánh, sinh từ bảng ScenarioStates của Unity (bản chốt). Một phần tử với branch rỗng = kịch bản một cách làm. */
+            readonly stateVariants?: components["schemas"]["ScenarioStateVariant"][];
+        };
+        ScenarioStateVariant: {
+            /**
+             * @description Nhánh của kịch bản (TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…); rỗng khi chỉ một cách làm
+             * @example TIẾN vào (để đẩy lùi)
+             */
+            branch: string;
+            start: components["schemas"]["ScenarioState"];
+            end: components["schemas"]["ScenarioState"];
+        };
+        ScenarioState: {
+            /**
+             * @description Mã chỗ đỗ dùng chung (ApronSpots của Unity) — cùng mã = cùng chỗ, cùng hướng
+             * @example F16D_STAND20_NOSE
+             */
+            position: string;
+            positionNote?: string | null;
+            /** @enum {string} */
+            player: "ON_FOOT" | "IN_CAB";
+            engineRunning: boolean;
+            powered: boolean;
+            parkingBrake: boolean;
+            /** @example N */
+            gear: string;
+            /** @enum {string} */
+            hitch: "NONE" | "DOLLY_EMPTY" | "DOLLY_ULD" | "CARGO_TRAILER" | "GPU_TRAILER" | "TOWBAR_REAR_HITCH" | "TOWBAR_FRONT_HITCH" | "AIRCRAFT_FRONT_HITCH" | "AIRCRAFT_REAR_HITCH" | "TOWBAR_ON_GROUND";
+            chocked: boolean;
+            /** @description Cần kéo đã nối cả xe và càng mũi, bánh đỡ đã thu (M-096 §8.3.1 f) */
+            towbarWheelsUp: boolean;
+            spot?: {
+                /**
+                 * @description Đo theo tâm xe, moóc hay bánh mũi tàu bay
+                 * @enum {string}
+                 */
+                reference: "VEHICLE" | "TRAILER" | "AIRCRAFT";
+                x: number;
+                z: number;
+                yaw?: number | null;
+                positionTolerance: number;
+                yawTolerance: number;
+            } | null;
+        };
+        /** @description contract.35 — cuối giai đoạn fromStage có khớp đầu giai đoạn toStage không. Chỉ cảnh báo, không chặn lưu / nộp (Unity tự chuyển cảnh khi không khớp). */
+        StageContinuity: {
+            fromStage: number;
+            toStage: number;
+            matches: boolean;
+            /**
+             * @example [
+             *       "Móc kéo: giai đoạn 1 kết thúc đã nối tàu bay (móc sau), giai đoạn 2 bắt đầu đã nối tàu bay (móc trước)"
+             *     ]
+             */
+            differences: string[];
+            /** @description Nhánh đã dùng để so; tác giả để trống thì là nhánh gợi ý (khớp nhất) */
+            fromBranch?: string | null;
+            toBranch?: string | null;
         };
         UpdateRulePenaltiesRequest: {
             penalties: {
@@ -2793,6 +2862,8 @@ export interface components {
             } | null;
             rules: components["schemas"]["EvaluationRule"][];
             completionConditions: components["schemas"]["CompletionCondition"][];
+            /** @description contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch */
+            branch?: string | null;
         };
         /** @description Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH). */
         ExerciseVersionInput: {
@@ -2832,7 +2903,10 @@ export interface components {
             /** Format: date-time */
             retiredAt?: string | null;
         };
-        ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"];
+        ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"] & {
+            /** @description contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau */
+            continuity?: components["schemas"]["StageContinuity"][];
+        };
         ExerciseVersionPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ExerciseVersionSummary"][];
         };
@@ -2862,6 +2936,8 @@ export interface components {
             updatedAt: string;
             /** @description contract.27 — kịch bản của bài theo bản giáo trình đã có bản mới hơn (Web gắn nhãn Theo giáo trình cũ) */
             outdatedSyllabus?: boolean;
+            /** @description contract.33 — bản đang soạn (DRAFT / RETURNED): số vấn đề BR-23 còn thiếu; 0 = đủ điều kiện chạy thử / nộp; null với trạng thái khác */
+            draftIssueCount?: number | null;
         };
         ExerciseDetail: components["schemas"]["ExerciseSummary"] & {
             currentApprovedVersion?: components["schemas"]["ExerciseVersion"] | null;
@@ -2873,6 +2949,8 @@ export interface components {
         ExerciseValidationResult: {
             valid: boolean;
             problems: components["schemas"]["ErrorDetail"][];
+            /** @description contract.35 — cảnh báo, không làm valid = false */
+            continuity?: components["schemas"]["StageContinuity"][];
         };
         ReviewDecisionRequest: {
             /** @enum {string} */
@@ -2943,6 +3021,11 @@ export interface components {
          * @enum {string}
          */
         AssignmentStatus: "OPEN" | "CANCELLED" | "CLOSED";
+        /**
+         * @description contract.34 — cách lấy điểm bài giao khi làm nhiều lượt: BEST điểm cao nhất (mặc định, BR-27) · LATEST lượt gần nhất · AVERAGE trung bình các lượt có điểm (đạt khi ≥ ngưỡng đạt của bài) · FIRST lượt đầu tiên
+         * @enum {string}
+         */
+        ScoringMethod: "BEST" | "LATEST" | "AVERAGE" | "FIRST";
         AssignExerciseRequest: {
             /**
              * Format: uuid
@@ -2951,6 +3034,11 @@ export interface components {
             exerciseId: string;
             /** Format: date-time */
             dueAt?: string | null;
+            /** @description contract.34 — số lượt tối đa mỗi học viên; bỏ trống = không giới hạn */
+            maxAttempts?: number | null;
+            scoringMethod?: components["schemas"]["ScoringMethod"];
+            /** @description contract.34 — quá hạn còn cho làm (lượt ghi trễ); mặc định true */
+            allowLate?: boolean | null;
         };
         Assignment: {
             /** Format: uuid */
@@ -2970,7 +3058,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             traineeCount: number;
+            /** @description Số học viên đạt theo cách lấy điểm của bài giao */
             passedCount: number;
+            /** @description contract.34 — null = không giới hạn */
+            maxAttempts?: number | null;
+            scoringMethod?: components["schemas"]["ScoringMethod"];
+            /** @description contract.34 */
+            allowLate?: boolean;
         };
         ClientContentPackage: {
             /**
@@ -2980,7 +3074,10 @@ export interface components {
             contentVersion: string;
             /** Format: date-time */
             generatedAt: string;
+            /** @description Xe lái được (F16D, F4D). contract.31 — components có cả bộ phận RETIRED kèm status (Unity ẩn khỏi màn tìm hiểu); Unity phủ name / location / function / operation / inspection / safetyNote lên danh mục có sẵn theo highlightKey, thông số xe lên mục Tổng quan */
             vehicles: components["schemas"]["VehicleDetail"][];
+            /** @description contract.31 — thiết bị kéo đẩy (TOWBAR, DOLLY) ACTIVE, cùng dạng vehicles */
+            equipment?: components["schemas"]["VehicleDetail"][];
             maps: components["schemas"]["ApronMap"][];
             syllabi: components["schemas"]["Syllabus"][];
             scenarios: components["schemas"]["Scenario"][];
@@ -3031,6 +3128,14 @@ export interface components {
             dueAt?: string | null;
             version: components["schemas"]["ExerciseVersion"];
             enrollment: components["schemas"]["EnrollmentInfo"];
+            /** @description contract.34 — chỉ bài giao: số lượt tối đa (null = không giới hạn); đã làm = enrollment.attemptCount */
+            maxAttempts?: number | null;
+            /** @description contract.34 — chỉ bài giao */
+            scoringMethod?: components["schemas"]["ScoringMethod"] | null;
+            /** @description contract.34 — chỉ bài giao: false thì quá hạn không bắt đầu được (ASSIGNMENT_OVERDUE) */
+            allowLate?: boolean | null;
+            /** @description contract.33 — chỉ bài ở testRun: vấn đề còn thiếu theo BR-23 (cùng kiểm tra khi Nộp duyệt), vd. "Giai đoạn 2: Cần ít nhất một quy tắc chấm". Rỗng = chạy thử được; có vấn đề thì Unity làm mờ, ghi lý do, không cho bắt đầu (Duy 28/11) */
+            testRunIssues?: string[] | null;
         };
         ClientExerciseDelivery: {
             /** @description Mọi vai trò — 19 bài học của thư viện kịch bản (S-09) */
@@ -3159,6 +3264,11 @@ export interface components {
             /** @description Chỉ số các điều kiện hoàn thành đã đạt */
             completionMet?: number[];
             provisionalScore?: number | null;
+            /**
+             * @description contract.36 — cách vào giai đoạn: nối tiếp giai đoạn trước, hay bản mô phỏng đặt lại xe vì không khớp (không trừ điểm); null với giai đoạn 1 và phiên cũ
+             * @enum {string|null}
+             */
+            entry?: "CONTINUED" | "AUTO_TRANSITION" | null;
             steps: components["schemas"]["StepProgressRecord"][];
             violations: components["schemas"]["ViolationRecord"][];
         };
@@ -5113,6 +5223,29 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    deleteExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exerciseId: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xoá */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
     saveExerciseDraft: {
         parameters: {
             query?: never;
@@ -5777,6 +5910,9 @@ export interface operations {
                 "application/json": {
                     /** Format: date-time */
                     dueAt?: string | null;
+                    maxAttempts?: number | null;
+                    scoringMethod?: components["schemas"]["ScoringMethod"];
+                    allowLate?: boolean | null;
                 };
             };
         };

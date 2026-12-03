@@ -25,6 +25,7 @@ import {
   ScenarioStepsSection,
 } from '../components/ScenarioSections';
 import { GROUP_LABELS, type Scenario } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 const TABS = ['Thông tin', 'Các bước', 'Chấm điểm'] as const;
 
@@ -55,7 +56,7 @@ export function ScenarioDetailPage() {
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {s ? (
               <>
-                <span className="font-mono">{s.code}</span>
+                <span className="font-mono">{scenarioDisplayCode(s.code)}</span>
                 <ActiveStatusBadge status={s.status} />
               </>
             ) : (

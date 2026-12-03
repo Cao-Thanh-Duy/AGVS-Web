@@ -1,6 +1,7 @@
 import { MISTAKE_LABELS, type MistakeType } from '@/features/simulation-settings';
 
 import type { ExerciseReference, ExerciseReferences, ManualReferenceGroup } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 /** Một mục giáo trình được trích ở một chỗ (bước, quy tắc, bài), kèm ghi chú của chỗ đó ("bước 13 – 17"). */
 export interface RefChip {
@@ -147,7 +148,7 @@ export function buildReferenceTree(
     return {
       number: s.number,
       title: s.scenarioName ?? 'Kịch bản',
-      shortCode: s.scenarioCode?.split('-').slice(0, 2).join('-'),
+      shortCode: scenarioDisplayCode(s.scenarioCode),
       steps: stepNodes,
       rules: ruleNodes,
       count: [...stepNodes, ...ruleNodes].reduce((a, x) => a + x.refs.length, 0),

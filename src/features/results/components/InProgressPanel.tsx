@@ -8,6 +8,7 @@ import { formatDateTime } from '@/shared/utils/format';
 
 import { useInProgress } from '../api/resultsApi';
 import { MODE_LABELS, type InProgressSession } from '../types';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 /** Học viên đang tập (BR-41). Phiên mất heartbeat quá 10 phút tự biến mất khỏi danh sách. */
 export function InProgressPanel({ classId }: { classId?: string }) {
@@ -23,7 +24,11 @@ export function InProgressPanel({ classId }: { classId?: string }) {
         </div>
       ),
     },
-    { key: 'exercise', header: 'Bài / kịch bản', cell: (s) => s.exerciseName ?? s.scenarioCode ?? '—' },
+    {
+      key: 'exercise',
+      header: 'Bài / kịch bản',
+      cell: (s) => s.exerciseName ?? scenarioDisplayCode(s.scenarioCode) ?? '—',
+    },
     { key: 'mode', header: 'Chế độ', cell: (s) => MODE_LABELS[s.mode], className: 'hidden md:table-cell' },
     { key: 'stage', header: 'Giai đoạn', cell: (s) => s.currentStage, className: 'w-24' },
     {

@@ -61,6 +61,9 @@ internal class CommandScript : IRunCommand
                 var parts = set.Parts.Where(p => !string.IsNullOrEmpty(p)).Select(p => (name: p, path: ScenePath(p))).Where(p => p.path != null).ToList();
                 foreach (var p in parts) EditorSceneManager.OpenScene(p.path, OpenSceneMode.Additive);
 
+                var moved = PlaceAircraftAtStart(lesson, group);
+                if (moved != null) result.Log("{0}: tàu bay đặt ở {1} như lúc vào bài", group.Key, moved);
+
                 var tractor = lesson.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<IDrivableVehicle>(true)).OfType<Component>().FirstOrDefault();
                 var start = tractor == null ? "null" : "[" + F(tractor.transform.position.x) + "," + F(tractor.transform.position.z) + "]";
                 var bounds = AreaBounds(parts.Select(p => SceneManager.GetSceneByName(p.name)), lesson);
@@ -107,6 +110,36 @@ internal class CommandScript : IRunCommand
         {
             if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
         }
+    }
+
+    /// <summary>
+    /// Tàu bay bài học dời lúc vào bài (G-13: từ stand 30 ra cuối TW-01; G-09 THÁO: ra cuối PB-01) — cảnh dựng sẵn để tàu bay chỗ khác.
+    /// Các nhánh của cảnh có đúng một chỗ đỗ đầu bài đo theo tàu bay (ApronSpots, SpotReference.Aircraft) thì đặt tàu bay vào đó trước khi chụp:
+    /// chỗ đỗ là mốc dừng (Source có "StopMark") thì bánh mũi (TowedBody.HitchWorld) trùng mốc như TowingSession.MoveAircraftToStopMark,
+    /// còn lại thì gốc tàu bay trùng chỗ đỗ. Hai nhánh đặt tàu bay hai chỗ (G-06 TIẾN / LÙI) thì giữ như cảnh. Không lưu cảnh.
+    /// </summary>
+    private static string PlaceAircraftAtStart(Scene lesson, IEnumerable<ScenarioStateDef> group)
+    {
+        var spots = group.Select(d => d.Start?.Spot).Where(s => s != null && s.Reference == SpotReference.Aircraft && s.Yaw.HasValue)
+            .GroupBy(s => s.Code).Select(g => g.First()).ToList();
+        if (spots.Count != 1) return null;
+        var spot = spots[0];
+        var ac = lesson.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+            .FirstOrDefault(t => t.name.StartsWith("PF_Apron_Aircraft_A320", System.StringComparison.Ordinal));
+        if (ac == null) return null;
+        var rotation = Quaternion.Euler(0f, spot.Yaw.Value, 0f);
+        var target = new Vector3(spot.X, ac.position.y, spot.Z);
+        var body = ac.GetComponentInChildren<TowedBody>(true) ?? ac.GetComponentInParent<TowedBody>();
+        if (body != null && spot.Source != null && spot.Source.Contains("StopMark"))
+        {
+            var local = Quaternion.Inverse(body.transform.rotation) * (body.HitchWorld - body.transform.position);
+            var root = target - rotation * local;
+            target = new Vector3(root.x, ac.position.y, root.z);
+        }
+        if (Vector2.Distance(new Vector2(ac.position.x, ac.position.z), new Vector2(target.x, target.z)) < 0.5f
+            && Mathf.Abs(Mathf.DeltaAngle(ac.eulerAngles.y, spot.Yaw.Value)) < 1f) return null;
+        ac.SetPositionAndRotation(target, rotation);
+        return spot.Code;
     }
 
     private static string ScenePath(string name) =>

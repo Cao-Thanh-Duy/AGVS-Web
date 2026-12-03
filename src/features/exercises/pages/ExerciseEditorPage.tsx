@@ -1,10 +1,18 @@
 import { Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useBlocker, useNavigate, useParams, type Blocker } from 'react-router';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth';
 import {
@@ -33,7 +41,14 @@ import {
   useVersion,
   validateVersion,
 } from '../api/exercisesApi';
-import { IssuesChip, NumberStat, TimeOfDayStat, type Issue } from '../components/EditorHeader';
+import {
+  ContinuityChip,
+  IssuesChip,
+  NumberStat,
+  TimeOfDayStat,
+  type Issue,
+} from '../components/EditorHeader';
+import { checkContinuity } from '../utils/continuity';
 import { InfoStep } from '../components/InfoStep';
 import { ReviewActions } from '../components/ReviewActions';
 import { StageCanvas, type StageFocus } from '../components/StageCanvas';
@@ -87,6 +102,70 @@ function toInput(v: ExerciseVersion | Draft): Draft {
 }
 
 /** W-08 Compose Exercise (SRS 3.6.2, WF-01): tab Thông tin + sơ đồ giai đoạn. Chờ nạp xong dữ liệu rồi mới dựng form để khỏi đồng bộ state bằng effect. */
+const EDITOR_PATH = new RegExp(`^${ROUTES.exercises}/(new|[^/]+/edit)$`);
+
+/** Hỏi lưu khi rời trình soạn bài còn thay đổi chưa lưu: Lưu nháp rồi thoát · Thoát không lưu · Ở lại. */
+function LeaveDialog({
+  blocker,
+  isNew,
+  saving,
+  onSave,
+}: {
+  blocker: Blocker;
+  isNew: boolean;
+  saving: boolean;
+  onSave: () => Promise<ExerciseVersion | null>;
+}) {
+  const open = blocker.state === 'blocked';
+
+  async function saveAndLeave() {
+    const saved = await onSave();
+    if (blocker.state !== 'blocked') return;
+    if (saved) {
+      toast.success('Đã lưu bản nháp.'); // MSG-09
+      blocker.proceed();
+    } else blocker.reset(); // lỗi đã báo ở ô / thông báo, ở lại để sửa
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => !next && !saving && blocker.reset?.()}>
+      {/* ba nút trên một hàng: rộng hơn hộp xác nhận thường */}
+      <AlertDialogContent className="max-w-xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Lưu thay đổi trước khi thoát?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {isNew
+              ? 'Bài tập mới chưa được lưu. Thoát không lưu thì mọi nội dung vừa soạn sẽ mất.'
+              : 'Bài có thay đổi chưa lưu. Thoát không lưu thì các thay đổi này sẽ mất.'}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2">
+          <Button
+            variant="ghost"
+            className="rounded-full"
+            disabled={saving}
+            onClick={() => blocker.reset?.()}
+          >
+            Ở lại
+          </Button>
+          <Button
+            variant="outline"
+            className="rounded-full text-destructive hover:text-destructive"
+            disabled={saving}
+            onClick={() => blocker.proceed?.()}
+          >
+            Thoát không lưu
+          </Button>
+          <Button className="rounded-full" disabled={saving} onClick={() => void saveAndLeave()}>
+            {saving ? <LoaderCircle className="animate-spin" aria-hidden /> : <Save aria-hidden />} Lưu nháp
+            rồi thoát
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export function ExerciseEditorPage() {
   const { id: routeId } = useParams();
   // Bài mới lưu lần đầu: giữ nguyên form (không dựng lại) để không mất bước đang đứng.
@@ -207,10 +286,25 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   const stageScenarios = useStageScenarios(draft.stages);
   const vehicle = vehicles.data?.find((v) => v.id === vehicleId);
   // mã kịch bản từng giai đoạn cho hoạt cảnh xem trước cả bài (chiếu lần lượt như S-10 của Unity)
-  const previewCodes = useMemo(
-    () => draft.stages.map((s) => stageScenarios.get(s.scenarioId)?.code).filter((c): c is string => !!c),
+  // liền mạch giữa các giai đoạn (GĐ3): tính lại ngay khi đổi giai đoạn / cách làm, chỉ cảnh báo
+  const continuity = useMemo(
+    () => checkContinuity(draft.stages, stageScenarios),
     [draft.stages, stageScenarios],
   );
+  // nhánh của từng giai đoạn cho hoạt cảnh (GĐ6): nhánh tác giả chọn, để trống thì nhánh hệ thống gợi ý cho cả chuỗi
+  const preview = useMemo(() => {
+    const suggested = new Map<number, string | null>();
+    for (const c of continuity) {
+      suggested.set(c.fromStage, c.fromBranch ?? null);
+      suggested.set(c.toStage, c.toBranch ?? null);
+    }
+    const stages = draft.stages.filter((s) => !!stageScenarios.get(s.scenarioId)?.code);
+    return {
+      codes: stages.map((s) => stageScenarios.get(s.scenarioId)!.code),
+      branches: stages.map((s) => s.branch || suggested.get(s.stageNumber) || null),
+    };
+  }, [draft.stages, stageScenarios, continuity]);
+  const previewCodes = preview.codes;
   // cây tham chiếu giáo trình: giai đoạn + bước bắt buộc theo bài đang soạn, mục trích theo bản đã lưu
   const refStages = useMemo<StageInfo[]>(
     () =>
@@ -259,6 +353,13 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     }),
     [draft, vehicleId, vehicle?.code, scoringSettings, speedCap],
   );
+  const gaps = useMemo(() => continuity.filter((c) => !c.matches), [continuity]);
+  const openStage = (stageNumber: number) => {
+    const index = draft.stages.findIndex((s) => s.stageNumber === stageNumber);
+    if (index < 0) return;
+    setStep(1);
+    setStageFocus((f) => ({ stage: index, section: 'start', n: (f?.n ?? 0) + 1 }));
+  };
   const issues = useMemo<Issue[]>(() => {
     const numbers = draft.stages.map((x) => x.stageNumber);
     const list: Issue[] = Object.entries(liveErrors).map(([field, message]) => {
@@ -293,7 +394,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   }
 
   /** Lưu nháp; trả version đã lưu hoặc null nếu lỗi (đã báo). */
-  async function save(): Promise<ExerciseVersion | null> {
+  async function save(leaving = false): Promise<ExerciseVersion | null> {
     const infoErrors = validateInfo(draft, vehicleId);
     if (infoErrors['name'] || infoErrors['vehicleId']) {
       setErrors(infoErrors);
@@ -311,7 +412,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
         const detail = await create.mutateAsync(body);
         saved = detail.latestVersion as ExerciseVersion;
         onCreated(detail.id);
-        void navigate(`${ROUTES.exercises}/${detail.id}/edit`, { replace: true });
+        // đang rời trang (hộp hỏi lưu khi thoát) thì không chuyển sang trang sửa của bài vừa tạo
+        if (!leaving) void navigate(`${ROUTES.exercises}/${detail.id}/edit`, { replace: true });
       }
       setDraft(toInput(saved));
       setVersionId(saved.id);
@@ -349,6 +451,23 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     }
   }
 
+  // Duy 28/11: còn thay đổi chưa lưu mà rời trình soạn bài (nút đóng, menu, nút Back) thì hỏi có lưu không.
+  // Đổi /new sang /:id/edit sau lần lưu đầu là cùng trang, không hỏi.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty &&
+      !readOnly &&
+      currentLocation.pathname !== nextLocation.pathname &&
+      !EDITOR_PATH.test(nextLocation.pathname),
+  );
+  // tải lại / đóng tab: hộp hỏi của trình duyệt
+  useEffect(() => {
+    if (!dirty || readOnly) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, readOnly]);
+
   async function onSave() {
     const saved = await save();
     if (saved) toast.success('Đã lưu bản nháp.'); // MSG-09
@@ -377,6 +496,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
    * nên luôn kèm lời nhắc tải Launcher.
    */
   async function onTestRun() {
+    // bài chưa đủ điều kiện (cùng kiểm tra khi Nộp duyệt) thì mô phỏng không cho chạy thử — báo ở đây luôn (Duy 28/11)
+    if (Object.keys(liveErrors).length > 0) {
+      setErrors(liveErrors);
+      setIssuesOpen(true);
+      toast.warning('Bài còn thiếu nội dung nên chưa chạy thử được.', {
+        description: 'Sửa các vấn đề trong danh sách rồi chạy thử lại.',
+      });
+      return;
+    }
     let target = versionId;
     if (!id || dirty) {
       const saved = await save();
@@ -437,10 +565,16 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </div>
           </div>
           {review ? (
-            <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
-          ) : readOnly ? null : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ContinuityChip gaps={gaps} onPick={openStage} />
+              <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+            </div>
+          ) : readOnly ? (
+            <ContinuityChip gaps={gaps} onPick={openStage} />
+          ) : (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
+                <ContinuityChip gaps={gaps} onPick={openStage} />
                 <IssuesChip
                   issues={issues}
                   open={issuesOpen}
@@ -622,7 +756,11 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                   errors={errors}
                   readOnly={readOnly}
                   onChange={change}
-                  onVehicleChange={setVehicleId}
+                  onVehicleChange={(v) => {
+                    setVehicleId(v);
+                    // đã chọn xe thì bỏ dòng báo "chọn xe"
+                    if (v) setErrors(({ vehicleId: _, ...rest }) => rest);
+                  }}
                   onOpenReferences={versionId ? () => setRefsOpen(true) : undefined}
                   referenceCount={referenceCount}
                 />
@@ -638,6 +776,12 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                 errors={errors}
                 readOnly={readOnly}
                 orientation={orientation}
+                continuity={continuity}
+                onPickVehicle={() => {
+                  // về tab Thông tin, ô Xe đỏ để thấy ngay chỗ cần chọn
+                  setErrors({ vehicleId: 'Chọn xe để lọc kịch bản cho các giai đoạn.' });
+                  setStep(0);
+                }}
                 fullscreenBar={
                   <>
                     <span className="grid min-w-0 pr-1 leading-tight">
@@ -685,7 +829,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
         {showAside ? (
           <section aria-label="Xem trước bài" className="grid gap-2 xl:sticky xl:top-4">
             <h2 className="text-sm font-semibold xl:sr-only">Xem trước bài</h2>
-            <LessonPreview codes={previewCodes} />
+            <LessonPreview codes={previewCodes} branches={preview.branches} />
           </section>
         ) : null}
       </div>
@@ -699,6 +843,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
         onConfirm={doSubmit}
       />
       <MessageDialog message={message} onClose={() => setMessage(null)} />
+      <LeaveDialog blocker={blocker} isNew={!id} saving={busy} onSave={() => save(true)} />
       {refsOpen && versionId ? (
         <ReferencePanel
           versionId={versionId}

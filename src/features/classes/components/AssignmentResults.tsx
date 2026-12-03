@@ -1,4 +1,4 @@
-import { MessageSquareText, X } from 'lucide-react';
+import { Eye, MessageSquareText, X } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { useAssignmentResults } from '../api/classesApi';
-import { RESULT_STATUS_LABELS, type Assignment, type AssignmentResult } from '../types';
+import { RESULT_STATUS_LABELS, SCORING_METHODS, type Assignment, type AssignmentResult } from '../types';
 
 /**
  * W-11 tab Bài đã giao (Duy 28/11): bấm một bài giao thì xem kết quả từng học viên của lớp — trạng thái, điểm cao nhất, số lượt
@@ -27,6 +27,7 @@ export function AssignmentResults({
   const results = useAssignmentResults(classId, assignment.exerciseId);
   const rows = results.data?.items;
   const sessionHref = (id: string) => `${ROUTES.results}/sessions/${id}`;
+  const scoring = SCORING_METHODS[assignment.scoringMethod ?? 'BEST'];
 
   const columns: DataTableColumn<AssignmentResult>[] = [
     {
@@ -49,8 +50,15 @@ export function AssignmentResults({
         </Badge>
       ),
     },
-    { key: 'best', header: 'Điểm cao nhất', cell: (r) => r.bestScore ?? '—', className: 'w-28' },
-    { key: 'count', header: 'Số lượt', cell: (r) => r.attemptCount, className: 'w-20' },
+    // điểm theo cách tính của bài giao (Backend tính sẵn: cao nhất / gần nhất / đầu tiên / trung bình)
+    { key: 'best', header: scoring.label, cell: (r) => r.bestScore ?? '—', className: 'w-32' },
+    {
+      key: 'count',
+      header: 'Số lượt',
+      cell: (r) =>
+        assignment.maxAttempts ? `${r.attemptCount} / ${assignment.maxAttempts}` : r.attemptCount,
+      className: 'w-20',
+    },
     {
       key: 'comment',
       header: 'Nhận xét',
@@ -96,11 +104,19 @@ export function AssignmentResults({
             Giao bởi <span className="font-mono">{assignment.assignedBy}</span> ·{' '}
             {formatDateTime(assignment.createdAt)}
             {assignment.dueAt ? ` · hạn ${formatDateTime(assignment.dueAt)}` : ' · không hạn'}
+            {` · ${assignment.maxAttempts ? `tối đa ${assignment.maxAttempts} lần` : 'không giới hạn lượt'} · tính theo ${scoring.label.toLowerCase()}`}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          <X aria-hidden /> Đóng
-        </Button>
+        <div className="flex gap-1">
+          <Button asChild variant="outline" size="sm">
+            <Link to={`${ROUTES.exercises}/${assignment.exerciseId}/edit`}>
+              <Eye aria-hidden /> Xem bài tập
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            <X aria-hidden /> Đóng
+          </Button>
+        </div>
       </div>
       <DataTable
         columns={columns}

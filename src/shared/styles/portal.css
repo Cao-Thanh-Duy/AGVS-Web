@@ -38,6 +38,10 @@ html.portal {
   --p-c4: #eda100;
   /* Tô câu trích trên ảnh trang giáo trình: ảnh luôn là giấy trắng nên cả hai giao diện dùng chung một màu */
   --p-mark: #ffd43b;
+  /* chữ trạng thái đạt / lỗi: --c-ok, --c-error chỉ 3:1 trên nền nhạt của nhãn (QA 03/12, axe) — Portal dùng bản đậm hơn, ≥ 5:1 */
+  --p-ok: #11714b;
+  --p-error: #a82a2a;
+  --p-info: #2a52b8;
   color-scheme: light;
 }
 
@@ -61,6 +65,9 @@ html.portal[data-theme='dark'] {
   --p-c3: #199e70;
   --p-c4: #c98500;
   --p-mark: #ffd43b;
+  --p-ok: #5cd49e;
+  --p-error: #f58a8a;
+  --p-info: #9db9ff;
   color-scheme: dark;
 }
 
@@ -81,9 +88,9 @@ html.portal[data-theme='dark'] {
   --color-accent: var(--p-surface);
   --color-accent-foreground: var(--p-fg);
   --color-brand: var(--c-accent);
-  --color-destructive: var(--c-error);
-  --color-success: var(--c-ok);
-  --color-info: var(--c-info);
+  --color-destructive: var(--p-error);
+  --color-success: var(--p-ok);
+  --color-info: var(--p-info);
   --color-border: var(--p-line);
   --color-input: var(--p-surface-2);
   --color-ring: var(--c-accent);

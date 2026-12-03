@@ -195,7 +195,7 @@ luyện tập).
   menu tài khoản (hồ sơ, đổi mật khẩu, giao diện, đăng xuất).
 - **Sáng / tối**: token `--p-*` trong `portal.css` dưới `html.portal` và `html.portal[data-theme=dark]`
   (`PortalThemeProvider`, khoá `agvs.portal.theme`); theme shadcn map từ `--p-*`. Thêm màu Portal mới thì khai báo cả hai
-  bộ. Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
+  bộ. Chữ trạng thái đạt / lỗi / thông tin dùng `--p-ok`, `--p-error`, `--p-info` (đủ 4,5:1 trên nền nhạt của nhãn), không dùng `--c-ok/error/info` của landing (QA 03/12). Biểu đồ dùng `--p-c1..4` (4 màu phân loại đã kiểm mù màu, luôn kèm chữ / số), không màu cứng. Thẻ / bảng bo `rounded-3xl`.
 - **W-08 bước 2 là node map** (`StageCanvas`, `shared/hooks/useCanvasView`, `shared/utils/stageLayout`, `shared/components/FloatingPanel`): mỗi giai đoạn một cụm node (tiêu đề,
   4 viên tóm tắt, thẻ kịch bản, thẻ điều kiện hoàn thành) nối bằng nét vuông góc bo góc; bố cục Ngang / Dọc. Kéo bằng chuột
   giữa hoặc chuột trái trên nền trống, Ctrl + lăn chuột phóng to / thu nhỏ quanh con trỏ (25 – 200 %), lăn thường để cuộn.

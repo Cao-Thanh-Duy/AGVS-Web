@@ -42,7 +42,7 @@ export function PortalTopBar({ onOpenMenu, onLogout }: PortalTopBarProps) {
       {tabs.length > 0 ? (
         <nav
           aria-label={group?.label ?? undefined}
-          className="hidden items-center gap-0.5 rounded-full bg-muted p-1 md:flex"
+          className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] md:flex"
         >
           {tabs.map((t) => (
             <NavLink
@@ -66,14 +66,14 @@ export function PortalTopBar({ onOpenMenu, onLogout }: PortalTopBarProps) {
       {user.role === 'ADMIN' ? (
         <Link
           to={`${ROUTES.releases}?upload=1`}
-          className="hidden h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+          className="hidden h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-6 text-sm whitespace-nowrap font-semibold text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
         >
           <Upload className="size-4" aria-hidden /> Phát hành bản mới
         </Link>
       ) : (
         <Link
           to={`${ROUTES.exercises}/new`}
-          className="hidden h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+          className="hidden h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-6 text-sm whitespace-nowrap font-semibold text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
         >
           <Plus className="size-4" aria-hidden /> Soạn bài mới
         </Link>
@@ -120,7 +120,7 @@ function ScreenSearch({ items }: { items: readonly NavItem[] }) {
   };
 
   return (
-    <div className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
+    <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none 2xl:w-80">
       <label className="flex h-12 items-center gap-2.5 rounded-full bg-muted px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-[1.125rem] shrink-0" aria-hidden />
         <input

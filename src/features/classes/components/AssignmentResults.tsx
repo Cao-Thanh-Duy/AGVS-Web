@@ -1,4 +1,4 @@
-import { MessageSquareText, X } from 'lucide-react';
+import { Eye, MessageSquareText, X } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
@@ -107,9 +107,16 @@ export function AssignmentResults({
             {` · ${assignment.maxAttempts ? `tối đa ${assignment.maxAttempts} lần` : 'không giới hạn lượt'} · tính theo ${scoring.label.toLowerCase()}`}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          <X aria-hidden /> Đóng
-        </Button>
+        <div className="flex gap-1">
+          <Button asChild variant="outline" size="sm">
+            <Link to={`${ROUTES.exercises}/${assignment.exerciseId}/edit`}>
+              <Eye aria-hidden /> Xem bài tập
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            <X aria-hidden /> Đóng
+          </Button>
+        </div>
       </div>
       <DataTable
         columns={columns}

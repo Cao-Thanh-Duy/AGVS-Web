@@ -201,6 +201,12 @@ Backend thật (develop 0f6844c, CSDL tạm, dữ liệu demo): 931 bản ghi kh
 **Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-11-28 · WEB-CLASS (sửa) · Bài đã giao có nút Xem bài
+
+**Đã làm** (nhánh `feature/WEB-CLASS-xem-bai-tap`; Duy 28/11: thêm nút xem chi tiết bài tập, nhảy thẳng tới trang bài tập): W-11 tab Bài đã giao — mỗi dòng có "Xem bài" (cả bài giao đã đóng / huỷ), khung "Kết quả · <bài>" có "Xem bài tập" cạnh Đóng; cả hai mở `/portal/exercises/:id/edit` (tab Thông tin; bài không sửa được thì chỉ xem). Trang bài tập mở phiên bản mới nhất — bài đã sửa sau khi giao thì có thể khác phiên bản đã giao.
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt (phiên này không có công cụ trình duyệt).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · WEB-RESULTS (phần 3) · Bản đồ W-13 nhỏ lại, toàn màn hình, tô đường theo giai đoạn
 
 **Đã làm** (nhánh `feature/WEB-RESULTS-ban-do-giai-doan`; Duy 28/11: bản đồ to quá, nhỏ lại khoảng 30 %, có nút toàn màn hình; hiện các giai đoạn, bấm hoặc giữ giai đoạn nào thì sáng đường của giai đoạn đó)

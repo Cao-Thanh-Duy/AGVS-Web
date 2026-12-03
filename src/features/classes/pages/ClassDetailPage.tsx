@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useCurrentUser } from '@/features/auth';
 import { PageHeader } from '@/features/portal';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { StateBox } from '@/shared/components/StateBox';
@@ -64,6 +65,7 @@ export function ClassDetailPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get('tab') === 'assignments' ? 'assignments' : 'members';
+  const user = useCurrentUser();
   const cls = useClass(id);
   const members = useMembers(id);
   const assignments = useAssignments(id);
@@ -76,6 +78,8 @@ export function ClassDetailPage() {
   if (cls.isError || !cls.data) return <StateBox tone="error">{describeApiError(cls.error)}</StateBox>;
   const c = cls.data;
   const archived = c.status === 'ARCHIVED';
+  // lớp do người đang đăng nhập tạo (tên đăng nhập không phân biệt hoa thường)
+  const isOwner = c.instructorUsername.toLowerCase() === user.username.toLowerCase();
 
   async function copyCode() {
     try {
@@ -170,7 +174,7 @@ export function ClassDetailPage() {
           <MembersPanel classId={id} archived={archived} />
         </TabsContent>
         <TabsContent value="assignments" className="mt-4 min-w-0">
-          <AssignmentsPanel classId={id} archived={archived} />
+          <AssignmentsPanel classId={id} archived={archived} canAssign={isOwner} />
         </TabsContent>
       </Tabs>
       <ClassDialog open={editing} value={c} onOpenChange={setEditing} />

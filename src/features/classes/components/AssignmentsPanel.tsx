@@ -76,7 +76,19 @@ function optionsSummary(a: Assignment): string {
 type Dialog =
   { kind: 'assign' } | { kind: 'due'; value: Assignment } | { kind: 'cancel'; value: Assignment } | null;
 
-export function AssignmentsPanel({ classId, archived }: { classId: string; archived: boolean }) {
+/**
+ * `canAssign`: chỉ người tạo lớp mới giao / đổi hạn / huỷ giao (Hoàng 03/12) — Training Manager xem được lớp của người khác
+ * nhưng không giao bài vào đó. Backend cũng chặn (403 FORBIDDEN).
+ */
+export function AssignmentsPanel({
+  classId,
+  archived,
+  canAssign,
+}: {
+  classId: string;
+  archived: boolean;
+  canAssign: boolean;
+}) {
   const list = useAssignments(classId);
   const cancel = useCancelAssignment();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -147,7 +159,7 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
               <Eye aria-hidden /> Xem bài
             </Link>
           </Button>
-          {a.status === 'OPEN' ? (
+          {a.status === 'OPEN' && canAssign ? (
             <>
               <Button
                 variant="ghost"
@@ -182,9 +194,13 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
         <h2 id="assign-h" className="text-lg font-semibold">
           Bài đã giao
         </h2>
-        <Button size="sm" onClick={() => setDialog({ kind: 'assign' })} disabled={archived}>
-          <Plus aria-hidden /> Giao bài
-        </Button>
+        {canAssign ? (
+          <Button size="sm" onClick={() => setDialog({ kind: 'assign' })} disabled={archived}>
+            <Plus aria-hidden /> Giao bài
+          </Button>
+        ) : (
+          <span className="text-sm text-muted-foreground">Chỉ người tạo lớp mới giao bài cho lớp này.</span>
+        )}
       </div>
       <DataTable
         columns={columns}

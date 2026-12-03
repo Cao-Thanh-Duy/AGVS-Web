@@ -116,6 +116,9 @@ export function ExercisesPage() {
     },
   };
 
+  /** Bài định sẵn hoặc đang chờ duyệt: trang soạn chỉ mở ở chế độ xem (khớp `readOnly` của ExerciseEditorPage). */
+  const viewOnly = (e: ExerciseSummary) => e.isPredefined || e.status === 'PENDING';
+
   /** Bài nháp của chính mình, chưa từng duyệt (mọi phiên bản nháp / bị trả lại) — Backend kiểm lại. */
   const canDelete = (e: ExerciseSummary) =>
     isMine(e) &&
@@ -248,9 +251,9 @@ export function ExercisesPage() {
             variant="ghost"
             size="sm"
             onClick={() => void navigate(`${ROUTES.exercises}/${e.id}/edit`)}
-            aria-label={`${e.isPredefined ? 'Xem' : 'Sửa'} ${e.code}`}
+            aria-label={`${viewOnly(e) ? 'Xem' : 'Sửa'} ${e.code}`}
           >
-            {e.isPredefined ? <Eye aria-hidden /> : <Pencil aria-hidden />} {e.isPredefined ? 'Xem' : 'Sửa'}
+            {viewOnly(e) ? <Eye aria-hidden /> : <Pencil aria-hidden />} {viewOnly(e) ? 'Xem' : 'Sửa'}
           </Button>
           {isManager && !e.isPredefined && e.currentApprovedVersionId
             ? [

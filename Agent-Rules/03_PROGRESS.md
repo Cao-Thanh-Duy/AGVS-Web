@@ -66,6 +66,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · Chỉ người tạo lớp thấy nút Giao bài; bài chờ duyệt có nút Xem
+
+**Đã làm** (nhánh `claude/project-thread-aq4mlv`, đi cùng Backend cùng nhánh; Hoàng 03/12):
+
+- W-11 tab Bài đã giao: `AssignmentsPanel canAssign` (lớp có `instructorUsername` = người đăng nhập, không phân biệt hoa thường). Lớp người khác (Training Manager mở) không có Giao bài, Hạn & tuỳ chọn, Huỷ giao; hiện "Chỉ người tạo lớp mới giao bài cho lớp này."; Xem bài, kết quả vẫn dùng được.
+- W-07: bài Chờ duyệt đổi nút Sửa thành Xem (icon mắt), khớp `readOnly` của W-08.
+
+**Kiểm tra**: lint, build sạch. Backend thật (nhánh cùng tên, dữ liệu demo), Edge 1440 × 900: `AGVS.CT-Duy` mở K18-B không có nút giao bài, lớp tự tạo có; EX-0004 chờ duyệt hiện Xem, mở ra chế độ chỉ xem; tác giả cũng thấy Xem.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · QA-0312 · Tương phản AA cho nhãn trạng thái, thanh trên cùng không tràn ở 1280 px
 
 **Đã làm** (nhánh `fix/QA-0312-tuong-phan-thanh-tren`; chạy NF-10, NF-30 của Report 5 ngày 03/12 bằng axe-core và Edge / Chrome):

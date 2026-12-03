@@ -66,6 +66,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · Tương phản AA cho nhãn trạng thái, thanh trên cùng không tràn ở 1280 px
+
+**Đã làm** (nhánh `fix/QA-0312-tuong-phan-thanh-tren`; chạy NF-10, NF-30 của Report 5 ngày 03/12 bằng axe-core và Edge / Chrome):
+
+- Nhãn trạng thái chỉ đạt 3 – 3,95:1 (chuẩn AA 4,5:1): `--c-ok`, `--c-error`, `--c-info` dùng chung với landing quá nhạt trên nền nhạt của nhãn. Portal có màu riêng `--p-ok`, `--p-error`, `--p-info` (sáng `#11714b` / `#a82a2a` / `#2a52b8`, tối `#5cd49e` / `#f58a8a` / `#9db9ff`, ≥ 4,9:1), `--color-success / destructive / info` trỏ vào đây.
+- `ActiveStatusBadge onInk`: nhãn trên thẻ nền mực (thẻ xe đang chọn W-04) dùng màu chữ trên nền mực. Chữ phụ của tab W-06 bỏ `opacity-70` (2,7:1).
+- Thanh trên cùng ở 1280 px: ô tìm 320 px + dải tab ép nút "Soạn bài mới" xuống 3 dòng, nút tài khoản tràn 10 – 36 px. Ô tìm `sm:w-56 2xl:w-80`, nút chính `shrink-0 whitespace-nowrap`, dải tab `min-w-0` cuộn ngang bên trong.
+
+**Kiểm tra**: typecheck, eslint, prettier, build sạch. Bản build production + Backend local: axe-core `color-contrast` 16 màn Portal × sáng / tối → 0 vi phạm (trước 153); Edge + Chrome 1280 px, 15 màn: không cuộn ngang, không lỗi JS (trước 10 màn tràn).
+**Ảnh hưởng Agent-Rules**: 01 §8 (token `--p-ok/error/info`); 03.
+
 ### 2026-12-03 · QA-0312 · Chạy thử chỉ khi bài đủ điều kiện (cùng kiểm tra với máy chủ)
 
 **Đã làm** (nhánh `fix/QA-0312-chay-thu-du-dieu-kien`; chạy test hệ thống R1-08 của Report 5 ngày 03/12): bài nháp thiếu điều kiện hoàn thành (tạo qua API) thì W-07 ghi "Đang soạn · thiếu 1" nhưng W-08 lại ghi "Đủ điều kiện nộp" và nút Chạy thử vẫn mở Launcher — Web không có kiểm tra này. `validateRules` thêm các mục BR-23 của Backend (`ExerciseService.Completeness`): ≥ 1 điều kiện hoàn thành, ≥ 1 bước bắt buộc, ≥ 1 quy tắc, có quy tắc va chạm tàu bay / người. Chạy thử gọi `POST /exercise-versions/{id}/validate` sau khi lưu (như Nộp duyệt): còn vấn đề thì mở danh sách, không mở Launcher.

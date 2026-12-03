@@ -177,7 +177,7 @@ function VehicleCard({
         <span className={cn('text-xs', selected ? 'text-on-ink-muted' : 'text-muted-foreground')}>
           <span className="font-mono">{vehicle.code}</span> · {CATEGORY_LABELS[vehicle.category]}
         </span>
-        <ActiveStatusBadge status={vehicle.status} />
+        <ActiveStatusBadge status={vehicle.status} onInk={selected} />
       </span>
     </button>
   );

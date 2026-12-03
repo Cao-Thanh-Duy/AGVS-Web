@@ -46,7 +46,7 @@ export function SimulationSettingsPage() {
                 </span>
                 <span className="grid gap-0.5">
                   <span className="text-sm font-semibold">{label}</span>
-                  <span className="text-[11px] font-medium opacity-70">{hint}</span>
+                  <span className="text-[11px] font-medium">{hint}</span>
                 </span>
               </TabsTrigger>
             );

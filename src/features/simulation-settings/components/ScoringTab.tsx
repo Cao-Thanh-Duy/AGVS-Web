@@ -241,23 +241,28 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                     </TableCell>
                   ))}
                   <TableCell>
-                    {locked ? (
-                      // luôn bật (BR-16): không đăng ký với form vì ô disabled làm RHF coi giá trị là undefined
-                      <RoundCheck
-                        checked
-                        disabled
-                        readOnly
-                        aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
-                        className="mt-2 size-4 cursor-not-allowed accent-primary"
-                      />
-                    ) : (
-                      <RoundCheck
-                        {...register(`rules.${i}.critical`)}
-                        aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
-                        className="mt-2 size-4 cursor-pointer accent-primary"
-                      />
-                    )}
-                    {locked ? <span className="ml-2 text-xs text-muted-foreground">luôn bật</span> : null}
+                    {/* cao bằng ô nhập (h-10) để vòng tròn nằm giữa hàng; không truyền cỡ vào RoundCheck —
+                        khung nhỏ hơn ô 20 px làm dấu tích lệch khỏi tâm vòng */}
+                    <div className="flex h-10 items-center gap-2">
+                      {locked ? (
+                        // luôn bật (BR-16): không đăng ký với form vì ô disabled làm RHF coi giá trị là undefined
+                        <>
+                          <RoundCheck
+                            checked
+                            disabled
+                            readOnly
+                            aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
+                            className="cursor-not-allowed"
+                          />
+                          <span className="text-xs text-muted-foreground">luôn bật</span>
+                        </>
+                      ) : (
+                        <RoundCheck
+                          {...register(`rules.${i}.critical`)}
+                          aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
+                        />
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );

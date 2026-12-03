@@ -39,6 +39,11 @@
 - [ ] W-08: thiết kế có "Thời lượng dự kiến" từng giai đoạn và "Chạy thử trong mô phỏng"; `ExerciseStageInput` chưa có field
       thời lượng, chạy thử là phiên TEST_RUN mở từ Launcher / Unity nên Web chưa có nút.
 
+### Cần chốt với Backend (FIX-nhat-ky-chi-tiet)
+
+- [ ] Backend ghi hành động `MANUAL_UPLOADED` (đối tượng `SYLLABUS`) nhưng enum `AuditAction` trong openapi chưa có, Web tạm
+      khai báo ở `EXTRA_ACTION_LABELS` (audit/types). Thêm vào hợp đồng rồi `gen:api` thì chuyển sang `ACTION_LABELS`.
+
 ### Cần chốt với Backend (WEB-04)
 
 - [ ] W-05: SRS 3.4.3 có cột "số bài tập dựng trên kịch bản", `ScenarioSummary` chưa có field (vd. `exerciseCount`) → cột
@@ -60,6 +65,141 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-02 · FIX-dau-tich · W-06 dấu tích cột Nguy hiểm nằm giữa vòng tròn
+
+**Đã làm** (nhánh `fix/FIX-dau-tich-nguy-hiem`; Nguyễn Quang Lanh, ảnh góp ý "fix dấu tích vào giữa"): tab Quy tắc chấm điểm truyền `size-4` vào `RoundCheck`. Lớp này thu khung ngoài về 16 px trong khi vòng tròn vẫn 20 px, nên dấu tích (canh giữa theo khung) lệch 2 px lên trên, sang trái. Bỏ lớp cỡ (cùng `mt-2`, `accent-primary` không còn tác dụng). Ô đặt trong khung `flex h-10 items-center` cao bằng ô nhập, nên vòng tròn nằm giữa hàng. Chữ "luôn bật" của dòng va chạm tàu bay / người đứng cạnh vòng, không đẩy vòng lệch.
+**Kiểm tra**: typecheck, eslint, prettier sạch. Backend thật (develop, CSDL tạm), `AGVS.CT-Duy`, Edge chạy ẩn 1440 × 900: cả 15 dòng tâm dấu tích trùng tâm vòng tròn (lệch 0 px), các vòng cùng cột (x = 1315), tâm vòng ngang tâm ô nhập; giao diện tối cũng vậy; 390 px không cuộn ngang; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-02 · FIX-soan-bai · W-08 đề xuất kịch bản nối tiếp, hộp hỏi lưu không còn lòi nút
+
+**Đã làm** (nhánh `feature/FIX-soan-bai-de-xuat`; Nguyễn Quang Lanh chuyển góp ý của Hoàng):
+
+- Hộp Thêm giai đoạn có nhóm "Đề xuất · nối tiếp giai đoạn N" ở đầu danh sách: kịch bản bắt đầu đúng trạng thái giai đoạn cuối kết thúc (nhãn "Khớp giai đoạn N", ghi cách làm hợp nhất nếu có nhiều nhánh). Không có kịch bản nào khớp thì hiện tối đa 3 kịch bản lệch ít nhất kèm số chỗ lệch, bấm vào xem lệch gì. Bài chưa có giai đoạn thì không có nhóm này.
+- `utils/suggestions.suggestNextScenarios` dùng lại `checkContinuity` trên cả chuỗi nên đề xuất không bao giờ trái với chip "chưa liền mạch". Không đề xuất lặp lại kịch bản vừa làm. Nhóm bài lọc ở trình duyệt (trước gọi lại API) để đề xuất vẫn tính trên mọi kịch bản của xe.
+- Hộp "Lưu thay đổi trước khi thoát?": ba nút rộng hơn hộp `max-w-md` nên lòi ra ngoài, kéo cột lưới giãn theo làm chữ tràn. `AlertDialogContent` khoá cột `minmax(0,1fr)`, `AlertDialogFooter` tự xuống dòng (mọi hộp xác nhận), riêng hộp này `max-w-xl`.
+
+**Kiểm tra**: typecheck, lint, format, build sạch. Backend thật (develop 0f6844c, CSDL tạm, 31 kịch bản): so đề xuất với `checkContinuity` trên 524 chuỗi 1 – 2 giai đoạn, 7.998 phép so, 0 sai. Trình duyệt: Pushback-01 → 02 → 03 rồi Thêm giai đoạn 4 đề xuất Pushback-04, thêm vào không có cảnh báo; sau Pushback-04 hiện 3 kịch bản gần khớp; lọc nhóm / ô tìm; hộp hỏi lưu ở 1440, 660, 390 px nút và chữ nằm trong hộp (class cũ thì lòi 11 px); ô tìm kịch bản ở 390 px không còn bị ép; giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §8 (đề xuất kịch bản); 03.
+
+### 2026-12-01 · FIX-nhat-ky-chi-tiet · W-14 hộp Chi tiết hiện chữ, không hiện JSON
+
+**Đã làm** (nhánh `fix/FIX-nhat-ky-chi-tiet`; Nguyễn Quang Lanh, ảnh góp ý "Chỗ này không nên hiện file json ở đây"): `AuditDetailDialog` thay khối `<pre>` JSON bằng danh sách Thời điểm, Người thực hiện (vai trò), Đối tượng (tên tài khoản thay id) và các dòng dữ liệu đã ghi. `utils/auditDetail` dịch mọi trường Backend ghi ở `audit.Record` (đọc AGVS-Backend 0f6844c): vai trò, trạng thái, ứng dụng, dung lượng, loại lỗi, vùng tốc độ, mã kịch bản hiển thị, cách tính điểm, bộ lọc xuất file. Khoá lạ vẫn hiện (tách từ), không mất dữ liệu. Thêm tên "Tải lên giáo trình" (`MANUAL_UPLOADED`), đối tượng "Giáo trình". File CSV không đổi. Bổ sung 02/12: `actionLabel` dùng cả ở Tổng quan Admin (Tải lên giáo trình trước hiện trống), bộ lọc Hành động có Tải lên giáo trình; các dòng xếp thứ tự cố định vì cột `detail` là jsonb.
+**Quyết định**: không hiện id kỹ thuật trên màn hình (cần thì xem CSV). Tên tài khoản tra trong 100 tài khoản đầu đã tải cho bộ lọc, không có thì lấy tên trong bản ghi.
+**Kiểm tra**: typecheck, lint, build sạch. Vite + API giả (dữ liệu dựng theo từng lời gọi `audit.Record`): mở 43 bản ghi đủ mọi hành động, không hộp nào còn JSON / id.
+Backend thật (develop 0f6844c, CSDL tạm, dữ liệu demo): 931 bản ghi không còn JSON / id / dòng trống.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-01 · FIX-thu-tu-kich-ban · Danh sách kịch bản và bài tập xếp như Unity
+
+**Đã làm** (nhánh `feature/FIX-thu-tu-kich-ban`; Duy 01/12: Unity S-09 xếp theo số kịch bản, đồng bộ Web, cả mã bài): `compareScenarioCodes`, `compareVehicleCodes` (`shared/utils/scenarioCode.ts`) — F4D trước F16D (so chữ thường "F16D" < "F4D"), mỗi xe theo số. Áp ở W-05 Kịch bản, W-06 tab Điểm trừ theo kịch bản (cả danh sách xe), W-08 chọn kịch bản. W-07 Bài tập mặc định `sort=code` (Backend `feature/FIX-thu-tu-ma-bai`: bài học → định sẵn → tự soạn, F4D trước F16D, theo số).
+**Kiểm tra**: `npm run typecheck`, `npm run lint` sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-29 · MA-HIEN-THI · Mã kịch bản Pushback-nn / Tractor-nn thống nhất với bản mô phỏng
+
+**Đã làm** (nhánh `feature/MA-hien-thi-pushback-tractor`; Duy 29/11: thống nhất mã kịch bản trên Web và Unity — F16D Pushback-01, Pushback-02…, F4D Tractor-01, Tractor-02…): `shared/utils/scenarioCode.scenarioDisplayCode` đổi mã Backend `S07-F16D-…` → `Pushback-07`, `S07-F4D-…` → `Tractor-07` (mã khác giữ nguyên). Dùng ở W-05 danh sách / trang kịch bản, hộp thêm giai đoạn (tìm được theo cả hai mã), thẻ / sơ đồ giai đoạn W-08, tham chiếu giáo trình, W-06 điểm trừ theo kịch bản, W-02 phiên gần đây, Đang tập, W-13 (tiêu đề, bảng giai đoạn, nút giai đoạn trên bản đồ), landing mục Phương tiện. Chỉ đổi chữ hiển thị — mã Backend vẫn là khoá gửi API, tra hoạt cảnh, bản đồ. Unity đổi cùng lúc (UVC).
+**Kiểm tra**: typecheck, lint, build sạch.
+**Chưa kiểm**: xem trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 §6 (mã hiển thị), 03.
+
+### 2026-11-29 · GĐ7 · Hoạt cảnh xem trước + bản đồ sân đỗ cho T-15 – T-18
+
+**Đã làm** (nhánh `feature/GD7-moc-hang-gpu-media`; Unity nhánh GD7 moóc hàng / moóc GPU): xuất lại `lesson-previews.json` — thêm 4 khoá `S15-F4D` … `S18-F4D` (nối moóc hàng ra băng chuyền, trả moóc hàng về bãi, nối moóc GPU ra tàu bay, tháo GPU về bãi), khoá cũ không đổi. Chạy `tools/apron-maps`: thêm 4 bản đồ `Apron_S15_F4D_CargoOut`, `Apron_S16_F4D_CargoBack`, `Apron_S17_F4D_GpuOut`, `Apron_S18_F4D_GpuBack` (31 bản đồ, 44 bài); ảnh cũ chỉ lệch pixel khi chụp lại nên giữ bản cũ. Backend #192 thêm kịch bản #28 – #31.
+**Kiểm tra**: so JSON với bản trước: 4 khoá mới, 0 khoá đổi / mất; vùng phủ bản đồ cũ không đổi; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-29 · GĐ6 · Bản đồ sân đỗ W-13 cho các cảnh nối mới
+
+**Đã làm** (nhánh `feature/GD6-B2-ban-do-ke-noi` từ develop; Unity develop cs:575): chạy lại `tools/apron-maps` — 27 bản đồ, 40 bài (trước 19 bản đồ). Thêm 8 cảnh: G-10 F16D (`Apron_S10_F16D_YardFit`), G-11 F16D (`Apron_S11_F16D_BarTransfer`), G-12 F16D (`Apron_S12_F16D_StowBar`), G-13 (`Apron_S13_F16D_RearRemove`), T-11…T-14 F4D (`Apron_S11_F4D_YardStart`, `Apron_S12_F4D_YardCouple`, `Apron_S13_F4D_UldLeave`, `Apron_S14_F4D_DollyReturn`). `ExportApronMaps.cs` thêm `PlaceAircraftAtStart`: cảnh mà bản mô phỏng dời tàu bay lúc vào bài (điểm xuất phát của kịch bản gắn với tàu bay) thì đặt A320 đúng chỗ đó trước khi chụp — G-13 ở cuối TW-01 (hướng 90°), G-09 ở cuối PB-01 (hướng 270°); trước đây hai bản đồ này vẽ tàu bay ở stand 30. 19 ảnh cũ chụp lại (đổi pixel nhỏ, vùng phủ giữ nguyên).
+**Kiểm tra**: xem vùng cắt quanh tàu bay của G-13 và S09 khớp lúc vào bài; lint, build sạch.
+**Giới hạn**: một cảnh chỉ một bản đồ — G-06 LÙI hai nhánh dùng hai stand khác nhau nên chỉ đúng với nhánh đặt sẵn trong cảnh.
+**Chưa kiểm**: xem W-13 với phiên thật của các bài mới trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 01 (ghi chú công cụ bản đồ), 03.
+
+### 2026-11-28 · GĐ6 · Hoạt cảnh xem trước theo nhánh (G-05 Từ TW-01)
+
+**Đã làm** (nhánh `feature/GD6-B1-preview-theo-nhanh` từ develop; Unity develop cs:573, An cs:570 thêm `LessonPreviewLibrary.BranchKeys` / `ForBranch`): `ExportLessonPreviews.cs` xuất thêm hoạt cảnh riêng theo nhánh, khoá `<mã>|<nhánh>` — hiện có `S05-F16D|Từ TW-01`. `LessonPreview` nhận `branches` (cùng thứ tự `codes`): có khoá theo nhánh thì dùng, không thì hoạt cảnh chung như cũ. Trang soạn bài (W-08) truyền nhánh từng giai đoạn: nhánh tác giả chọn, để trống thì nhánh hệ thống gợi ý (`checkContinuity`).
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có; `tsc` sạch; lint sạch.
+**Chưa kiểm**: xem hoạt cảnh trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối G-13 (S13-F16D)
+
+**Đã làm** (nhánh `feature/GD5-G13-preview` tách từ `feature/GD5-T14-preview` — merge sau #113, #114, #115): xuất lại `lesson-previews.json` từ Unity (UVC cs:565) — chỉ thêm khoá `S13-F16D` (kéo tiến xong ở cuối TW-01: tách cần khỏi móc sau, tiến ra điểm tổ bay nhìn thấy, rút cần khỏi càng mũi, cất về móc đuôi). Backend #188 thêm kịch bản #27.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-14 (S14-F4D)
+
+**Đã làm** (nhánh `feature/GD5-T14-preview` tách từ `feature/GD5-T13-preview` — merge sau #113, #114): xuất lại `lesson-previews.json` từ Unity (UVC cs:561) — chỉ thêm khoá `S14-F4D` (kéo dolly vào ô để dolly, tháo, quay đầu về khung trắng trước ô 3). Backend #185 thêm kịch bản #26.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng đã có; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-13 (S13-F4D)
+
+**Đã làm** (nhánh `feature/GD5-T13-preview` tách từ `feature/GD5-T12-preview` — merge sau #113): xuất lại `lesson-previews.json` từ Unity (UVC cs:560) — chỉ thêm khoá `S13-F4D` (dolly cạnh xe nâng ULD, lùi qua hết xe nâng, vòng phải rồi cua trái vào điểm chờ). Backend #184 thêm kịch bản #25.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; hình dùng (f4d, dolly, icon-check) đã có; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · GĐ5 · Hoạt cảnh xem trước kịch bản nối T-12 (S12-F4D)
+
+**Đã làm** (nhánh `feature/GD5-T12-preview`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5): xuất lại `public/media/previews/lesson-previews.json` từ Unity (UVC cs:559, `tools/lesson-previews/ExportLessonPreviews.cs`) — chỉ thêm khoá `S12-F4D` (nối dolly đỗ sau ô 3 GSE-A, kéo cua trái ra ô tập kết), các bài khác và hình không đổi. Backend #183 thêm kịch bản #24.
+**Kiểm tra**: so JSON với bản trước: 1 khoá mới, 0 khoá đổi / mất; lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · GĐ4 · W-13 ghi giai đoạn vào bằng chuyển cảnh
+
+**Đã làm** (nhánh `feature/GD4-nhan-chuyen-canh`, tách từ GĐ3 #107 — merge sau #107; cần Backend GĐ4 / contract.36 — AGVS-Backend #177): `gen:api` theo contract.36. W-13 bảng "Điểm từng giai đoạn" thêm cột "Cách vào" (chỉ khi phiên có từ 2 giai đoạn): "Bắt đầu bài" ở giai đoạn 1, "Nối tiếp", hoặc nhãn viền vàng "Chuyển cảnh" kèm giải thích khi rê chuột (bản mô phỏng đặt lại xe vì không khớp giai đoạn trước, không trừ điểm). Phiên cũ không có `entry` hiện "—".
+**Kiểm tra**: typecheck, lint sạch. Backend local nhánh GĐ4 + Edge chạy ẩn (`AGVS.CT-Duy`): học viên nộp phiên EX04-F16D 2 giai đoạn (giai đoạn 2 AUTO_TRANSITION) qua API → W-13 hiện "Bắt đầu bài" / "Chuyển cảnh"; 390 px không cuộn ngang; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-28 · GĐ3 · W-08 cảnh báo liền mạch giữa các giai đoạn, chọn cách làm của kịch bản
+
+**Đã làm** (nhánh `feature/GD3-canh-bao-lien-mach`, cần Backend GĐ2 / contract.35 — AGVS-Backend #176; Duy 28/11: plan bài tập nhiều giai đoạn liền mạch, giai đoạn 3)
+
+- `gen:api` theo contract.35 (`Scenario.stateVariants`, `ExerciseStageInput.branch`, `StageContinuity`).
+- `utils/continuity.ts`: `checkContinuity` chép thuật toán Backend (một nhánh cho mỗi giai đoạn trên cả chuỗi, ít chỗ lệch nhất) và câu chữ (vị trí kèm khoảng cách / lệch hướng, người học, máy, điện, phanh tay, số, móc kéo, bánh đỡ cần, chèn) — báo ngay khi soạn, không phải lưu.
+- W-08: chip "N chỗ chưa liền mạch" cạnh "N vấn đề" (cả khi chỉ xem và ở P-10 duyệt bài), bấm một mục mở điều kiện bắt đầu của giai đoạn sau; sơ đồ giai đoạn tô vàng nét nối không khớp + nút cảnh báo giữa nét. Bảng chỉnh giai đoạn có ô "Cách làm" (nhánh TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…; trống = mô phỏng tự chọn, gợi ý nhánh khớp nhất), chỉ với kịch bản nhiều nhánh.
+
+**Kiểm tra**: lint, build sạch. Backend local nhánh GĐ2 + Edge chạy ẩn (puppeteer, 1440 × 900, `AGVS.TM-Hoang`), bài S05 → S06 (LÙI) → S07-F16D: chip "1 chỗ chưa liền mạch", câu "Móc kéo: giai đoạn 2 kết thúc đã nối tàu bay (móc sau)…" trùng từng chữ với `continuity` Backend trả; nút cảnh báo giữa giai đoạn 2 – 3; ô Cách làm có 2 nhánh; đổi sang TIẾN thì cảnh báo chuyển sang cặp 1 – 2 (cần ở móc sau ↔ móc trước); 390 px không cuộn ngang; không lỗi JS. Đã xoá bài thử.
+**Ảnh hưởng Agent-Rules**: 01 §8 (liền mạch giữa các giai đoạn); 03.
+**Gợi ý cho người làm tiếp**: merge sau Backend #176. Unity GĐ4 đọc `branch` của stage.
+
+### 2026-11-28 · WEB-ASSIGN · Giao bài có chọn số lần làm, cách tính điểm, cho làm trễ
+
+**Đã làm** (nhánh `feature/WEB-ASSIGN-tuy-chon-giao-bai`, tách từ WEB-TESTRUN #105, cần Backend BE-ASSIGN / contract.34; Duy 28/11: lúc giao bài thêm số lần làm tối thiểu 1, lấy điểm cao nhất hay trung bình, thêm tính năng cần thiết)
+
+- P-12 Giao bài và hộp "Hạn & tuỳ chọn" (thay "Đổi hạn"): khối "Lượt làm và điểm" — Số lần làm tối đa (1 – 20, trống = không giới hạn), Cách tính điểm (Điểm cao nhất · Lượt gần nhất · Trung bình các lượt · Lượt đầu tiên, kèm câu giải thích; 1 lượt thì ghi cách nào cũng như nhau), ô tích "Cho làm sau hạn nộp" (chỉ tác dụng khi có hạn). Đổi cách tính có câu nhắc điểm mọi học viên tính lại. Hạn cũ đã qua mà không đổi vẫn lưu được tuỳ chọn khác.
+- W-11 bảng Bài đã giao thêm cột "Số lần · Cách tính điểm" (+ "Không nhận làm trễ"); phần Kết quả của bài giao: cột điểm đặt tên theo cách tính, số lượt "x / tối đa", dòng mô tả ghi tối đa bao nhiêu lần, tính theo cách nào.
+- `SCORING_METHODS`, `AssignmentOptions` (classes/types). `gen:api` theo contract.34.
+  **Kiểm tra**: typecheck, lint sạch. Backend local nhánh BE-ASSIGN (migration chạy) + trình duyệt, lớp thử: đặt 3 lần · Trung bình các lượt → Lưu → bảng và phần Kết quả hiện đúng ("tối đa 3 lần · tính theo trung bình các lượt"). **Chưa kiểm**: hộp Giao bài mới (cùng khối tuỳ chọn), 390 px.
+  **Ảnh hưởng Agent-Rules**: 01 §4 (feature classes); 03.
+
+### 2026-11-28 · WEB-TESTRUN · Bài đang soạn chưa đủ điều kiện thì không chạy thử
+
+**Đã làm** (nhánh `feature/WEB-TESTRUN-dang-soan`, tách từ WEB-EXERCISE #104, cần Backend BE-TESTRUN / contract.33; Duy 28/11 chọn đề xuất không thêm trạng thái): W-07 bản Bản nháp / Bị trả lại có thêm chip "Đang soạn · thiếu N" (cam) hoặc "Sẵn sàng chạy thử" (xanh) theo `draftIssueCount`. W-08 nút "Chạy thử trong mô phỏng": bài còn vấn đề thì mở danh sách vấn đề + toast, không mở Launcher. Unity (U-TESTRUN) làm mờ bài thiếu, ghi lý do theo `testRunIssues`.
+**Kiểm tra**: typecheck, lint sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · WEB-EXERCISE · Xoá bài nháp, hỏi lưu khi thoát, chưa chọn xe thì nhắc, bấm dòng mở bài
+
+**Đã làm** (nhánh `feature/WEB-EXERCISE-xoa-nhap-hoi-luu`, đi cùng Backend BE-EXERCISE / contract.32; Duy 28/11)
+
+- W-08 hộp Thêm giai đoạn: chưa chọn xe ở tab Thông tin thì không gọi `/scenarios` (trước báo "Chưa lưu được. Thử lại sau ít phút.") mà nhắc chọn xe, nút "Sang tab Thông tin chọn xe" đóng hộp, về tab Thông tin, ô Xe báo đỏ (chọn xe xong thì hết báo). `useScenarios` thêm tuỳ chọn `enabled`.
+- W-07: nút Xoá (đỏ) cho bài nháp của chính mình chưa từng duyệt (trạng thái Bản nháp / Bị trả lại, không có bản duyệt), hộp xác nhận nói lượt chạy thử xoá theo, không khôi phục được (`useDeleteExercise` = `DELETE /exercises/{id}`). Bấm cả dòng mở bài (`/:id/edit`); nút thao tác không mở theo.
+- W-08: còn thay đổi chưa lưu mà rời trang (nút đóng, menu, Back) thì hỏi: Ở lại · Thoát không lưu · Lưu nháp rồi thoát (`useBlocker`; lưu lỗi thì ở lại, lỗi hiện đúng chỗ); tải lại / đóng tab thì hộp hỏi của trình duyệt. Đổi `/new` → `/:id/edit` sau lần lưu đầu không hỏi.
+- W-14: nhãn hành động `EXERCISE_DELETED` "Xoá bài nháp". `gen:api` theo contract.32.
+
+**Kiểm tra**: typecheck, lint sạch. Backend local (nhánh BE-EXERCISE) + trình duyệt, `AGVS.CT-Duy`: bài mới chưa chọn xe → Thêm giai đoạn hiện nhắc, nút đưa về tab Thông tin; gõ tên + chọn F16D rồi đóng → hộp hỏi lưu; Lưu nháp rồi thoát khi chưa có giai đoạn → ở lại, báo "Bài cần ít nhất một stage"; thêm S07-F16D rồi đóng → lưu và về danh sách (EX-0006); bấm dòng mở bài; Xoá → xác nhận → "Đã xoá bài EX-0006.". API: xoá bài người khác 403, bài đã duyệt 422.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-28 · WEB-VEHICLE · Bộ phận chỉ sửa phần chữ; ghi rõ khi nào bản mô phỏng đổi theo
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-khoa-truong-unity`, đi cùng Backend #172 / contract.31 và Unity U-CONTENT; Duy 28/11: xác định trường nào đổi được, đổi thì Unity đổi theo): P-08 Sửa bộ phận chỉ còn sửa Tên, Vị trí, Chức năng, Cách dùng, Kiểm tra trước ca, Lưu ý an toàn — Mã, Khu vực, Highlight key, Thứ tự hiện chỉ xem (biểu tượng khoá) kèm giải thích (gắn với mô hình 3D, đổi cần phát hành bản mô phỏng mới); bỏ kiểm trùng / cảnh báo highlight key. Mô tả hộp thoại và mục Thông số kỹ thuật (W-04) ghi bản mô phỏng hiện nội dung mới ở lần mở màn tìm hiểu tiếp theo (tải lại khi về Main Menu).
+**Kiểm tra**: typecheck, eslint, prettier sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-28 · WEB-CLASS (sửa) · Bài đã giao có nút Xem bài
 

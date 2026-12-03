@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useAssignableExercises } from '@/features/exercises';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
 import { ROUTES } from '@/shared/constants/routes';
@@ -30,7 +31,13 @@ import {
   useCancelAssignment,
   useUpdateAssignment,
 } from '../api/classesApi';
-import { ASSIGNMENT_STATUS_LABELS, type Assignment } from '../types';
+import {
+  ASSIGNMENT_STATUS_LABELS,
+  SCORING_METHODS,
+  type Assignment,
+  type AssignmentOptions,
+  type ScoringMethod,
+} from '../types';
 
 import { AssignmentResults } from './AssignmentResults';
 
@@ -46,6 +53,24 @@ function toLocalInput(iso?: string | null): string {
 function checkDue(local: string): string | null {
   if (!local) return null;
   return new Date(local).getTime() > Date.now() ? null : 'Hạn nộp phải ở tương lai.'; // MSG-31
+}
+
+const DEFAULT_OPTIONS: AssignmentOptions = { maxAttempts: null, scoringMethod: 'BEST', allowLate: true };
+
+/** Ô "Số lần làm" (chuỗi để gõ được) → số, null = không giới hạn; trả lỗi khi ngoài 1 – 20. */
+function parseAttempts(text: string): { value: number | null; error?: string } {
+  const s = text.trim();
+  if (!s) return { value: null };
+  const n = Number(s);
+  return Number.isInteger(n) && n >= 1 && n <= 20
+    ? { value: n }
+    : { value: null, error: 'Số lần làm từ 1 đến 20, để trống nếu không giới hạn.' };
+}
+
+/** Tóm tắt tuỳ chọn ở bảng: "3 lần · Trung bình các lượt". */
+function optionsSummary(a: Assignment): string {
+  const times = a.maxAttempts ? `${a.maxAttempts} lần` : 'Không giới hạn';
+  return `${times} · ${SCORING_METHODS[a.scoringMethod ?? 'BEST'].label}`;
 }
 
 type Dialog =
@@ -81,6 +106,19 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
       header: 'Hạn nộp',
       cell: (a) => (a.dueAt ? formatDateTime(a.dueAt) : 'Không hạn'),
       className: 'hidden sm:table-cell',
+    },
+    {
+      key: 'options',
+      header: 'Số lần · Cách tính điểm',
+      cell: (a) => (
+        <div className="grid gap-0.5 text-sm">
+          <span>{optionsSummary(a)}</span>
+          {a.allowLate === false && a.dueAt ? (
+            <span className="text-xs text-muted-foreground">Không nhận làm trễ</span>
+          ) : null}
+        </div>
+      ),
+      className: 'hidden lg:table-cell',
     },
     {
       key: 'done',
@@ -119,7 +157,7 @@ export function AssignmentsPanel({ classId, archived }: { classId: string; archi
                   setDialog({ kind: 'due', value: a });
                 }}
               >
-                Đổi hạn
+                Hạn &amp; tuỳ chọn
               </Button>
               <Button
                 variant="ghost"
@@ -207,15 +245,29 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
   const assign = useAssignExercise();
   const [exerciseId, setExerciseId] = useState('');
   const [due, setDue] = useState('');
-  const [errors, setErrors] = useState<{ exercise?: string; due?: string; form?: string }>({});
+  const [options, setOptions] = useState(DEFAULT_OPTIONS);
+  const [attempts, setAttempts] = useState('');
+  const [errors, setErrors] = useState<{ exercise?: string; due?: string; attempts?: string; form?: string }>(
+    {},
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const next = { exercise: exerciseId ? undefined : 'Chọn một bài tập.', due: checkDue(due) ?? undefined };
+    const parsed = parseAttempts(attempts);
+    const next = {
+      exercise: exerciseId ? undefined : 'Chọn một bài tập.',
+      due: checkDue(due) ?? undefined,
+      attempts: parsed.error,
+    };
     setErrors(next);
-    if (next.exercise || next.due) return;
+    if (next.exercise || next.due || next.attempts) return;
     try {
-      await assign.mutateAsync({ classId, exerciseId, dueAt: due ? new Date(due).toISOString() : null });
+      await assign.mutateAsync({
+        classId,
+        exerciseId,
+        dueAt: due ? new Date(due).toISOString() : null,
+        options: { ...options, maxAttempts: parsed.value },
+      });
       toast.success('Đã giao bài cho lớp.');
       onClose();
     } catch (err) {
@@ -233,7 +285,10 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
     <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
       <DialogHeader>
         <DialogTitle>Giao bài cho lớp</DialogTitle>
-        <DialogDescription>Chỉ bài đã duyệt (Sẵn sàng hoặc Đã đăng) giao được.</DialogDescription>
+        <DialogDescription>
+          Chỉ bài đã duyệt (Sẵn sàng hoặc Đã đăng) giao được. Số lần làm và cách tính điểm đổi được sau khi
+          giao.
+        </DialogDescription>
       </DialogHeader>
       <FormField id="assign-ex" label="Bài tập" error={errors.exercise}>
         <NativeSelect value={exerciseId} onChange={(e) => setExerciseId(e.target.value)} disabled={isPending}>
@@ -248,6 +303,15 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
       <FormField id="assign-due" label="Hạn nộp (tuỳ chọn)" error={errors.due}>
         <Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
       </FormField>
+      <OptionsFields
+        idPrefix="assign"
+        attempts={attempts}
+        onAttempts={setAttempts}
+        attemptsError={errors.attempts}
+        options={options}
+        onOptions={setOptions}
+        hasDue={Boolean(due)}
+      />
       {loadError || errors.form ? (
         <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {errors.form ?? describeApiError(loadError)}
@@ -267,15 +331,31 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
 
 function DueForm({ assignment, onClose }: { assignment: Assignment; onClose: () => void }) {
   const update = useUpdateAssignment();
-  const [due, setDue] = useState(toLocalInput(assignment.dueAt));
+  const initialDue = toLocalInput(assignment.dueAt);
+  const [due, setDue] = useState(initialDue);
+  const [options, setOptions] = useState<AssignmentOptions>({
+    maxAttempts: assignment.maxAttempts ?? null,
+    scoringMethod: assignment.scoringMethod ?? 'BEST',
+    allowLate: assignment.allowLate ?? true,
+  });
+  const [attempts, setAttempts] = useState(assignment.maxAttempts ? String(assignment.maxAttempts) : '');
   const [error, setError] = useState<string>();
+  const [attemptsError, setAttemptsError] = useState<string>();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const bad = checkDue(due);
-    if (bad) return setError(bad);
+    // hạn cũ đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác (Backend cũng cho)
+    const bad = due === initialDue ? null : checkDue(due);
+    const parsed = parseAttempts(attempts);
+    setError(bad ?? undefined);
+    setAttemptsError(parsed.error);
+    if (bad || parsed.error) return;
     try {
-      await update.mutateAsync({ id: assignment.id, dueAt: due ? new Date(due).toISOString() : null });
+      await update.mutateAsync({
+        id: assignment.id,
+        dueAt: due ? new Date(due).toISOString() : null,
+        options: { ...options, maxAttempts: parsed.value },
+      });
       toast.success('Đã lưu thành công.');
       onClose();
     } catch (err) {
@@ -286,12 +366,22 @@ function DueForm({ assignment, onClose }: { assignment: Assignment; onClose: () 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
       <DialogHeader>
-        <DialogTitle>Đổi hạn nộp</DialogTitle>
+        <DialogTitle>Hạn nộp và tuỳ chọn</DialogTitle>
         <DialogDescription>{assignment.exerciseName}</DialogDescription>
       </DialogHeader>
       <FormField id="due-edit" label="Hạn nộp" error={error} hint="Để trống nếu không đặt hạn.">
         <Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
       </FormField>
+      <OptionsFields
+        idPrefix="edit"
+        attempts={attempts}
+        onAttempts={setAttempts}
+        attemptsError={attemptsError}
+        options={options}
+        onOptions={setOptions}
+        hasDue={Boolean(due)}
+        changeNote
+      />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           Huỷ
@@ -301,5 +391,96 @@ function DueForm({ assignment, onClose }: { assignment: Assignment; onClose: () 
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+/**
+ * Tuỳ chọn bài giao (Duy 28/11): số lần làm (1 – 20, trống = không giới hạn), cách tính điểm khi làm nhiều lượt,
+ * có nhận làm trễ khi quá hạn không.
+ */
+function OptionsFields({
+  idPrefix,
+  attempts,
+  onAttempts,
+  attemptsError,
+  options,
+  onOptions,
+  hasDue,
+  changeNote = false,
+}: {
+  idPrefix: string;
+  attempts: string;
+  onAttempts: (v: string) => void;
+  attemptsError?: string;
+  options: AssignmentOptions;
+  onOptions: (o: AssignmentOptions) => void;
+  hasDue: boolean;
+  changeNote?: boolean;
+}) {
+  const single = attempts.trim() === '1';
+  return (
+    <fieldset className="grid gap-4 rounded-2xl border border-border p-4">
+      <legend className="px-1 text-sm font-medium">Lượt làm và điểm</legend>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id={`${idPrefix}-attempts`}
+          label="Số lần làm tối đa"
+          error={attemptsError}
+          hint="Từ 1 đến 20. Để trống nếu không giới hạn."
+        >
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={20}
+            step={1}
+            placeholder="Không giới hạn"
+            value={attempts}
+            onChange={(e) => onAttempts(e.target.value)}
+          />
+        </FormField>
+        <FormField
+          id={`${idPrefix}-scoring`}
+          label="Cách tính điểm"
+          hint={
+            single
+              ? 'Chỉ 1 lượt nên cách tính nào cũng như nhau.'
+              : SCORING_METHODS[options.scoringMethod].hint
+          }
+        >
+          <NativeSelect
+            value={options.scoringMethod}
+            onChange={(e) => onOptions({ ...options, scoringMethod: e.target.value as ScoringMethod })}
+          >
+            {(Object.keys(SCORING_METHODS) as ScoringMethod[]).map((m) => (
+              <option key={m} value={m}>
+                {SCORING_METHODS[m].label}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+      </div>
+      <label className="flex cursor-pointer items-start gap-3 text-sm">
+        <RoundCheck
+          checked={options.allowLate}
+          onChange={(e) => onOptions({ ...options, allowLate: e.target.checked })}
+        />
+        <span className="grid gap-0.5">
+          <span className="font-medium">Cho làm sau hạn nộp</span>
+          <span className="text-xs text-muted-foreground">
+            {hasDue
+              ? options.allowLate
+                ? 'Quá hạn học viên vẫn làm được, lượt đó ghi là nộp trễ.'
+                : 'Quá hạn học viên không bắt đầu được lượt mới.'
+              : 'Chỉ có tác dụng khi đặt hạn nộp.'}
+          </span>
+        </span>
+      </label>
+      {changeNote ? (
+        <p className="text-xs text-muted-foreground">
+          Đổi cách tính điểm thì điểm và kết quả của mọi học viên tính lại ngay theo các lượt đã làm.
+        </p>
+      ) : null}
+    </fieldset>
   );
 }

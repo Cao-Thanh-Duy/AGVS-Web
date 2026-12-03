@@ -5,6 +5,7 @@ import { http } from '@/api/client';
 import type {
   AddMembersResult,
   Assignment,
+  AssignmentOptions,
   AssignmentResultPage,
   ClassInput,
   ClassMember,
@@ -127,11 +128,15 @@ export function useAssignExercise() {
       classId,
       exerciseId,
       dueAt,
+      options,
     }: {
       classId: string;
       exerciseId: string;
       dueAt: string | null;
-    }) => (await http.post<Assignment>(`/classes/${classId}/assignments`, { exerciseId, dueAt })).data,
+      options: AssignmentOptions;
+    }) =>
+      (await http.post<Assignment>(`/classes/${classId}/assignments`, { exerciseId, dueAt, ...options }))
+        .data,
     onSuccess: invalidate,
   });
 }
@@ -139,8 +144,15 @@ export function useAssignExercise() {
 export function useUpdateAssignment() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async ({ id, dueAt }: { id: string; dueAt: string | null }) =>
-      (await http.put<Assignment>(`/assignments/${id}`, { dueAt })).data,
+    mutationFn: async ({
+      id,
+      dueAt,
+      options,
+    }: {
+      id: string;
+      dueAt: string | null;
+      options: AssignmentOptions;
+    }) => (await http.put<Assignment>(`/assignments/${id}`, { dueAt, ...options })).data,
     onSuccess: invalidate,
   });
 }

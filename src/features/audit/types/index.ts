@@ -30,6 +30,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   SCORING_RULE_CHANGED: 'Đổi quy tắc chấm điểm',
   SPEED_LIMIT_CHANGED: 'Đổi giới hạn tốc độ',
   EXERCISE_SAVED: 'Lưu bài tập',
+  EXERCISE_DELETED: 'Xoá bài nháp',
   EXERCISE_SUBMITTED: 'Nộp duyệt bài tập',
   EXERCISE_REVIEWED: 'Duyệt / trả lại bài tập',
   EXERCISE_PUBLISHED: 'Đăng bài tập',
@@ -41,6 +42,20 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   ASSIGNMENT_CANCELLED: 'Huỷ giao bài',
   RESULTS_EXPORTED: 'Xuất kết quả',
 };
+
+/** Hành động Backend đã ghi nhưng enum AuditAction của hợp đồng chưa có (xem 03 "Cần chốt với Backend"). */
+const EXTRA_ACTION_LABELS: Record<string, string> = { MANUAL_UPLOADED: 'Tải lên giáo trình' };
+
+/** Mọi hành động lọc được ở W-14 (Backend nhận cả hành động hợp đồng chưa khai báo). */
+export const FILTER_ACTIONS: readonly string[] = [
+  ...Object.keys(ACTION_LABELS),
+  ...Object.keys(EXTRA_ACTION_LABELS),
+];
+
+/** Tên hành động; mã lạ thì hiện nguyên mã thay vì để trống. */
+export function actionLabel(action: string): string {
+  return (ACTION_LABELS as Record<string, string>)[action] ?? EXTRA_ACTION_LABELS[action] ?? action;
+}
 
 /** Tên tiếng Việt của loại đối tượng trong nhật ký; mã lạ thì hiện nguyên mã. */
 export const TARGET_LABELS: Record<string, string> = {
@@ -56,5 +71,6 @@ export const TARGET_LABELS: Record<string, string> = {
   SPEED_LIMIT: 'Giới hạn tốc độ',
   SCORE_RULE: 'Quy tắc chấm điểm',
   SESSION: 'Phiên tập',
+  SYLLABUS: 'Giáo trình',
   RESULT: 'Kết quả học viên',
 };

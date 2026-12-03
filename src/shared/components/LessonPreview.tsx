@@ -54,6 +54,13 @@ function useScenes() {
 /** "S07-F16D-PushbackA320" → "S07-F16D" (khoá của dữ liệu). */
 const previewKey = (scenarioCode: string) => scenarioCode.split('-').slice(0, 2).join('-');
 
+/** Hoạt cảnh riêng của một nhánh (vd. "S05-F16D|Từ TW-01", xuất từ `LessonPreviewLibrary.BranchKeys`); không có thì hoạt cảnh chung. */
+const sceneOf = (
+  data: Record<string, Scene> | undefined,
+  key: string | undefined,
+  branch: string | null | undefined,
+) => (key == null ? undefined : ((branch ? data?.[`${key}|${branch}`] : undefined) ?? data?.[key]));
+
 function evaluate(keys: Key[], t: number): Key {
   const first = keys[0];
   if (!first) return [t, 0, 0, 0, 1, 1];
@@ -170,12 +177,14 @@ function ActorView({ actor: a, pose }: { actor: Actor; pose: World }) {
 interface LessonPreviewProps {
   /** Mã kịch bản của từng giai đoạn (đủ mã hoặc "S07-F16D"); nhiều mã thì chiếu lần lượt như S-10 của Unity. */
   codes: readonly string[];
+  /** Nhánh (cách làm) của từng giai đoạn, cùng thứ tự với `codes` — có hoạt cảnh riêng của nhánh thì dùng (GĐ6). */
+  branches?: readonly (string | null | undefined)[];
   /** Hiện bước đang diễn ra dưới khung. */
   showSteps?: boolean;
   className?: string;
 }
 
-export function LessonPreview({ codes, showSteps = true, className }: LessonPreviewProps) {
+export function LessonPreview({ codes, branches, showSteps = true, className }: LessonPreviewProps) {
   const scenes = useScenes();
   const reduced = usePrefersReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -188,7 +197,7 @@ export function LessonPreview({ codes, showSteps = true, className }: LessonPrev
 
   const keys = useMemo(() => codes.map(previewKey), [codes]);
   const at = Math.min(index, Math.max(0, keys.length - 1));
-  const scene = scenes.data?.[keys[at] ?? ''];
+  const scene = sceneOf(scenes.data, keys[at], branches?.[at]);
   const playing = visible && !paused && !reduced && !!scene;
 
   // co sân khấu vừa trọn khung (hai bên là nền cùng màu sân)

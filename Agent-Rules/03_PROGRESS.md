@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-02 · FIX-dau-tich · W-06 dấu tích cột Nguy hiểm nằm giữa vòng tròn
+
+**Đã làm** (nhánh `fix/FIX-dau-tich-nguy-hiem`; Nguyễn Quang Lanh, ảnh góp ý "fix dấu tích vào giữa"): tab Quy tắc chấm điểm truyền `size-4` vào `RoundCheck`. Lớp này thu khung ngoài về 16 px trong khi vòng tròn vẫn 20 px, nên dấu tích (canh giữa theo khung) lệch 2 px lên trên, sang trái. Bỏ lớp cỡ (cùng `mt-2`, `accent-primary` không còn tác dụng). Ô đặt trong khung `flex h-10 items-center` cao bằng ô nhập, nên vòng tròn nằm giữa hàng. Chữ "luôn bật" của dòng va chạm tàu bay / người đứng cạnh vòng, không đẩy vòng lệch.
+**Kiểm tra**: typecheck, eslint, prettier sạch. Backend thật (develop, CSDL tạm), `AGVS.CT-Duy`, Edge chạy ẩn 1440 × 900: cả 15 dòng tâm dấu tích trùng tâm vòng tròn (lệch 0 px), các vòng cùng cột (x = 1315), tâm vòng ngang tâm ô nhập; giao diện tối cũng vậy; 390 px không cuộn ngang; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-02 · FIX-soan-bai · W-08 đề xuất kịch bản nối tiếp, hộp hỏi lưu không còn lòi nút
 
 **Đã làm** (nhánh `feature/FIX-soan-bai-de-xuat`; Nguyễn Quang Lanh chuyển góp ý của Hoàng):

@@ -299,6 +299,14 @@ export function validateRules(draft: Draft, scoring: ScoringSettings | undefined
       if (!c.feedbackWhenMissed.trim())
         e[`stages.${i}.completionConditions.${j}.feedbackWhenMissed`] = REQUIRED('Lời nhắc');
     });
+    // cùng BR-23 với máy chủ (ExerciseService.Completeness) — bài tạo qua API có thể thiếu các mục này (QA 03/12)
+    if (s.completionConditions.length === 0)
+      e[`stages.${i}.completionConditions`] = 'Cần ít nhất một điều kiện hoàn thành.';
+    if (s.requiredStepOrders.length === 0)
+      e[`stages.${i}.requiredStepOrders`] = 'Cần ít nhất một bước bắt buộc.';
+    if (s.rules.length === 0) e[`stages.${i}.rules`] = 'Cần ít nhất một quy tắc chấm.';
+    else if (!s.rules.some((r) => r.mistakeType === COLLISION))
+      e[`stages.${i}.rules`] = 'Thiếu quy tắc va chạm tàu bay / người (BR-16).';
   });
   return e;
 }

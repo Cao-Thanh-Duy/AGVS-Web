@@ -511,6 +511,18 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
       if (!saved) return;
       target = saved.id;
     }
+    // máy chủ kiểm lại đủ điều kiện (như Nộp duyệt) — mô phỏng chỉ chạy thử bản đủ điều kiện (QA 03/12)
+    if (target) {
+      const result = await validateVersion(target);
+      setValidation(result);
+      if (!result.valid) {
+        setIssuesOpen(true);
+        toast.warning('Bài còn thiếu nội dung nên chưa chạy thử được.', {
+          description: 'Sửa các vấn đề trong danh sách rồi chạy thử lại.',
+        });
+        return;
+      }
+    }
     window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(target ?? '')}`;
     toast.info('Đang mở AGVS Launcher…', {
       description: 'Vào mô phỏng ▸ Chạy thử để mở bài này. Máy chưa có Launcher thì tải ở trang giới thiệu.',

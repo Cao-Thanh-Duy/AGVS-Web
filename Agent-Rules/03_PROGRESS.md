@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · Chạy thử chỉ khi bài đủ điều kiện (cùng kiểm tra với máy chủ)
+
+**Đã làm** (nhánh `fix/QA-0312-chay-thu-du-dieu-kien`; chạy test hệ thống R1-08 của Report 5 ngày 03/12): bài nháp thiếu điều kiện hoàn thành (tạo qua API) thì W-07 ghi "Đang soạn · thiếu 1" nhưng W-08 lại ghi "Đủ điều kiện nộp" và nút Chạy thử vẫn mở Launcher — Web không có kiểm tra này. `validateRules` thêm các mục BR-23 của Backend (`ExerciseService.Completeness`): ≥ 1 điều kiện hoàn thành, ≥ 1 bước bắt buộc, ≥ 1 quy tắc, có quy tắc va chạm tàu bay / người. Chạy thử gọi `POST /exercise-versions/{id}/validate` sau khi lưu (như Nộp duyệt): còn vấn đề thì mở danh sách, không mở Launcher.
+**Kiểm tra**: typecheck, eslint, prettier sạch; bản build production + Backend local, Edge chạy ẩn: bài thiếu → chip "1 vấn đề", "Giai đoạn 1 · Cần ít nhất một điều kiện hoàn thành", toast "chưa chạy thử được", không gọi `agvs-launcher://`; bài đủ → "Đang mở AGVS Launcher…".
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-02 · FIX-dau-tich · W-06 dấu tích cột Nguy hiểm nằm giữa vòng tròn
 
 **Đã làm** (nhánh `fix/FIX-dau-tich-nguy-hiem`; Nguyễn Quang Lanh, ảnh góp ý "fix dấu tích vào giữa"): tab Quy tắc chấm điểm truyền `size-4` vào `RoundCheck`. Lớp này thu khung ngoài về 16 px trong khi vòng tròn vẫn 20 px, nên dấu tích (canh giữa theo khung) lệch 2 px lên trên, sang trái. Bỏ lớp cỡ (cùng `mt-2`, `accent-primary` không còn tác dụng). Ô đặt trong khung `flex h-10 items-center` cao bằng ô nhập, nên vòng tròn nằm giữa hàng. Chữ "luôn bật" của dòng va chạm tàu bay / người đứng cạnh vòng, không đẩy vòng lệch.

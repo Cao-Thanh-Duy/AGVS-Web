@@ -30,7 +30,7 @@ export const SCORING_METHODS: Record<ScoringMethod, { label: string; hint: strin
 
 export const CLASS_STATUS_LABELS: Record<ClassStatus, string> = {
   ACTIVE: 'Đang dùng',
-  ARCHIVED: 'Đã lưu trữ',
+  ARCHIVED: 'Đã kết thúc',
 };
 
 export const ASSIGNMENT_STATUS_LABELS: Record<AssignmentStatus, string> = {

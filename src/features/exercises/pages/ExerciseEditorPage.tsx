@@ -523,15 +523,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
         return;
       }
     }
-    window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(target ?? '')}`;
-    toast.info('Đang mở AGVS Launcher…', {
-      description: 'Vào mô phỏng ▸ Chạy thử để mở bài này. Máy chưa có Launcher thì tải ở trang giới thiệu.',
-      action: {
-        label: 'Tải Launcher',
-        onClick: () => window.open(`${siteHref()}#tai-launcher`, '_blank', 'noopener'),
-      },
-      duration: 10_000,
-    });
+    openLauncherTestRun(target ?? '', 'Vào mô phỏng ▸ Bài Soạn để mở bài này.');
   }
 
   async function doSubmit() {
@@ -577,9 +569,16 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </div>
           </div>
           {review ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <ContinuityChip gaps={gaps} onPick={openStage} />
-              <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+            <div className="grid justify-items-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <ContinuityChip gaps={gaps} onPick={openStage} />
+                <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+              </div>
+              {/* Duy 04/12: Training Manager chạy thử bài chờ duyệt trước khi quyết định (mô phỏng ▸ Bài chờ duyệt) */}
+              <TestRunButton
+                onClick={() => openLauncherTestRun(review.id, 'Vào mô phỏng ▸ Bài chờ duyệt để mở bài này.')}
+                title="Mở AGVS Launcher để chạy thử bài đang chờ duyệt trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
+              />
             </div>
           ) : readOnly ? (
             <ContinuityChip gaps={gaps} onPick={openStage} />
@@ -606,25 +605,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                   <Send aria-hidden /> Nộp duyệt
                 </Button>
               </div>
-              <button
-                type="button"
-                onClick={() => void onTestRun()}
-                disabled={busy}
-                title="Mở AGVS Launcher để chạy thử bài này trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
-                className="group inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card py-1 pr-4 pl-1 text-left shadow-sm outline-none transition-[transform,box-shadow,border-color] hover:-translate-y-px hover:border-foreground/25 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-              >
-                <span className="relative grid size-9 flex-none place-items-center rounded-full bg-primary text-primary-foreground">
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-full bg-primary opacity-0 group-hover:animate-ping group-hover:opacity-25 motion-reduce:animate-none"
-                  />
-                  <Play className="relative size-4 translate-x-px fill-current" aria-hidden />
-                </span>
-                <span className="grid leading-tight">
-                  <span className="text-sm font-semibold">Chạy thử trong mô phỏng</span>
-                  <span className="text-[11px] text-muted-foreground">Mở AGVS Launcher</span>
-                </span>
-              </button>
+              <TestRunButton onClick={() => void onTestRun()} disabled={busy} />
             </div>
           )}
         </div>
@@ -904,5 +885,56 @@ function OrientationToggle({
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * Mở AGVS Launcher bằng đường dẫn agvs-launcher:// (Launcher đã cài tự lên trước, mở mô phỏng thẳng tới bài). Trình duyệt không cho
+ * biết đường dẫn có mở được app hay không, nên luôn kèm lời nhắc tải Launcher.
+ */
+function openLauncherTestRun(versionId: string, where: string) {
+  window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(versionId)}`;
+  toast.info('Đang mở AGVS Launcher…', {
+    description: `${where} Máy chưa có Launcher thì tải ở trang giới thiệu.`,
+    action: {
+      label: 'Tải Launcher',
+      onClick: () => window.open(`${siteHref()}#tai-launcher`, '_blank', 'noopener'),
+    },
+    duration: 10_000,
+  });
+}
+
+interface TestRunButtonProps {
+  onClick: () => void;
+  disabled?: boolean;
+  title?: string;
+}
+
+/** Nút "Chạy thử trong mô phỏng" (soạn bài và duyệt bài). */
+function TestRunButton({
+  onClick,
+  disabled,
+  title = 'Mở AGVS Launcher để chạy thử bài này trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên.',
+}: TestRunButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      className="group inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card py-1 pr-4 pl-1 text-left shadow-sm outline-none transition-[transform,box-shadow,border-color] hover:-translate-y-px hover:border-foreground/25 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+    >
+      <span className="relative grid size-9 flex-none place-items-center rounded-full bg-primary text-primary-foreground">
+        <span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-primary opacity-0 group-hover:animate-ping group-hover:opacity-25 motion-reduce:animate-none"
+        />
+        <Play className="relative size-4 translate-x-px fill-current" aria-hidden />
+      </span>
+      <span className="grid leading-tight">
+        <span className="text-sm font-semibold">Chạy thử trong mô phỏng</span>
+        <span className="text-[11px] text-muted-foreground">Mở AGVS Launcher</span>
+      </span>
+    </button>
   );
 }

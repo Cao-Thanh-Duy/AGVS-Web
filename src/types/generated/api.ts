@@ -1520,7 +1520,7 @@ export interface paths {
          * Bài tập của người dùng trong Unity (Table 8
          * @description Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập định sẵn + các bài PUBLISHED của thư viện luyện tập, không cần vào lớp — UC-49; kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
          *     trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài READY hoặc PUBLISHED để trình diễn) + `testRun` (phiên bản DRAFT,
-         *     RETURNED, READY của chính mình để chạy thử) — BR-30.
+         *     RETURNED, READY của chính mình để chạy thử) — BR-30. TRAINING_MANAGER thêm `review`: bài đang chờ duyệt (PENDING) của mọi tác giả để chạy thử trước khi duyệt (Duy 04/12).
          */
         get: operations["getClientExercises"];
         put?: never;
@@ -3148,6 +3148,8 @@ export interface components {
             demo: components["schemas"]["ClientExercise"][];
             /** @description INSTRUCTOR / TRAINING_MANAGER */
             testRun: components["schemas"]["ClientExercise"][];
+            /** @description TRAINING_MANAGER (Duy 04/12) — phiên bản mới nhất đang PENDING của mọi tác giả, chạy thử mode TEST_RUN trước khi duyệt; kèm testRunIssues như testRun. Vai trò khác: mảng rỗng */
+            review?: components["schemas"]["ClientExercise"][];
         };
         /** @enum {string} */
         SessionMode: "LEARN" | "PRACTICE" | "ASSIGNED" | "TEST_RUN" | "DEMO";

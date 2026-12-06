@@ -1,0 +1,241 @@
+.section {
+  padding-block: 8rem;
+  background: var(--lp-bg-2);
+  border-top: 1px solid var(--lp-line);
+}
+
+.layout {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+
+  .head {
+    position: sticky;
+    top: 7rem;
+  }
+}
+
+.eyebrow {
+  composes: eyebrow from './Section.module.css';
+}
+
+.title {
+  composes: title from './Section.module.css';
+}
+
+.lead {
+  composes: lead from './Section.module.css';
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item {
+  border-radius: var(--r-card-sm);
+  border: 1px solid var(--lp-line);
+  background: var(--lp-card);
+  transition: border-color 0.3s var(--ease-out);
+}
+
+.item[open] {
+  border-color: var(--lp-line-2);
+}
+
+.q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--lp-fg);
+}
+
+.q::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .q:hover {
+    color: var(--lp-accent-2);
+  }
+}
+
+/* dấu + xoay thành × khi mở */
+.icon {
+  position: relative;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--lp-line-2);
+  transition:
+    transform 0.4s var(--ease-out),
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.icon::before,
+.icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7rem;
+  height: 2px;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+.icon::after {
+  rotate: 90deg;
+}
+
+.item[open] .icon {
+  transform: rotate(45deg);
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+  color: var(--lp-on-accent);
+}
+
+.a {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0 1.5rem 1.4rem;
+  color: var(--lp-muted);
+  line-height: 1.65;
+}
+
+/* ---------- Bảng cấu hình máy ---------- */
+.specs {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.specs th,
+.specs td {
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid var(--lp-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.specs thead th {
+  border-top: 0;
+  padding-block: 0 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+}
+
+.specs thead th:last-child {
+  color: var(--lp-accent);
+}
+
+.specs tbody th {
+  width: 8.5rem;
+  padding-left: 0;
+  font-weight: 600;
+  color: var(--lp-fg);
+}
+
+.specs td {
+  color: var(--lp-muted);
+}
+
+.specs td:last-child {
+  color: var(--lp-fg);
+}
+
+/* mỗi ý (laptop / máy bàn) một dòng */
+.specs td span {
+  display: block;
+}
+
+.specs td span + span {
+  margin-top: 0.2rem;
+}
+
+.note {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* màn hẹp: mỗi mục một khối, hai dòng Tối thiểu / Khuyến nghị có nhãn */
+@media (max-width: 639px) {
+  .specs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .specs tr,
+  .specs th,
+  .specs td {
+    display: block;
+  }
+
+  .specs tbody tr {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--lp-line);
+  }
+
+  .specs tbody th,
+  .specs td {
+    width: auto;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .specs td {
+    margin-top: 0.35rem;
+  }
+
+  .specs td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+  }
+
+  .specs td:last-child::before {
+    color: var(--lp-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+}

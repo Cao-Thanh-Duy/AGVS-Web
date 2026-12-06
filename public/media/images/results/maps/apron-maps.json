@@ -1,0 +1,545 @@
+{
+  "base": "_base",
+  "maps": {
+    "_base": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S01_F4D_Check": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S03_F4D_Drive": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S04_F4D_Parking": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S05_F4D_Uld": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S06_F4D_Belt": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 380 },
+      "width": 4500,
+      "height": 2640,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S07_F4D_Gpu": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S08_F4D_Bay": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S09_F4D_Couple": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S10_F4D_Road": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S01_F16D_Check": {
+      "bounds": { "minX": -70, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4560,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S02_F16D_Start": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S03_F16D_Drive": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S04_F16D_Park": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S05_F16D_Tow": {
+      "bounds": { "minX": -140, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4980,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S06_Coupling": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 380 },
+      "width": 4500,
+      "height": 2640,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S07_Pushback": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 380 },
+      "width": 4500,
+      "height": 2640,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S08_TowForward": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S09_Towbar": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 380 },
+      "width": 4500,
+      "height": 2640,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S10_F16D_YardFit": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S11_F16D_BarTransfer": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 380 },
+      "width": 4500,
+      "height": 2640,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S12_F16D_StowBar": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S13_F16D_RearRemove": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S11_F4D_YardStart": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S12_F4D_YardCouple": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S13_F4D_UldLeave": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S14_F4D_DollyReturn": {
+      "bounds": { "minX": -60, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4500,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S15_F4D_CargoOut": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S16_F4D_CargoBack": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S17_F4D_GpuOut": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    },
+    "Apron_S18_F4D_GpuBack": {
+      "bounds": { "minX": -120, "maxX": 690, "minZ": -60, "maxZ": 370 },
+      "width": 4860,
+      "height": 2580,
+      "parts": "Apron_TSN_Lighting,Apron_TSN_Logic,Apron_TSN_Ground,Apron_TSN_Buildings,Apron_TSN_Props,Apron_TSN_Scenery"
+    }
+  },
+  "scenarios": [
+    {
+      "key": "S01-F4D",
+      "code": "S01-F4D-KiemTraXe",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S01_F4D_Check",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S01-F4D",
+      "code": "S01-F4D-KiemTraXe",
+      "variant": "Có hư hỏng",
+      "branch": "",
+      "scene": "Apron_S01_F4D_Check",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S03-F4D",
+      "code": "S03-F4D-TienLuiLai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S03_F4D_Drive",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S04-F4D",
+      "code": "S04-F4D-DungDoTatMay",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S04_F4D_Parking",
+      "start": [12.25, 126]
+    },
+    {
+      "key": "S05-F4D",
+      "code": "S05-F4D-DollyXeNangULD",
+      "variant": "",
+      "branch": "TIẾN · dolly rỗng",
+      "scene": "Apron_S05_F4D_Uld",
+      "start": [305.02, 256]
+    },
+    {
+      "key": "S05-F4D",
+      "code": "S05-F4D-DollyXeNangULD",
+      "variant": "",
+      "branch": "TIẾN · có ULD",
+      "scene": "Apron_S05_F4D_Uld",
+      "start": [305.02, 256]
+    },
+    {
+      "key": "S05-F4D",
+      "code": "S05-F4D-DollyXeNangULD",
+      "variant": "",
+      "branch": "LÙI · dolly rỗng",
+      "scene": "Apron_S05_F4D_Uld",
+      "start": [305.02, 256]
+    },
+    {
+      "key": "S05-F4D",
+      "code": "S05-F4D-DollyXeNangULD",
+      "variant": "",
+      "branch": "LÙI · có ULD",
+      "scene": "Apron_S05_F4D_Uld",
+      "start": [305.02, 256]
+    },
+    {
+      "key": "S06-F4D",
+      "code": "S06-F4D-XeHangBangChuyen",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S06_F4D_Belt",
+      "start": [303.5, 310]
+    },
+    {
+      "key": "S07-F4D",
+      "code": "S07-F4D-RoMoocGPU",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S07_F4D_Gpu",
+      "start": [317.5, 250.03]
+    },
+    {
+      "key": "S08-F4D",
+      "code": "S08-F4D-LuiDollyVaoO",
+      "variant": "",
+      "branch": "ô thẳng",
+      "scene": "Apron_S08_F4D_Bay",
+      "start": [100, 136]
+    },
+    {
+      "key": "S08-F4D",
+      "code": "S08-F4D-LuiDollyVaoO",
+      "variant": "",
+      "branch": "ô 90°",
+      "scene": "Apron_S08_F4D_Bay",
+      "start": [100, 136]
+    },
+    {
+      "key": "S09-F4D",
+      "code": "S09-F4D-NoiThaoRoMooc",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S09_F4D_Couple",
+      "start": [100, 140]
+    },
+    {
+      "key": "S10-F4D",
+      "code": "S10-F4D-KeoDuongCongVu",
+      "variant": "",
+      "branch": "ĐI · dolly rỗng",
+      "scene": "Apron_S10_F4D_Road",
+      "start": [47.5, 118]
+    },
+    {
+      "key": "S10-F4D",
+      "code": "S10-F4D-KeoDuongCongVu",
+      "variant": "",
+      "branch": "ĐI · có ULD",
+      "scene": "Apron_S10_F4D_Road",
+      "start": [47.5, 118]
+    },
+    {
+      "key": "S10-F4D",
+      "code": "S10-F4D-KeoDuongCongVu",
+      "variant": "",
+      "branch": "VỀ",
+      "scene": "Apron_S10_F4D_Road",
+      "start": [47.5, 118]
+    },
+    {
+      "key": "S01-F16D",
+      "code": "S01-F16D-KiemTraXeVaCan",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S01_F16D_Check",
+      "start": [7.75, 101]
+    },
+    {
+      "key": "S01-F16D",
+      "code": "S01-F16D-KiemTraXeVaCan",
+      "variant": "Có hư hỏng",
+      "branch": "",
+      "scene": "Apron_S01_F16D_Check",
+      "start": [7.75, 101]
+    },
+    {
+      "key": "S02-F16D",
+      "code": "S02-F16D-KhoiDong",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S02_F16D_Start",
+      "start": [7.75, 101]
+    },
+    {
+      "key": "S03-F16D",
+      "code": "S03-F16D-TienLuiCheDoLai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S03_F16D_Drive",
+      "start": [7.75, 101]
+    },
+    {
+      "key": "S04-F16D",
+      "code": "S04-F16D-DungDoTatMay",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S04_F16D_Park",
+      "start": [97, 130]
+    },
+    {
+      "key": "S05-F16D",
+      "code": "S05-F16D-ChayKemCan",
+      "variant": "",
+      "branch": "ĐI",
+      "scene": "Apron_S05_F16D_Tow",
+      "start": [47, 145]
+    },
+    {
+      "key": "S05-F16D",
+      "code": "S05-F16D-ChayKemCan",
+      "variant": "",
+      "branch": "VỀ",
+      "scene": "Apron_S05_F16D_Tow",
+      "start": [47, 145]
+    },
+    {
+      "key": "S05-F16D",
+      "code": "S05-F16D-ChayKemCan",
+      "variant": "",
+      "branch": "Từ TW-01",
+      "scene": "Apron_S05_F16D_Tow",
+      "start": [47, 145]
+    },
+    {
+      "key": "S06-F16D",
+      "code": "S06-F16D-TiepCanNoiCan",
+      "variant": "",
+      "branch": "TIẾN vào (để đẩy lùi)",
+      "scene": "Apron_S06_Coupling",
+      "start": [294, 316]
+    },
+    {
+      "key": "S06-F16D",
+      "code": "S06-F16D-TiepCanNoiCan",
+      "variant": "",
+      "branch": "LÙI vào (để kéo tiến)",
+      "scene": "Apron_S06_Coupling",
+      "start": [294, 316]
+    },
+    {
+      "key": "S07-F16D",
+      "code": "S07-F16D-PushbackA320",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S07_Pushback",
+      "start": [294, 316]
+    },
+    {
+      "key": "S08-F16D",
+      "code": "S08-F16D-KeoTienA320",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S08_TowForward",
+      "start": [222, 86]
+    },
+    {
+      "key": "S09-F16D",
+      "code": "S09-F16D-LapThaoCan",
+      "variant": "",
+      "branch": "LẮP",
+      "scene": "Apron_S09_Towbar",
+      "start": [294, 316]
+    },
+    {
+      "key": "S09-F16D",
+      "code": "S09-F16D-LapThaoCan",
+      "variant": "",
+      "branch": "THÁO",
+      "scene": "Apron_S09_Towbar",
+      "start": [294, 316]
+    },
+    {
+      "key": "S10-F16D",
+      "code": "S10-F16D-LapCanTaiBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S10_F16D_YardFit",
+      "start": [7.75, 101]
+    },
+    {
+      "key": "S11-F16D",
+      "code": "S11-F16D-ChuyenCanMocTruoc",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S11_F16D_BarTransfer",
+      "start": [294, 316]
+    },
+    {
+      "key": "S12-F16D",
+      "code": "S12-F16D-CatCanVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S12_F16D_StowBar",
+      "start": [43, 146]
+    },
+    {
+      "key": "S13-F16D",
+      "code": "S13-F16D-ThaoCanSauKeoTien",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S13_F16D_RearRemove",
+      "start": [222, 86]
+    },
+    {
+      "key": "S11-F4D",
+      "code": "S11-F4D-KhoiDongTaiBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S11_F4D_YardStart",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S12-F4D",
+      "code": "S12-F4D-NoiDollyRaTapKet",
+      "variant": "",
+      "branch": "dolly rỗng",
+      "scene": "Apron_S12_F4D_YardCouple",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S12-F4D",
+      "code": "S12-F4D-NoiDollyRaTapKet",
+      "variant": "",
+      "branch": "có ULD",
+      "scene": "Apron_S12_F4D_YardCouple",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S13-F4D",
+      "code": "S13-F4D-RoiXeNangVeDiemCho",
+      "variant": "",
+      "branch": "dolly rỗng",
+      "scene": "Apron_S13_F4D_UldLeave",
+      "start": [305.02, 274.78]
+    },
+    {
+      "key": "S13-F4D",
+      "code": "S13-F4D-RoiXeNangVeDiemCho",
+      "variant": "",
+      "branch": "có ULD",
+      "scene": "Apron_S13_F4D_UldLeave",
+      "start": [305.02, 274.78]
+    },
+    {
+      "key": "S14-F4D",
+      "code": "S14-F4D-TraDollyVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S14_F4D_DollyReturn",
+      "start": [42.5, 118]
+    },
+    {
+      "key": "S15-F4D",
+      "code": "S15-F4D-NoiMoocHangRaBangChuyen",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S15_F4D_CargoOut",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S16-F4D",
+      "code": "S16-F4D-TraMoocHangVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S16_F4D_CargoBack",
+      "start": [321, 288]
+    },
+    {
+      "key": "S17-F4D",
+      "code": "S17-F4D-NoiGpuRaTauBay",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S17_F4D_GpuOut",
+      "start": [12.25, 101]
+    },
+    {
+      "key": "S18-F4D",
+      "code": "S18-F4D-ThaoGpuVeBai",
+      "variant": "",
+      "branch": "",
+      "scene": "Apron_S18_F4D_GpuBack",
+      "start": [298.5, 301.31]
+    }
+  ]
+}

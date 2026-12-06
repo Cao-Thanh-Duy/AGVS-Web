@@ -58,3 +58,35 @@
     --gutter: 2rem;
   }
 }
+
+/*
+ * Landing tối (WEB-LANDING-V2, Duy 20/11): nền gần đen, chữ trắng, MỘT màu nhấn vàng an toàn (như sọc cảnh báo trên xe).
+ * Chỉ bật khi LandingPage gắn html[data-landing]; Portal giữ "studio sáng" ở trên.
+ * Đổi luôn --c-bg / --c-fg / --c-accent trong phạm vi này để body, focus ring, ::selection của global.css theo nền tối.
+ */
+html[data-landing] {
+  --lp-bg: #0a0d12;
+  --lp-bg-2: #0f131a;
+  --lp-card: #141922;
+  --lp-card-2: #1b212c;
+  --lp-line: rgb(255 255 255 / 9%);
+  --lp-line-2: rgb(255 255 255 / 16%);
+  --lp-fg: #f3f5f8;
+  --lp-muted: #a3acb8; /* 8:1 trên --lp-bg — chữ phụ đọc được */
+  --lp-subtle: #6f7884; /* chỉ trang trí, không dùng cho chữ cần đọc */
+  --lp-accent: #ffc400;
+  --lp-accent-2: #ffd84d;
+  --lp-on-accent: #0a0d12; /* chữ trên nền vàng */
+  --lp-glow: rgb(255 196 0 / 18%);
+  --lp-night: #0d1830;
+
+  --c-bg: var(--lp-bg);
+  --c-fg: var(--lp-fg);
+  --c-accent: var(--lp-accent);
+  color-scheme: dark;
+}
+
+html[data-landing] ::selection {
+  background: var(--lp-accent);
+  color: var(--lp-on-accent);
+}

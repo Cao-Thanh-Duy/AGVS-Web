@@ -1,0 +1,97 @@
+.section {
+  padding-block: 8rem 6rem;
+  background: var(--lp-bg);
+}
+
+.eyebrow {
+  composes: eyebrow from './Section.module.css';
+}
+
+.title {
+  composes: title from './Section.module.css';
+}
+
+.track {
+  position: relative;
+  margin-top: 4rem;
+}
+
+/* Đường nối ngang qua tâm 3 chấm (chỉ màn rộng) */
+.line {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .line {
+    display: block;
+    position: absolute;
+    top: 1.75rem;
+    left: 1.75rem;
+    right: calc(33.333% - 1.75rem);
+    height: 2px;
+    background: linear-gradient(90deg, var(--lp-accent), var(--lp-line-2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-out) 0.2s;
+  }
+  .line[data-shown] {
+    transform: scaleX(1);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 2.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+}
+
+.step {
+  position: relative;
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--lp-card-2);
+  border: 1px solid var(--lp-line-2);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--lp-accent);
+}
+
+.step:first-child .dot {
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+}
+
+.logo {
+  font-size: 2rem;
+  border-radius: 0.5rem;
+}
+
+.stepTitle {
+  margin-top: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stepText {
+  margin-top: 0.6rem;
+  max-width: 22rem;
+  color: var(--lp-muted);
+  line-height: 1.6;
+}

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 
-import { ROUTES } from '@/shared/constants/routes';
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 import { formatClock } from '@/shared/utils/format';
 
 import { lockScroll, scrollToId, unlockScroll } from '../hooks/smoothScroll';
 import { useClock } from '../hooks/useClock';
-import { CloseIcon, LogoMark } from './Icons';
+import { CloseIcon } from './Icons';
 import { NAV_ITEMS } from './nav';
 import styles from './NavMenu.module.css';
 
@@ -63,7 +62,7 @@ export function NavMenu({ onClose }: { onClose: () => void }) {
     >
       <div className={`shell ${styles.top}`}>
         <span className={styles.brand}>
-          <LogoMark className={styles.mark} />
+          <SimulationLogo className={styles.mark} />
           AGVS
         </span>
         <button ref={closeRef} type="button" className={styles.close} onClick={requestClose}>
@@ -92,9 +91,6 @@ export function NavMenu({ onClose }: { onClose: () => void }) {
 
       <div className={`shell ${styles.bottom}`}>
         <span>Giờ địa phương — {formatClock(now)}</span>
-        <Link to={ROUTES.portal} className={styles.portal}>
-          Cổng quản trị →
-        </Link>
       </div>
     </div>
   );

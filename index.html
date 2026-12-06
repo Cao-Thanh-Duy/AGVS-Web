@@ -7,9 +7,13 @@
     <meta name="theme-color" content="#0a0a0a" />
     <meta
       name="description"
-      content="AGVS — phần mềm mô phỏng đào tạo vận hành xe kéo đẩy tàu bay và xe đầu kéo trên sân đỗ. Tải Launcher để bắt đầu."
+      content="AGVS, phần mềm mô phỏng đào tạo vận hành xe kéo đẩy tàu bay và xe đầu kéo trên sân đỗ. Tải Launcher để bắt đầu."
     />
-    <title>AGVS — Mô phỏng phương tiện mặt đất sân bay</title>
+    <title>AGVS Mô phỏng phương tiện mặt đất sân bay</title>
+    <script>
+      // Portal (/login, /portal/*): tiêu đề tab đúng ngay lúc JS còn đang tải — React đặt lại cùng chữ (usePortalDocumentClass)
+      if (/^\/(portal|login)(\/|$)/.test(location.pathname)) document.title = 'AGVS Cổng quản lí';
+    </script>
   </head>
   <body>
     <div id="root"></div>

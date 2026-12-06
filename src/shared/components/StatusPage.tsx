@@ -1,6 +1,4 @@
-import { Link } from 'react-router';
-
-import { ROUTES } from '@/shared/constants/routes';
+import { siteHref } from '@/shared/constants/routes';
 
 import styles from './StatusPage.module.css';
 
@@ -9,15 +7,15 @@ interface StatusPageProps {
   message: string;
 }
 
-/** Trang trạng thái đơn giản (404, đang xây dựng…). Portal sẽ có bản MUI riêng ở CB-2.3. */
+/** Trang trạng thái đơn giản (404, đang xây dựng…). Portal sẽ có bản shadcn/ui riêng ở CB-2.3. */
 export function StatusPage({ title, message }: StatusPageProps) {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.message}>{message}</p>
-      <Link className={styles.link} to={ROUTES.home}>
+      <a className={styles.link} href={siteHref()}>
         Về trang chủ
-      </Link>
+      </a>
     </main>
   );
 }

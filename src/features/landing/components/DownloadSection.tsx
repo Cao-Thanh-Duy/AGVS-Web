@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { LauncherLogo } from '@/shared/components/BrandLogos';
 
 import { toApiError } from '@/api/client';
 import { formatBytes, formatDate } from '@/shared/utils/format';
@@ -6,41 +6,15 @@ import { formatBytes, formatDate } from '@/shared/utils/format';
 import { useLatestLauncher } from '../api/landingApi';
 import type { LauncherRelease } from '../types';
 import styles from './DownloadSection.module.css';
-import { Eyebrow } from './Eyebrow';
 import { PillButton } from './PillButton';
 import { LineReveal, Reveal } from './Reveal';
 
-// Lấy từ SRS: bàn phím + tay cầm XInput bắt buộc hỗ trợ, vô lăng là tuỳ chọn
+// Lấy từ SRS (NFR-03): chỉ hỗ trợ bàn phím và chuột
 const REQUIREMENTS = [
   'Windows 10 hoặc 11, 64-bit',
-  'Bàn phím, hoặc tay cầm chuẩn Xbox (XInput)',
-  'Vô lăng và bàn đạp: không bắt buộc, cắm vào là dùng được',
+  'Bàn phím và chuột',
   'Kết nối mạng khi đăng nhập và cập nhật',
 ];
-
-function Checksum({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard bị chặn (http không bảo mật / quyền trình duyệt) → người dùng tự bôi đen chép
-    }
-  };
-  return (
-    <div className={styles.checksum}>
-      <span className={styles.metaLabel}>SHA-256 để đối chiếu file tải về</span>
-      <div className={styles.hashRow}>
-        <code className={styles.hash}>{value}</code>
-        <button type="button" className={styles.copy} onClick={copy}>
-          {copied ? 'Đã chép' : 'Chép'}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function ReleaseDetails({ release }: { release: LauncherRelease }) {
   return (
@@ -50,7 +24,7 @@ function ReleaseDetails({ release }: { release: LauncherRelease }) {
           <p className={styles.metaLabel}>Bản mới nhất</p>
           <p className={styles.version}>v{release.version}</p>
         </div>
-        <PillButton variant="light" arrow="down" href={release.downloadUrl} download={release.fileName}>
+        <PillButton variant="accent" arrow="down" href={release.downloadUrl} download={release.fileName}>
           Tải Launcher {release.version}
         </PillButton>
       </div>
@@ -68,7 +42,6 @@ function ReleaseDetails({ release }: { release: LauncherRelease }) {
           <dd className={styles.mono}>{release.fileName}</dd>
         </div>
       </dl>
-      <Checksum value={release.sha256} />
       {release.notes.length > 0 && (
         <ul className={styles.notes}>
           {release.notes.map((n) => (
@@ -88,7 +61,7 @@ export function DownloadSection() {
     <section id="tai-launcher" className={styles.section} aria-labelledby="tai-launcher-title">
       <div className="shell">
         <Reveal>
-          <Eyebrow>Tải về</Eyebrow>
+          <p className={styles.eyebrow}>Tải về</p>
         </Reveal>
         <LineReveal
           id="tai-launcher-title"
@@ -102,6 +75,7 @@ export function DownloadSection() {
 
         <div className={styles.grid}>
           <Reveal y={40} className={styles.card}>
+            <LauncherLogo className={styles.logo} />
             <div className={styles.release} aria-live="polite">
               {isPending && <p className={styles.muted}>Đang lấy thông tin bản cài mới nhất…</p>}
               {isError && (

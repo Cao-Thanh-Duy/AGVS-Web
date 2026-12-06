@@ -1,7 +1,7 @@
-# Chặn push lên main: main chỉ thay đổi qua PR do Cao Thành Duy merge (AGENTS.md §9)
+# Chặn push lên main/develop: chỉ thay đổi qua PR (Agent-Rules/02_GIT_WORKFLOW.md)
 while read -r local_ref local_sha remote_ref remote_sha; do
-  if [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "✖ Không được push lên main. Push nhánh feature/<TASK-ID>-... rồi mở PR — Cao Thành Duy sẽ merge."
+  if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/develop" ]; then
+    echo "✖ Không được push thẳng lên ${remote_ref#refs/heads/}. Push nhánh feature/<TASK-ID>-... rồi mở PR vào develop."
     exit 1
   fi
 done

@@ -1,0 +1,214 @@
+.section {
+  padding-block: 8rem;
+  background: var(--lp-bg-2);
+}
+
+.eyebrow {
+  composes: eyebrow from './Section.module.css';
+}
+
+.title {
+  composes: title from './Section.module.css';
+}
+
+/* ---------- Mỗi xe một khối: F16D trên, F4D dưới ---------- */
+.vehicle {
+  margin-top: 4rem;
+}
+
+.vehicle + .vehicle {
+  margin-top: 7rem;
+}
+
+.vehicleHead {
+  width: min(100%, calc((100svh - 13rem) * 16 / 9));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--lp-accent);
+}
+
+.vehicleModel {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lp-fg);
+}
+
+.vehicleJob {
+  font-size: 1rem;
+  color: var(--lp-muted);
+}
+
+/* ---------- Khung clip ---------- */
+.stage {
+  position: relative;
+  margin-top: 1.5rem;
+  /* khung 16:9 vừa một màn hình cùng hàng 3 cảnh bên dưới */
+  width: min(100%, calc((100svh - 13rem) * 16 / 9));
+  margin-inline: auto;
+  border-radius: var(--r-card);
+  border: 1px solid var(--lp-line);
+  overflow: hidden;
+  background: var(--lp-card);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--lp-bg);
+}
+
+.clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shade {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(10 13 18 / 82%) 0%, rgb(10 13 18 / 0%) 45%);
+  pointer-events: none;
+}
+
+/* màn hẹp: chữ nằm dưới clip; từ 768 px đặt đè lên đáy clip */
+.caption {
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .shade {
+    display: block;
+  }
+
+  .caption {
+    position: absolute;
+    left: clamp(1.25rem, 3vw, 2.5rem);
+    right: clamp(1.25rem, 3vw, 2.5rem);
+    bottom: clamp(1.25rem, 3vw, 2.25rem);
+    max-width: 40rem;
+    padding: 0;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--lp-line-2);
+  background: rgb(10 13 18 / 60%);
+  backdrop-filter: blur(8px);
+  color: var(--lp-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sceneTitle {
+  margin-top: 0.85rem;
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lp-fg);
+}
+
+.sceneNote {
+  margin-top: 0.4rem;
+  color: var(--lp-muted);
+  line-height: 1.55;
+}
+
+/* ---------- 3 cảnh ---------- */
+.thumbs {
+  width: min(100%, calc((100svh - 13rem) * 16 / 9));
+  margin-inline: auto;
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .thumbs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: var(--r-card-sm);
+  border: 1px solid var(--lp-line);
+  background: var(--lp-card);
+  color: var(--lp-muted);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    transform 0.5s var(--ease-hover);
+}
+
+.thumb[aria-current='true'] {
+  border-color: var(--lp-line-2);
+  color: var(--lp-fg);
+}
+
+@media (hover: hover) {
+  .thumb:hover {
+    transform: translateY(-3px);
+    color: var(--lp-fg);
+  }
+}
+
+.thumbImg {
+  flex: none;
+  width: 6.5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.thumbText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.thumbNum {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--lp-accent);
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--lp-line);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--lp-accent);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}

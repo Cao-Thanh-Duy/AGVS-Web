@@ -9,5 +9,7 @@ function required(name: keyof ImportMetaEnv): string {
 
 export const env = {
   apiUrl: required('VITE_API_URL'),
+  /** Landing page ở tên miền khác Portal (agvs.hisoft.vn ↔ agvs-portal.hisoft.vn); trống = cùng tên miền (dev, mock). */
+  siteUrl: (import.meta.env.VITE_SITE_URL ?? '').replace(/\/+$/, ''),
   isDev: import.meta.env.DEV,
 } as const;

@@ -4,18 +4,23 @@ import { LandingPage } from '@/features/landing';
 import { StatusPage } from '@/shared/components/StatusPage';
 import { ROUTES } from '@/shared/constants/routes';
 
-// Mỗi feature mới: export page từ features/<name>/index.ts rồi khai báo route ở đây
+// Portal (+ Tailwind CSS của nó) tải lười: Landing không phải tải JS/CSS của Portal.
+const portal = () => import('@/features/portal');
+const auth = () => import('@/features/auth');
+
+// Mỗi feature mới: export page từ features/<name>/index.ts rồi khai báo route ở đây (Portal: trong PortalApp)
 export const router = createBrowserRouter([
   { path: ROUTES.home, element: <LandingPage /> },
   {
-    // Placeholder — CB-2.2 thay bằng route đăng nhập + layout theo vai trò
-    path: `${ROUTES.portal}/*`,
-    element: (
-      <StatusPage
-        title="Cổng quản trị đang được xây dựng"
-        message="Trang đăng nhập cho Admin, Training Manager và Instructor sẽ có ở bản tiếp theo."
-      />
-    ),
+    // Gốc chung /login + /portal/*: một AuthProvider, CSS Portal
+    lazy: async () => ({ Component: (await portal()).PortalRoot }),
+    // Hiện trong lúc tải lười gốc này ở lần mở trang đầu (thiếu thì React Router cảnh báo trong console).
+    // Lúc này CSS Portal chưa tải nên không dùng class Tailwind.
+    hydrateFallbackElement: <div role="status" aria-label="Đang tải…" style={{ minHeight: '100dvh' }} />,
+    children: [
+      { path: ROUTES.login, lazy: async () => ({ Component: (await auth()).LoginPage }) },
+      { path: `${ROUTES.portal}/*`, lazy: async () => ({ Component: (await portal()).PortalApp }) },
+    ],
   },
   {
     path: '*',

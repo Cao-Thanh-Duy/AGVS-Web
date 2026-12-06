@@ -1,8 +1,5 @@
-import { Link } from 'react-router';
+import { SimulationLogo } from '@/shared/components/BrandLogos';
 
-import { ROUTES } from '@/shared/constants/routes';
-
-import { LogoMark } from './Icons';
 import { NAV_ITEMS } from './nav';
 import { PillButton } from './PillButton';
 import { LineReveal } from './Reveal';
@@ -18,7 +15,7 @@ export function SiteFooter() {
             stagger={100}
             lines={['Sẵn sàng ra sân đỗ?', 'Tải Launcher và bắt đầu.']}
           />
-          <PillButton variant="light" arrow="down" href="#tai-launcher">
+          <PillButton variant="accent" arrow="down" href="#tai-launcher">
             Tải Launcher
           </PillButton>
         </div>
@@ -26,7 +23,7 @@ export function SiteFooter() {
         <div className={styles.columns}>
           <div>
             <p className={styles.brand}>
-              <LogoMark className={styles.mark} />
+              <SimulationLogo className={styles.mark} />
               AGVS
             </p>
             <p className={styles.tagline}>Hệ thống mô phỏng phương tiện mặt đất sân bay.</p>
@@ -48,11 +45,6 @@ export function SiteFooter() {
           <nav aria-label="Hệ thống">
             <p className={styles.colTitle}>Hệ thống</p>
             <ul className={styles.links}>
-              <li>
-                <Link to={ROUTES.portal} className={styles.link}>
-                  <span>Cổng quản trị</span>
-                </Link>
-              </li>
               <li>
                 <a href="#tai-launcher" className={styles.link}>
                   <span>Tải Launcher</span>

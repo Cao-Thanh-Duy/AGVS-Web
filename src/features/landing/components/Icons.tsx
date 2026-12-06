@@ -22,15 +22,6 @@ function Stroke({ d, ...props }: IconProps & { d: string }) {
   );
 }
 
-/** Logo AGVS: tàu bay nhìn từ trên xuống */
-export function LogoMark(props: IconProps) {
-  return (
-    <svg {...base} viewBox="0 0 48 48" fill="currentColor" {...props}>
-      <path d="M24 3c1.6 0 2.6 1.6 2.6 4v11.5l16.4 9.2v3.6l-16.4-4.6v9.4l4.6 3.4v3l-7.2-2.1-7.2 2.1v-3l4.6-3.4v-9.4L5 31.3v-3.6l16.4-9.2V7c0-2.4 1-4 2.6-4z" />
-    </svg>
-  );
-}
-
 export const ArrowRight = (p: IconProps) => <Stroke d="M5 12h14M13 6l6 6-6 6" {...p} />;
 export const ArrowUpRight = (p: IconProps) => <Stroke d="M7 17 17 7M8 7h9v9" {...p} />;
 export const ArrowDown = (p: IconProps) => <Stroke d="M12 5v14M6 13l6 6 6-6" {...p} />;

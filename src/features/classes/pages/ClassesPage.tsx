@@ -1,6 +1,7 @@
 import { LoaderCircle, Pencil, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +31,7 @@ export function ClassesPage() {
   const [dialog, setDialog] = useState<{ value: TrainingClass | null } | null>(null);
   const status = (params.get('status') as ClassStatus | null) ?? undefined;
   const page = Number(params.get('page') ?? 1) || 1;
+  const user = useCurrentUser();
   const list = useClasses({ page, pageSize: 24, q: params.get('q') ?? undefined, status });
 
   function setParam(key: string, value: string) {
@@ -103,6 +105,8 @@ export function ClassesPage() {
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {list.data.items.map((c) => {
               const active = c.status === 'ACTIVE';
+              // Duy 06/12: Training Manager thấy mọi lớp nhưng chỉ sửa lớp do mình tạo
+              const isOwner = c.instructorUsername.toLowerCase() === user.username.toLowerCase();
               return (
                 <li key={c.id} className="relative">
                   <Link
@@ -120,21 +124,24 @@ export function ClassesPage() {
                     <span className="grid min-w-0 gap-0.5">
                       <span className="truncate text-sm font-semibold">{c.name}</span>
                       <span className="truncate text-xs text-muted-foreground">
+                        {isOwner ? '' : `${c.instructorName} · `}
                         {c.memberCount} học viên · {c.openAssignmentCount} bài giao mở
                         {active ? '' : ` · ${CLASS_STATUS_LABELS[c.status]}`}
                       </span>
                     </span>
                   </Link>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-1/2 right-2 size-8 -translate-y-1/2"
-                    onClick={() => setDialog({ value: c })}
-                    aria-label={`Sửa ${c.name}`}
-                    title="Sửa lớp"
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
+                  {isOwner ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-1/2 right-2 size-8 -translate-y-1/2"
+                      onClick={() => setDialog({ value: c })}
+                      aria-label={`Sửa ${c.name}`}
+                      title="Sửa lớp"
+                    >
+                      <Pencil aria-hidden />
+                    </Button>
+                  ) : null}
                 </li>
               );
             })}

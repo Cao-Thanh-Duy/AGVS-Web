@@ -33,7 +33,16 @@ function parseUsernames(text: string): string[] {
   ];
 }
 
-export function MembersPanel({ classId, archived }: { classId: string; archived: boolean }) {
+/** canEdit = lớp do người đang đăng nhập tạo (Duy 06/12: Training Manager chỉ xem lớp của người khác). */
+export function MembersPanel({
+  classId,
+  archived,
+  canEdit,
+}: {
+  classId: string;
+  archived: boolean;
+  canEdit: boolean;
+}) {
   const members = useMembers(classId);
   const remove = useRemoveMember();
   const [adding, setAdding] = useState(false);
@@ -52,21 +61,25 @@ export function MembersPanel({ classId, archived }: { classId: string; archived:
       cell: (m) => formatDate(m.joinedAt),
       className: 'hidden sm:table-cell',
     },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Thao tác</span>,
-      className: 'text-right',
-      cell: (m) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setRemoving(m)}
-          aria-label={`Xoá ${m.fullName} khỏi lớp`}
-        >
-          <Trash2 aria-hidden />
-        </Button>
-      ),
-    },
+    ...((canEdit
+      ? [
+          {
+            key: 'actions',
+            header: <span className="sr-only">Thao tác</span>,
+            className: 'text-right',
+            cell: (m) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setRemoving(m)}
+                aria-label={`Xoá ${m.fullName} khỏi lớp`}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            ),
+          },
+        ]
+      : []) satisfies DataTableColumn<ClassMember>[]),
   ];
 
   return (
@@ -75,9 +88,11 @@ export function MembersPanel({ classId, archived }: { classId: string; archived:
         <h2 id="members-h" className="text-lg font-semibold">
           Học viên
         </h2>
-        <Button size="sm" onClick={() => setAdding(true)} disabled={archived}>
-          <UserPlus aria-hidden /> Thêm học viên
-        </Button>
+        {canEdit ? (
+          <Button size="sm" onClick={() => setAdding(true)} disabled={archived}>
+            <UserPlus aria-hidden /> Thêm học viên
+          </Button>
+        ) : null}
       </div>
       <DataTable
         columns={columns}

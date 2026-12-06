@@ -66,6 +66,11 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · DOC · Nhánh mặc định GitHub là main
+
+**Đã làm** (Duy 06/12): nhánh mặc định của repo trên GitHub đổi từ `develop` sang `main` (bản demo). 02 §4: PR task vẫn base `develop` — GitHub chọn sẵn `main` nên phải đổi base (`gh pr create --base develop`); 02 §6: nhánh mặc định là `main`. Đã xoá trên GitHub các nhánh task đã merge.
+**Ảnh hưởng Agent-Rules**: 02, 03.
+
 ### 2026-12-06 · LANDING · Đầu trang bỏ số liệu nhanh, thay bằng một dòng giới thiệu
 
 **Đã làm** (nhánh `fix/LANDING-mo-ta-he-thong`; Duy 06/12: bỏ "19 kịch bản · 10 bài luyện tập · 6 điều kiện thời tiết", thay bằng một dòng "AGVS Mô phỏng phương tiện mặt đất."): `Hero` bỏ `QUICK_STATS`, thêm đoạn `.system` (vạch nhấn vàng bên trái, chữ phụ, "AGVS" đậm).

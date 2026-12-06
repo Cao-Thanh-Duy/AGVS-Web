@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { MEDIA } from '@/shared/constants/media';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 import { cn } from '@/shared/utils/cn';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 /**
  * Hoạt cảnh xem trước của kịch bản (S-09 trong Unity): sân khấu nhìn từ trên xuống 400 × 280, vật có khoá vị trí / góc / độ mờ /
@@ -306,7 +307,7 @@ export function LessonPreview({ codes, branches, showSteps = true, className }: 
                   : 'bg-secondary text-muted-foreground hover:text-foreground',
               )}
             >
-              {i + 1} · {k}
+              {i + 1} · {scenarioDisplayCode(k)}
             </button>
           ))}
         </div>

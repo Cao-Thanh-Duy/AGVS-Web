@@ -1,4 +1,4 @@
-import { Columns3, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
+import { Columns3, Copy, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useBlocker, useNavigate, useParams, type Blocker } from 'react-router';
@@ -35,6 +35,7 @@ import { ROUTES, siteHref } from '@/shared/constants/routes';
 
 import {
   useCreateExercise,
+  useDuplicateExercise,
   useExercise,
   useSaveDraft,
   useSubmitVersion,
@@ -336,7 +337,8 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     Boolean(review) ||
     status === 'PENDING' ||
     Boolean(detail?.isPredefined) ||
-    (detail != null && detail.ownerUsername !== user.username && user.role !== 'TRAINING_MANAGER');
+    // Duy 06/12: chỉ người tạo bài sửa được — Training Manager cũng chỉ xem bài của người khác
+    (detail != null && detail.ownerUsername !== user.username);
 
   const change = (patch: Partial<Draft>) => {
     setDraft({ ...draft, ...patch });
@@ -538,6 +540,26 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     }
   }
 
+  const authorName = (review ?? detail?.latestVersion)?.authorName;
+  const duplicate = useDuplicateExercise();
+  // Duy 06/12: xem bài của người khác thì thay Nộp duyệt bằng Nhân bản (bản sao là bài nháp của mình)
+  const canDuplicate = Boolean(detail?.currentApprovedVersionId); // Backend chỉ nhân bản bản đã duyệt
+  async function onDuplicate() {
+    if (!detail) return;
+    try {
+      const copy = await duplicate.mutateAsync({ id: detail.id, name: `${detail.name} (bản sao)` });
+      toast.success(`Đã nhân bản thành ${copy.code}.`);
+      void navigate(`${ROUTES.exercises}/${copy.id}/edit`);
+    } catch (error) {
+      toast.error(
+        toApiError(error)?.code === 'DUPLICATE' ? 'Đã có bài tập tên này.' : describeApiError(error),
+      );
+    }
+  }
+  // Duy 06/12: bài mình soạn phải chờ Training Manager khác duyệt
+  const ownReview = Boolean(
+    review && detail && detail.ownerUsername.toLowerCase() === user.username.toLowerCase(),
+  );
   const busy = create.isPending || saveDraft.isPending || submit.isPending;
   const editsNewVersion = id && status && status !== 'DRAFT' && !readOnly;
   const time = scoringSettings.timeLimitMin;
@@ -566,13 +588,23 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
               <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
                 {draft.name || (id ? 'Bài tập' : 'Soạn bài tập mới')}
               </h1>
+              {/* contract.39 (Duy 06/12): tên người tạo bài dưới tên bài */}
+              {authorName ? (
+                <p className="mt-1 truncate text-sm text-muted-foreground">Người tạo: {authorName}</p>
+              ) : null}
             </div>
           </div>
           {review ? (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <ContinuityChip gaps={gaps} onPick={openStage} />
-                <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+                {ownReview ? (
+                  <span className="text-sm text-muted-foreground">
+                    Bài của bạn — cần Training Manager khác duyệt
+                  </span>
+                ) : (
+                  <ReviewActions version={review} onDone={() => void navigate(ROUTES.reviews)} />
+                )}
               </div>
               {/* Duy 04/12: Training Manager chạy thử bài chờ duyệt trước khi quyết định (mô phỏng ▸ Bài chờ duyệt) */}
               <TestRunButton
@@ -581,7 +613,18 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
               />
             </div>
           ) : readOnly ? (
-            <ContinuityChip gaps={gaps} onPick={openStage} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ContinuityChip gaps={gaps} onPick={openStage} />
+              {canDuplicate ? (
+                <Button
+                  className="rounded-full"
+                  onClick={() => void onDuplicate()}
+                  disabled={duplicate.isPending}
+                >
+                  <Copy aria-hidden /> Nhân bản
+                </Button>
+              ) : null}
+            </div>
           ) : (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">

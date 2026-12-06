@@ -345,7 +345,7 @@ export function StageCanvas({
                   </span>
                   <span className="text-xl font-medium whitespace-nowrap">Giai đoạn {stage.stageNumber}</span>
                   <span className="truncate rounded-full bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                    {scenario?.code ?? '…'}
+                    {scenario ? scenarioDisplayCode(scenario.code) : '…'}
                   </span>
                   {hasError ? (
                     <span className="ml-auto flex-none rounded-full bg-destructive/12 px-2 py-0.5 text-[11px] font-semibold text-destructive">

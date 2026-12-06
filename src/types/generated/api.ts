@@ -1240,7 +1240,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hàng chờ duyệt (W-09) — các phiên bản PENDING, cũ nhất trước */
+        /**
+         * Hàng chờ duyệt (W-09) — các phiên bản PENDING, cũ nhất trước
+         * @description contract.39 (Duy 06/12) — không gồm bài do chính người gọi soạn; bài của Training Manager cũng chờ một Training Manager khác duyệt.
+         */
         get: operations["listPendingReviews"];
         put?: never;
         post?: never;
@@ -2906,6 +2909,8 @@ export interface components {
         ExerciseVersion: components["schemas"]["ExerciseVersionSummary"] & components["schemas"]["ExerciseVersionInput"] & {
             /** @description contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau */
             continuity?: components["schemas"]["StageContinuity"][];
+            /** @description contract.39 — họ tên người soạn bài (Portal ghi dưới tên bài ở trình soạn / duyệt bài) */
+            authorName?: string | null;
         };
         ExerciseVersionPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ExerciseVersionSummary"][];
@@ -3136,6 +3141,8 @@ export interface components {
             scoringMethod?: components["schemas"]["ScoringMethod"] | null;
             /** @description contract.34 — chỉ bài giao: false thì quá hạn không bắt đầu được (ASSIGNMENT_OVERDUE) */
             allowLate?: boolean | null;
+            /** @description contract.38 — họ tên người soạn bài (Unity hiện ở Bài chờ duyệt) */
+            ownerName?: string | null;
             /** @description contract.33 — chỉ bài ở testRun: vấn đề còn thiếu theo BR-23 (cùng kiểm tra khi Nộp duyệt), vd. "Giai đoạn 2: Cần ít nhất một quy tắc chấm". Rỗng = chạy thử được; có vấn đề thì Unity làm mờ, ghi lý do, không cho bắt đầu (Duy 28/11) */
             testRunIssues?: string[] | null;
         };

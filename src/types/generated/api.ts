@@ -2978,6 +2978,8 @@ export interface components {
             joiningOpen: boolean;
             status: components["schemas"]["ClassStatus"];
             instructorUsername: string;
+            /** @description contract.37 — họ tên giảng viên đứng lớp (người tạo lớp) */
+            instructorName: string;
             memberCount: number;
             openAssignmentCount: number;
             /** Format: date-time */

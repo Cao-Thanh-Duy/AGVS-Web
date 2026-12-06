@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · QA-0612 · Lớp của giảng viên khác chỉ xem, hiện tên giảng viên đứng lớp
+
+**Đã làm** (nhánh `fix/QA-0612-lop-chi-chu-lop-sua`, đi cùng Backend cùng nhánh / contract.37; Duy 06/12: Training Manager xem được mọi lớp nhưng không sửa lớp của người khác, thêm tên giảng viên đứng lớp): `gen:api` (`TrainingClass.instructorName`). W-10: thẻ lớp người khác không có nút Sửa, dòng phụ ghi tên giảng viên. W-11: chỉ người tạo lớp thấy Sửa / Đóng lớp / Kết thúc / Tạo mã mới / Thêm học viên / Xoá khỏi lớp; lớp người khác có nhãn "Chỉ xem · lớp của giảng viên khác"; nhãn "Giảng viên: …" ở mọi lớp.
+**Kiểm tra**: prettier, lint, `tsc -b` sạch. Backend chặn ở máy chủ (403), test Backend 390/390. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · QA-0312 · Chỉ người tạo lớp thấy nút Giao bài; bài chờ duyệt có nút Xem
 
 **Đã làm** (nhánh `claude/project-thread-aq4mlv`, đi cùng Backend cùng nhánh; Hoàng 03/12):

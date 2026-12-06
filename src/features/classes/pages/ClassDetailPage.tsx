@@ -4,7 +4,9 @@ import {
   Copy,
   DoorClosed,
   DoorOpen,
+  Eye,
   Flag,
+  GraduationCap,
   Pencil,
   RefreshCw,
   Users,
@@ -102,19 +104,26 @@ export function ClassDetailPage() {
         title={c.name}
         description={c.description ?? undefined}
         actions={
-          <>
-            <Button variant="outline" onClick={() => setEditing(true)} disabled={archived}>
-              <Pencil aria-hidden /> Sửa
-            </Button>
-            {/* Duy 28/11: Đóng lớp = không nhận học viên mới (vào bằng mã) nhưng vẫn giao bài; Kết thúc = lưu trữ lớp */}
-            <Button variant="outline" onClick={() => setConfirm('joining')} disabled={archived}>
-              {c.joiningOpen ? <DoorClosed aria-hidden /> : <DoorOpen aria-hidden />}
-              {c.joiningOpen ? 'Đóng lớp' : 'Mở lại lớp'}
-            </Button>
-            <Button variant="outline" onClick={() => setConfirm('archive')} disabled={archived}>
-              <Flag aria-hidden /> Kết thúc
-            </Button>
-          </>
+          // Duy 06/12: lớp của giảng viên khác — Training Manager chỉ xem, không sửa / đóng / kết thúc
+          isOwner ? (
+            <>
+              <Button variant="outline" onClick={() => setEditing(true)} disabled={archived}>
+                <Pencil aria-hidden /> Sửa
+              </Button>
+              {/* Duy 28/11: Đóng lớp = không nhận học viên mới (vào bằng mã) nhưng vẫn giao bài; Kết thúc = lưu trữ lớp */}
+              <Button variant="outline" onClick={() => setConfirm('joining')} disabled={archived}>
+                {c.joiningOpen ? <DoorClosed aria-hidden /> : <DoorOpen aria-hidden />}
+                {c.joiningOpen ? 'Đóng lớp' : 'Mở lại lớp'}
+              </Button>
+              <Button variant="outline" onClick={() => setConfirm('archive')} disabled={archived}>
+                <Flag aria-hidden /> Kết thúc
+              </Button>
+            </>
+          ) : (
+            <Badge variant="secondary" className="gap-1.5">
+              <Eye aria-hidden /> Chỉ xem · lớp của giảng viên khác
+            </Badge>
+          )
         }
       />
       <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -137,18 +146,23 @@ export function ClassDetailPage() {
           >
             <Copy className="size-4" aria-hidden />
           </button>
-          <button
-            type="button"
-            onClick={() => setConfirm('class-code')}
-            disabled={archived}
-            aria-label="Tạo mã lớp mới"
-            title="Tạo mã lớp mới"
-            className="grid size-9 cursor-pointer place-items-center rounded-full bg-primary-foreground/12 outline-none hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <RefreshCw className="size-4" aria-hidden />
-          </button>
+          {isOwner ? (
+            <button
+              type="button"
+              onClick={() => setConfirm('class-code')}
+              disabled={archived}
+              aria-label="Tạo mã lớp mới"
+              title="Tạo mã lớp mới"
+              className="grid size-9 cursor-pointer place-items-center rounded-full bg-primary-foreground/12 outline-none hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <RefreshCw className="size-4" aria-hidden />
+            </button>
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary" className="gap-1.5">
+            <GraduationCap aria-hidden /> Giảng viên: {c.instructorName}
+          </Badge>
           <Badge variant={archived ? 'secondary' : 'default'}>{CLASS_STATUS_LABELS[c.status]}</Badge>
           <Badge variant="secondary">
             {c.joiningOpen ? 'Đang nhận học viên' : 'Đã đóng · không nhận học viên mới'}
@@ -171,7 +185,7 @@ export function ClassDetailPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="mt-4 min-w-0">
-          <MembersPanel classId={id} archived={archived} />
+          <MembersPanel classId={id} archived={archived} canEdit={isOwner} />
         </TabsContent>
         <TabsContent value="assignments" className="mt-4 min-w-0">
           <AssignmentsPanel classId={id} archived={archived} canAssign={isOwner} />

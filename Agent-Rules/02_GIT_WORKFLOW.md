@@ -47,7 +47,7 @@ fix/<TASK-ID>-…      ─┼─ PR (squash) ─▶ develop ─── PR "releas
 
 ## 4. PR vào `develop`
 
-- Push xong → mở PR **base = `develop`** (không phải `main`). Tiêu đề = dòng commit chính. Mô tả: đã làm gì, cách
+- Push xong → mở PR **base = `develop`** (không phải `main`; nhánh mặc định là `main` nên GitHub chọn sẵn `main` — đổi base sang `develop`, `gh pr create --base develop`). Tiêu đề = dòng commit chính. Mô tả: đã làm gì, cách
   kiểm tra, ảnh chụp màn hình nếu đổi giao diện, "Ảnh hưởng Agent-Rules".
 - `develop` thay đổi khi nhánh mình chưa merge → `git pull --rebase origin develop` (hoặc merge `develop` vào nhánh),
   xử lý xung đột ở nhánh mình.
@@ -70,5 +70,5 @@ Hotfix: `hotfix/<TASK-ID>-…` từ `main` → PR vào `main` (Duy merge) → me
 ## 6. Bảo vệ nhánh trên GitHub
 
 Settings → Branches → thêm rule cho `main` và `develop`: bắt buộc PR, không cho push thẳng, không cho force-push /
-xoá; `main` chỉ Cao Thành Duy merge. Default branch của repo nên là `develop` (PR mới tự nhắm vào `develop`).
+xoá; `main` chỉ Cao Thành Duy merge. Default branch của repo là **`main`** (bản demo, Duy 06/12) — trang repo và người clone thấy bản ổn định.
 Hook ở máy chỉ là lớp chặn thứ nhất.

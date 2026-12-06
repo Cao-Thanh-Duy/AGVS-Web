@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · QA-0612 · Tên người tạo dưới tên bài, nút theo người tạo, mã kịch bản như Unity
+
+**Đã làm** (nhánh `fix/QA-0612-quyen-bai-tap`; Duy 06/12; contract.39): trình soạn ghi "Người tạo: …" dưới tên bài (cả khi duyệt). Bài của người khác mở chế độ xem, nút Nộp duyệt thay bằng Nhân bản; W-07 chỉ người tạo thấy Sửa / Đăng bài / Rút bài / Ngừng dùng; duyệt bài của chính mình hiện lời nhắc thay nút Duyệt. Chip "chỗ chưa liền mạch" đổi sang trắng trung tính. Tiêu đề giai đoạn, câu quy tắc, dải xem trước dùng mã hiển thị `Pushback-06` / `Tractor-06` như Unity thay mã `S06-F16D-…`.
+**Kiểm tra**: lint, `tsc -b`, prettier sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-06 · DOC · Nhánh mặc định GitHub là main
 
 **Đã làm** (Duy 06/12): nhánh mặc định của repo trên GitHub đổi từ `develop` sang `main` (bản demo). 02 §4: PR task vẫn base `develop` — GitHub chọn sẵn `main` nên phải đổi base (`gh pr create --base develop`); 02 §6: nhánh mặc định là `main`. Đã xoá trên GitHub các nhánh task đã merge.

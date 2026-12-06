@@ -35,6 +35,7 @@ import {
   ruleOptionsFor,
   type Errors,
 } from '../utils/draft';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 import { NumberField } from './NumberField';
 
@@ -102,7 +103,8 @@ export function StageRules({
   return (
     <fieldset disabled={readOnly} className="@container grid min-w-0 gap-2 p-1">
       <p className="text-xs text-muted-foreground">
-        Loại lỗi theo kịch bản {scenario?.code ?? ''}. Bấm mũi tên để sửa cách phát hiện, ngưỡng, lời nhắc.
+        Loại lỗi theo kịch bản {scenarioDisplayCode(scenario?.code) ?? ''}. Bấm mũi tên để sửa cách phát hiện,
+        ngưỡng, lời nhắc.
       </p>
       {stage.rules.map((r, j) => {
         const at = `stages.${i}.rules.${j}`;

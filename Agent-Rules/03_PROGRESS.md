@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · LANDING · Đầu trang bỏ số liệu nhanh, thay bằng một dòng giới thiệu
+
+**Đã làm** (nhánh `fix/LANDING-mo-ta-he-thong`; Duy 06/12: bỏ "19 kịch bản · 10 bài luyện tập · 6 điều kiện thời tiết", thay bằng một dòng "AGVS Mô phỏng phương tiện mặt đất."): `Hero` bỏ `QUICK_STATS`, thêm đoạn `.system` (vạch nhấn vàng bên trái, chữ phụ, "AGVS" đậm).
+**Kiểm tra**: lint, `tsc -b` sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-06 · QA-0612 · Lớp của giảng viên khác chỉ xem, hiện tên giảng viên đứng lớp
 
 **Đã làm** (nhánh `fix/QA-0612-lop-chi-chu-lop-sua`, đi cùng Backend cùng nhánh / contract.37; Duy 06/12: Training Manager xem được mọi lớp nhưng không sửa lớp của người khác, thêm tên giảng viên đứng lớp): `gen:api` (`TrainingClass.instructorName`). W-10: thẻ lớp người khác không có nút Sửa, dòng phụ ghi tên giảng viên. W-11: chỉ người tạo lớp thấy Sửa / Đóng lớp / Kết thúc / Tạo mã mới / Thêm học viên / Xoá khỏi lớp; lớp người khác có nhãn "Chỉ xem · lớp của giảng viên khác"; nhãn "Giảng viên: …" ở mọi lớp.

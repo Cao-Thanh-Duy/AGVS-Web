@@ -11,12 +11,6 @@ import { LineReveal, Reveal } from './Reveal';
 // three.js nặng (~800 KB): tách chunk riêng, chỉ nạp khi cần vẽ 3D
 const VehicleStage = lazy(() => import('./VehicleStage').then((m) => ({ default: m.VehicleStage })));
 
-const QUICK_STATS = [
-  { value: '19', label: 'kịch bản' },
-  { value: '10', label: 'bài luyện tập' },
-  { value: '6', label: 'điều kiện thời tiết' },
-] as const;
-
 const TICKER = [
   'Đẩy lùi A320',
   'Nối cần kéo',
@@ -144,15 +138,8 @@ export function Hero({ vehicle, onVehicleChange }: HeroProps) {
               Xem hai phương tiện
             </PillButton>
           </Reveal>
-          <Reveal as="div" delay={620} className={styles.stats}>
-            <dl>
-              {QUICK_STATS.map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
-                </div>
-              ))}
-            </dl>
+          <Reveal as="p" delay={620} className={styles.system}>
+            <strong>AGVS</strong> Mô phỏng phương tiện mặt đất.
           </Reveal>
         </div>
 

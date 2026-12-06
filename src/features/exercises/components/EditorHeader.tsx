@@ -213,9 +213,10 @@ export function ContinuityChip({ gaps, onPick }: ContinuityChipProps) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-chart-2/15 px-3 text-sm font-medium text-foreground outline-none hover:bg-chart-2/25 focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Link2Off className="size-4 text-chart-2" aria-hidden /> {gaps.length} chỗ chưa liền mạch
+          {/* Duy 06/12: chỉ là lời nhắc, để trung tính (trắng) thay vì vàng cảnh báo */}
+          <Link2Off className="size-4 text-foreground" aria-hidden /> {gaps.length} chỗ chưa liền mạch
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

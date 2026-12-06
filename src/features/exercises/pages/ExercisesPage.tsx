@@ -116,8 +116,8 @@ export function ExercisesPage() {
     },
   };
 
-  /** Bài định sẵn hoặc đang chờ duyệt: trang soạn chỉ mở ở chế độ xem (khớp `readOnly` của ExerciseEditorPage). */
-  const viewOnly = (e: ExerciseSummary) => e.isPredefined || e.status === 'PENDING';
+  /** Bài định sẵn, đang chờ duyệt hoặc của người khác: trang soạn chỉ mở ở chế độ xem (khớp `readOnly` của ExerciseEditorPage). */
+  const viewOnly = (e: ExerciseSummary) => e.isPredefined || e.status === 'PENDING' || !isMine(e);
 
   /** Bài nháp của chính mình, chưa từng duyệt (mọi phiên bản nháp / bị trả lại) — Backend kiểm lại. */
   const canDelete = (e: ExerciseSummary) =>
@@ -255,7 +255,8 @@ export function ExercisesPage() {
           >
             {viewOnly(e) ? <Eye aria-hidden /> : <Pencil aria-hidden />} {viewOnly(e) ? 'Xem' : 'Sửa'}
           </Button>
-          {isManager && !e.isPredefined && e.currentApprovedVersionId
+          {/* Duy 06/12: chỉ người tạo bài (Training Manager) đăng / rút / ngừng dùng */}
+          {isManager && isMine(e) && !e.isPredefined && e.currentApprovedVersionId
             ? [
                 // mỗi nút một icon như Sửa / Nhân bản (Duy 28/11)
                 e.status === 'READY' ? (['publish', 'Đăng bài', Send] as const) : null,

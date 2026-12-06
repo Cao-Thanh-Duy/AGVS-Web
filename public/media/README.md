@@ -103,7 +103,7 @@ tự host để chạy offline, không gọi CDN).
 
 ```bash
 # 1. trích vật liệu Unity → JSON
-node tools/vehicles-3d/unity-materials.mjs ../AGVS-Simulation/AGVS-Simuation-Unity/Assets/_AGVS/Art/Models/Vehicles/F16D F16D.materials.json
+node tools/vehicles-3d/unity-materials.mjs ../AGVS-Simulation/AGVS-Simulation-Unity/Assets/_AGVS/Art/Models/Vehicles/F16D F16D.materials.json
 # 2. Blender (4+) xuất GLB: <fbx> <json> <out.glb> [max_texture=2048] [ratio=1.0 — < 1 thì giảm tam giác]
 blender -b -P tools/vehicles-3d/build_glb.py -- <Unity>/Vehicles/F16D/Src/F16D.fbx F16D.materials.json public/media/models/f16d.glb 2048 1.0
 ```

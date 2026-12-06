@@ -159,38 +159,19 @@
   gap: 0.75rem;
 }
 
-.stats {
+.system {
   margin-top: 2.75rem;
-}
-
-.stats dl {
-  display: flex;
-  gap: 2rem;
-}
-
-.stats dl > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.25rem;
+  max-width: 34rem;
   padding-left: 1rem;
-  border-left: 2px solid var(--lp-line-2);
-}
-
-.stats dl > div:first-child {
-  border-left-color: var(--lp-accent);
-}
-
-.stats dd {
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.stats dt {
+  border-left: 2px solid var(--lp-accent);
   color: var(--lp-muted);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.system strong {
+  color: var(--lp-fg);
+  font-weight: 700;
 }
 
 /* ---------- Khung 3D ---------- */

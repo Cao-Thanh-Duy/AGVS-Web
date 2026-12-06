@@ -12,7 +12,7 @@ using UnityEngine;
 
 internal class CommandScript : IRunCommand
 {
-    // Unity project ở AGVS-Simulation/AGVS-Simuation-Unity, Web ở AGVS_Web (cùng thư mục AGVS_Project)
+    // Unity project ở AGVS-Simulation/AGVS-Simulation-Unity, Web ở AGVS_Web (cùng thư mục AGVS_Project)
     private const string OutDir = "../../AGVS_Web/public/media/previews";
 
     private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);

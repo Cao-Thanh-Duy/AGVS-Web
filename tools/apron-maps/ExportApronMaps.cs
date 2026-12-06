@@ -25,7 +25,7 @@ using UnityEngine.SceneManagement;
 
 internal class CommandScript : IRunCommand
 {
-    // Unity project ở AGVS-Simulation/AGVS-Simuation-Unity, Web ở AGVS_Web (cùng thư mục AGVS_Project)
+    // Unity project ở AGVS-Simulation/AGVS-Simulation-Unity, Web ở AGVS_Web (cùng thư mục AGVS_Project)
     private const string OutDir = "../../AGVS_Web/tools/apron-maps/out";
     private const float PxPerM = 6f;   // độ nét bản đồ (Duy 27/11: nét hơn bản 3 px / m)
     private const int MaxSide = 8000;  // sân đỗ to hơn thì giảm px / m cho vừa (WebP tối đa 16383)

@@ -3288,6 +3288,10 @@ export interface components {
              * @enum {string|null}
              */
             entry?: "CONTINUED" | "AUTO_TRANSITION" | null;
+            /** @description contract.41 — giai đoạn bắt đầu ở giây thứ mấy của bài (thời gian làm, không tính lúc tạm dừng); null với phiên cũ */
+            startedAtSec?: number | null;
+            /** @description contract.41 — thời gian làm giai đoạn (giây, không tính lúc tạm dừng); Web so với estimatedMinutes của kịch bản */
+            durationSec?: number | null;
             steps: components["schemas"]["StepProgressRecord"][];
             violations: components["schemas"]["ViolationRecord"][];
         };
@@ -3376,9 +3380,13 @@ export interface components {
              * @description contract.29 — lúc viết nhận xét
              */
             commentedAt?: string | null;
+            /** @description contract.41 — thời gian tối đa cả bài của phiên bản (phút); tổng thời gian phiên = endedAt − startedAt */
+            timeLimitMin?: number | null;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;
+                /** @description contract.41 — thời gian ước tính của kịch bản (phút); durationSec > estimatedMinutes × 60 là quá giờ */
+                estimatedMinutes?: number | null;
                 violations?: components["schemas"]["SessionViolation"][];
             })[];
         };
@@ -3408,6 +3416,8 @@ export interface components {
             startedAt: string;
             /** Format: date-time */
             lastHeartbeatAt: string;
+            /** @description contract.41 — giây từ lúc bắt đầu phiên theo heartbeat gần nhất (đồng hồ thật, gồm cả lúc tạm dừng — khớp endedAt − startedAt); null khi chưa có heartbeat */
+            elapsedSec?: number | null;
         };
         /** @description contract.28 — một lượt trong dải "Các lượt làm" của W-13 */
         SessionAttempt: {

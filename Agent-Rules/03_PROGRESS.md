@@ -36,7 +36,7 @@
       hợp đồng chưa có dữ liệu nên chưa làm.
 - [ ] W-02 TM / Instructor: thiết kế có biểu đồ "Lượt tập" theo ngày (tuần / tháng, % đạt) và số lượt tập theo xe; `Dashboard`
       chỉ có 10 phiên gần nhất nên chưa vẽ. Cần API kiểu `GET /dashboard/sessions?days=7` (đếm theo ngày, theo xe, số đạt).
-- [ ] W-08: thiết kế có "Thời lượng dự kiến" từng giai đoạn và "Chạy thử trong mô phỏng"; `ExerciseStageInput` chưa có field
+- [x] W-08 "Thời lượng dự kiến" từng giai đoạn: có từ contract.40 (`Scenario.estimatedMinutes`, WEB-TIME 07/12). Còn "Chạy thử trong mô phỏng"; `ExerciseStageInput` chưa có field
       thời lượng, chạy thử là phiên TEST_RUN mở từ Launcher / Unity nên Web chưa có nút.
 
 ### Cần chốt với Backend (FIX-nhat-ky-chi-tiet)
@@ -65,6 +65,13 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-07 · WEB-TIME · Thời gian ước tính từng giai đoạn, thời gian cả bài không nhỏ hơn tổng
+
+**Đã làm** (nhánh `feature/WEB-TIME-thoi-gian-uoc-tinh`, đi cùng Backend PR #211 / contract.40; Duy 07/12: mỗi giai đoạn hiện thời gian ước tính, trên cùng là tổng thời gian của bài, người soạn chỉnh được nhưng không nhỏ hơn tổng ước tính): `gen:api`. W-08 sơ đồ giai đoạn: tiêu đề mỗi giai đoạn có viên đồng hồ "N phút" (`Scenario.estimatedMinutes`, gợi ý: quá giờ là lỗi Nặng trừ 10). Ô số liệu "Thời gian cả bài" có dòng "Ước tính N phút" (`NumberStat.note`); `validateEnvironment(…, minTotal)` báo cùng câu Backend khi nhỏ hơn tổng (`estimatedTotal`). Thêm / đổi giai đoạn làm tổng vượt thời gian cả bài thì tự nâng lên bằng tổng (chỉ khi đang soạn; mở bài cũ thiếu giờ thì chỉ báo lỗi). `STAGE_OVERTIME` (Quá thời gian giai đoạn) gắn được vào mọi giai đoạn như TIME_LIMIT (nhãn TIME_LIMIT đổi "Hết thời gian cả bài").
+**Kiểm tra**: lint, `tsc -b`, build sạch. Backend thật + Edge ẩn (Playwright) 1440 × 900: EX02-F4D ghi "45 phút · Ước tính 36 phút", sơ đồ có "6 phút", "7 phút"…, không lỗi JS.
+**Chưa kiểm**: 390 px; soạn bài mới thêm giai đoạn để xem tự nâng giờ.
+**Ảnh hưởng Agent-Rules**: 01 §8 (W-08 thời gian); 03.
 
 ### 2026-12-06 · QA-0612 · Tên người tạo dưới tên bài, nút theo người tạo, mã kịch bản như Unity
 

@@ -2481,6 +2481,11 @@ export interface components {
              * @example VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026
              */
             syllabusEdition?: string | null;
+            /**
+             * @description contract.40 — thời gian ước tính làm xong kịch bản (phút), gồm cả xử lý sự cố; = thời gian của giai đoạn dùng kịch bản này. Quá thì Unity ghi STAGE_OVERTIME (Nặng 10)
+             * @example 7
+             */
+            estimatedMinutes?: number;
         };
         /** @enum {string} */
         ObjectiveType: "REACH_ZONE" | "STOP_AT_LINE" | "PARK_IN_BOX" | "HITCH_TOWBAR" | "HITCH_DOLLY" | "FOLLOW_PATH" | "COMPLETE_STEPS";
@@ -2710,10 +2715,10 @@ export interface components {
             id: string;
         };
         /**
-         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16)
+         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT
          * @enum {string}
          */
-        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT";
+        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT" | "STAGE_OVERTIME";
         /**
          * @description Mức độ lỗi (contract.21) — máy chủ suy từ điểm trừ khi lưu bài, client gửi gì cũng bị thay: MINOR Nhẹ (0–5), MAJOR Nặng (6–10),
          *     SEVERE Rất nặng (11–30), SERIOUS Nghiêm trọng (≥ 31, vẫn làm tiếp), CRITICAL Nguy hiểm (loại lỗi critical của score_rules — va
@@ -2876,7 +2881,10 @@ export interface components {
             /** @description Ghi chú thêm, không bắt buộc (contract.27) — tham chiếu giáo trình của bài suy từ kịch bản các giai đoạn */
             referenceProcedure?: string | null;
             timeOfDay: components["schemas"]["TimeOfDay"];
-            /** @example 15 */
+            /**
+             * @description Thời gian cả bài (phút); contract.40 — không nhỏ hơn tổng estimatedMinutes của kịch bản các giai đoạn, nhỏ hơn → 422 OUT_OF_RANGE field timeLimitMin. Hết giờ cả bài: Unity dừng bài, ghi TIME_LIMIT
+             * @example 15
+             */
             timeLimitMin: number;
             /** @example 5 */
             speedLimitKmh: number;

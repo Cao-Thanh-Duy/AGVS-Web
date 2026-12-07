@@ -11,6 +11,7 @@ import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { useApronMaps, useSessionDetail, useSessionTrack } from '../api/resultsApi';
@@ -19,7 +20,7 @@ import { CommentBox } from '../components/CommentBox';
 import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
 import { pickApronMap } from '../utils/apronMaps';
-import { formatElapsed } from '../utils/format';
+import { formatDuration, formatElapsed } from '../utils/format';
 import { stageSpans } from '../utils/stageSpans';
 import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
@@ -61,6 +62,7 @@ export function SessionDetailPage() {
   const hasTrack = (track.data?.length ?? 0) > 0;
   // bản đồ đúng cảnh của bài (tàu bay, dolly đặt sẵn); chưa tải xong danh mục thì vẽ nền trơn
   const map = maps.data ? pickApronMap(maps.data, previewCodes, track.data?.[0]) : null;
+  const totalSec = d.endedAt ? (Date.parse(d.endedAt) - Date.parse(d.startedAt)) / 1000 : null;
 
   const timelineColumns: DataTableColumn<TimelineRow>[] = [
     {
@@ -110,9 +112,16 @@ export function SessionDetailPage() {
           .filter(Boolean)
           .join(' · ')}
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <Fact label="Kết quả" value={OUTCOME_LABELS[d.outcome] + (d.late ? ' (nộp trễ)' : '')} />
         <Fact label="Điểm" value={d.score === null ? '—' : String(d.score)} />
+        {/* Duy 07/12 (contract.41): tổng thời gian = endedAt − startedAt, cùng số với chip "Đã làm" trong mô phỏng */}
+        <Fact
+          label="Thời gian làm"
+          value={totalSec === null ? '—' : formatDuration(totalSec)}
+          note={d.timeLimitMin ? `Tối đa ${d.timeLimitMin} phút` : undefined}
+          warn={totalSec !== null && !!d.timeLimitMin && totalSec > d.timeLimitMin * 60}
+        />
         <Fact label="Thời tiết" value={d.weatherPresetName ?? '—'} />
         <Fact label="Phản ứng sự cố" value={d.reactionTimeSec == null ? '—' : `${d.reactionTimeSec} giây`} />
       </div>
@@ -152,6 +161,12 @@ export function SessionDetailPage() {
                   },
                 ]
               : []),
+            {
+              key: 'time',
+              header: 'Thời gian',
+              cell: (s) => <StageTime durationSec={s.durationSec} estimatedMinutes={s.estimatedMinutes} />,
+              className: 'w-48',
+            },
             { key: 'score', header: 'Điểm', cell: (s) => s.score, className: 'w-24' },
             {
               key: 'out',
@@ -283,11 +298,37 @@ function commentAuthor(by?: string | null, at?: string | null): string | null {
   return `Nhận xét của ${by}${at ? ` · ${formatDateTime(at)}` : ''}`;
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value, note, warn }: { label: string; value: string; note?: string; warn?: boolean }) {
   return (
     <div className="rounded-lg border p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-lg font-medium">{value}</p>
+      <p className={cn('mt-1 text-lg font-medium', warn && 'text-destructive')}>{value}</p>
+      {note ? <p className="mt-0.5 text-xs text-muted-foreground">{note}</p> : null}
+    </div>
+  );
+}
+
+/** Thời gian giai đoạn (contract.41) so với thời gian ước tính của kịch bản; phiên cũ không có số thì "—". */
+function StageTime({
+  durationSec,
+  estimatedMinutes,
+}: {
+  durationSec?: number | null;
+  estimatedMinutes?: number | null;
+}) {
+  if (durationSec == null) return <span className="text-muted-foreground">—</span>;
+  const limit = estimatedMinutes ? estimatedMinutes * 60 : null;
+  const over = limit !== null && durationSec > limit ? durationSec - limit : 0;
+  return (
+    <div className="grid gap-0.5">
+      <span className={cn('font-mono', over > 0 && 'text-destructive')}>{formatDuration(durationSec)}</span>
+      {limit !== null ? (
+        <span className={cn('text-xs', over > 0 ? 'text-destructive' : 'text-muted-foreground')}>
+          {over > 0
+            ? `Quá ${formatDuration(over)} · ước tính ${estimatedMinutes} phút`
+            : `Ước tính ${estimatedMinutes} phút`}
+        </span>
+      ) : null}
     </div>
   );
 }

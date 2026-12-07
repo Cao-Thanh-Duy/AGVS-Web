@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-07 · WEB-SESSION-TIME · W-13 thời gian từng giai đoạn và tổng thời gian, W-12 "Đã làm" khi đang tập
+
+**Đã làm** (nhánh `feature/WEB-SESSION-TIME-thoi-gian-giai-doan`, đi cùng Backend PR #214 / contract.41; Duy 07/12: dữ liệu thời gian Unity phải lên Web, khớp Backend): `gen:api`. W-13: ô "Thời gian làm" = `endedAt − startedAt` (đồng hồ thật, gồm lúc tạm dừng — cùng số với chip "Đã làm" của Unity), ghi "Tối đa N phút" (`timeLimitMin`), vượt thì chữ đỏ; bảng Điểm từng giai đoạn thêm cột Thời gian (`durationSec`, thời gian làm không tính tạm dừng) so với `estimatedMinutes` — quá giờ chữ đỏ "Quá m:ss". Bảng Đang tập (W-12, Tổng quan) thêm cột "Đã làm" (`elapsedSec` của heartbeat gần nhất, 30 giây một lần). Phiên cũ không có số thì "—". `formatDuration` (m:ss, từ 1 giờ h:mm:ss).
+**Kiểm tra**: typecheck, eslint, build sạch. Backend local trả đúng số (phiên thử 2 giai đoạn 290 / 291 giây, ước tính 6 phút, tối đa 20 phút).
+**Chưa kiểm**: xem trên trình duyệt (phiên này không đăng nhập được Portal bằng công cụ trình duyệt); 390 px.
+**Ảnh hưởng Agent-Rules**: 01 §8 (thời gian ước tính); 03.
+
 ### 2026-12-07 · WEB-TIME · Thời gian ước tính từng giai đoạn, thời gian cả bài không nhỏ hơn tổng
 
 **Đã làm** (nhánh `feature/WEB-TIME-thoi-gian-uoc-tinh`, đi cùng Backend PR #211 / contract.40; Duy 07/12: mỗi giai đoạn hiện thời gian ước tính, trên cùng là tổng thời gian của bài, người soạn chỉnh được nhưng không nhỏ hơn tổng ước tính): `gen:api`. W-08 sơ đồ giai đoạn: tiêu đề mỗi giai đoạn có viên đồng hồ "N phút" (`Scenario.estimatedMinutes`, gợi ý: quá giờ là lỗi Nặng trừ 10). Ô số liệu "Thời gian cả bài" có dòng "Ước tính N phút" (`NumberStat.note`); `validateEnvironment(…, minTotal)` báo cùng câu Backend khi nhỏ hơn tổng (`estimatedTotal`). Thêm / đổi giai đoạn làm tổng vượt thời gian cả bài thì tự nâng lên bằng tổng (chỉ khi đang soạn; mở bài cũ thiếu giờ thì chỉ báo lỗi). `STAGE_OVERTIME` (Quá thời gian giai đoạn) gắn được vào mọi giai đoạn như TIME_LIMIT (nhãn TIME_LIMIT đổi "Hết thời gian cả bài").

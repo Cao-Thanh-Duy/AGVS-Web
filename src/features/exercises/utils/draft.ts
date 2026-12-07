@@ -46,6 +46,8 @@ type RuleOption = Scenario['ruleOptions'][number];
 
 /** Quy tắc của cả bài (hết giờ, MSG-41): gắn được ở mọi kịch bản, không nằm trong bảng của kịch bản. */
 const TIME_LIMIT: MistakeType = 'TIME_LIMIT';
+// contract.40: quá thời gian ước tính của giai đoạn — như TIME_LIMIT, gắn được vào mọi giai đoạn
+const STAGE_OVERTIME: MistakeType = 'STAGE_OVERTIME';
 
 /** Stage cần đèn pha: bài ban đêm hoặc stage có mưa / sương (lúc vào hoặc đổi giữa chừng). */
 export function isDarkOrWet(
@@ -83,7 +85,11 @@ export function allowedRuleKeys(
   darkOrWet: boolean,
   hasFault: boolean,
 ): Set<string> {
-  return new Set([TIME_LIMIT, ...ruleOptionsFor(scenario, darkOrWet, hasFault).map((o) => o.ruleKey)]);
+  return new Set([
+    TIME_LIMIT,
+    STAGE_OVERTIME,
+    ...ruleOptionsFor(scenario, darkOrWet, hasFault).map((o) => o.ruleKey),
+  ]);
 }
 
 export const isRequiredRule = (scenario: Scenario | undefined, key: string | null | undefined) =>
@@ -254,10 +260,22 @@ export function exerciseSpeedCap(scenarios: Iterable<Scenario>): number {
   return zones.length ? Math.min(fastest, ...zones) : fastest;
 }
 
+/**
+ * Tổng thời gian ước tính (phút) của các giai đoạn: mỗi giai đoạn = thời gian ước tính của kịch bản (contract.40, Duy 07/12).
+ * Kịch bản chưa tải xong thì chưa tính.
+ */
+export function estimatedTotal(
+  stages: readonly ExerciseStageInput[],
+  scenarios: ReadonlyMap<string, Pick<Scenario, 'estimatedMinutes'>>,
+): number {
+  return stages.reduce((sum, s) => sum + (scenarios.get(s.scenarioId)?.estimatedMinutes ?? 0), 0);
+}
+
 export function validateEnvironment(
   draft: Draft,
   scoring: ScoringSettings | undefined,
   speedCap: number,
+  minTotal = 0,
 ): Errors {
   const e: Errors = {};
   const time = scoring?.timeLimitMin;
@@ -268,6 +286,9 @@ export function validateEnvironment(
   )
     e['timeLimitMin'] =
       `Giới hạn thời gian phải từ ${time?.min ?? 1} đến ${time?.max ?? 120} phút, theo quy tắc chấm điểm.`; // MSG-64
+  // cùng câu Backend trả (422 OUT_OF_RANGE): thời gian cả bài không nhỏ hơn tổng thời gian ước tính các giai đoạn
+  else if (draft.timeLimitMin < minTotal)
+    e['timeLimitMin'] = `Không nhỏ hơn tổng thời gian ước tính các giai đoạn (${minTotal} phút).`;
   const pass = scoring?.passThreshold;
   if (
     !Number.isInteger(draft.passThreshold) ||

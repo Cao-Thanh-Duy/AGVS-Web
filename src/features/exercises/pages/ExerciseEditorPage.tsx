@@ -1,6 +1,6 @@
 import { Columns3, Copy, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams, type Blocker } from 'react-router';
 import { toast } from 'sonner';
 
@@ -64,6 +64,7 @@ import {
 import type { Orientation } from '@/shared/utils/stageLayout';
 import {
   emptyDraft,
+  estimatedTotal,
   exerciseSpeedCap,
   locateField,
   normalizeRules,
@@ -345,15 +346,29 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     setDirty(true);
   };
 
+  // contract.40 (Duy 07/12): mỗi giai đoạn có thời gian ước tính của kịch bản; thời gian cả bài không nhỏ hơn tổng
+  const estimated = useMemo(
+    () => estimatedTotal(draft.stages, stageScenarios),
+    [draft.stages, stageScenarios],
+  );
+  // thêm / đổi giai đoạn làm tổng vượt thời gian cả bài thì nâng theo; chỉ khi đang soạn (mở bài cũ thiếu giờ thì chỉ báo lỗi)
+  const lastEstimated = useRef(estimated);
+  useEffect(() => {
+    const grew = estimated > lastEstimated.current;
+    lastEstimated.current = estimated;
+    if (grew && dirty && !readOnly && draft.timeLimitMin < estimated)
+      setDraft((d) => ({ ...d, timeLimitMin: estimated }));
+  }, [estimated, dirty, readOnly, draft.timeLimitMin]);
+
   // mọi lỗi Portal tính lại theo bài đang soạn; lỗi đỏ ở từng ô chỉ hiện sau lần Nộp duyệt hoặc khi bấm một vấn đề
   const liveErrors = useMemo<Errors>(
     () => ({
       ...validateInfo(draft, vehicleId),
       ...validateStages(draft, vehicle?.code ?? ''),
-      ...validateEnvironment(draft, scoringSettings, speedCap),
+      ...validateEnvironment(draft, scoringSettings, speedCap, estimated),
       ...validateRules(draft, scoringSettings),
     }),
-    [draft, vehicleId, vehicle?.code, scoringSettings, speedCap],
+    [draft, vehicleId, vehicle?.code, scoringSettings, speedCap, estimated],
   );
   const gaps = useMemo(() => continuity.filter((c) => !c.matches), [continuity]);
   const openStage = (stageNumber: number) => {
@@ -690,10 +705,11 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                   </span>
                 </div>
                 <NumberStat
-                  label="Thời gian"
+                  label="Thời gian cả bài"
                   unit="phút"
                   value={draft.timeLimitMin}
-                  hint={`Từ ${time.min} đến ${time.max} phút.`}
+                  hint={`Từ ${Math.max(time.min, estimated)} đến ${time.max} phút — không nhỏ hơn tổng ước tính các giai đoạn.`}
+                  note={estimated > 0 ? `Ước tính ${estimated} phút` : undefined}
                   error={errors['timeLimitMin']}
                   readOnly={readOnly}
                   openSignal={envSignal('timeLimitMin')}

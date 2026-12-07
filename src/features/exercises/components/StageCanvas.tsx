@@ -1,4 +1,5 @@
 import {
+  Clock,
   CloudSun,
   Flag,
   Gauge,
@@ -334,7 +335,7 @@ export function StageCanvas({
                 <NodeButton
                   rect={box.head}
                   onClick={() => open(i, 'start')}
-                  label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenarioDisplayCode(scenario.code)}` : ''}. Bấm để chỉnh.`}
+                  label={`Giai đoạn ${stage.stageNumber}${scenario ? `, ${scenarioDisplayCode(scenario.code)}` : ''}${scenario?.estimatedMinutes ? `, ước tính ${scenario.estimatedMinutes} phút` : ''}. Bấm để chỉnh.`}
                   className={cn('flex items-center gap-3 rounded-full', readOnly ? 'pr-4' : 'pr-12')}
                   active={active}
                   error={hasError}
@@ -347,6 +348,16 @@ export function StageCanvas({
                   <span className="truncate rounded-full bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
                     {scenario ? scenarioDisplayCode(scenario.code) : '…'}
                   </span>
+                  {scenario?.estimatedMinutes ? (
+                    // contract.40: thời gian ước tính của giai đoạn = của kịch bản, gồm cả xử lý sự cố
+                    <span
+                      className="inline-flex flex-none items-center gap-1 rounded-full bg-card px-2.5 py-1 text-[11px] text-muted-foreground"
+                      title="Thời gian ước tính của giai đoạn. Quá giờ trong mô phỏng: lỗi Nặng, trừ 10 điểm."
+                    >
+                      <Clock className="size-3" aria-hidden />
+                      {scenario.estimatedMinutes} phút
+                    </span>
+                  ) : null}
                   {hasError ? (
                     <span className="ml-auto flex-none rounded-full bg-destructive/12 px-2 py-0.5 text-[11px] font-semibold text-destructive">
                       Cần sửa

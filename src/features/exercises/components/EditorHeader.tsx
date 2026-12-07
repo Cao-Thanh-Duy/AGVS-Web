@@ -22,6 +22,8 @@ interface NumberStatProps {
   value: number;
   unit: string;
   hint: string;
+  /** Dòng phụ luôn hiện dưới ô (vd. tổng thời gian ước tính các giai đoạn). */
+  note?: string;
   error?: string;
   readOnly: boolean;
   /** Mở sẵn ô sửa (bấm một vấn đề ở danh sách vấn đề); n tăng mỗi lần mở. */
@@ -38,6 +40,7 @@ export function NumberStat({
   value,
   unit,
   hint,
+  note,
   error,
   readOnly,
   openSignal,
@@ -106,6 +109,8 @@ export function NumberStat({
         </span>
       ) : editing ? (
         <span className="text-xs text-muted-foreground">{hint}</span>
+      ) : note ? (
+        <span className="text-xs whitespace-nowrap text-muted-foreground">{note}</span>
       ) : null}
     </div>
   );

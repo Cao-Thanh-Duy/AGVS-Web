@@ -37,7 +37,8 @@ export const MISTAKE_LABELS: Record<MistakeType, string> = {
   SIGNAL_IGNORED: 'Bỏ qua tín hiệu',
   DEFECT_NOT_REPORTED: 'Không báo hư hỏng',
   EMERGENCY_TIMEOUT: 'Xử lý sự cố quá chậm',
-  TIME_LIMIT: 'Quá thời gian',
+  TIME_LIMIT: 'Hết thời gian cả bài',
+  STAGE_OVERTIME: 'Quá thời gian giai đoạn',
 };
 
 /** Tên vùng tốc độ (SRS 3.5.4). */

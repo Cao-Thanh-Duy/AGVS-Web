@@ -175,7 +175,7 @@ bấm, WebGL lỗi thì giữ ảnh. Ảnh / clip trên landing **chụp, quay t
 footage ngoài: mục Phương tiện 2 xe tách nền có nút chọn góc (F16D 4 góc, F4D 2 góc), trôi nhẹ theo cuộn; mục Điều kiện mỗi thẻ một clip
 lặp quay trên cùng tuyến (`MEDIA.conditions`, chỉ phát khi thẻ hiện trên màn hình, giảm chuyển động thì ảnh tĩnh). Mục Cảnh quay (`Showcase`) xếp dọc F16D rồi F4D (không còn nút chọn xe, WEB-LANDING-V4), mỗi xe 3 clip kéo đẩy / chở hàng
 1920 × 1080 quay 2560 × 1440 rồi thu nhỏ (không răng cưa), chỉ tải clip đang chọn khi khung hiện trên màn hình, hết clip tự sang cảnh kế. Đầu trang có clip nền ghép từ các cảnh quay (`MEDIA.hero`, mờ sau tiêu đề, chỉ màn ≥ 768 px); 4 thẻ
-Hoạt động có ảnh chụp trong Unity; Hỏi đáp (`Faq`, thẻ details gốc; cấu hình máy là bảng Tối thiểu / Khuyến nghị chép từ trang Hướng dẫn của Launcher — sửa ở Launcher thì sửa cả đây). Đã bỏ mục Giảng viên và dải số liệu (WEB-LANDING-V4). Điều hướng 6 mục, đủ từ
+Hoạt động có ảnh render trong Unity không HUD, không nhãn chấm điểm, dưới 4 thẻ là đoạn phim lặp (`MEDIA.activities.reel`, chỉ phát khi hiện trên màn hình — WEB-LANDING-V5); logo đầu trang trắng, 2,25rem; Hỏi đáp (`Faq`, thẻ details gốc; cấu hình máy là bảng Tối thiểu / Khuyến nghị chép từ trang Hướng dẫn của Launcher — sửa ở Launcher thì sửa cả đây). Đã bỏ mục Giảng viên và dải số liệu (WEB-LANDING-V4). Điều hướng 6 mục, đủ từ
 1200 px (nhỏ hơn dùng nút menu). Mọi đường dẫn
 media đi qua `MEDIA` — tự gắn `?v=<mã băm nội dung>` (`vite.config.ts` `__MEDIA_HASHES__`) để Cloudflare không giữ file cũ trùng tên. Mục Tải về không hiện
 SHA-256 (Launcher tự kiểm gói khi cập nhật). Chữ

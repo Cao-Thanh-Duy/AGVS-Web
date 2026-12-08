@@ -1,6 +1,7 @@
 # Xuất model xe của Unity sang GLB nhẹ cho landing (Blender 4+ / 5):
 #   blender -b -P tools/vehicles-3d/build_glb.py -- <xe.fbx> <xe.materials.json> <out.glb> [max_texture=2048] [ratio=1.0]
-# - Vật liệu dựng lại từ JSON do unity-materials.mjs trích (màu, texture màu, kim loại, độ bóng, trong suốt, phát sáng).
+# - Vật liệu dựng lại từ JSON do unity-materials.mjs trích (màu, texture màu + tiling, kim loại, độ bóng, trong suốt,
+#   cắt alpha → alphaMode MASK, phát sáng).
 # - Texture thu về tối đa max_texture px, lưu WebP; mesh nén Draco; ratio < 1 thì giảm tam giác (Decimate).
 # - Đưa xe về gốc toạ độ: tâm đáy ở (0, 0, 0), đầu xe hướng +Z của glTF (cùng hướng trong Unity).
 import json
@@ -78,6 +79,27 @@ for mat in bpy.data.materials:
     if img is not None:
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = img
+        sx, sy, ox, oy = um.get("baseMapST", [1, 1, 0, 0])
+        if (sx, sy, ox, oy) != (1, 1, 0, 0):
+            # tiling / offset của Unity → Mapping node, exporter ghi thành KHR_texture_transform
+            uv = nt.nodes.new("ShaderNodeTexCoord")
+            mapping = nt.nodes.new("ShaderNodeMapping")
+            mapping.inputs["Scale"].default_value = (sx, sy, 1.0)
+            mapping.inputs["Location"].default_value = (ox, oy, 0.0)
+            nt.links.new(uv.outputs["UV"], mapping.inputs["Vector"])
+            nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+        if um.get("alphaClip") and not um["transparent"]:
+            # cắt alpha như Unity: alpha = 1 - (alpha texture < cutoff) — mẫu exporter glTF nhận ra là alphaMode MASK
+            lt = nt.nodes.new("ShaderNodeMath")
+            lt.operation = "LESS_THAN"
+            nt.links.new(tex.outputs["Alpha"], lt.inputs[0])
+            lt.inputs[1].default_value = float(um.get("cutoff", 0.5))
+            inv = nt.nodes.new("ShaderNodeMath")
+            inv.operation = "SUBTRACT"
+            inv.inputs[0].default_value = 1.0
+            nt.links.new(lt.outputs[0], inv.inputs[1])
+            nt.links.new(inv.outputs[0], bsdf.inputs["Alpha"])
+            mat.surface_render_method = "DITHERED"
         if (r, g, b) != (1, 1, 1):
             mix = nt.nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"

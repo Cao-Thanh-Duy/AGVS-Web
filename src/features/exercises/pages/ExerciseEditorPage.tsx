@@ -1,4 +1,4 @@
-import { Columns3, Copy, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
+import { ClipboardCheck, Columns3, Copy, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams, type Blocker } from 'react-router';
@@ -575,6 +575,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   const ownReview = Boolean(
     review && detail && detail.ownerUsername.toLowerCase() === user.username.toLowerCase(),
   );
+  // Hoàng 07/12: Training Manager mở bài chờ duyệt của người khác từ tab Bài tập thì có lối sang trang duyệt (trước chỉ "chỉ xem được")
+  const canReviewHere = Boolean(
+    !review &&
+    status === 'PENDING' &&
+    versionId &&
+    user.role === 'TRAINING_MANAGER' &&
+    detail &&
+    detail.ownerUsername.toLowerCase() !== user.username.toLowerCase(),
+  );
   const busy = create.isPending || saveDraft.isPending || submit.isPending;
   const editsNewVersion = id && status && status !== 'DRAFT' && !readOnly;
   const time = scoringSettings.timeLimitMin;
@@ -630,6 +639,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
           ) : readOnly ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               <ContinuityChip gaps={gaps} onPick={openStage} />
+              {canReviewHere ? (
+                <Button
+                  className="rounded-full"
+                  onClick={() => void navigate(`${ROUTES.reviews}/${versionId}`)}
+                  title="Mở trang duyệt để Duyệt hoặc Trả lại phiên bản đang chờ duyệt"
+                >
+                  <ClipboardCheck aria-hidden /> Duyệt bài này
+                </Button>
+              ) : null}
               {canDuplicate ? (
                 <Button
                   className="rounded-full"
@@ -753,9 +771,11 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </p>
           ) : readOnly || editsNewVersion ? (
             <p className="text-sm text-muted-foreground">
-              {readOnly
-                ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
-                : 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'}
+              {canReviewHere
+                ? 'Bài đang chờ duyệt. Bấm Duyệt bài này để mở trang duyệt (Duyệt / Trả lại).'
+                : readOnly
+                  ? 'Bài này chỉ xem được: đang chờ duyệt, là bài định sẵn hoặc của người khác.'
+                  : 'Bài đã duyệt: lưu sẽ tạo phiên bản nháp mới, bài đang giao vẫn dùng phiên bản cũ.'}
             </p>
           ) : null}
 

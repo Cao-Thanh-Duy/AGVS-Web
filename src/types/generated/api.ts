@@ -2715,10 +2715,10 @@ export interface components {
             id: string;
         };
         /**
-         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT
+         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT; OUT_OF_BOUNDS (contract.42) = ra ngoài khu vực hoạt động của sân đỗ quá 10 giây, chí mạng 100 điểm, Unity tự ghi ở mọi bài lái
          * @enum {string}
          */
-        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT" | "STAGE_OVERTIME";
+        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT" | "STAGE_OVERTIME" | "OUT_OF_BOUNDS";
         /**
          * @description Mức độ lỗi (contract.21) — máy chủ suy từ điểm trừ khi lưu bài, client gửi gì cũng bị thay: MINOR Nhẹ (0–5), MAJOR Nặng (6–10),
          *     SEVERE Rất nặng (11–30), SERIOUS Nghiêm trọng (≥ 31, vẫn làm tiếp), CRITICAL Nguy hiểm (loại lỗi critical của score_rules — va

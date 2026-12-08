@@ -66,6 +66,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-08 · WEB-LANDING-V5 · Ảnh Hoạt động mới + đoạn phim, 3 clip đêm bằng F4D, logo to trắng, sửa kính đen model 3D
+
+**Đã làm** (nhánh `feature/WEB-LANDING-V5-anh-video-logo`; Duy 08/12):
+
+- Hoạt động: 4 ảnh mới render trong Unity không HUD (F4D nhà xưởng, F16D nối cần A320, F4D kéo dolly, F4D tới xe băng chuyền); bỏ nhãn "Có / Không chấm điểm"; thêm đoạn phim 10 s dưới 4 thẻ (`ActivitiesReel`: chỉ tải / phát khi hiện trên màn hình, giảm chuyển động thì ảnh tĩnh).
+- Điều kiện: 3 clip đêm (quang / mưa / sương mù) quay lại bằng xe F4D trước mũi A320.
+- Đầu trang: logo AGVS to hơn (2,25rem), màu trắng thay vàng.
+- Model 3D F16D: `unity-materials.mjs` đọc `_AlphaClip`, `_Cutoff`, tiling / offset `_BaseMap`; `build_glb.py` dựng cắt alpha (glTF `alphaMode: MASK`) và Mapping (`KHR_texture_transform`). Kính cửa dưới có logo AGVS, lưới mái, decal cảnh báo, hông xe trước xuất đục → đen; xuất lại `f16d.glb` (6,4 MB, cùng số tam giác). F4D không có vật liệu cắt alpha nên không xuất lại.
+  **Kiểm tra**: lint, build; xem trên trình duyệt (xem dưới).
+  **Ảnh hưởng Agent-Rules**: 01 §8 (landing: không còn nhãn chấm điểm ở Hoạt động, đoạn phim), 03.
+
 ### 2026-12-08 · WEB-SCORE-NOTE · W-13 giải thích điểm bài: lỗi Nguy hiểm 0 điểm, giai đoạn chưa làm tính 0
 
 **Đã làm** (nhánh `feature/WEB-SCORE-NOTE-giai-thich-diem`, đi cùng Backend PR #222 / contract.44; Duy 08/12: BE và FE hiện phần điểm đó cho hợp lí): `gen:api` (`SessionDetail.plannedStages`). W-13 ô Điểm có dòng giải thích — "Lỗi Nguy hiểm ở giai đoạn N: cả bài 0 điểm" (chữ đỏ), "Trung bình N giai đoạn · M giai đoạn chưa làm tính 0", "Rời bài giữa chừng: 0 điểm"; chỉ ghi khi số tính lại khớp điểm máy chủ (phiên chấm theo luật cũ trước contract.43 không có ghi chú sai). Bảng Điểm từng giai đoạn thêm dòng giai đoạn chưa làm (điểm 0, nhãn "Chưa làm") và nhãn "Lỗi Nguy hiểm" cạnh kết quả giai đoạn dính lỗi. `utils/scoreNote` (`scoreNote`, `stageRows`).

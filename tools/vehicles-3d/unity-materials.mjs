@@ -1,6 +1,6 @@
 // Đọc vật liệu URP (.mat) của một xe trong project Unity → JSON cho build-glb.py (Blender) dựng lại vật liệu khi xuất GLB.
 //   node tools/vehicles-3d/unity-materials.mjs <thư mục Unity Art/Models/Vehicles/<xe>> <out.json>
-// Lấy: màu gốc, texture màu (_BaseMap), kim loại, độ bóng, trong suốt, màu phát sáng. Không đọc normal map (web không cần).
+// Lấy: màu gốc, texture màu (_BaseMap, kèm tiling / offset), kim loại, độ bóng, trong suốt, cắt alpha (_AlphaClip), màu phát sáng. Không đọc normal map (web không cần).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -41,6 +41,14 @@ const texture = (src, key) => {
   return m ? (textures.get(m[1]) ?? null) : null;
 };
 
+// tiling / offset của một texture: dòng "- _BaseMap:", rồi m_Texture, m_Scale {x, y}, m_Offset {x, y}
+const texST = (src, key) => {
+  const m = new RegExp(
+    `- ${key}:\\s*\\n\\s*m_Texture: [^\\n]*\\n\\s*m_Scale: \\{x: ([-0-9.eE]+), y: ([-0-9.eE]+)\\}\\s*\\n\\s*m_Offset: \\{x: ([-0-9.eE]+), y: ([-0-9.eE]+)\\}`,
+  ).exec(src);
+  return m ? m.slice(1, 5).map(Number) : [1, 1, 0, 0];
+};
+
 const result = {};
 for (const file of fs.readdirSync(materialsDir)) {
   if (!file.endsWith('.mat')) continue;
@@ -53,6 +61,10 @@ for (const file of fs.readdirSync(materialsDir)) {
     metallic: num(src, '_Metallic', 0),
     smoothness: num(src, '_Smoothness', 0.5),
     transparent: num(src, '_Surface', 0) === 1,
+    // Duy 08/12: decal / lưới mái dùng cắt alpha — không đọc thì GLB ra đục, phần trong suốt của texture thành màu đen
+    alphaClip: num(src, '_AlphaClip', 0) === 1,
+    cutoff: num(src, '_Cutoff', 0.5),
+    baseMapST: texST(src, '_BaseMap'),
     emission: keywords.includes('_EMISSION') ? color(src, '_EmissionColor') : null,
   };
 }

@@ -44,7 +44,8 @@ ffmpeg -i xe.png -vf "crop=W:H:X:Y,pad=W2:H2:PX:PY:color=0x00000000,scale='min(1
 
 ## Clip 6 điều kiện — `videos/conditions/` + poster `images/conditions/`
 
-Quay trong Unity (22/11) ở cảnh `Apron_F16D_Towing`: camera sau lưng F16D nhìn về mũi A320 ở cửa ống lồng, trượt nhẹ 2,3 m trong 4 s;
+Quay trong Unity (22/11) ở cảnh `Apron_F16D_Towing`: camera sau lưng F16D nhìn về mũi A320 ở cửa ống lồng, trượt nhẹ 2,3 m trong 4 s.
+3 clip đêm quay lại bằng F4D (08/12, Duy): cảnh Tractor-07, đặt F4D trước mũi A320 stand 20 (ẩn moóc GPU), cùng cách quay, mưa cường độ 1, sương 0,7;
 thời tiết đặt bằng `ApronWeatherController.Apply` (ngày / đêm × quang / mưa / sương mù), đèn pha + đèn xoay bật khi đêm, mưa, sương.
 Mỗi khung 1280 × 720 ở 24 khung / giây (`Time.captureFramerate`). Ghép bằng ffmpeg: 0,5 s đầu hoà vào cuối nên lặp không giật (3,5 s),
 960 × 540 H.264 CRF 25, không tiếng, `+faststart` (230 – 420 KB mỗi clip). Poster = khung giữa clip, WebP 80 (23 – 40 KB).
@@ -80,11 +81,16 @@ ffmpeg -framerate 24 -i f%03d.png -filter_complex "[0]split[a][b];[a]trim=start=
 Ghép từ 6 clip của mục Cảnh quay (22/11): mỗi cảnh 2,4 s, chuyển cảnh mờ 0,4 s (đẩy lùi toàn cảnh → F4D chạy ngang → cận cần kéo → đoàn hàng
 → đẩy lùi ban đêm → chở hàng dưới mưa), nối cuối vào đầu để lặp liền, 12 s, 1600 × 900 H.264 CRF 25 (chỉ phát mờ sau tiêu đề, màn ≥ 768 px).
 
-## Ảnh Hoạt động — `images/activities/`
+## Ảnh + đoạn phim Hoạt động — `images/activities/`, `videos/activities/`
 
-Chụp trong Unity bằng `PlayModeCapture` (camera + mọi canvas HUD, 1920 × 1080), cắt vào phần chính rồi thu về 1280 px WebP 88:
-`tim-hieu-xe` (F16D_Explore xem 360°, thẻ móc kéo trước), `hoc-quy-trinh` (G-07 đẩy lùi, thẻ bước + EDM), `luyen-tap` (HUD lái F16D số F2),
-`bai-duoc-giao` (thẻ kết quả S-06, chạy thử trên cảnh lái nên tên bài là tên cảnh).
+Ảnh (08/12, Duy: ảnh đẹp hơn, không HUD): render bằng camera riêng trong Unity Play (không chụp màn hình), không UI / chấm mục tiêu /
+dải hướng dẫn, tắt quang sai màu / méo ống kính / hạt phim bằng Volume tạm (không sửa profile của cảnh), 2560 × 1600 MSAA 8× rồi thu về
+1280 × 800 WebP 86: `tim-hieu-xe` (F4D trong nhà xưởng `F4D_Explore`), `hoc-quy-trinh` (F16D nối cần vào càng mũi A320, Pushback-07),
+`luyen-tap` (F4D kéo dolly, Tractor-10), `bai-duoc-giao` (F4D kéo moóc hàng tới xe băng chuyền, Tractor-06).
+
+Đoạn phim dưới 4 thẻ `activities-reel.mp4` (10 s, lặp liền): 4 cảnh × 3 s, camera trượt chậm (F16D + A320 · F4D trước mũi A320 · xe băng
+chuyền · F4D kéo dolly), mỗi khung 1920 × 1080 ở 24 khung / giây (`Time.captureFramerate`), nối bằng xfade 0,5 s, 0,5 s đầu hoà vào cuối,
+1600 × 900 H.264 CRF 23 (3,4 MB). Poster `activities-reel.webp` = khung giữa cảnh đầu.
 
 ## Bản đồ sân đỗ — `images/results/maps/`
 
@@ -97,7 +103,7 @@ phủ, điểm xuất phát; xem đầu file) rồi `node tools/apron-maps/build
 ## Model 3D — `models/f16d.glb`, `models/f4d.glb`
 
 Xuất từ chính model trong project Unity (`Assets/_AGVS/Art/Models/Vehicles/<xe>/Src/<xe>.fbx`), vật liệu dựng lại theo file
-`.mat` URP (màu, texture màu, kim loại, độ bóng, trong suốt). Texture tối đa 2048 px WebP chất lượng 90, mesh nén Draco lượng tử hoá vị trí 16 / pháp tuyến 12 / UV 14 bit
+`.mat` URP (màu, texture màu + tiling / offset, kim loại, độ bóng, trong suốt, cắt alpha `_AlphaClip` → glTF `alphaMode: MASK`). 08/12: decal kính cửa, lưới mái, decal cảnh báo của F16D trước xuất đục nên phần trong suốt của texture thành màu đen. Texture tối đa 2048 px WebP chất lượng 90, mesh nén Draco lượng tử hoá vị trí 16 / pháp tuyến 12 / UV 14 bit
 (22/11, Duy: tăng chất lượng model): F16D 6,4 MB (~352 nghìn tam giác), F4D 2,4 MB (~202 nghìn). Giải nén Draco bằng `public/draco/` (chép từ `three/examples/jsm/libs/draco/gltf`,
 tự host để chạy offline, không gọi CDN).
 

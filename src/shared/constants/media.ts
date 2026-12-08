@@ -42,6 +42,10 @@ export const MEDIA = {
     learn: media('/media/images/activities/hoc-quy-trinh.webp'),
     practice: media('/media/images/activities/luyen-tap.webp'),
     assigned: media('/media/images/activities/bai-duoc-giao.webp'),
+    reel: {
+      video: media('/media/videos/activities/activities-reel.mp4'),
+      poster: media('/media/images/activities/activities-reel.webp'),
+    },
   },
   // Ảnh 2 xe chụp trong bản mô phỏng Unity, tách nền (nền trong suốt)
   vehicles: {

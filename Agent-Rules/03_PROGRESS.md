@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-08 · WEB-OUT-OF-BOUNDS · Nhãn lỗi "Ra ngoài khu vực hoạt động" (contract.42)
+
+**Đã làm** (nhánh `feature/WEB-OUT-OF-BOUNDS-nhan-loi`; Thái An 08/12, Backend PR #217): sinh lại `api.ts` từ openapi contract.42 (enum `MistakeType` thêm `OUT_OF_BOUNDS`); `MISTAKE_LABELS` thêm "Ra ngoài khu vực hoạt động". Không thêm vào danh sách gắn được vào giai đoạn (Unity tự ghi ở mọi bài lái, Backend chấm theo mặc định score_rules).
+**Kiểm tra**: typecheck, lint, build sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-07 · WEB-SESSION-TIME · W-13 thời gian từng giai đoạn và tổng thời gian, W-12 "Đã làm" khi đang tập
 
 **Đã làm** (nhánh `feature/WEB-SESSION-TIME-thoi-gian-giai-doan`, đi cùng Backend PR #214 / contract.41; Duy 07/12: dữ liệu thời gian Unity phải lên Web, khớp Backend): `gen:api`. W-13: ô "Thời gian làm" = `endedAt − startedAt` (đồng hồ thật, gồm lúc tạm dừng — cùng số với chip "Đã làm" của Unity), ghi "Tối đa N phút" (`timeLimitMin`), vượt thì chữ đỏ; bảng Điểm từng giai đoạn thêm cột Thời gian (`durationSec`, thời gian làm không tính tạm dừng) so với `estimatedMinutes` — quá giờ chữ đỏ "Quá m:ss". Bảng Đang tập (W-12, Tổng quan) thêm cột "Đã làm" (`elapsedSec` của heartbeat gần nhất, 30 giây một lần). Phiên cũ không có số thì "—". `formatDuration` (m:ss, từ 1 giờ h:mm:ss).

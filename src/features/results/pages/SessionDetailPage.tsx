@@ -21,6 +21,7 @@ import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
 import { pickApronMap } from '../utils/apronMaps';
 import { formatDuration, formatElapsed } from '../utils/format';
+import { scoreNote, stageRows, type StageRow } from '../utils/scoreNote';
 import { stageSpans } from '../utils/stageSpans';
 import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
@@ -62,6 +63,9 @@ export function SessionDetailPage() {
   const hasTrack = (track.data?.length ?? 0) > 0;
   // bản đồ đúng cảnh của bài (tàu bay, dolly đặt sẵn); chưa tải xong danh mục thì vẽ nền trơn
   const map = maps.data ? pickApronMap(maps.data, previewCodes, track.data?.[0]) : null;
+  // contract.43 / .44: giai đoạn chưa làm tính 0, lỗi Nguy hiểm thì cả bài 0 — ghi rõ cách ra điểm
+  const score = scoreNote(d);
+  const rows = stageRows(d);
   const totalSec = d.endedAt ? (Date.parse(d.endedAt) - Date.parse(d.startedAt)) / 1000 : null;
 
   const timelineColumns: DataTableColumn<TimelineRow>[] = [
@@ -114,7 +118,12 @@ export function SessionDetailPage() {
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <Fact label="Kết quả" value={OUTCOME_LABELS[d.outcome] + (d.late ? ' (nộp trễ)' : '')} />
-        <Fact label="Điểm" value={d.score === null ? '—' : String(d.score)} />
+        <Fact
+          label="Điểm"
+          value={d.score === null ? '—' : String(d.score)}
+          note={score.note}
+          warn={score.warn}
+        />
         {/* Duy 07/12 (contract.41): tổng thời gian = endedAt − startedAt, cùng số với chip "Đã làm" trong mô phỏng */}
         <Fact
           label="Thời gian làm"
@@ -137,13 +146,15 @@ export function SessionDetailPage() {
             { key: 'n', header: 'Giai đoạn', cell: (s) => s.stageNumber, className: 'w-28' },
             { key: 'sc', header: 'Kịch bản', cell: (s) => scenarioDisplayCode(s.scenarioCode) ?? '—' },
             // GĐ4 (contract.36): giai đoạn vào bằng chuyển cảnh = bản mô phỏng đặt lại xe vì không khớp giai đoạn trước, không trừ điểm
-            ...(d.stages.length > 1
+            ...(rows.length > 1
               ? [
                   {
                     key: 'entry',
                     header: 'Cách vào',
-                    cell: (s: (typeof d.stages)[number]) =>
-                      s.entry === 'AUTO_TRANSITION' ? (
+                    cell: (s: StageRow) =>
+                      s.missing ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : s.entry === 'AUTO_TRANSITION' ? (
                         <Badge
                           variant="outline"
                           className="border-chart-2 text-foreground"
@@ -164,21 +175,46 @@ export function SessionDetailPage() {
             {
               key: 'time',
               header: 'Thời gian',
-              cell: (s) => <StageTime durationSec={s.durationSec} estimatedMinutes={s.estimatedMinutes} />,
+              cell: (s) =>
+                s.missing ? (
+                  <span className="text-muted-foreground">—</span>
+                ) : (
+                  <StageTime durationSec={s.durationSec} estimatedMinutes={s.estimatedMinutes} />
+                ),
               className: 'w-48',
             },
-            { key: 'score', header: 'Điểm', cell: (s) => s.score, className: 'w-24' },
+            {
+              key: 'score',
+              header: 'Điểm',
+              cell: (s) =>
+                s.missing ? (
+                  <span className="text-muted-foreground" title="Giai đoạn chưa làm tính 0 vào điểm bài">
+                    0
+                  </span>
+                ) : (
+                  s.score
+                ),
+              className: 'w-24',
+            },
             {
               key: 'out',
               header: 'Kết quả',
-              cell: (s) => (
-                <Badge variant={s.outcome === 'PASSED' ? 'default' : 'secondary'}>
-                  {OUTCOME_LABELS[s.outcome]}
-                </Badge>
-              ),
+              cell: (s) =>
+                s.missing ? (
+                  <Badge variant="outline">Chưa làm</Badge>
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    <Badge variant={s.outcome === 'PASSED' ? 'default' : 'secondary'}>
+                      {OUTCOME_LABELS[s.outcome]}
+                    </Badge>
+                    {(s.violations ?? []).some((v) => v.severity === 'CRITICAL') ? (
+                      <Badge variant="destructive">Lỗi Nguy hiểm</Badge>
+                    ) : null}
+                  </div>
+                ),
             },
           ]}
-          rows={d.stages}
+          rows={rows}
           getRowId={(s) => String(s.stageNumber)}
           emptyMessage="Phiên chưa có giai đoạn nào."
         />

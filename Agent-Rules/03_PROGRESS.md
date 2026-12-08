@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-08 · WEB-SCORE-NOTE · W-13 giải thích điểm bài: lỗi Nguy hiểm 0 điểm, giai đoạn chưa làm tính 0
+
+**Đã làm** (nhánh `feature/WEB-SCORE-NOTE-giai-thich-diem`, đi cùng Backend PR #222 / contract.44; Duy 08/12: BE và FE hiện phần điểm đó cho hợp lí): `gen:api` (`SessionDetail.plannedStages`). W-13 ô Điểm có dòng giải thích — "Lỗi Nguy hiểm ở giai đoạn N: cả bài 0 điểm" (chữ đỏ), "Trung bình N giai đoạn · M giai đoạn chưa làm tính 0", "Rời bài giữa chừng: 0 điểm"; chỉ ghi khi số tính lại khớp điểm máy chủ (phiên chấm theo luật cũ trước contract.43 không có ghi chú sai). Bảng Điểm từng giai đoạn thêm dòng giai đoạn chưa làm (điểm 0, nhãn "Chưa làm") và nhãn "Lỗi Nguy hiểm" cạnh kết quả giai đoạn dính lỗi. `utils/scoreNote` (`scoreNote`, `stageRows`).
+**Kiểm tra**: typecheck, lint, build sạch. Chạy `scoreNote` với 4 ví dụ của Lanh — (80, 90, 80) → "Trung bình 3 giai đoạn"; (80, Nguy hiểm, chưa làm) → "Lỗi Nguy hiểm ở giai đoạn 2: cả bài 0 điểm"; (80, 90, chưa làm) = 57 → "… 1 giai đoạn chưa làm tính 0"; phiên luật cũ 95 điểm có lỗi Nguy hiểm → không ghi chú.
+**Chưa kiểm**: xem trên trình duyệt với Backend thật (máy không có Postgres / Docker); 390 px.
+**Ảnh hưởng Agent-Rules**: 01 §8 (điểm bài tập); 03.
+
 ### 2026-12-08 · WEB-OUT-OF-BOUNDS · Nhãn lỗi "Ra ngoài khu vực hoạt động" (contract.42)
 
 **Đã làm** (nhánh `feature/WEB-OUT-OF-BOUNDS-nhan-loi`; Thái An 08/12, Backend PR #217): sinh lại `api.ts` từ openapi contract.42 (enum `MistakeType` thêm `OUT_OF_BOUNDS`); `MISTAKE_LABELS` thêm "Ra ngoài khu vực hoạt động". Không thêm vào danh sách gắn được vào giai đoạn (Unity tự ghi ở mọi bài lái, Backend chấm theo mặc định score_rules).

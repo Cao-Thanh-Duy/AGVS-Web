@@ -3334,7 +3334,10 @@ export interface components {
             /** Format: uuid */
             sessionId: string;
             outcome: components["schemas"]["SessionOutcome"];
-            /** @example 86 */
+            /**
+             * @description contract.43 — điểm bài = trung bình mọi giai đoạn của bài, giai đoạn chưa làm tính 0; có lỗi CRITICAL (Nguy hiểm) ở bất kỳ giai đoạn nào thì 0 (Lanh 08/12). Điểm từng giai đoạn ở `stages[].score` không đổi. Phiên học: trung bình các giai đoạn đã làm.
+             * @example 86
+             */
             score: number;
             /** @default false */
             late: boolean;
@@ -3382,6 +3385,11 @@ export interface components {
             commentedAt?: string | null;
             /** @description contract.41 — thời gian tối đa cả bài của phiên bản (phút); tổng thời gian phiên = endedAt − startedAt */
             timeLimitMin?: number | null;
+            /** @description contract.44 — mọi giai đoạn của phiên bản bài, kể cả giai đoạn chưa làm (điểm bài = trung bình mọi giai đoạn, chưa làm tính 0; có lỗi CRITICAL thì 0 — contract.43) */
+            plannedStages?: {
+                stageNumber: number;
+                scenarioCode?: string | null;
+            }[] | null;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;

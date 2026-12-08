@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LoaderCircle, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
-import { useFieldArray, useForm, type FieldPath } from 'react-hook-form';
+import { useState, type ChangeEvent } from 'react';
+import { useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -15,6 +15,8 @@ import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules, useUpdateScoreRules } from '../api/settingsApi';
 import { MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
+
+const CRITICAL_PENALTY = 100;
 
 const isInt = (s: string, lo: number, hi: number) => {
   const n = Number(s);
@@ -122,6 +124,8 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
     control,
     handleSubmit,
     setError,
+    setValue,
+    getValues,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -138,6 +142,21 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
     },
   });
   const { fields } = useFieldArray({ control, name: 'rules' });
+  const criticalFlags = useWatch({ control, name: 'rules' }).map((r) => r.critical);
+  // Duy 09/12: tích Nguy hiểm thì điểm trừ thành 100 / 100 / 100 (Backend cũng ép); bỏ tích thì trả số cũ
+  const [savedPenalties] = useState(() => new Map<number, [string, string, string]>());
+  const toggleCritical = (i: number, critical: boolean) => {
+    const keys = ['defaultPenalty', 'minPenalty', 'maxPenalty'] as const;
+    const opts = { shouldDirty: true, shouldValidate: true };
+    if (critical) {
+      const r = getValues(`rules.${i}`);
+      savedPenalties.set(i, [r.defaultPenalty, r.minPenalty, r.maxPenalty]);
+      keys.forEach((k) => setValue(`rules.${i}.${k}`, String(CRITICAL_PENALTY), opts));
+    } else {
+      const old = savedPenalties.get(i);
+      if (old) keys.forEach((k, j) => setValue(`rules.${i}.${k}`, old[j] ?? '', opts));
+    }
+  };
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null);
@@ -216,6 +235,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
               const e = errors.rules?.[i];
               const name = labelOf(f.mistakeType);
               const locked = f.mistakeType === 'COLLISION_CRITICAL';
+              const critical = locked || criticalFlags[i] === true;
               return (
                 <TableRow key={f.id} className="align-top">
                   <TableCell>
@@ -232,6 +252,8 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                     <TableCell key={key}>
                       <Input
                         {...register(`rules.${i}.${key}`)}
+                        readOnly={critical}
+                        title={critical ? 'Lỗi Nguy hiểm luôn trừ 100' : undefined}
                         inputMode="numeric"
                         aria-label={`Điểm trừ ${label} – ${name}`}
                         aria-invalid={e?.[key] ? true : undefined}
@@ -258,7 +280,10 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                         </>
                       ) : (
                         <RoundCheck
-                          {...register(`rules.${i}.critical`)}
+                          {...register(`rules.${i}.critical`, {
+                            onChange: (ev: ChangeEvent<HTMLInputElement>) =>
+                              toggleCritical(i, ev.target.checked),
+                          })}
                           aria-label={`Lỗi nguy hiểm (đánh rớt bài) – ${name}`}
                         />
                       )}

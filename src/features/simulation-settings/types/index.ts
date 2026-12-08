@@ -39,6 +39,7 @@ export const MISTAKE_LABELS: Record<MistakeType, string> = {
   EMERGENCY_TIMEOUT: 'Xử lý sự cố quá chậm',
   TIME_LIMIT: 'Hết thời gian cả bài',
   STAGE_OVERTIME: 'Quá thời gian giai đoạn',
+  OUT_OF_BOUNDS: 'Ra ngoài khu vực hoạt động',
 };
 
 /** Tên vùng tốc độ (SRS 3.5.4). */

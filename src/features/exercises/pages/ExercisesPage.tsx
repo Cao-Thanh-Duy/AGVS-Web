@@ -17,6 +17,7 @@ import { FilterPills, type FilterPillOption } from '@/shared/components/FilterPi
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 import {
   useDeleteExercise,
@@ -130,7 +131,7 @@ export function ExercisesPage() {
     if (!deleting) return;
     try {
       await remove.mutateAsync(deleting.id);
-      toast.success(`Đã xoá bài ${deleting.code}.`);
+      toast.success(`Đã xoá bài ${scenarioDisplayCode(deleting.code)}.`);
     } catch (error) {
       toast.error(
         toApiError(error)?.code === 'INVALID_STATE'
@@ -166,7 +167,7 @@ export function ExercisesPage() {
       cell: (e) => (
         <div className="grid gap-0.5">
           <span className="font-medium">{e.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">{e.code}</span>
+          <span className="font-mono text-xs text-muted-foreground">{scenarioDisplayCode(e.code)}</span>
         </div>
       ),
     },

@@ -14,7 +14,7 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules, useUpdateScoreRules } from '../api/settingsApi';
-import { MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
+import { ALWAYS_CRITICAL, MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
 
 const CRITICAL_PENALTY = 100;
 
@@ -126,6 +126,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
     setError,
     setValue,
     getValues,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -147,7 +148,8 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
   const [savedPenalties] = useState(() => new Map<number, [string, string, string]>());
   const toggleCritical = (i: number, critical: boolean) => {
     const keys = ['defaultPenalty', 'minPenalty', 'maxPenalty'] as const;
-    const opts = { shouldDirty: true, shouldValidate: true };
+    // Đặt đủ 3 ô rồi mới kiểm cả dòng: kiểm từng ô ngay khi đặt thì ô Mặc định bị so với Tối thiểu / Tối đa còn là 100 → báo lỗi sai
+    const opts = { shouldDirty: true };
     if (critical) {
       const r = getValues(`rules.${i}`);
       savedPenalties.set(i, [r.defaultPenalty, r.minPenalty, r.maxPenalty]);
@@ -156,6 +158,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       const old = savedPenalties.get(i);
       if (old) keys.forEach((k, j) => setValue(`rules.${i}.${k}`, old[j] ?? '', opts));
     }
+    void trigger(`rules.${i}`);
   };
 
   const onSubmit = handleSubmit(async (v) => {
@@ -168,7 +171,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
           minPenalty: Number(r.minPenalty),
           maxPenalty: Number(r.maxPenalty),
           // va chạm tàu bay / người luôn CRITICAL (BR-16)
-          critical: r.mistakeType === 'COLLISION_CRITICAL' ? true : r.critical,
+          critical: ALWAYS_CRITICAL.has(r.mistakeType as MistakeType) ? true : r.critical,
         })),
         passThreshold: toNumbers(v.passThreshold),
         timeLimitMin: toNumbers(v.timeLimitMin),
@@ -181,13 +184,6 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       setFormError(describeApiError(error));
     }
   });
-
-  const cellError = (message?: string) =>
-    message ? (
-      <p role="alert" className="mt-1 text-xs text-destructive">
-        {message}
-      </p>
-    ) : null;
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
@@ -234,7 +230,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
             {fields.map((f, i) => {
               const e = errors.rules?.[i];
               const name = labelOf(f.mistakeType);
-              const locked = f.mistakeType === 'COLLISION_CRITICAL';
+              const locked = ALWAYS_CRITICAL.has(f.mistakeType as MistakeType);
               const critical = locked || criticalFlags[i] === true;
               return (
                 <TableRow key={f.id} className="align-top">
@@ -253,13 +249,18 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                       <Input
                         {...register(`rules.${i}.${key}`)}
                         readOnly={critical}
-                        title={critical ? 'Lỗi Nguy hiểm luôn trừ 100' : undefined}
+                        // Duy 09/12: lỗi chỉ tô viền ô (chữ lỗi dưới ô làm lệch hàng) — câu lỗi ở tooltip và cho trình đọc màn hình
+                        title={e?.[key]?.message ?? (critical ? 'Lỗi Nguy hiểm luôn trừ 100' : undefined)}
                         inputMode="numeric"
                         aria-label={`Điểm trừ ${label} – ${name}`}
                         aria-invalid={e?.[key] ? true : undefined}
                         className="w-24 font-mono"
                       />
-                      {cellError(e?.[key]?.message)}
+                      {e?.[key]?.message ? (
+                        <span role="alert" className="sr-only">
+                          {e[key].message}
+                        </span>
+                      ) : null}
                     </TableCell>
                   ))}
                   <TableCell>

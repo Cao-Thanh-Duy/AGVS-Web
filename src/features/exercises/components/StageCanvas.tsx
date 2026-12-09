@@ -651,8 +651,8 @@ export function StageCanvas({
           removing == null
             ? ''
             : removing < stages.length - 1
-              ? `Giai đoạn ${removing + 1} (${scenarios.get(stages[removing]?.scenarioId ?? '')?.code ?? 'kịch bản'}) bị bỏ khỏi bài. Các giai đoạn sau tự đôn lên: giai đoạn ${removing + 2} thành giai đoạn ${removing + 1}… Thay đổi chỉ lưu khi bấm Lưu nháp.`
-              : `Giai đoạn ${removing + 1} (${scenarios.get(stages[removing]?.scenarioId ?? '')?.code ?? 'kịch bản'}) bị bỏ khỏi bài. Thay đổi chỉ lưu khi bấm Lưu nháp.`
+              ? `Giai đoạn ${removing + 1} (${scenarioDisplayCode(scenarios.get(stages[removing]?.scenarioId ?? '')?.code) ?? 'kịch bản'}) bị bỏ khỏi bài. Các giai đoạn sau tự đôn lên: giai đoạn ${removing + 2} thành giai đoạn ${removing + 1}… Thay đổi chỉ lưu khi bấm Lưu nháp.`
+              : `Giai đoạn ${removing + 1} (${scenarioDisplayCode(scenarios.get(stages[removing]?.scenarioId ?? '')?.code) ?? 'kịch bản'}) bị bỏ khỏi bài. Thay đổi chỉ lưu khi bấm Lưu nháp.`
         }
         confirmLabel="Xoá giai đoạn"
         destructive

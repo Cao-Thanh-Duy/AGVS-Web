@@ -62,6 +62,7 @@ import {
   type ExerciseVersionInput,
 } from '../types';
 import type { Orientation } from '@/shared/utils/stageLayout';
+import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 import {
   emptyDraft,
   estimatedTotal,
@@ -606,7 +607,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </button>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">
-                {detail?.code ? <span className="font-mono">{detail.code} · </span> : null}
+                {detail?.code ? (
+                  <span className="font-mono">{scenarioDisplayCode(detail.code)} · </span>
+                ) : null}
                 {status ? STATUS_LABELS[status] : 'Bài mới'}
               </p>
               <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -919,7 +922,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
       {refsOpen && versionId ? (
         <ReferencePanel
           versionId={versionId}
-          exerciseCode={detail?.code}
+          exerciseCode={scenarioDisplayCode(detail?.code)}
           exerciseName={draft.name}
           stages={refStages}
           dirty={dirty}

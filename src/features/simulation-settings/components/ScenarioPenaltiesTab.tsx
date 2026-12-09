@@ -23,10 +23,8 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules } from '../api/settingsApi';
-import { MISTAKE_LABELS, SEVERITY_LABELS, severityOf, type ScoringSettings } from '../types';
+import { ALWAYS_CRITICAL, MISTAKE_LABELS, SEVERITY_LABELS, severityOf, type ScoringSettings } from '../types';
 import { compareScenarioCodes, compareVehicleCodes, scenarioDisplayCode } from '@/shared/utils/scenarioCode';
-
-const LOCKED = 'COLLISION_CRITICAL';
 
 /** Khi nào loại lỗi có trong stage của kịch bản (BE-RULES). */
 function appliesWhen(o: ScenarioRuleOption) {
@@ -224,7 +222,7 @@ function PenaltyForm({ scenario, scoring }: { scenario: Scenario; scoring: Scori
           <TableBody>
             {items.map(({ option: o, min, max, fallback }, i) => {
               const name = MISTAKE_LABELS[o.ruleKey] ?? o.ruleKey;
-              const locked = o.ruleKey === LOCKED;
+              const locked = ALWAYS_CRITICAL.has(o.ruleKey);
               const current = values[i]?.penalty ?? '';
               const message = errors.rows?.[i]?.penalty?.message;
               return (

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · WEB-CRITICAL (sửa) · Bỏ tích Nguy hiểm không còn báo lỗi sai, lỗi ô điểm trừ chỉ tô viền
+
+**Đã làm** (nhánh `fix/WEB-CRITICAL-loi-o-diem-tru`; Duy 09/12: bật tắt dấu tích làm lệch hàng, chỉ cần viền ô): W-06 tab Quy tắc chấm điểm — bỏ tích Nguy hiểm trả 3 số cũ rồi mới kiểm cả dòng (trước kiểm từng ô nên ô Mặc định bị so với Tối thiểu / Tối đa còn 100, hiện "Mặc định phải nằm giữa…"). Lỗi ô điểm trừ chỉ tô viền đỏ, câu lỗi ở tooltip và cho trình đọc màn hình — không còn dòng chữ dưới ô đẩy lệch hàng.
+**Kiểm tra**: eslint, `tsc -b` sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-CRITICAL · Tích Nguy hiểm thì điểm trừ thành 100 / 100 / 100
 
 **Đã làm** (nhánh `feature/WEB-CRITICAL-diem-tru-100`, đi cùng Backend PR #224; Duy 09/12): W-06 tab Quy tắc chấm điểm — tích ô Nguy hiểm thì ba ô Mặc định / Tối thiểu / Tối đa tự đổi thành 100 và khoá (chỉ đọc); bỏ tích thì trả lại số trước đó (trong lần sửa đang mở). Backend cũng ép 100 khi lưu.

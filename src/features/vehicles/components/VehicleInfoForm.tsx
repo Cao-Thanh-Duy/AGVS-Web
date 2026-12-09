@@ -16,7 +16,6 @@ import { CATEGORY_LABELS, isDrivable, type VehicleDetail } from '../types';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Ô Tên xe là bắt buộc.').max(100, 'Tên xe dài tối đa 100 ký tự.'),
-  manufacturer: z.string().trim().max(100, 'Hãng sản xuất dài tối đa 100 ký tự.'),
   specifications: z.array(
     z.object({
       label: z.string().trim().min(1, 'Nhập tên thông số.'),
@@ -24,26 +23,49 @@ const schema = z.object({
       manualSection: z.string().trim(),
     }),
   ),
-  guidelines: z.string(),
+  overview: z.object({
+    summary: z.string().max(1000, 'Tối đa 1000 ký tự.'),
+    location: z.string().max(1000, 'Tối đa 1000 ký tự.'),
+    usage: z.string().max(1000, 'Tối đa 1000 ký tự.'),
+    inspection: z.string().max(1000, 'Tối đa 1000 ký tự.'),
+    safetyNote: z.string().max(1000, 'Tối đa 1000 ký tự.'),
+  }),
 });
 type FormValues = z.infer<typeof schema>;
 
 function toForm(v: VehicleDetail): FormValues {
   return {
     name: v.name,
-    manufacturer: v.manufacturer ?? '',
     specifications: v.specifications.map((s) => ({
       label: s.label,
       value: s.value,
       manualSection: s.manualSection ?? '',
     })),
-    guidelines: v.guidelines ?? '',
+    overview: {
+      summary: v.overview?.summary ?? '',
+      location: v.overview?.location ?? '',
+      usage: v.overview?.usage ?? '',
+      inspection: v.overview?.inspection ?? '',
+      safetyNote: v.overview?.safetyNote ?? '',
+    },
   };
 }
 
 const emptyToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
-/** W-04 tab Information (SRS 3.4.1): mã, nhóm, asset 3D chỉ đọc; tên, hãng, bảng thông số, hướng dẫn sửa được. */
+/** 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của bản mô phỏng (Duy 09/12). */
+const OVERVIEW_FIELDS = [
+  { key: 'summary', label: 'Tác dụng' },
+  { key: 'location', label: 'Vị trí & nhận dạng' },
+  { key: 'usage', label: 'Cách sử dụng' },
+  { key: 'inspection', label: 'Kiểm tra trước ca' },
+  { key: 'safetyNote', label: 'Lưu ý an toàn' },
+] as const;
+
+/**
+ * W-04 tab Information (SRS 3.4.1): mã, nhóm, asset 3D chỉ đọc; tên, bảng thông số, chữ Tổng quan sửa được.
+ * Hãng sản xuất và hướng dẫn vận hành bỏ khỏi Portal (Duy 09/12: bản mô phỏng không hiện) — gửi lại giá trị đang có.
+ */
 export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
   // Thiết bị kéo đẩy (cần kéo, dolly) dùng cùng form với xe, chỉ đổi chữ
   const noun = isDrivable(vehicle.category) ? 'xe' : 'thiết bị';
@@ -64,17 +86,24 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
     try {
       const saved = await update.mutateAsync({
         name: values.name.trim(),
-        manufacturer: emptyToNull(values.manufacturer),
+        manufacturer: vehicle.manufacturer ?? null,
         specifications: values.specifications.map((s) => ({
           label: s.label.trim(),
           value: s.value.trim(), // đơn vị là một phần giá trị, giữ nguyên như nhập (SRS 3.4.1)
           manualSection: emptyToNull(s.manualSection),
         })),
-        guidelines: emptyToNull(values.guidelines),
+        guidelines: vehicle.guidelines ?? null,
+        overview: {
+          summary: emptyToNull(values.overview.summary),
+          location: emptyToNull(values.overview.location),
+          usage: emptyToNull(values.overview.usage),
+          inspection: emptyToNull(values.overview.inspection),
+          safetyNote: emptyToNull(values.overview.safetyNote),
+        },
         rowVersion: vehicle.rowVersion,
       });
       reset(toForm(saved));
-      toast.success('Đã lưu thành công.'); // MSG-09
+      toast.success('Đã lưu thành công. Bản mô phỏng đang mở sẽ cập nhật ngay.'); // MSG-09
     } catch (error) {
       const byField = fieldErrors(error);
       for (const [field, message] of Object.entries(byField)) {
@@ -100,17 +129,14 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
         <FormField id="vehicle-name" label={`Tên ${noun}`} error={errors.name?.message}>
           <Input {...register('name')} autoComplete="off" />
         </FormField>
-        <FormField id="vehicle-manufacturer" label="Hãng sản xuất" error={errors.manufacturer?.message}>
-          <Input {...register('manufacturer')} autoComplete="off" />
-        </FormField>
       </div>
 
       <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
         <legend className="mb-1 text-sm font-medium">Thông số kỹ thuật</legend>
         <p className="text-xs text-muted-foreground">
           Ghi đơn vị ngay trong giá trị (vd. “8,27 bar (120 psi)”). Bản mô phỏng hiện đúng như nhập ở mục Tổng
-          quan của màn tìm hiểu xe; tên xe hiện trên thẻ chọn xe. Học viên thấy nội dung mới khi về Main Menu,
-          không cần mở lại bản mô phỏng.
+          quan của màn tìm hiểu xe; tên xe hiện trên thẻ chọn xe. Bản mô phỏng đang mở nhận nội dung mới ngay
+          khi lưu.
         </p>
         {specs.fields.length === 0 ? (
           <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
@@ -176,14 +202,25 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
         </Button>
       </fieldset>
 
-      <FormField
-        id="vehicle-guidelines"
-        label="Hướng dẫn vận hành"
-        hint={`Hiển thị trong màn tìm hiểu ${noun} của client.`}
-        error={errors.guidelines?.message}
-      >
-        <Textarea {...register('guidelines')} rows={6} />
-      </FormField>
+      <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
+        <legend className="mb-1 text-sm font-medium">Tổng quan</legend>
+        <p className="text-xs text-muted-foreground">
+          Chữ bảng Tổng quan ở màn tìm hiểu {noun} của bản mô phỏng. Để trống mục nào thì bản mô phỏng dùng
+          chữ có sẵn cho mục đó.
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {OVERVIEW_FIELDS.map((f) => (
+            <FormField
+              key={f.key}
+              id={`vehicle-overview-${f.key}`}
+              label={f.label}
+              error={errors.overview?.[f.key]?.message}
+            >
+              <Textarea {...register(`overview.${f.key}`)} rows={4} />
+            </FormField>
+          ))}
+        </div>
+      </fieldset>
 
       {formError ? (
         <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">

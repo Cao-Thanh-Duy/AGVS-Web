@@ -126,6 +126,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
     setError,
     setValue,
     getValues,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -147,7 +148,8 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
   const [savedPenalties] = useState(() => new Map<number, [string, string, string]>());
   const toggleCritical = (i: number, critical: boolean) => {
     const keys = ['defaultPenalty', 'minPenalty', 'maxPenalty'] as const;
-    const opts = { shouldDirty: true, shouldValidate: true };
+    // Đặt đủ 3 ô rồi mới kiểm cả dòng: kiểm từng ô ngay khi đặt thì ô Mặc định bị so với Tối thiểu / Tối đa còn là 100 → báo lỗi sai
+    const opts = { shouldDirty: true };
     if (critical) {
       const r = getValues(`rules.${i}`);
       savedPenalties.set(i, [r.defaultPenalty, r.minPenalty, r.maxPenalty]);
@@ -156,6 +158,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       const old = savedPenalties.get(i);
       if (old) keys.forEach((k, j) => setValue(`rules.${i}.${k}`, old[j] ?? '', opts));
     }
+    void trigger(`rules.${i}`);
   };
 
   const onSubmit = handleSubmit(async (v) => {
@@ -181,13 +184,6 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       setFormError(describeApiError(error));
     }
   });
-
-  const cellError = (message?: string) =>
-    message ? (
-      <p role="alert" className="mt-1 text-xs text-destructive">
-        {message}
-      </p>
-    ) : null;
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
@@ -253,13 +249,18 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                       <Input
                         {...register(`rules.${i}.${key}`)}
                         readOnly={critical}
-                        title={critical ? 'Lỗi Nguy hiểm luôn trừ 100' : undefined}
+                        // Duy 09/12: lỗi chỉ tô viền ô (chữ lỗi dưới ô làm lệch hàng) — câu lỗi ở tooltip và cho trình đọc màn hình
+                        title={e?.[key]?.message ?? (critical ? 'Lỗi Nguy hiểm luôn trừ 100' : undefined)}
                         inputMode="numeric"
                         aria-label={`Điểm trừ ${label} – ${name}`}
                         aria-invalid={e?.[key] ? true : undefined}
                         className="w-24 font-mono"
                       />
-                      {cellError(e?.[key]?.message)}
+                      {e?.[key]?.message ? (
+                        <span role="alert" className="sr-only">
+                          {e[key].message}
+                        </span>
+                      ) : null}
                     </TableCell>
                   ))}
                   <TableCell>

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · WEB-CRITICAL (sửa) · Bỏ tích Nguy hiểm không còn báo lỗi sai, lỗi ô điểm trừ chỉ tô viền
+
+**Đã làm** (nhánh `fix/WEB-CRITICAL-loi-o-diem-tru`; Duy 09/12: bật tắt dấu tích làm lệch hàng, chỉ cần viền ô): W-06 tab Quy tắc chấm điểm — bỏ tích Nguy hiểm trả 3 số cũ rồi mới kiểm cả dòng (trước kiểm từng ô nên ô Mặc định bị so với Tối thiểu / Tối đa còn 100, hiện "Mặc định phải nằm giữa…"). Lỗi ô điểm trừ chỉ tô viền đỏ, câu lỗi ở tooltip và cho trình đọc màn hình — không còn dòng chữ dưới ô đẩy lệch hàng.
+**Kiểm tra**: eslint, `tsc -b` sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-MA-BAI-HOC · Mã bài học hiện Tractor-xx / Pushback-xx
 
 **Đã làm** (nhánh `feature/WEB-MA-BAI-HOC-pushback-tractor`; Duy 09/12: trang Bài tập còn ghi S-xx): mã bài học (mã = mã kịch bản `S01-F4D-…`) hiện qua `scenarioDisplayCode` ở W-07 (danh sách, thông báo xoá), đầu trang soạn bài / duyệt bài, panel tham chiếu, W-02 bài tập của tôi, hộp xoá giai đoạn, hộp ngừng dùng kịch bản. Bài luyện tập / tự soạn (EX…) giữ nguyên.

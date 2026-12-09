@@ -23,16 +23,18 @@ import { useSaveComponent } from '../api/vehiclesApi';
 import { ZONE_LABELS, type VehicleComponent } from '../types';
 
 const required = (label: string) => z.string().trim().min(1, `Ô ${label} là bắt buộc.`); // MSG-06
+// giới hạn khớp Backend (VehicleComponentInputValidator; Duy 09/12: Vị trí 100 → 500 ký tự)
+const max = (n: number) => `Tối đa ${n} ký tự.`;
 
 // Duy 28/11 (contract.31): chỉ phần chữ hiện cho học viên sửa được — bản mô phỏng phủ chữ này lên màn tìm hiểu xe theo
 // highlight key. Mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity nên chỉ xem (Backend cũng giữ nguyên).
 const schema = z.object({
-  name: required('Tên bộ phận'),
-  location: required('Vị trí'),
-  function: required('Chức năng'),
-  operation: z.string(),
-  inspection: z.string(),
-  safetyNote: z.string(),
+  name: required('Tên bộ phận').max(100, max(100)),
+  location: required('Vị trí').max(500, max(500)),
+  function: required('Chức năng').max(1000, max(1000)),
+  operation: z.string().max(5000, max(5000)),
+  inspection: z.string().max(5000, max(5000)),
+  safetyNote: z.string().max(1000, max(1000)),
 });
 type FormValues = z.infer<typeof schema>;
 

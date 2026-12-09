@@ -238,7 +238,7 @@ function ScenarioView({ scenario: s }: { scenario: Scenario }) {
       {refsOpen && versionId ? (
         <ReferencePanel
           versionId={versionId}
-          exerciseCode={s.code}
+          exerciseCode={scenarioDisplayCode(s.code)}
           exerciseName={s.name}
           stages={refStages}
           subject="scenario"

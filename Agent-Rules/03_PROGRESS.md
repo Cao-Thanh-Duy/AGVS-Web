@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · WEB-CONTENT-PUSH · W-04 bỏ Hãng / Hướng dẫn, thêm chữ Tổng quan 5 mục (contract.46)
+
+**Đã làm** (nhánh `feature/WEB-CONTENT-PUSH`; đi cùng Backend #229; Duy 09/12: Hãng sản xuất / hướng dẫn bỏ khỏi Web, chữ Tổng quan sửa được ở cả 5 xe / thiết bị, sửa trên Web thì Unity cập nhật liền): `gen:api` theo contract.46. `VehicleInfoForm`: bỏ ô Hãng sản xuất và Hướng dẫn vận hành (gửi lại giá trị đang có để không xoá), thêm mục "Tổng quan" 5 ô (Tác dụng, Vị trí & nhận dạng, Cách sử dụng, Kiểm tra trước ca, Lưu ý an toàn; tối đa 1000 ký tự, trống = bản mô phỏng dùng chữ có sẵn) cho cả xe và thiết bị. Thông báo lưu: "Bản mô phỏng đang mở sẽ cập nhật ngay."
+**Kiểm tra**: eslint, `tsc -b`, build sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-CRITICAL-TYPES · Nhãn 7 loại lỗi Nguy hiểm riêng, khoá ở W-06 (contract.45)
 
 **Đã làm** (nhánh `feature/WEB-CRITICAL-TYPES` tách từ `fix/WEB-CRITICAL-loi-o-diem-tru` — merge sau #151; đi cùng Backend #227): `gen:api` theo contract.45. `MISTAKE_LABELS` thêm Gãy cần / góc kéo vượt giới hạn, Gập đoàn moóc, Đi dưới thân / cánh tàu bay, Chạy khi chốt móc chưa cài, Đỗ sai chỗ không chỉnh lại, Rời ghế khi máy còn nổ, Thao tác nguy hiểm (W-06, W-08, W-12, W-13 dùng chung). `ALWAYS_CRITICAL` (khớp Backend `AlwaysCriticalRules`): tab Quy tắc chấm điểm và Điểm trừ theo kịch bản khoá ô Nguy hiểm + điểm trừ 100 cho các loại này (trước chỉ va chạm tàu bay / người).

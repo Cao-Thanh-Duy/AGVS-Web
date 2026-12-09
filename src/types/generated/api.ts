@@ -1534,6 +1534,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/client/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Luồng sự kiện đổi nội dung (Server-Sent Events) — contract.46
+         * @description Duy 09/12: Unity mở một kết nối giữ lâu. Portal lưu xe, bộ phận, kịch bản hay cấu hình mô phỏng thì máy chủ gửi
+         *     `event: content-changed` + `data: {"scope":"catalog|settings","at":"…"}`; Unity tải lại `/client/content` (If-None-Match) và cập
+         *     nhật liền. 25 giây một dòng `: ping` để proxy không cắt kết nối; `retry: 3000` gợi ý thời gian nối lại.
+         */
+        get: operations["getClientEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/start": {
         parameters: {
             query?: never;
@@ -2197,6 +2219,21 @@ export interface components {
             guidelines?: string | null;
             components: components["schemas"]["VehicleComponent"][];
             rowVersion: string;
+            /** @description contract.46 — 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của Unity; null = Unity dùng chữ có sẵn */
+            overview?: components["schemas"]["VehicleOverview"] | null;
+        };
+        /** @description contract.46 — chữ bảng Tổng quan của xe / thiết bị (Duy 09/12). Trường null hoặc trống thì Unity dùng chữ có sẵn trong bản build. */
+        VehicleOverview: {
+            /** @description Tác dụng */
+            summary?: string | null;
+            /** @description Vị trí và nhận dạng */
+            location?: string | null;
+            /** @description Cách sử dụng */
+            usage?: string | null;
+            /** @description Kiểm tra trước ca */
+            inspection?: string | null;
+            /** @description Lưu ý an toàn */
+            safetyNote?: string | null;
         };
         UpdateVehicleRequest: {
             name: string;
@@ -2204,6 +2241,8 @@ export interface components {
             specifications: components["schemas"]["SpecificationItem"][];
             guidelines?: string | null;
             rowVersion: string;
+            /** @description contract.46 — không gửi = giữ nguyên */
+            overview?: components["schemas"]["VehicleOverview"] | null;
         };
         SetActiveStatusRequest: {
             status: components["schemas"]["ActiveStatus"];
@@ -6035,6 +6074,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClientExerciseDelivery"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+        };
+    };
+    getClientEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Luồng text/event-stream không kết thúc */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             401: components["responses"]["AuthRequired"];

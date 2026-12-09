@@ -120,12 +120,15 @@ export function ExercisesPage() {
   /** Bài định sẵn, đang chờ duyệt hoặc của người khác: trang soạn chỉ mở ở chế độ xem (khớp `readOnly` của ExerciseEditorPage). */
   const viewOnly = (e: ExerciseSummary) => e.isPredefined || e.status === 'PENDING' || !isMine(e);
 
-  /** Bài nháp của chính mình, chưa từng duyệt (mọi phiên bản nháp / bị trả lại) — Backend kiểm lại. */
+  /**
+   * Bài của chính mình: nháp / bị trả lại chưa từng duyệt, hoặc Sẵn sàng giao (Duy 09/12). Backend kiểm lại và từ chối bài
+   * đã giao lớp hoặc có học viên làm.
+   */
   const canDelete = (e: ExerciseSummary) =>
     isMine(e) &&
     !e.isPredefined &&
-    !e.currentApprovedVersionId &&
-    (e.status === 'DRAFT' || e.status === 'RETURNED');
+    (e.status === 'READY' ||
+      (!e.currentApprovedVersionId && (e.status === 'DRAFT' || e.status === 'RETURNED')));
 
   async function runDelete() {
     if (!deleting) return;
@@ -135,7 +138,9 @@ export function ExercisesPage() {
     } catch (error) {
       toast.error(
         toApiError(error)?.code === 'INVALID_STATE'
-          ? 'Bài đã được nộp hoặc duyệt nên không xoá được. Tải lại danh sách rồi thử lại.'
+          ? deleting.status === 'READY'
+            ? 'Bài đã giao cho lớp hoặc có học viên làm nên không xoá được. Hãy dùng Ngừng dùng để giữ kết quả học viên.'
+            : 'Bài đã được nộp hoặc duyệt nên không xoá được. Tải lại danh sách rồi thử lại.'
           : describeApiError(error),
       );
       throw error;
@@ -413,7 +418,7 @@ export function ExercisesPage() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title="Xoá bài nháp?"
+        title={deleting?.status === 'READY' ? 'Xoá bài sẵn sàng giao?' : 'Xoá bài nháp?'}
         description={
           deleting
             ? `“${deleting.name}” (${deleting.code}) và các lượt chạy thử của bài sẽ bị xoá hẳn, không khôi phục được.`

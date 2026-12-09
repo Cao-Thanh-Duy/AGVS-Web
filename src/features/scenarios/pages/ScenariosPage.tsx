@@ -242,7 +242,7 @@ export function ScenariosPage() {
         open={retiring !== null}
         onOpenChange={(open) => !open && setRetiring(null)}
         title="Ngừng dùng kịch bản"
-        description={`Bạn có chắc muốn ngừng dùng ${retiring?.code ?? ''}? Giảng viên sẽ không tạo được bài tập mới từ kịch bản này.`}
+        description={`Bạn có chắc muốn ngừng dùng ${scenarioDisplayCode(retiring?.code) ?? ''}? Giảng viên sẽ không tạo được bài tập mới từ kịch bản này.`}
         confirmLabel="Ngừng dùng"
         destructive
         onConfirm={retire}

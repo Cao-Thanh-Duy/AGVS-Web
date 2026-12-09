@@ -210,7 +210,7 @@ function MyExercisesCard() {
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <span className="truncate text-sm font-semibold">{e.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    {e.code} · {EXERCISE_STATUS_LABELS[e.status]}
+                    {scenarioDisplayCode(e.code)} · {EXERCISE_STATUS_LABELS[e.status]}
                   </span>
                 </span>
               </Link>

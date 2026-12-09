@@ -72,6 +72,12 @@
 **Kiểm tra**: eslint, `tsc -b` sạch. **Chưa kiểm** trên trình duyệt.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-12-09 · WEB-MA-BAI-HOC · Mã bài học hiện Tractor-xx / Pushback-xx
+
+**Đã làm** (nhánh `feature/WEB-MA-BAI-HOC-pushback-tractor`; Duy 09/12: trang Bài tập còn ghi S-xx): mã bài học (mã = mã kịch bản `S01-F4D-…`) hiện qua `scenarioDisplayCode` ở W-07 (danh sách, thông báo xoá), đầu trang soạn bài / duyệt bài, panel tham chiếu, W-02 bài tập của tôi, hộp xoá giai đoạn, hộp ngừng dùng kịch bản. Bài luyện tập / tự soạn (EX…) giữ nguyên.
+**Kiểm tra**: eslint, `tsc -b` sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-CRITICAL · Tích Nguy hiểm thì điểm trừ thành 100 / 100 / 100
 
 **Đã làm** (nhánh `feature/WEB-CRITICAL-diem-tru-100`, đi cùng Backend PR #224; Duy 09/12): W-06 tab Quy tắc chấm điểm — tích ô Nguy hiểm thì ba ô Mặc định / Tối thiểu / Tối đa tự đổi thành 100 và khoá (chỉ đọc); bỏ tích thì trả lại số trước đó (trong lần sửa đang mở). Backend cũng ép 100 khi lưu.

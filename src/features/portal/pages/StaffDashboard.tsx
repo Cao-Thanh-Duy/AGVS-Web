@@ -47,18 +47,7 @@ export function StaffDashboard() {
       </div>
 
       {dashboard.isError ? <StateBox tone="error">{describeApiError(dashboard.error)}</StateBox> : null}
-      {returned > 0 ? (
-        <p
-          role="status"
-          className="rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3 text-sm"
-        >
-          Bạn có {returned} bài tập bị trả lại.{' '}
-          <Link to={ROUTES.exercises} className="font-semibold underline underline-offset-2">
-            Mở danh sách bài tập
-          </Link>{' '}
-          để xem lý do và sửa. {/* MSG-52 */}
-        </p>
-      ) : null}
+      {returned > 0 ? <ReturnedNotice count={returned} /> : null}
 
       <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {tiles.map((t) => (
@@ -73,6 +62,43 @@ export function StaffDashboard() {
         <LiveCard />
       </div>
     </div>
+  );
+}
+
+/**
+ * MSG-52: bài bị trả lại. Một bài thì mở thẳng trang soạn của bài đó (lý do trả lại hiện ở đầu trang); nhiều bài thì mở
+ * danh sách đã lọc "Bị trả lại" (Duy 09/12).
+ */
+function ReturnedNotice({ count }: { count: number }) {
+  const returned = useExercises({ page: 1, pageSize: 2, mine: true, status: 'RETURNED' });
+  const only = count === 1 && returned.data?.items.length === 1 ? returned.data.items[0] : undefined;
+  return (
+    <p role="status" className="rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3 text-sm">
+      {only ? (
+        <>
+          Bài <span className="font-semibold">“{only.name}”</span> ({scenarioDisplayCode(only.code)}) bị trả
+          lại.{' '}
+          <Link
+            to={`${ROUTES.exercises}/${only.id}/edit`}
+            className="font-semibold underline underline-offset-2"
+          >
+            Mở bài
+          </Link>{' '}
+          để xem lý do và sửa.
+        </>
+      ) : (
+        <>
+          Bạn có {count} bài tập bị trả lại.{' '}
+          <Link
+            to={`${ROUTES.exercises}?status=RETURNED`}
+            className="font-semibold underline underline-offset-2"
+          >
+            Mở danh sách bài bị trả lại
+          </Link>{' '}
+          để xem lý do và sửa.
+        </>
+      )}
+    </p>
   );
 }
 

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · WEB-CRITICAL-TYPES · Nhãn 7 loại lỗi Nguy hiểm riêng, khoá ở W-06 (contract.45)
+
+**Đã làm** (nhánh `feature/WEB-CRITICAL-TYPES` tách từ `fix/WEB-CRITICAL-loi-o-diem-tru` — merge sau #151; đi cùng Backend #227): `gen:api` theo contract.45. `MISTAKE_LABELS` thêm Gãy cần / góc kéo vượt giới hạn, Gập đoàn moóc, Đi dưới thân / cánh tàu bay, Chạy khi chốt móc chưa cài, Đỗ sai chỗ không chỉnh lại, Rời ghế khi máy còn nổ, Thao tác nguy hiểm (W-06, W-08, W-12, W-13 dùng chung). `ALWAYS_CRITICAL` (khớp Backend `AlwaysCriticalRules`): tab Quy tắc chấm điểm và Điểm trừ theo kịch bản khoá ô Nguy hiểm + điểm trừ 100 cho các loại này (trước chỉ va chạm tàu bay / người).
+**Kiểm tra**: eslint, `tsc -b` sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-CRITICAL (sửa) · Bỏ tích Nguy hiểm không còn báo lỗi sai, lỗi ô điểm trừ chỉ tô viền
 
 **Đã làm** (nhánh `fix/WEB-CRITICAL-loi-o-diem-tru`; Duy 09/12: bật tắt dấu tích làm lệch hàng, chỉ cần viền ô): W-06 tab Quy tắc chấm điểm — bỏ tích Nguy hiểm trả 3 số cũ rồi mới kiểm cả dòng (trước kiểm từng ô nên ô Mặc định bị so với Tối thiểu / Tối đa còn 100, hiện "Mặc định phải nằm giữa…"). Lỗi ô điểm trừ chỉ tô viền đỏ, câu lỗi ở tooltip và cho trình đọc màn hình — không còn dòng chữ dưới ô đẩy lệch hàng.

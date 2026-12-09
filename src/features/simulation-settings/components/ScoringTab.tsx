@@ -14,7 +14,7 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules, useUpdateScoreRules } from '../api/settingsApi';
-import { MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
+import { ALWAYS_CRITICAL, MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
 
 const CRITICAL_PENALTY = 100;
 
@@ -171,7 +171,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
           minPenalty: Number(r.minPenalty),
           maxPenalty: Number(r.maxPenalty),
           // va chạm tàu bay / người luôn CRITICAL (BR-16)
-          critical: r.mistakeType === 'COLLISION_CRITICAL' ? true : r.critical,
+          critical: ALWAYS_CRITICAL.has(r.mistakeType as MistakeType) ? true : r.critical,
         })),
         passThreshold: toNumbers(v.passThreshold),
         timeLimitMin: toNumbers(v.timeLimitMin),
@@ -230,7 +230,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
             {fields.map((f, i) => {
               const e = errors.rules?.[i];
               const name = labelOf(f.mistakeType);
-              const locked = f.mistakeType === 'COLLISION_CRITICAL';
+              const locked = ALWAYS_CRITICAL.has(f.mistakeType as MistakeType);
               const critical = locked || criticalFlags[i] === true;
               return (
                 <TableRow key={f.id} className="align-top">

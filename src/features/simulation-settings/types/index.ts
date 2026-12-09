@@ -40,7 +40,28 @@ export const MISTAKE_LABELS: Record<MistakeType, string> = {
   TIME_LIMIT: 'Hết thời gian cả bài',
   STAGE_OVERTIME: 'Quá thời gian giai đoạn',
   OUT_OF_BOUNDS: 'Ra ngoài khu vực hoạt động',
+  // Duy 09/12 (contract.45): loại lỗi Nguy hiểm riêng — bản mô phỏng ghi khi lỗi thường ở mức Nguy hiểm
+  TOW_ANGLE_LIMIT: 'Gãy cần / góc kéo vượt giới hạn',
+  CHAIN_JACKKNIFE: 'Gập đoàn moóc',
+  UNDER_AIRCRAFT: 'Đi dưới thân / cánh tàu bay',
+  HITCH_PIN_MISSING: 'Chạy khi chốt móc chưa cài',
+  STOP_POSITION_FAIL: 'Đỗ sai chỗ không chỉnh lại',
+  LEAVE_SEAT_RUNNING: 'Rời ghế khi máy còn nổ',
+  UNSAFE_OPERATION: 'Thao tác nguy hiểm',
 };
+
+/** Loại lỗi luôn Nguy hiểm, điểm trừ cố định 100 — khoá ô Nguy hiểm và điểm trừ (khớp Backend `ReferenceData.AlwaysCriticalRules`). */
+export const ALWAYS_CRITICAL: ReadonlySet<MistakeType> = new Set<MistakeType>([
+  'COLLISION_CRITICAL',
+  'OUT_OF_BOUNDS',
+  'TOW_ANGLE_LIMIT',
+  'CHAIN_JACKKNIFE',
+  'UNDER_AIRCRAFT',
+  'HITCH_PIN_MISSING',
+  'STOP_POSITION_FAIL',
+  'LEAVE_SEAT_RUNNING',
+  'UNSAFE_OPERATION',
+]);
 
 /** Tên vùng tốc độ (SRS 3.5.4). */
 export const ZONE_LABELS: Record<SpeedLimit['zoneOrState'], string> = {

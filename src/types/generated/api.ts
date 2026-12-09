@@ -2715,10 +2715,10 @@ export interface components {
             id: string;
         };
         /**
-         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT; OUT_OF_BOUNDS (contract.42) = ra ngoài khu vực hoạt động của sân đỗ quá 10 giây, chí mạng 100 điểm, Unity tự ghi ở mọi bài lái
+         * @description Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT; OUT_OF_BOUNDS (contract.42) = ra ngoài khu vực hoạt động của sân đỗ quá 10 giây, chí mạng 100 điểm, Unity tự ghi ở mọi bài lái; contract.45 — 7 loại lỗi Nguy hiểm riêng (score_rules critical 100 / 100 / 100, đánh rớt bài), Unity gửi khi lỗi thường ở mức Nghiêm trọng — TOW_ANGLE_LIMIT gãy cần / góc càng mũi vượt giới hạn, CHAIN_JACKKNIFE gập đoàn moóc, UNDER_AIRCRAFT đi dưới thân / cánh tàu bay, HITCH_PIN_MISSING chạy khi chốt móc chưa cài, STOP_POSITION_FAIL đỗ sai chỗ quá thời gian, LEAVE_SEAT_RUNNING rời ghế khi máy nổ, UNSAFE_OPERATION thao tác nguy hiểm khác
          * @enum {string}
          */
-        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT" | "STAGE_OVERTIME" | "OUT_OF_BOUNDS";
+        MistakeType: "COLLISION_CRITICAL" | "COLLISION" | "OVERSPEED" | "OFF_ROUTE" | "STEP_MISSING" | "STEP_ORDER" | "STOP_POSITION" | "LIGHTS" | "PARKING_BRAKE" | "CHAIN_UNSTABLE" | "TOW_ANGLE" | "SIGNAL_IGNORED" | "DEFECT_NOT_REPORTED" | "EMERGENCY_TIMEOUT" | "TIME_LIMIT" | "STAGE_OVERTIME" | "OUT_OF_BOUNDS" | "TOW_ANGLE_LIMIT" | "CHAIN_JACKKNIFE" | "UNDER_AIRCRAFT" | "HITCH_PIN_MISSING" | "STOP_POSITION_FAIL" | "LEAVE_SEAT_RUNNING" | "UNSAFE_OPERATION";
         /**
          * @description Mức độ lỗi (contract.21) — máy chủ suy từ điểm trừ khi lưu bài, client gửi gì cũng bị thay: MINOR Nhẹ (0–5), MAJOR Nặng (6–10),
          *     SEVERE Rất nặng (11–30), SERIOUS Nghiêm trọng (≥ 31, vẫn làm tiếp), CRITICAL Nguy hiểm (loại lỗi critical của score_rules — va

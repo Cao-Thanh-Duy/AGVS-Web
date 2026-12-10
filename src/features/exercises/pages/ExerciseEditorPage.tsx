@@ -1,4 +1,15 @@
-import { ClipboardCheck, Columns3, Copy, LoaderCircle, Play, Rows3, Save, Send, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ClipboardCheck,
+  Columns3,
+  Copy,
+  LoaderCircle,
+  Play,
+  Rows3,
+  Save,
+  Send,
+  X,
+} from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams, type Blocker } from 'react-router';
@@ -52,6 +63,7 @@ import {
 import { checkContinuity } from '../utils/continuity';
 import { InfoStep } from '../components/InfoStep';
 import { ReviewActions } from '../components/ReviewActions';
+import { VersionHistory } from '../components/VersionHistory';
 import { StageCanvas, type StageFocus } from '../components/StageCanvas';
 import { useStageScenarios } from '../hooks/useStageScenarios';
 import {
@@ -248,6 +260,46 @@ export function ExerciseReviewPage() {
   );
 }
 
+/**
+ * Duy 10/12: xem một phiên bản cũ của bài (mở từ Các phiên bản ở W-08) — cùng bố cục màn soạn bài, chỉ xem.
+ * /portal/exercises/:id/versions/:versionId; bản mới nhất mở ở /:id/edit.
+ */
+export function ExerciseVersionPage() {
+  const { versionId } = useParams();
+  const version = useVersion(versionId);
+  const existing = useExercise(version.data?.exerciseId);
+  const scoring = useScoreRules();
+  const vehicles = useVehicles();
+  const presets = useWeatherPresets();
+
+  const error = version.error ?? existing.error ?? scoring.error ?? vehicles.error ?? presets.error;
+  if (error) return <StateBox tone="error">{describeApiError(error)}</StateBox>;
+  if (!version.data || !existing.data || !scoring.data || !vehicles.data || !presets.data) {
+    return (
+      <StateBox>
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải phiên bản…
+      </StateBox>
+    );
+  }
+  const vehicleId = vehicles.data.find((v) => v.code === existing.data.vehicleCode)?.id ?? '';
+  return (
+    <EditorForm
+      key={version.data.id}
+      id={version.data.exerciseId}
+      onCreated={() => undefined}
+      detail={existing.data}
+      scoring={scoring.data}
+      viewing={version.data}
+      initial={{
+        draft: toInput(version.data),
+        vehicleId,
+        versionId: version.data.id,
+        status: version.data.status,
+      }}
+    />
+  );
+}
+
 interface EditorFormProps {
   id: string | undefined;
   detail: ExerciseDetail | undefined;
@@ -256,9 +308,19 @@ interface EditorFormProps {
   initial: { draft: Draft; vehicleId: string; versionId?: string; status?: ExerciseVersion['status'] };
   /** Đang xem xét phiên bản chờ duyệt (W-09): chỉ xem, nút Duyệt / Trả lại thay Lưu / Nộp. */
   review?: ExerciseVersion;
+  /** Đang xem một phiên bản cũ (Các phiên bản): chỉ xem, có nút về bản mới nhất. */
+  viewing?: ExerciseVersion;
 }
 
-function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, review }: EditorFormProps) {
+function EditorForm({
+  id,
+  detail,
+  scoring: scoringSettings,
+  onCreated,
+  initial,
+  review,
+  viewing,
+}: EditorFormProps) {
   const navigate = useNavigate();
   const user = useCurrentUser();
   const presetsQuery = useWeatherPresets();
@@ -337,6 +399,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   const speedCap = useMemo(() => exerciseSpeedCap(stageScenarios.values()), [stageScenarios]);
   const readOnly =
     Boolean(review) ||
+    Boolean(viewing) ||
     status === 'PENDING' ||
     Boolean(detail?.isPredefined) ||
     // Duy 06/12: chỉ người tạo bài sửa được — Training Manager cũng chỉ xem bài của người khác
@@ -556,7 +619,9 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
     }
   }
 
-  const authorName = (review ?? detail?.latestVersion)?.authorName;
+  // phiên bản đang hiện trên màn: bản chờ duyệt, bản cũ đang xem, hoặc bản mới nhất
+  const shown = review ?? viewing ?? detail?.latestVersion;
+  const authorName = shown?.authorName;
   const duplicate = useDuplicateExercise();
   // Duy 06/12: xem bài của người khác thì thay Nộp duyệt bằng Nhân bản (bản sao là bài nháp của mình)
   const canDuplicate = Boolean(detail?.currentApprovedVersionId); // Backend chỉ nhân bản bản đã duyệt
@@ -579,6 +644,7 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
   // Hoàng 07/12: Training Manager mở bài chờ duyệt của người khác từ tab Bài tập thì có lối sang trang duyệt (trước chỉ "chỉ xem được")
   const canReviewHere = Boolean(
     !review &&
+    !viewing &&
     status === 'PENDING' &&
     versionId &&
     user.role === 'TRAINING_MANAGER' &&
@@ -610,7 +676,20 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
                 {detail?.code ? (
                   <span className="font-mono">{scenarioDisplayCode(detail.code)} · </span>
                 ) : null}
+                {/* Duy 10/12: ghi phiên bản đang xem, mở danh sách mọi phiên bản */}
+                {shown && id ? <span>Phiên bản {shown.versionNumber} · </span> : null}
                 {status ? STATUS_LABELS[status] : 'Bài mới'}
+                {id && detail ? (
+                  <>
+                    <span aria-hidden> · </span>
+                    <VersionHistory
+                      exerciseId={id}
+                      viewingId={shown?.id}
+                      latestId={detail.latestVersion?.id}
+                      currentApprovedId={detail.currentApprovedVersionId}
+                    />
+                  </>
+                ) : null}
               </p>
               <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
                 {draft.name || (id ? 'Bài tập' : 'Soạn bài tập mới')}
@@ -621,7 +700,18 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
               ) : null}
             </div>
           </div>
-          {review ? (
+          {viewing ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ContinuityChip gaps={gaps} onPick={openStage} />
+              <Button
+                variant="outline"
+                className="rounded-full"
+                onClick={() => void navigate(`${ROUTES.exercises}/${viewing.exerciseId}/edit`)}
+              >
+                <ArrowLeft aria-hidden /> Về bản mới nhất
+              </Button>
+            </div>
+          ) : review ? (
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <ContinuityChip gaps={gaps} onPick={openStage} />
@@ -772,6 +862,13 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
               đồ giai đoạn (bấm từng giai đoạn để xem quy tắc chấm) và tham chiếu giáo trình trước khi quyết
               định.
             </p>
+          ) : viewing ? (
+            <p className="text-sm text-muted-foreground">
+              Đang xem phiên bản {viewing.versionNumber} ({STATUS_LABELS[viewing.status]}), chỉ xem.
+              {detail?.latestVersion
+                ? ` Bản mới nhất là phiên bản ${detail.latestVersion.versionNumber}.`
+                : ''}
+            </p>
           ) : readOnly || editsNewVersion ? (
             <p className="text-sm text-muted-foreground">
               {canReviewHere
@@ -782,13 +879,15 @@ function EditorForm({ id, detail, scoring: scoringSettings, onCreated, initial, 
             </p>
           ) : null}
 
-          {status === 'RETURNED' && detail?.latestVersion?.returnReason ? (
+          {status === 'RETURNED' && shown?.returnReason ? (
             <div
               role="note"
               className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm"
             >
-              <p className="font-medium text-destructive">Bài bị trả lại, cần sửa:</p>
-              <p>{detail.latestVersion.returnReason}</p>
+              <p className="font-medium text-destructive">
+                {viewing ? `Lý do trả lại phiên bản ${viewing.versionNumber}:` : 'Bài bị trả lại, cần sửa:'}
+              </p>
+              <p>{shown.returnReason}</p>
             </div>
           ) : null}
 

@@ -992,9 +992,10 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Xoá bài nháp của tôi (contract.32)
-         * @description Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp). Lượt chạy thử
-         *     (TEST_RUN) trên bài xoá theo. Bài có phiên bản PENDING / READY / PUBLISHED / RETIRED → 422 `INVALID_STATE` (dùng Ngừng dùng).
+         * Xoá bài của tôi (contract.32, contract.48)
+         * @description Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT, RETURNED hoặc READY. contract.48 (Duy 09/12): bài READY xoá được khi
+         *     chưa giao lớp nào và chưa có học viên học / luyện (chỉ có lượt chạy thử, demo). Lượt chạy thử (TEST_RUN) trên bài xoá theo.
+         *     Bài có phiên bản PENDING / PUBLISHED / RETIRED, hoặc READY đã giao lớp → 422 `INVALID_STATE` (dùng Ngừng dùng).
          */
         delete: operations["deleteExercise"];
         options?: never;
@@ -1440,7 +1441,7 @@ export interface paths {
         put?: never;
         /**
          * Giao bài READY hoặc PUBLISHED cho lớp (SRS 3.7.2)
-         * @description Giao đúng phiên bản READY/PUBLISHED hiện tại của bài (BR-26, MSG-55); tạo enrollment ASSIGNED cho mọi học viên của lớp.
+         * @description Giao một phiên bản READY/PUBLISHED của bài (BR-26, MSG-55): mặc định bản hiện hành; contract.49 (Duy 10/12) `versionId` chọn một phiên bản đã duyệt cũ hơn (bản bị trả lại, nháp, chờ duyệt, đã ngừng → 422 EXERCISE_NOT_READY; phiên bản của bài khác → 400). Giảng viên giao phiên bản của bài mình hoặc phiên bản PUBLISHED của người khác (403). Mỗi (lớp, phiên bản) giao một lần (409). Tạo enrollment ASSIGNED cho mọi học viên của lớp.
          */
         post: operations["assignExercise"];
         delete?: never;
@@ -3083,9 +3084,14 @@ export interface components {
         AssignExerciseRequest: {
             /**
              * Format: uuid
-             * @description Giao phiên bản READY/PUBLISHED hiện tại của bài
+             * @description Bài cần giao; không có versionId thì giao phiên bản READY/PUBLISHED hiện tại
              */
             exerciseId: string;
+            /**
+             * Format: uuid
+             * @description contract.49 — một phiên bản READY hoặc PUBLISHED của bài (lấy từ GET /exercises/{exerciseId}/versions); bỏ trống = phiên bản hiện hành
+             */
+            versionId?: string | null;
             /** Format: date-time */
             dueAt?: string | null;
             /** @description contract.34 — số lượt tối đa mỗi học viên; bỏ trống = không giới hạn */
@@ -3190,6 +3196,21 @@ export interface components {
             allowLate?: boolean | null;
             /** @description contract.38 — họ tên người soạn bài (Unity hiện ở Bài chờ duyệt) */
             ownerName?: string | null;
+            /**
+             * Format: date-time
+             * @description contract.47 — ngày tạo bài
+             */
+            createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description contract.47 — lần sửa / nộp / duyệt gần nhất
+             */
+            updatedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description contract.47 — chỉ bài giao
+             */
+            assignedAt?: string | null;
             /** @description contract.33 — chỉ bài ở testRun: vấn đề còn thiếu theo BR-23 (cùng kiểm tra khi Nộp duyệt), vd. "Giai đoạn 2: Cần ít nhất một quy tắc chấm". Rỗng = chạy thử được; có vấn đề thì Unity làm mờ, ghi lý do, không cho bắt đầu (Duy 28/11) */
             testRunIssues?: string[] | null;
         };

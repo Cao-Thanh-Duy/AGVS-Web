@@ -2991,6 +2991,16 @@ export interface components {
             outdatedSyllabus?: boolean;
             /** @description contract.33 — bản đang soạn (DRAFT / RETURNED): số vấn đề BR-23 còn thiếu; 0 = đủ điều kiện chạy thử / nộp; null với trạng thái khác */
             draftIssueCount?: number | null;
+            /**
+             * @description contract.50 — số của phiên bản đang hiện ở dòng này (cùng phiên bản với status)
+             * @example 2
+             */
+            versionNumber?: number;
+            /**
+             * @description contract.50 — số của phiên bản READY/PUBLISHED hiện hành; null khi bài chưa có bản đã duyệt
+             * @example 1
+             */
+            currentApprovedVersionNumber?: number | null;
         };
         ExerciseDetail: components["schemas"]["ExerciseSummary"] & {
             currentApprovedVersion?: components["schemas"]["ExerciseVersion"] | null;

@@ -172,7 +172,14 @@ export function ExercisesPage() {
       cell: (e) => (
         <div className="grid gap-0.5">
           <span className="font-medium">{e.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">{scenarioDisplayCode(e.code)}</span>
+          <span className="text-xs text-muted-foreground">
+            <span className="font-mono">{scenarioDisplayCode(e.code)}</span>
+            {/* Duy 10/12: số phiên bản (contract.50); bản mới chưa duyệt mà còn bản đã duyệt thì ghi bản đang giao được */}
+            {e.versionNumber ? ` · Phiên bản ${e.versionNumber}` : null}
+            {e.currentApprovedVersionNumber && e.currentApprovedVersionNumber !== e.versionNumber
+              ? ` · đang giao được bản ${e.currentApprovedVersionNumber}`
+              : null}
+          </span>
         </div>
       ),
     },

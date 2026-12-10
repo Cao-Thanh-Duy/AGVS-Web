@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · WEB-EX-VERSION · Xem phiên bản ở W-07 và W-08 (contract.50)
+
+**Đã làm** (nhánh `feature/WEB-EX-phien-ban`; đi cùng Backend #241; Duy 10/12: xem phiên bản ở danh sách và màn soạn bài): `gen:api` theo contract.50. W-07: dòng mã bài ghi "EX-0001 · Phiên bản 2"; bản mới nhất chưa duyệt mà còn bản đã duyệt thì thêm "· đang giao được bản N". W-08: dòng trên tên bài ghi "Phiên bản N · trạng thái · Các phiên bản"; nút Các phiên bản (`VersionHistory`) mở danh sách mọi phiên bản (mới nhất trên): trạng thái, Hiện hành, Đang xem, ai duyệt / trả lại lúc nào, lý do trả lại. Bấm bản mới nhất về `/:id/edit`, bản cũ mở `/portal/exercises/:id/versions/:versionId` (`ExerciseVersionPage`, chỉ xem, nút Về bản mới nhất, khung lý do trả lại ghi "Lý do trả lại phiên bản N").
+**Kiểm tra**: eslint, `tsc -b`, prettier sạch; chạy local (Backend #241 + Web) với EX-0003 (v1 bị trả lại, v2 Sẵn sàng giao, v3 nháp): W-07, Các phiên bản, mở v1 chỉ xem, Về bản mới nhất đều đúng.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-10 · WEB-ASSIGN · Giao bài chọn được phiên bản đã duyệt (contract.49)
 
 **Đã làm** (nhánh `feature/WEB-ASSIGN-phien-ban`; đi cùng Backend #240; Duy 10/12: giao được bản cũ hơn nhưng chỉ bản đã được duyệt): `gen:api` theo contract.49 (`AssignExerciseRequest.versionId`). Hộp thoại "Giao bài cho lớp" có thêm ô "Phiên bản" sau khi chọn bài: liệt kê mọi phiên bản Sẵn sàng giao / Đã đăng của bài (bài của người khác chỉ bản Đã đăng), mới nhất ở trên, ghi "(hiện hành)"; bản bị trả lại / nháp / chờ duyệt / ngừng dùng không hiện. Bản đang giao (OPEN) cho lớp này làm mờ "— đã giao"; mặc định bản hiện hành, nếu đã giao thì bản đã duyệt mới nhất chưa giao. `useAssignExercise` gửi `versionId`. `useAssignableExercises` giữ cả bài mà bản mới nhất đang nháp / chờ duyệt / bị trả lại nhưng còn bản đã duyệt (`currentApprovedVersionId`) — W-12 Kết quả dùng chung nên cũng lọc được các bài này. Lỗi DUPLICATE / EXERCISE_NOT_READY hiện dưới ô Phiên bản.

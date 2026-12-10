@@ -104,7 +104,7 @@ export function AssignmentsPanel({
       cell: (a) => (
         <div className="grid gap-0.5">
           <span className="font-medium">{a.exerciseName}</span>
-          <span className="text-xs text-muted-foreground">Phiên bản {a.versionNumber}</span>
+          <span className="text-xs text-muted-foreground">v{a.versionNumber}</span>
         </div>
       ),
     },
@@ -368,7 +368,7 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
               const current = v.id === exercise?.currentApprovedVersionId ? ' (hiện hành)' : '';
               return (
                 <option key={v.id} value={v.id} disabled={taken}>
-                  {`Phiên bản ${v.versionNumber} · ${EXERCISE_STATUS_LABELS[v.status]}${current}${taken ? ' — đã giao' : ''}`}
+                  {`v${v.versionNumber} · ${EXERCISE_STATUS_LABELS[v.status]}${current}${taken ? ' — đã giao' : ''}`}
                 </option>
               );
             })}

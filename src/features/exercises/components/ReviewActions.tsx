@@ -103,8 +103,8 @@ export function ReviewActions({ version, onDone }: ReviewActionsProps) {
           <DialogHeader>
             <DialogTitle>Thay đổi so với bản trước</DialogTitle>
             <DialogDescription>
-              Phiên bản {version.versionNumber}
-              {previous ? ` so với phiên bản ${previous.versionNumber}` : ''}.
+              v{version.versionNumber}
+              {previous ? ` so với v${previous.versionNumber}` : ''}.
             </DialogDescription>
           </DialogHeader>
           {changes === undefined ? (

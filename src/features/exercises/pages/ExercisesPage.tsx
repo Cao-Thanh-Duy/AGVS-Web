@@ -175,9 +175,9 @@ export function ExercisesPage() {
           <span className="text-xs text-muted-foreground">
             <span className="font-mono">{scenarioDisplayCode(e.code)}</span>
             {/* Duy 10/12: số phiên bản (contract.50); bản mới chưa duyệt mà còn bản đã duyệt thì ghi bản đang giao được */}
-            {e.versionNumber ? ` · Phiên bản ${e.versionNumber}` : null}
+            {e.versionNumber ? ` · v${e.versionNumber}` : null}
             {e.currentApprovedVersionNumber && e.currentApprovedVersionNumber !== e.versionNumber
-              ? ` · đang giao được bản ${e.currentApprovedVersionNumber}`
+              ? ` · đang giao được v${e.currentApprovedVersionNumber}`
               : null}
           </span>
         </div>

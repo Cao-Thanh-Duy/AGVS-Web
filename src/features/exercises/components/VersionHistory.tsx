@@ -95,7 +95,7 @@ export function VersionHistory({
                       )}
                     >
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">Phiên bản {v.versionNumber}</span>
+                        <span className="font-medium">v{v.versionNumber}</span>
                         <Badge
                           variant={v.status === 'PUBLISHED' || v.status === 'READY' ? 'default' : 'secondary'}
                         >

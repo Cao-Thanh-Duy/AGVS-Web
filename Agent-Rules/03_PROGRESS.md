@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · WEB-EX-VX · Số phiên bản ghi dạng "v2"
+
+**Đã làm** (nhánh `feature/WEB-EX-nhan-vx`; Duy 10/12: không ghi chữ "Phiên bản", ghi "vN"): W-07 ("EX-0001 · v2 · đang giao được v1"), W-08 (dòng trên tên bài, câu đang xem / đang xem xét, lý do trả lại), Các phiên bản, P-10 Thay đổi so với bản trước, W-11 danh sách bài đã giao và ô chọn phiên bản ở Giao bài. Nhãn ô "Phiên bản" và nút "Các phiên bản" giữ nguyên.
+**Kiểm tra**: eslint, `tsc -b`, prettier sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-10 · WEB-EX-VERSION · Xem phiên bản ở W-07 và W-08 (contract.50)
 
 **Đã làm** (nhánh `feature/WEB-EX-phien-ban`; đi cùng Backend #241; Duy 10/12: xem phiên bản ở danh sách và màn soạn bài): `gen:api` theo contract.50. W-07: dòng mã bài ghi "EX-0001 · Phiên bản 2"; bản mới nhất chưa duyệt mà còn bản đã duyệt thì thêm "· đang giao được bản N". W-08: dòng trên tên bài ghi "Phiên bản N · trạng thái · Các phiên bản"; nút Các phiên bản (`VersionHistory`) mở danh sách mọi phiên bản (mới nhất trên): trạng thái, Hiện hành, Đang xem, ai duyệt / trả lại lúc nào, lý do trả lại. Bấm bản mới nhất về `/:id/edit`, bản cũ mở `/portal/exercises/:id/versions/:versionId` (`ExerciseVersionPage`, chỉ xem, nút Về bản mới nhất, khung lý do trả lại ghi "Lý do trả lại phiên bản N").

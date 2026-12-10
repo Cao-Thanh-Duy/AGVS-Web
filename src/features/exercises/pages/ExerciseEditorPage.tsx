@@ -677,7 +677,7 @@ function EditorForm({
                   <span className="font-mono">{scenarioDisplayCode(detail.code)} · </span>
                 ) : null}
                 {/* Duy 10/12: ghi phiên bản đang xem, mở danh sách mọi phiên bản */}
-                {shown && id ? <span>Phiên bản {shown.versionNumber} · </span> : null}
+                {shown && id ? <span>v{shown.versionNumber} · </span> : null}
                 {status ? STATUS_LABELS[status] : 'Bài mới'}
                 {id && detail ? (
                   <>
@@ -857,17 +857,15 @@ function EditorForm({
 
           {review ? (
             <p className="text-sm text-muted-foreground">
-              Đang xem xét phiên bản {review.versionNumber} của {review.authorUsername ?? '—'}
+              Đang xem xét v{review.versionNumber} của {review.authorUsername ?? '—'}
               {review.submittedAt ? `, nộp lúc ${formatDateTime(review.submittedAt)}` : ''}. Xem thông tin, sơ
               đồ giai đoạn (bấm từng giai đoạn để xem quy tắc chấm) và tham chiếu giáo trình trước khi quyết
               định.
             </p>
           ) : viewing ? (
             <p className="text-sm text-muted-foreground">
-              Đang xem phiên bản {viewing.versionNumber} ({STATUS_LABELS[viewing.status]}), chỉ xem.
-              {detail?.latestVersion
-                ? ` Bản mới nhất là phiên bản ${detail.latestVersion.versionNumber}.`
-                : ''}
+              Đang xem v{viewing.versionNumber} ({STATUS_LABELS[viewing.status]}), chỉ xem.
+              {detail?.latestVersion ? ` Bản mới nhất là v${detail.latestVersion.versionNumber}.` : ''}
             </p>
           ) : readOnly || editsNewVersion ? (
             <p className="text-sm text-muted-foreground">
@@ -885,7 +883,7 @@ function EditorForm({
               className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm"
             >
               <p className="font-medium text-destructive">
-                {viewing ? `Lý do trả lại phiên bản ${viewing.versionNumber}:` : 'Bài bị trả lại, cần sửa:'}
+                {viewing ? `Lý do trả lại v${viewing.versionNumber}:` : 'Bài bị trả lại, cần sửa:'}
               </p>
               <p>{shown.returnReason}</p>
             </div>

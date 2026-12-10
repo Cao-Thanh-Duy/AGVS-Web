@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { useAssignableExercises } from '@/features/exercises';
+import { useCurrentUser } from '@/features/auth';
+import { EXERCISE_STATUS_LABELS, useAssignableExercises, useVersionList } from '@/features/exercises';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { RoundCheck } from '@/shared/components/RoundCheck';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
@@ -259,28 +260,56 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
   // Duy 27/11: chỉ giao bài tập — bài học quy trình (LEARN) chạy chế độ học, kết quả không vào bài giao (Backend cũng chặn)
   const exercises = approved.filter((e) => e.purpose !== 'LEARN');
   const assign = useAssignExercise();
+  const me = useCurrentUser();
+  const assigned = useAssignments(classId);
   const [exerciseId, setExerciseId] = useState('');
+  const [versionPick, setVersionPick] = useState('');
   const [due, setDue] = useState('');
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [attempts, setAttempts] = useState('');
-  const [errors, setErrors] = useState<{ exercise?: string; due?: string; attempts?: string; form?: string }>(
-    {},
+  const [errors, setErrors] = useState<{
+    exercise?: string;
+    version?: string;
+    due?: string;
+    attempts?: string;
+    form?: string;
+  }>({});
+
+  // Duy 10/12: giao được mọi phiên bản đã duyệt (READY / PUBLISHED), kể cả bản cũ hơn bản hiện hành; bản bị trả lại,
+  // nháp, chờ duyệt, đã ngừng không hiện. Bài của người khác chỉ giao được bản Đã đăng (Backend chặn 403).
+  const exercise = exercises.find((x) => x.id === exerciseId);
+  const mine = exercise?.ownerUsername.toLowerCase() === me.username.toLowerCase();
+  const versionList = useVersionList(exerciseId || undefined);
+  const versions = (versionList.data ?? [])
+    .filter((v) => v.status === 'PUBLISHED' || (mine && v.status === 'READY'))
+    .sort((a, b) => b.versionNumber - a.versionNumber);
+  const openVersionIds = new Set(
+    (assigned.data ?? []).filter((a) => a.status === 'OPEN').map((a) => a.exerciseVersionId),
   );
+  // mặc định bản hiện hành, chưa giao thì lấy; không thì bản đã duyệt mới nhất chưa giao
+  const versionId =
+    versionPick ||
+    [versions.find((v) => v.id === exercise?.currentApprovedVersionId), ...versions].find(
+      (v) => v && !openVersionIds.has(v.id),
+    )?.id ||
+    '';
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = parseAttempts(attempts);
     const next = {
       exercise: exerciseId ? undefined : 'Chọn một bài tập.',
+      version: !exerciseId || versionId ? undefined : 'Chọn một phiên bản đã duyệt chưa giao cho lớp.',
       due: checkDue(due) ?? undefined,
       attempts: parsed.error,
     };
     setErrors(next);
-    if (next.exercise || next.due || next.attempts) return;
+    if (next.exercise || next.version || next.due || next.attempts) return;
     try {
       await assign.mutateAsync({
         classId,
         exerciseId,
+        versionId,
         dueAt: due ? new Date(due).toISOString() : null,
         options: { ...options, maxAttempts: parsed.value },
       });
@@ -291,8 +320,8 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
       if (code === 'CLASS_EMPTY')
         setErrors({ form: 'Lớp chưa có học viên. Thêm học viên trước khi giao bài.' });
       else if (code === 'EXERCISE_NOT_READY')
-        setErrors({ exercise: 'Bài này chưa sẵn sàng để giao (cần đã duyệt).' }); // MSG-55
-      else if (code === 'DUPLICATE') setErrors({ exercise: 'Bài này đã được giao cho lớp.' });
+        setErrors({ version: 'Phiên bản này chưa sẵn sàng để giao (cần đã duyệt).' }); // MSG-55
+      else if (code === 'DUPLICATE') setErrors({ version: 'Phiên bản này đã được giao cho lớp.' });
       else setErrors({ form: describeApiError(err) });
     }
   }
@@ -302,12 +331,19 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
       <DialogHeader>
         <DialogTitle>Giao bài cho lớp</DialogTitle>
         <DialogDescription>
-          Chỉ bài đã duyệt (Sẵn sàng hoặc Đã đăng) giao được. Số lần làm và cách tính điểm đổi được sau khi
-          giao.
+          Chỉ phiên bản đã duyệt (Sẵn sàng hoặc Đã đăng) giao được, kể cả bản cũ hơn. Số lần làm và cách tính
+          điểm đổi được sau khi giao.
         </DialogDescription>
       </DialogHeader>
       <FormField id="assign-ex" label="Bài tập" error={errors.exercise}>
-        <NativeSelect value={exerciseId} onChange={(e) => setExerciseId(e.target.value)} disabled={isPending}>
+        <NativeSelect
+          value={exerciseId}
+          onChange={(e) => {
+            setExerciseId(e.target.value);
+            setVersionPick('');
+          }}
+          disabled={isPending}
+        >
           <option value="">{isPending ? 'Đang tải…' : 'Chọn bài tập'}</option>
           {exercises.map((x) => (
             <option key={x.id} value={x.id}>
@@ -316,6 +352,29 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
           ))}
         </NativeSelect>
       </FormField>
+      {exerciseId ? (
+        <FormField id="assign-ver" label="Phiên bản" error={errors.version}>
+          <NativeSelect
+            value={versionId}
+            onChange={(e) => setVersionPick(e.target.value)}
+            disabled={versionList.isPending}
+          >
+            {versionList.isPending ? <option value="">Đang tải…</option> : null}
+            {!versionList.isPending && versions.length === 0 ? (
+              <option value="">Không có phiên bản giao được</option>
+            ) : null}
+            {versions.map((v) => {
+              const taken = openVersionIds.has(v.id);
+              const current = v.id === exercise?.currentApprovedVersionId ? ' (hiện hành)' : '';
+              return (
+                <option key={v.id} value={v.id} disabled={taken}>
+                  {`Phiên bản ${v.versionNumber} · ${EXERCISE_STATUS_LABELS[v.status]}${current}${taken ? ' — đã giao' : ''}`}
+                </option>
+              );
+            })}
+          </NativeSelect>
+        </FormField>
+      ) : null}
       <FormField id="assign-due" label="Hạn nộp (tuỳ chọn)" error={errors.due}>
         <Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
       </FormField>

@@ -127,16 +127,25 @@ export function useAssignExercise() {
     mutationFn: async ({
       classId,
       exerciseId,
+      versionId,
       dueAt,
       options,
     }: {
       classId: string;
       exerciseId: string;
+      /** contract.49 — một phiên bản đã duyệt (READY / PUBLISHED); bỏ trống = bản hiện hành */
+      versionId?: string | null;
       dueAt: string | null;
       options: AssignmentOptions;
     }) =>
-      (await http.post<Assignment>(`/classes/${classId}/assignments`, { exerciseId, dueAt, ...options }))
-        .data,
+      (
+        await http.post<Assignment>(`/classes/${classId}/assignments`, {
+          exerciseId,
+          versionId,
+          dueAt,
+          ...options,
+        })
+      ).data,
     onSuccess: invalidate,
   });
 }

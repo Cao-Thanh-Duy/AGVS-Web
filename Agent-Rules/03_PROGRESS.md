@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · WEB-ASSIGN · Giao bài chọn được phiên bản đã duyệt (contract.49)
+
+**Đã làm** (nhánh `feature/WEB-ASSIGN-phien-ban`; đi cùng Backend #240; Duy 10/12: giao được bản cũ hơn nhưng chỉ bản đã được duyệt): `gen:api` theo contract.49 (`AssignExerciseRequest.versionId`). Hộp thoại "Giao bài cho lớp" có thêm ô "Phiên bản" sau khi chọn bài: liệt kê mọi phiên bản Sẵn sàng giao / Đã đăng của bài (bài của người khác chỉ bản Đã đăng), mới nhất ở trên, ghi "(hiện hành)"; bản bị trả lại / nháp / chờ duyệt / ngừng dùng không hiện. Bản đang giao (OPEN) cho lớp này làm mờ "— đã giao"; mặc định bản hiện hành, nếu đã giao thì bản đã duyệt mới nhất chưa giao. `useAssignExercise` gửi `versionId`. `useAssignableExercises` giữ cả bài mà bản mới nhất đang nháp / chờ duyệt / bị trả lại nhưng còn bản đã duyệt (`currentApprovedVersionId`) — W-12 Kết quả dùng chung nên cũng lọc được các bài này. Lỗi DUPLICATE / EXERCISE_NOT_READY hiện dưới ô Phiên bản.
+**Kiểm tra**: eslint, prettier, build sạch. **Chưa kiểm** trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · WEB-CONTENT-PUSH · W-04 bỏ Hãng / Hướng dẫn, thêm chữ Tổng quan 5 mục (contract.46)
 
 **Đã làm** (nhánh `feature/WEB-CONTENT-PUSH`; đi cùng Backend #229; Duy 09/12: Hãng sản xuất / hướng dẫn bỏ khỏi Web, chữ Tổng quan sửa được ở cả 5 xe / thiết bị, sửa trên Web thì Unity cập nhật liền): `gen:api` theo contract.46. `VehicleInfoForm`: bỏ ô Hãng sản xuất và Hướng dẫn vận hành (gửi lại giá trị đang có để không xoá), thêm mục "Tổng quan" 5 ô (Tác dụng, Vị trí & nhận dạng, Cách sử dụng, Kiểm tra trước ca, Lưu ý an toàn; tối đa 1000 ký tự, trống = bản mô phỏng dùng chữ có sẵn) cho cả xe và thiết bị. Thông báo lưu: "Bản mô phỏng đang mở sẽ cập nhật ngay."

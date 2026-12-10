@@ -162,7 +162,9 @@ export function useLifecycle() {
 /** Bài giao được cho lớp: phiên bản hiện hành READY hoặc PUBLISHED (W-11, SRS 3.7.2). */
 export function useAssignableExercises() {
   const results = useQueries({
-    queries: (['READY', 'PUBLISHED'] as const).map((status) => ({
+    // trạng thái của bài = phiên bản mới nhất; bài có bản đã duyệt mà đang soạn / chờ duyệt / bị trả lại bản mới
+    // vẫn giao được bản đã duyệt (Duy 10/12) — lấy cả các trạng thái đó rồi giữ bài có currentApprovedVersionId
+    queries: (['READY', 'PUBLISHED', 'DRAFT', 'PENDING', 'RETURNED'] as const).map((status) => ({
       queryKey: exercisesKeys.list({ page: 1, pageSize: 100, status }),
       queryFn: async () =>
         (await http.get<ExercisePage>('/exercises', { params: { page: 1, pageSize: 100, status } })).data,
@@ -171,6 +173,9 @@ export function useAssignableExercises() {
   return {
     isPending: results.some((r) => r.isPending),
     error: results.find((r) => r.error)?.error ?? null,
-    exercises: results.flatMap((r) => r.data?.items ?? []).sort((a, b) => a.name.localeCompare(b.name)),
+    exercises: results
+      .flatMap((r) => r.data?.items ?? [])
+      .filter((e) => e.status === 'READY' || e.status === 'PUBLISHED' || Boolean(e.currentApprovedVersionId))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   };
 }

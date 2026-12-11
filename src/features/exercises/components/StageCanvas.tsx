@@ -560,14 +560,17 @@ export function StageCanvas({
           >
             {TABS.map(([key, label]) => {
               const at = `stages.${selected}.`;
+              const isRule = (k: string) => k === `${at}rules` || k.startsWith(`${at}rules.`);
+              const isCompletion = (k: string) =>
+                k === `${at}completionConditions` || k.startsWith(`${at}completionConditions.`);
               const bad = Object.keys(errors).some(
                 (k) =>
                   k.startsWith(at) &&
                   (key === 'rules'
-                    ? k.includes('.rules.')
+                    ? isRule(k)
                     : key === 'completion'
-                      ? k.includes('.completionConditions.')
-                      : !/.(rules|completionConditions)./.test(k)),
+                      ? isCompletion(k)
+                      : !isRule(k) && !isCompletion(k)),
               );
               return (
                 <button

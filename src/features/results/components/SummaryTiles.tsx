@@ -13,7 +13,7 @@ const PREVIEW_ROWS = 6;
 
 /**
  * Tổng hợp W-12 (Duy 27/11: bản cũ 4 ô cùng hàng, danh sách tỉ lệ đạt dài kéo cả hàng, khó đọc):
- * hàng 1 là 4 ô số gọn; hàng 2 là 2 thẻ thanh ngang — tỉ lệ đạt theo bài (thấp nhất trước) và lỗi hay gặp.
+ * hàng 1 là 4 ô số gọn; hàng 2 là 2 thẻ thanh ngang — tỉ lệ đạt theo bài (cao nhất trước) và lỗi hay gặp.
  */
 export function SummaryTiles({ filters }: { filters: ResultFilters }) {
   const summary = useResultSummary(filters);
@@ -21,7 +21,7 @@ export function SummaryTiles({ filters }: { filters: ResultFilters }) {
   if (summary.isError) return <StateBox tone="error">{describeApiError(summary.error)}</StateBox>;
   const s = summary.data;
   const rates = [...s.passRateByExercise].sort(
-    (a, b) => a.passRate - b.passRate || a.exerciseName.localeCompare(b.exerciseName, 'vi'),
+    (a, b) => b.passRate - a.passRate || a.exerciseName.localeCompare(b.exerciseName, 'vi'),
   );
   const overall = rates.length ? rates.reduce((sum, r) => sum + r.passRate, 0) / rates.length : null;
   const mistakes = [...s.frequentMistakes].sort((a, b) => b.count - a.count);
@@ -46,7 +46,7 @@ export function SummaryTiles({ filters }: { filters: ResultFilters }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <BarCard
           title="Tỉ lệ đạt theo bài"
-          hint="Thấp nhất trước"
+          hint="Cao nhất trước"
           empty="Chưa có bài nào có kết quả."
           rows={rates.map((r) => ({
             key: r.exerciseId,

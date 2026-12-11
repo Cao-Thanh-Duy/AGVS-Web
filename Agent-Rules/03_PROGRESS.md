@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-11 · WEB-RESULTS · Tỉ lệ đạt theo bài xếp giảm dần từ 100% về 0%
+
+**Đã làm** (nhánh `fix/WEB-RESULTS-ti-le-dat-giam-dan`; Duy 11/12: thẻ Tỉ lệ đạt theo bài ở W-12 xếp thấp nhất trước làm 6 dòng đầu bị chiếm bởi các bài chưa có người đạt 0%): sửa `SummaryTiles` sắp xếp `passRateByExercise` giảm dần theo `passRate` (`b.passRate - a.passRate`, bằng nhau giữ thứ tự tên bài tiếng Việt) và đổi nhãn phụ `hint` từ `"Thấp nhất trước"` sang `"Cao nhất trước"`.
+**Kiểm tra**: `npm run lint` (0 lỗi, 0 warning), `npm run format:check`, `npm run build` sạch.
+**Ảnh hưởng Agent-Rules**: 01 §4 (mô tả khối tổng hợp W-12), 03.
+
 ### 2026-12-11 · WEB-EDITOR · W-08 hết báo đỏ ngay khi chỉnh lại thông số hợp lệ
 
 **Đã làm** (nhánh `fix/WEB-EDITOR-xoa-loi-khi-sua`; Duy 11/12: chỉnh Ngưỡng đạt / Tốc độ tối đa đã "Đủ điều kiện nộp" nhưng ô số liệu vẫn báo đỏ cũ): tách state lỗi ở `ExerciseEditorPage` thành `revealedErrors` (tập các trường đã lộ lỗi Portal, luôn lấy câu lỗi trực tiếp từ `liveErrors` nên sửa hợp lệ là mất đỏ ngay và sửa sang lỗi khác thì đổi đúng câu) + `serverErrors` (lỗi máy chủ / nhắc riêng như `DUPLICATE`, `STAGES_VEHICLE_MISMATCH`, `VALIDATION_FAILED`, `validateVersion.problems`, `onPickVehicle` — tự xoá khi sửa đúng trường đó, kèm lọc vấn đề cũ trong `validation`). Sửa thêm `NumberField` không hiện chuỗi `"NaN"` khi mở lại ô số vừa xoá trắng, và chấm đỏ tab Quy tắc / Hoàn thành ở `StageCanvas` cho trường hợp thiếu toàn bộ quy tắc / điều kiện hoàn thành (`stages.<i>.rules`, `stages.<i>.completionConditions`).

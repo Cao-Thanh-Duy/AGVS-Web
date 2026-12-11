@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-11 · WEB-EDITOR · W-08 hết báo đỏ ngay khi chỉnh lại thông số hợp lệ
+
+**Đã làm** (nhánh `fix/WEB-EDITOR-xoa-loi-khi-sua`; Duy 11/12: chỉnh Ngưỡng đạt / Tốc độ tối đa đã "Đủ điều kiện nộp" nhưng ô số liệu vẫn báo đỏ cũ): tách state lỗi ở `ExerciseEditorPage` thành `revealedErrors` (tập các trường đã lộ lỗi Portal, luôn lấy câu lỗi trực tiếp từ `liveErrors` nên sửa hợp lệ là mất đỏ ngay và sửa sang lỗi khác thì đổi đúng câu) + `serverErrors` (lỗi máy chủ / nhắc riêng như `DUPLICATE`, `STAGES_VEHICLE_MISMATCH`, `VALIDATION_FAILED`, `validateVersion.problems`, `onPickVehicle` — tự xoá khi sửa đúng trường đó, kèm lọc vấn đề cũ trong `validation`). Sửa thêm `NumberField` không hiện chuỗi `"NaN"` khi mở lại ô số vừa xoá trắng, và chấm đỏ tab Quy tắc / Hoàn thành ở `StageCanvas` cho trường hợp thiếu toàn bộ quy tắc / điều kiện hoàn thành (`stages.<i>.rules`, `stages.<i>.completionConditions`).
+**Kiểm tra**: `npm run lint` (0 lỗi, 0 warning), `npm run format:check`, `npm run build` sạch; kiểm tra trên trình duyệt với mock API vai trò `INSTRUCTOR` (kịch bản 3 giai đoạn F16D 17 phút / 25 km/h): nhập sai Thời gian / Ngưỡng đạt / Tốc độ tối đa → bấm Nộp duyệt hiện đủ 3 dòng đỏ → sửa 17 phút / 67 điểm / 18 km/h thì từng dòng đỏ biến mất ngay và chip hiện "Đủ điều kiện nộp"; kiểm tra lỗi trùng tên `DUPLICATE` tự biến mất khi sửa tên bài; xoá trắng rồi mở lại ô số không hiện `"NaN"`; 0 lỗi Console ở 1440×900 và 390×844.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-10 · WEB-EX-VX · Số phiên bản ghi dạng "v2"
 
 **Đã làm** (nhánh `feature/WEB-EX-nhan-vx`; Duy 10/12: không ghi chữ "Phiên bản", ghi "vN"): W-07 ("EX-0001 · v2 · đang giao được v1"), W-08 (dòng trên tên bài, câu đang xem / đang xem xét, lý do trả lại), Các phiên bản, P-10 Thay đổi so với bản trước, W-11 danh sách bài đã giao và ô chọn phiên bản ở Giao bài. Nhãn ô "Phiên bản" và nút "Các phiên bản" giữ nguyên.

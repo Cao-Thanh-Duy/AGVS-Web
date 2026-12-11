@@ -13,7 +13,10 @@ interface NumberFieldProps {
 
 /** Ô nhập số cho form lồng nhau: giữ chuỗi người dùng gõ ("0,8", "5.") và chỉ báo số hợp lệ ra ngoài. */
 export function NumberField({ value, onChange, ...rest }: NumberFieldProps) {
-  const [text, setText] = useState(value == null ? '' : String(value).replace('.', ','));
+  // value có thể là NaN khi người dùng vừa xoá trắng ô NumberStat rồi mở sửa lại
+  const [text, setText] = useState(
+    value == null || !Number.isFinite(value) ? '' : String(value).replace('.', ','),
+  );
   return (
     <Input
       {...rest}

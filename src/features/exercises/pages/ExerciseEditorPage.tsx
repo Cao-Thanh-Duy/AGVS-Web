@@ -101,6 +101,23 @@ const LAUNCHER_SCHEME = 'agvs-launcher://';
  */
 const STEPS = ['Thông tin', 'Sơ đồ giai đoạn'] as const;
 
+/** Đổi tên field dạng Backend (`stages[0].rules[1].penalty`) sang khoá lỗi của form (`stages.0.rules.1.penalty`). */
+function normalizeErrorField(path: string): string {
+  return path.replace(/\[(\d+)\]/g, '.$1');
+}
+
+/** Khoá lỗi thuộc các trường vừa sửa trong `patch` (để xoá lỗi máy chủ cũ ngay khi người dùng chỉnh lại). */
+function matchesDraftPatch(field: string, patchKeys: readonly string[]): boolean {
+  return patchKeys.includes(field) || (patchKeys.includes('stages') && field.startsWith('stages.'));
+}
+
+/** Chuyển danh sách vấn đề của `validateVersion` thành map lỗi theo từng trường. */
+function problemErrors(result: ExerciseValidationResult): Errors {
+  const fe: Errors = {};
+  for (const pr of result.problems) fe[normalizeErrorField(pr.field)] ??= pr.message;
+  return fe;
+}
+
 /** Chỉ giữ các field của ExerciseVersionInput khi gửi lên (bản đọc về có thêm trạng thái, tác giả…). */
 function toInput(v: ExerciseVersion | Draft): Draft {
   return {
@@ -334,7 +351,10 @@ function EditorForm({
   const [versionId, setVersionId] = useState<string | undefined>(initial.versionId);
   const [status, setStatus] = useState<ExerciseVersion['status'] | undefined>(initial.status);
   const [step, setStep] = useState(0);
-  const [errors, setErrors] = useState<Errors>({});
+  // Các ô đã lộ lỗi Portal (sau Nộp duyệt / Chạy thử / Lưu nháp lỗi / bấm vấn đề) và lỗi riêng từ máy chủ.
+  // Lỗi hiển thị luôn đối chiếu liveErrors nên sửa hợp lệ là hết báo đỏ ngay (khớp chip "Đủ điều kiện nộp").
+  const [revealedErrors, setRevealedErrors] = useState<ReadonlySet<string>>(() => new Set());
+  const [serverErrors, setServerErrors] = useState<Errors>({});
   const [validation, setValidation] = useState<ExerciseValidationResult | null>(null);
   const [message, setMessage] = useState<{ title: string; description: string } | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -406,8 +426,29 @@ function EditorForm({
     (detail != null && detail.ownerUsername !== user.username);
 
   const change = (patch: Partial<Draft>) => {
-    setDraft({ ...draft, ...patch });
+    setDraft((d) => ({ ...d, ...patch }));
     setDirty(true);
+    const patchKeys = Object.keys(patch);
+    if (patchKeys.length === 0) return;
+    // xoá lỗi máy chủ / kiểm tra cũ của đúng trường vừa sửa (lỗi Portal tự cập nhật theo liveErrors)
+    setServerErrors((prev) => {
+      if (Object.keys(prev).length === 0) return prev;
+      const next: Errors = {};
+      let removed = false;
+      for (const [k, v] of Object.entries(prev)) {
+        if (matchesDraftPatch(k, patchKeys)) removed = true;
+        else next[k] = v;
+      }
+      return removed ? next : prev;
+    });
+    setValidation((prev) => {
+      if (!prev || prev.valid) return prev;
+      const remaining = prev.problems.filter(
+        (p) => !matchesDraftPatch(normalizeErrorField(p.field), patchKeys),
+      );
+      if (remaining.length === prev.problems.length) return prev;
+      return remaining.length === 0 ? null : { ...prev, problems: remaining };
+    });
   };
 
   // contract.40 (Duy 07/12): mỗi giai đoạn có thời gian ước tính của kịch bản; thời gian cả bài không nhỏ hơn tổng
@@ -434,6 +475,19 @@ function EditorForm({
     }),
     [draft, vehicleId, vehicle?.code, scoringSettings, speedCap, estimated],
   );
+  // lỗi hiện ở từng ô: chỉ giữ các ô đã lộ lỗi mà hiện tại vẫn sai trong liveErrors + lỗi riêng từ máy chủ
+  const errors = useMemo<Errors>(() => {
+    const next: Errors = {};
+    for (const field of revealedErrors) {
+      const msg = liveErrors[field];
+      if (msg) next[field] = msg;
+    }
+    return { ...next, ...serverErrors };
+  }, [revealedErrors, serverErrors, liveErrors]);
+  const clearErrors = () => {
+    setRevealedErrors(new Set());
+    setServerErrors({});
+  };
   const gaps = useMemo(() => continuity.filter((c) => !c.matches), [continuity]);
   const openStage = (stageNumber: number) => {
     const index = draft.stages.findIndex((s) => s.stageNumber === stageNumber);
@@ -458,8 +512,13 @@ function EditorForm({
   }, [liveErrors, validation, draft.stages]);
 
   /** Tới đúng chỗ sửa: tab Thông tin, ô số liệu trên đầu, hoặc bảng chỉnh của giai đoạn. */
-  function goToTarget(target: FieldTarget, shown: Errors = liveErrors) {
-    setErrors(shown);
+  function goToTarget(target: FieldTarget, explicitErrors?: Errors) {
+    if (explicitErrors) {
+      setServerErrors(explicitErrors);
+      setRevealedErrors((prev) => new Set([...prev, ...Object.keys(explicitErrors)]));
+    } else {
+      setRevealedErrors(new Set(Object.keys(liveErrors)));
+    }
     if (target.kind === 'info') setStep(0);
     else if (target.kind === 'env') setEnvOpen((o) => ({ field: target.field, n: (o?.n ?? 0) + 1 }));
     else {
@@ -478,7 +537,7 @@ function EditorForm({
   async function save(leaving = false): Promise<ExerciseVersion | null> {
     const infoErrors = validateInfo(draft, vehicleId);
     if (infoErrors['name'] || infoErrors['vehicleId']) {
-      setErrors(infoErrors);
+      setRevealedErrors((prev) => new Set([...prev, ...Object.keys(infoErrors)]));
       setStep(0);
       return null;
     }
@@ -502,12 +561,12 @@ function EditorForm({
       void queryClient.invalidateQueries({ queryKey: referencesKeys.version(saved.id) });
       setStatus(saved.status);
       setDirty(false);
-      setErrors({});
+      clearErrors();
       return saved;
     } catch (error) {
       const api = toApiError(error);
       if (api?.code === 'DUPLICATE') {
-        setErrors({ name: 'Đã có bài tập trùng tên. Chọn tên khác.' }); // MSG-08
+        setServerErrors({ name: 'Đã có bài tập trùng tên. Chọn tên khác.' }); // MSG-08
         setStep(0);
       } else if (api?.code === 'CONCURRENT_EDIT') {
         setMessage({
@@ -520,7 +579,7 @@ function EditorForm({
           description: 'Bài đang chờ duyệt nên không thể sửa lúc này.',
         });
       } else if (api?.code === 'STAGES_VEHICLE_MISMATCH') {
-        setErrors({ stages: 'Mọi giai đoạn phải dùng kịch bản của cùng một xe.' }); // MSG-71
+        setServerErrors({ stages: 'Mọi giai đoạn phải dùng kịch bản của cùng một xe.' }); // MSG-71
         setStep(1);
       } else {
         const fe = fieldErrors(error);
@@ -556,7 +615,7 @@ function EditorForm({
 
   async function onSubmit() {
     if (Object.keys(liveErrors).length > 0) {
-      setErrors(liveErrors);
+      setRevealedErrors(new Set(Object.keys(liveErrors)));
       setIssuesOpen(true);
       return;
     }
@@ -565,6 +624,7 @@ function EditorForm({
     const result = await validateVersion(saved.id);
     setValidation(result);
     if (!result.valid) {
+      setServerErrors(problemErrors(result));
       setIssuesOpen(true);
       return; // MSG-49: danh sách thiếu hiện ở chip vấn đề
     }
@@ -579,7 +639,7 @@ function EditorForm({
   async function onTestRun() {
     // bài chưa đủ điều kiện (cùng kiểm tra khi Nộp duyệt) thì mô phỏng không cho chạy thử — báo ở đây luôn (Duy 28/11)
     if (Object.keys(liveErrors).length > 0) {
-      setErrors(liveErrors);
+      setRevealedErrors(new Set(Object.keys(liveErrors)));
       setIssuesOpen(true);
       toast.warning('Bài còn thiếu nội dung nên chưa chạy thử được.', {
         description: 'Sửa các vấn đề trong danh sách rồi chạy thử lại.',
@@ -597,6 +657,7 @@ function EditorForm({
       const result = await validateVersion(target);
       setValidation(result);
       if (!result.valid) {
+        setServerErrors(problemErrors(result));
         setIssuesOpen(true);
         toast.warning('Bài còn thiếu nội dung nên chưa chạy thử được.', {
           description: 'Sửa các vấn đề trong danh sách rồi chạy thử lại.',
@@ -930,8 +991,8 @@ function EditorForm({
                   onChange={change}
                   onVehicleChange={(v) => {
                     setVehicleId(v);
-                    // đã chọn xe thì bỏ dòng báo "chọn xe"
-                    if (v) setErrors(({ vehicleId: _, ...rest }) => rest);
+                    // đã đổi xe thì bỏ dòng báo riêng "chọn xe" (lỗi Portal tự cập nhật qua liveErrors)
+                    setServerErrors(({ vehicleId: _, ...rest }) => rest);
                   }}
                   onOpenReferences={versionId ? () => setRefsOpen(true) : undefined}
                   referenceCount={referenceCount}
@@ -951,7 +1012,7 @@ function EditorForm({
                 continuity={continuity}
                 onPickVehicle={() => {
                   // về tab Thông tin, ô Xe đỏ để thấy ngay chỗ cần chọn
-                  setErrors({ vehicleId: 'Chọn xe để lọc kịch bản cho các giai đoạn.' });
+                  setServerErrors({ vehicleId: 'Chọn xe để lọc kịch bản cho các giai đoạn.' });
                   setStep(0);
                 }}
                 fullscreenBar={
@@ -991,7 +1052,6 @@ function EditorForm({
                 }
                 onStagesChange={(stages) => {
                   change({ stages });
-                  setErrors({}); // lỗi cũ (vd. MSG-71) hết hiệu lực khi người dùng sửa giai đoạn
                 }}
                 focusRequest={stageFocus}
               />

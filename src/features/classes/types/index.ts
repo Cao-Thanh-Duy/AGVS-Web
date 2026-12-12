@@ -9,6 +9,10 @@ export type AddMembersResult = Schema<'AddMembersResult'>;
 export type Assignment = Schema<'Assignment'>;
 export type AssignmentStatus = Schema<'AssignmentStatus'>;
 export type ScoringMethod = Schema<'ScoringMethod'>;
+/** Tiến độ lớp: học viên × bài giao (contract.51). */
+export type ClassProgress = Schema<'ClassProgress'>;
+export type ProgressTrainee = Schema<'ProgressTrainee'>;
+export type ProgressCell = Schema<'ProgressCell'>;
 
 /** Tuỳ chọn bài giao (Duy 28/11, contract.34): maxAttempts null = không giới hạn. */
 export interface AssignmentOptions {

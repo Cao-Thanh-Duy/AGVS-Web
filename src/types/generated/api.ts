@@ -1767,6 +1767,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classes/{classId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tiến độ lớp — học viên × bài giao (contract.51)
+         * @description Ma trận học viên × bài giao của một lớp (bỏ bài đã huỷ). Ô tính như W-12: lượt của bài giao, điểm theo cách lấy điểm của bài giao.
+         *     Mỗi học viên có tổng đã làm / đạt trên số bài giao và số bài học / luyện tập tự làm ngoài lớp (chỉ đếm). Giảng viên chỉ xem lớp mình
+         *     (403), Training Manager mọi lớp.
+         */
+        get: operations["getClassProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/results/summary": {
         parameters: {
             query?: never;
@@ -3576,6 +3598,72 @@ export interface components {
         };
         TraineeResultPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["TraineeResult"][];
+        };
+        /** @description contract.51 — tiến độ lớp, học viên × bài giao */
+        ClassProgress: {
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            /** @description Cột — bài giao của lớp, cũ trước */
+            exercises: components["schemas"]["ProgressExercise"][];
+            /** @description Hàng — học viên của lớp; cells cùng thứ tự với exercises */
+            trainees: components["schemas"]["ProgressTrainee"][];
+        };
+        ProgressExercise: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: uuid */
+            exerciseId: string;
+            exerciseName: string;
+            versionNumber: number;
+            /** Format: date-time */
+            dueAt: string | null;
+            status: components["schemas"]["AssignmentStatus"];
+            /** Format: date-time */
+            assignedAt: string;
+            /** @description Số học viên đã làm ít nhất một lượt */
+            attemptedCount: number;
+            /** @description Số học viên đạt */
+            passedCount: number;
+            /** @description Trung bình điểm của học viên đã có điểm */
+            averageScore: number | null;
+        };
+        ProgressTrainee: {
+            /** Format: uuid */
+            traineeId: string;
+            username: string;
+            fullName: string;
+            /** @description Số bài giao của lớp */
+            assignedCount: number;
+            /** @description Số bài giao đã làm ít nhất một lượt */
+            attemptedCount: number;
+            passedCount: number;
+            averageScore: number | null;
+            /** Format: date-time */
+            lastAttemptAt: string | null;
+            /** @description Số bài học (Học quy trình) đã tự làm ngoài lớp */
+            selfLearnCount: number;
+            /** @description Số bài luyện tập đã tự làm ngoài lớp */
+            selfPracticeCount: number;
+            cells: components["schemas"]["ProgressCell"][];
+        };
+        ProgressCell: {
+            /** Format: uuid */
+            assignmentId: string;
+            status: components["schemas"]["EnrollmentStatus"];
+            attemptCount: number;
+            /** @description Điểm theo cách lấy điểm của bài giao */
+            score: number | null;
+            late: boolean;
+            /** Format: date-time */
+            lastAttemptAt: string | null;
+            /**
+             * Format: uuid
+             * @description Lượt tính điểm
+             */
+            bestSessionId: string | null;
+            /** Format: uuid */
+            lastSessionId: string | null;
         };
         ResultSummary: {
             /** @example 32 */
@@ -6424,6 +6512,30 @@ export interface operations {
                 };
             };
             400: components["responses"]["ValidationFailed"];
+        };
+    };
+    getClassProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassProgress"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getResultSummary: {

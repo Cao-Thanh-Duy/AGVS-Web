@@ -6,6 +6,7 @@ import {
   DoorOpen,
   Eye,
   Flag,
+  ChartNoAxesColumn,
   GraduationCap,
   Pencil,
   RefreshCw,
@@ -29,9 +30,10 @@ import { useAssignments, useClass, useClassAction, useMembers, useSaveClass } fr
 import { AssignmentsPanel } from '../components/AssignmentsPanel';
 import { ClassDialog } from '../components/ClassDialog';
 import { MembersPanel } from '../components/MembersPanel';
+import { ProgressPanel } from '../components/ProgressPanel';
 import { CLASS_STATUS_LABELS } from '../types';
 
-type Tab = 'members' | 'assignments';
+type Tab = 'members' | 'assignments' | 'progress';
 
 const CONFIRM: Record<
   'archive' | 'class-code' | 'joining',
@@ -62,11 +64,15 @@ const CONFIRM: Record<
   },
 };
 
-/** W-11: chi tiết lớp — mã lớp; 2 tab Học viên · Bài đã giao (Duy 28/11, giữ trên URL `?tab=`). Đóng lớp / Kết thúc ở đầu trang. */
+/**
+ * W-11: chi tiết lớp — mã lớp; tab Học viên · Bài đã giao (Duy 28/11) · Tiến độ (hội đồng 12/12), giữ trên URL `?tab=`.
+ * Đóng lớp / Kết thúc ở đầu trang.
+ */
 export function ClassDetailPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get('tab') === 'assignments' ? 'assignments' : 'members';
+  const tabParam = params.get('tab');
+  const tab: Tab = tabParam === 'assignments' || tabParam === 'progress' ? tabParam : 'members';
   const user = useCurrentUser();
   const cls = useClass(id);
   const members = useMembers(id);
@@ -174,7 +180,7 @@ export function ClassDetailPage() {
         value={tab}
         onValueChange={(t) => setParams(t === 'members' ? {} : { tab: t }, { replace: true })}
       >
-        <TabsList className="h-auto w-full justify-start gap-1.5 rounded-3xl p-1.5 sm:w-fit">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1.5 rounded-3xl p-1.5 sm:w-fit">
           <TabsTrigger value="members" className="h-auto gap-2 rounded-2xl px-4 py-2">
             <Users aria-hidden /> Học viên
             <span className="font-mono text-xs opacity-70">{members.data?.length ?? '…'}</span>
@@ -183,12 +189,18 @@ export function ClassDetailPage() {
             <ClipboardList aria-hidden /> Bài đã giao
             <span className="font-mono text-xs opacity-70">{assignments.data?.length ?? '…'}</span>
           </TabsTrigger>
+          <TabsTrigger value="progress" className="h-auto gap-2 rounded-2xl px-4 py-2">
+            <ChartNoAxesColumn aria-hidden /> Tiến độ
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="mt-4 min-w-0">
           <MembersPanel classId={id} archived={archived} canEdit={isOwner} />
         </TabsContent>
         <TabsContent value="assignments" className="mt-4 min-w-0">
           <AssignmentsPanel classId={id} archived={archived} canAssign={isOwner} />
+        </TabsContent>
+        <TabsContent value="progress" className="mt-4 min-w-0">
+          <ProgressPanel classId={id} />
         </TabsContent>
       </Tabs>
       <ClassDialog open={editing} value={c} onOpenChange={setEditing} />

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-12 · WEB-CLASS-PROGRESS · W-11 tab Tiến độ: học viên × bài giao (contract.51)
+
+**Đã làm** (nhánh `feature/WEB-CLASS-PROGRESS`; đi cùng Backend #262; nhận xét hội đồng 12/12: giảng viên chưa thấy học viên đã làm những bài nào, tổng bao nhiêu): `gen:api` theo contract.51. W-11 thêm tab thứ ba **Tiến độ** (`?tab=progress`, `ProgressPanel`, `useClassProgress` = `GET /classes/{id}/progress`): mỗi học viên một dòng — đã làm / số bài giao · số đạt, lần làm gần nhất, điểm trung bình, số bài tự học / tự luyện ngoài lớp; mỗi bài giao một cột (tên, phiên bản, số người đã làm / đạt). Ô là điểm theo cách tính của bài giao, xanh đạt / đỏ chưa đạt / — chưa làm, ×N số lượt, "trễ"; bấm ô mở lượt tính điểm ở W-13. Dòng tóm tắt: số học viên, bài giao, người đã làm ít nhất một bài, người làm đủ. Dải tab lớp xuống dòng khi màn hẹp.
+**Kiểm tra**: lint 0 warning, format, build sạch. Backend local (develop + #262, dữ liệu demo), `AGVS.TM-Hoang`, lớp K18-B: 18 học viên × 4 bài, số khớp API; bấm ô "Chưa đạt · 2 lượt" mở đúng phiên W-13 (lượt điểm cao nhất); 1440 px bảng cuộn ngang trong thẻ, trang không tràn; 390 px không cuộn ngang, 3 tab xuống dòng.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature classes: 3 tab); 03.
+
 ### 2026-12-11 · WEB-RESULTS · Tỉ lệ đạt theo bài xếp giảm dần từ 100% về 0%
 
 **Đã làm** (nhánh `fix/WEB-RESULTS-ti-le-dat-giam-dan`; Duy 11/12: thẻ Tỉ lệ đạt theo bài ở W-12 xếp thấp nhất trước làm 6 dòng đầu bị chiếm bởi các bài chưa có người đạt 0%): sửa `SummaryTiles` sắp xếp `passRateByExercise` giảm dần theo `passRate` (`b.passRate - a.passRate`, bằng nhau giữ thứ tự tên bài tiếng Việt) và đổi nhãn phụ `hint` từ `"Thấp nhất trước"` sang `"Cao nhất trước"`.

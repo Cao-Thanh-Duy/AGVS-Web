@@ -27,7 +27,7 @@ import { cn } from '@/shared/utils/cn';
 import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { CONDITION_LABELS, FAULT_LABELS, type ExerciseStageInput } from '../types';
 import type { StageContinuity } from '../utils/continuity';
-import { newStage, renumber, stageSpeedCap, type Draft, type Errors } from '../utils/draft';
+import { newStage, renumber, stageSpeedCap, stageWeightRange, type Draft, type Errors } from '../utils/draft';
 import {
   contentSize,
   linkEdge,
@@ -638,6 +638,7 @@ export function StageCanvas({
                 onMove={(d) => move(selected, d)}
                 onRemove={() => setRemoving(selected)}
                 suggestedBranch={branchHint(current.stageNumber)}
+                weightRange={stageWeightRange(scoring)}
               />
             </>
           )}

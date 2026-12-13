@@ -31,6 +31,7 @@ import {
   isDarkOrWet,
   isRequiredRule,
   penaltyRange,
+  weightedPenalty,
   ruleFromOption,
   ruleOptionsFor,
   type Errors,
@@ -88,7 +89,13 @@ export function StageRules({
         if (k !== j) return r;
         const next = { ...r, ...patch };
         return next.kind === 'MISTAKE'
-          ? { ...next, severity: severityOf(next.penalty, dangerousOf(next.mistakeType)) }
+          ? {
+              ...next,
+              severity: severityOf(
+                weightedPenalty(scoring, next.mistakeType, next.penalty),
+                dangerousOf(next.mistakeType),
+              ),
+            }
           : next;
       }),
     });
@@ -150,7 +157,12 @@ export function StageRules({
                 </NativeSelect>
               </div>
               {(() => {
-                const sev = severityOf(r.penalty, dangerousOf(r.mistakeType));
+                // hội đồng 12/12: mức độ theo điểm trừ thật (đã nhân hệ số nhóm lỗi), như Backend chấm
+                const real =
+                  readOnly && r.weightedPenalty != null
+                    ? r.weightedPenalty
+                    : weightedPenalty(scoring, r.mistakeType, r.penalty);
+                const sev = severityOf(real, dangerousOf(r.mistakeType));
                 return (
                   <span
                     title="Mức độ tự theo điểm trừ: 0–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, từ 31 Nghiêm trọng; Nguy hiểm đánh rớt bài."
@@ -178,6 +190,24 @@ export function StageRules({
                   aria-label={`Điểm trừ (${range.min} – ${range.max})`}
                 />
                 điểm
+                {Number.isFinite(r.penalty) &&
+                r.kind === 'MISTAKE' &&
+                weightedPenalty(scoring, r.mistakeType, r.penalty) !== r.penalty &&
+                !readOnly ? (
+                  <span
+                    title="Đã nhân hệ số nhóm lỗi do Training Manager đặt"
+                    className="font-medium text-foreground"
+                  >
+                    → thật −{weightedPenalty(scoring, r.mistakeType, r.penalty)}
+                  </span>
+                ) : readOnly && r.weightedPenalty != null && r.weightedPenalty !== r.penalty ? (
+                  <span
+                    title="Đã nhân hệ số nhóm lỗi của phiên bản bài"
+                    className="font-medium text-foreground"
+                  >
+                    → thật −{r.weightedPenalty}
+                  </span>
+                ) : null}
               </label>
               {locked || required ? (
                 <span

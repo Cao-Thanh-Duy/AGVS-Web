@@ -6,6 +6,7 @@ import {
   ListChecks,
   LoaderCircle,
   Route,
+  Scale,
   Trash2,
   TriangleAlert,
   type LucideIcon,
@@ -48,6 +49,8 @@ interface StageCardProps {
   compact?: boolean;
   /** Nhánh khớp nhất với giai đoạn liền kề (GĐ3) — gợi ý khi tác giả để trống nhánh. */
   suggestedBranch?: string | null;
+  /** Khoảng trọng số giai đoạn do Training Manager đặt (contract.52). */
+  weightRange: { default: number; min: number; max: number };
 }
 
 /** Một giai đoạn của bài: điều kiện bắt đầu, tuyến, bước bắt buộc, sự cố, thời tiết (SRS 3.6.1). Chỉnh ở đây chỉ lưu trong bài, không đổi kịch bản. */
@@ -64,6 +67,7 @@ export function StageCard({
   onRemove,
   compact = false,
   suggestedBranch,
+  weightRange,
 }: StageCardProps) {
   const at = `stages.${index}`;
   const id = `stage-${index}`;
@@ -134,6 +138,26 @@ export function StageCard({
       </header>
 
       <fieldset disabled={readOnly} className="grid min-w-0 gap-3">
+        {/* hội đồng 12/12: điểm bài = trung bình có trọng số các giai đoạn; khoảng do Training Manager đặt ở W-06 */}
+        <Group id={`${id}-sec-weight`} icon={Scale} title="Trọng số trong điểm bài">
+          <FormField
+            id={`${id}-weight`}
+            label="Trọng số"
+            error={errors[`${at}.weight`]}
+            hint={`Từ ${weightRange.min} đến ${weightRange.max}. Giai đoạn trọng số 2 tính gấp đôi giai đoạn trọng số 1.`}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={weightRange.min}
+              max={weightRange.max}
+              step={1}
+              value={stage.weight ?? weightRange.default}
+              onChange={(e) => set({ weight: e.target.value === '' ? null : Number(e.target.value) })}
+              className="w-24 font-mono"
+            />
+          </FormField>
+        </Group>
         <Group id={`${id}-sec-start`} icon={Flag} title="Điều kiện bắt đầu">
           {/* trong bảng nổi: xếp cột theo bề rộng bảng (container query), không theo màn hình */}
           <div className={cn('grid gap-4', compact ? '@md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>

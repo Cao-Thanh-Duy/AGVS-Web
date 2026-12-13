@@ -63,6 +63,15 @@ export const ALWAYS_CRITICAL: ReadonlySet<MistakeType> = new Set<MistakeType>([
   'UNSAFE_OPERATION',
 ]);
 
+/** Nhóm lỗi (contract.52): hệ số nhóm nhân vào điểm trừ của mọi loại lỗi trong nhóm. */
+export type MistakeGroup = Schema<'MistakeGroupWeight'>['group'];
+export const GROUP_LABELS: Record<MistakeGroup, string> = {
+  SAFETY: 'An toàn',
+  PROCEDURE: 'Quy trình',
+  DRIVING: 'Kỹ năng lái',
+  TIME: 'Thời gian',
+};
+
 /** Tên vùng tốc độ (SRS 3.5.4). */
 export const ZONE_LABELS: Record<SpeedLimit['zoneOrState'], string> = {
   SERVICE_ROAD: 'Đường công vụ',

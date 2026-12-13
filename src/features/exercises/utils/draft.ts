@@ -188,7 +188,27 @@ export function newStage(
     weatherChange: null,
     rules: defaultRules(scenario, scoring, speedLimitKmh),
     completionConditions: [defaultCondition()],
+    weight: stageWeightRange(scoring).default,
   };
+}
+
+/** Khoảng trọng số giai đoạn do Training Manager đặt ở W-06 (contract.52, hội đồng 12/12); máy chủ cũ không trả thì 1 – 5, mặc định 1. */
+export function stageWeightRange(scoring: ScoringSettings | undefined) {
+  return scoring?.stageWeight ?? { default: 1, min: 1, max: 5 };
+}
+
+/**
+ * Điểm trừ thật Backend chấm (contract.52, `WeightMath.Weighted`): điểm trừ × hệ số nhóm lỗi hiện hành, làm tròn, tối đa 100.
+ * Bản nháp lưu sẽ chụp hệ số hiện hành nên dùng cài đặt W-06; bản đã lưu thì Backend trả sẵn `weightedPenalty`.
+ */
+export function weightedPenalty(
+  scoring: ScoringSettings | undefined,
+  type: string | null | undefined,
+  penalty: number,
+) {
+  const group = scoring?.rules.find((r) => r.mistakeType === type)?.group;
+  const weight = scoring?.groups?.find((g) => g.group === group)?.weight ?? 1;
+  return Math.min(100, Math.floor(penalty * weight + 0.5));
 }
 
 export const renumber = (stages: ExerciseStageInput[]): ExerciseStageInput[] =>
@@ -305,7 +325,10 @@ export function validateEnvironment(
 
 export function validateRules(draft: Draft, scoring: ScoringSettings | undefined): Errors {
   const e: Errors = {};
+  const weight = stageWeightRange(scoring);
   draft.stages.forEach((s, i) => {
+    if (s.weight != null && (!Number.isInteger(s.weight) || s.weight < weight.min || s.weight > weight.max))
+      e[`stages.${i}.weight`] = `Trọng số phải là số nguyên từ ${weight.min} đến ${weight.max}.`; // MSG-07
     s.rules.forEach((r, j) => {
       const at = `stages.${i}.rules.${j}`;
       if (r.kind === 'MISTAKE' && !r.mistakeType) e[`${at}.mistakeType`] = REQUIRED('Loại lỗi');

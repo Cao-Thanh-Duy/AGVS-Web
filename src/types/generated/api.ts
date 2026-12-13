@@ -2799,6 +2799,11 @@ export interface components {
                 maxPenalty: number;
                 /** @example false */
                 critical: boolean;
+                /**
+                 * @description contract.52 — nhóm lỗi (chỉ đọc)
+                 * @enum {string|null}
+                 */
+                readonly group?: "SAFETY" | "PROCEDURE" | "DRIVING" | "TIME" | null;
             }[];
             passThreshold: {
                 /** @example 80 */
@@ -2816,6 +2821,29 @@ export interface components {
                 /** @example 120 */
                 max: number;
             };
+            /** @description contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20) */
+            groups?: components["schemas"]["MistakeGroupWeight"][] | null;
+            /** @description contract.52 — trọng số giai đoạn: default = mặc định khi người soạn không chọn, [min, max] = khoảng người soạn được chọn (số nguyên, 1 ≤ min ≤ default ≤ max ≤ 10). Bỏ trống khi lưu = giữ nguyên */
+            stageWeight?: {
+                /** @example 1 */
+                default: number;
+                /** @example 1 */
+                min: number;
+                /** @example 5 */
+                max: number;
+            } | null;
+        };
+        MistakeGroupWeight: {
+            /** @enum {string} */
+            group: "SAFETY" | "PROCEDURE" | "DRIVING" | "TIME";
+            /** @example An toàn */
+            label: string;
+            /** @example 1.5 */
+            weight: number;
+            /** @example 0.5 */
+            readonly min: number;
+            /** @example 2 */
+            readonly max: number;
         };
         SpeedLimitSettings: {
             limits: {
@@ -2887,6 +2915,13 @@ export interface components {
             severity: components["schemas"]["Severity"];
             /** @example 10 */
             penalty: number;
+            /** @description contract.52 — điểm trừ thật Backend chấm = penalty × hệ số nhóm lỗi của phiên bản; Unity dùng cho điểm tạm */
+            readonly weightedPenalty?: number | null;
+            /**
+             * @description contract.52 — nhóm lỗi của mistakeType
+             * @enum {string|null}
+             */
+            readonly group?: "SAFETY" | "PROCEDURE" | "DRIVING" | "TIME" | null;
             /** @example Vượt quá 5 km/h khi tiếp cận tàu bay */
             feedbackMessage: string;
             /**
@@ -2934,6 +2969,8 @@ export interface components {
             completionConditions: components["schemas"]["CompletionCondition"][];
             /** @description contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch */
             branch?: string | null;
+            /** @description contract.52 — trọng số của giai đoạn trong điểm bài (điểm bài = trung bình có trọng số). Bỏ trống = mặc định của Training Manager; ngoài khoảng → 422 OUT_OF_RANGE stages[i].weight */
+            weight?: number | null;
         };
         /** @description Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH). */
         ExerciseVersionInput: {
@@ -2981,6 +3018,18 @@ export interface components {
             continuity?: components["schemas"]["StageContinuity"][];
             /** @description contract.39 — họ tên người soạn bài (Portal ghi dưới tên bài ở trình soạn / duyệt bài) */
             authorName?: string | null;
+            /**
+             * @description contract.52 — hệ số nhóm lỗi chụp lúc lưu phiên bản, vd. {"SAFETY":1.5}; thiếu nhóm = 1
+             * @example {
+             *       "SAFETY": 1.5,
+             *       "PROCEDURE": 1,
+             *       "DRIVING": 1,
+             *       "TIME": 1
+             *     }
+             */
+            groupWeights?: {
+                [key: string]: number;
+            } | null;
         };
         ExerciseVersionPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ExerciseVersionSummary"][];
@@ -3481,7 +3530,13 @@ export interface components {
             plannedStages?: {
                 stageNumber: number;
                 scenarioCode?: string | null;
+                /** @description contract.52 — trọng số giai đoạn (điểm bài = trung bình có trọng số) */
+                weight?: number;
             }[] | null;
+            /** @description contract.52 — hệ số nhóm lỗi của phiên bản bài khi chấm lượt này */
+            groupWeights?: {
+                [key: string]: number;
+            } | null;
             stages: (components["schemas"]["SessionStageRecord"] & components["schemas"]["StageResult"] & {
                 /** @example S07-F16D-PushbackA320 */
                 scenarioCode?: string | null;

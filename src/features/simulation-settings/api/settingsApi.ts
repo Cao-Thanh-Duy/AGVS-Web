@@ -45,8 +45,13 @@ export function useScoreRules() {
 export function useUpdateScoreRules() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (body: ScoringSettings) => (await http.put<ScoringSettings>('/score-rules', body)).data,
-    onSuccess: (data) => qc.setQueryData(settingsKeys.scoring, data),
+    // đổi hệ số nhóm lỗi thì Backend đưa mọi bài định sẵn lên phiên bản mới ngay (~15 – 20 giây với 41 bài) — vượt timeout mặc định 15 giây
+    mutationFn: async (body: ScoringSettings) =>
+      (await http.put<ScoringSettings>('/score-rules', body, { timeout: 120_000 })).data,
+    onSuccess: (data) => {
+      qc.setQueryData(settingsKeys.scoring, data);
+      void qc.invalidateQueries({ queryKey: ['exercises'] });
+    },
   });
 }
 

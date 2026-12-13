@@ -66,6 +66,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-13 · WEB-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi (contract.52)
+
+**Đã làm** (nhánh `feature/WEB-WEIGHTS`; đi cùng Backend #263; nhận xét hội đồng 12/12, Duy 13/12 chọn hướng: Training Manager đặt khung, người soạn chọn trong khung, gắn vào phiên bản bài): `gen:api` theo contract.52.
+
+- W-06 tab Quy tắc chấm điểm: khối **Hệ số nhóm lỗi** (An toàn, Quy trình, Kỹ năng lái, Thời gian; 0,5 – 2, bước 0,1, nhận dấu phẩy) và **Trọng số giai đoạn** (mặc định / tối thiểu / tối đa, 1 – 10); mỗi loại lỗi ghi nhóm. Lưu hệ số thì Backend đưa mọi bài định sẵn lên phiên bản mới (~20 giây): lời gọi này timeout 120 giây, có dòng báo đang chạy, xong làm mới danh sách bài.
+- W-08 bảng chỉnh giai đoạn: nhóm **Trọng số trong điểm bài** (ô số trong khoảng của W-06, ngoài khoảng vào danh sách vấn đề). Giai đoạn mới lấy trọng số mặc định. Tab Quy tắc: mức độ theo điểm trừ thật (đã nhân hệ số nhóm), ghi "→ thật −15" khi khác điểm trừ gốc; bản đã lưu dùng `weightedPenalty` Backend trả.
+- W-13: cột **Trọng số** ở bảng Điểm từng giai đoạn (bài từ 2 giai đoạn); ghi chú điểm tính trung bình có trọng số ("Trung bình có trọng số N giai đoạn" khi có trọng số khác 1); dòng hệ số nhóm lỗi của bài dưới Dòng thời gian lỗi khi khác 1.
+  **Kiểm tra**: lint 0 warning, `tsc -b`, build, prettier sạch. Backend local nhánh #263, `AGVS.CT-Duy`: W-06 nhập 2,5 → "Hệ số phải từ 0,5 đến 2, bước 0,1."; lưu An toàn 1,5 và trọng số tối đa 3 → 200; W-08 (bản sao EX03-F16D) ô Trọng số "Từ 1 đến 3", nhập 4 → 1 vấn đề, nhập 2 → Lưu nháp 200; tab Quy tắc Quá tốc độ 10 "→ thật −15", Rất nặng; W-13 phiên cũ cột ×1, ghi chú "Trung bình 5 giai đoạn"; 375 px W-06 không cuộn ngang; đã trả hệ số về mặc định.
+  **Chưa kiểm**: W-13 với phiên chấm theo trọng số khác 1 (CSDL dev chưa có phiên như vậy — cần Unity nộp).
+  **Ảnh hưởng Agent-Rules**: 01 §8 (trọng số); 03.
+
 ### 2026-12-12 · WEB-CLASS-PROGRESS · W-11 tab Tiến độ: học viên × bài giao (contract.51)
 
 **Đã làm** (nhánh `feature/WEB-CLASS-PROGRESS`; đi cùng Backend #262; nhận xét hội đồng 12/12: giảng viên chưa thấy học viên đã làm những bài nào, tổng bao nhiêu): `gen:api` theo contract.51. W-11 thêm tab thứ ba **Tiến độ** (`?tab=progress`, `ProgressPanel`, `useClassProgress` = `GET /classes/{id}/progress`): mỗi học viên một dòng — đã làm / số bài giao · số đạt, lần làm gần nhất, điểm trung bình, số bài tự học / tự luyện ngoài lớp; mỗi bài giao một cột (tên, phiên bản, số người đã làm / đạt). Ô là điểm theo cách tính của bài giao, xanh đạt / đỏ chưa đạt / — chưa làm, ×N số lượt, "trễ"; bấm ô mở lượt tính điểm ở W-13. Dòng tóm tắt: số học viên, bài giao, người đã làm ít nhất một bài, người làm đủ. Dải tab lớp xuống dòng khi màn hẹp.

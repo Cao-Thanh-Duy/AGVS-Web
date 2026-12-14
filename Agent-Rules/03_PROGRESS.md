@@ -66,6 +66,38 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (E) · Dòng thời gian, 5 mẫu hoạt động
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-E-dong-thoi-gian`, sau #197): mở hoạt động thì dưới model có dòng thời gian (`Timeline`): bước xếp nối nhau, chú thích gõ ngay trên bước, thanh chuyển động kéo giữa đổi lúc bắt đầu, kéo hai đầu đổi thời lượng (dính 0,1 giây, mũi tên / Shift + mũi tên cho bàn phím), bấm thước để tua, chạy từ một bước, đổi chỗ / xoá / thêm bước, Lưu. Cột phải chỉ còn thuộc tính của bước hoặc chuyển động đang mở (`ActionEditor`, `MotionPanel` thay `MotionCard`). Nút Hoạt động mới (N) mở 5 mẫu `utils/actionTemplates`: Cửa trượt, Cửa bản lề, Quay bánh xe, Bật đèn, Nhấc chốt, và Trống; chọn mẫu rồi bấm mảnh thì số điền theo cỡ, chỗ của mảnh. Lưu lần đầu không còn làm ô đang gõ mất tiêu điểm.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend thật (CSDL tạm), chạy lại cả bộ của C, D, E: 56 phép kiểm (5 mẫu lưu được, kéo thanh đổi thời lượng và lúc bắt đầu, một lần kéo là một lần hoàn tác, tua, thiếu chú thích thì báo đúng bước, 1440 px không cuộn trang, 390 px không cuộn ngang, giao diện tối).
+**Chưa kiểm**: model có mảnh xoay sẵn trong file (F16D); màn cảm ứng; chạy trên bản mô phỏng với hoạt động soạn bằng màn mới (giai đoạn F).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-15 · WEB-EDITOR-UI (D) · Kéo chuyển động ngay trên model, hoàn tác
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-D-keo-tren-model`, sau #196): thanh công cụ có nút cho từng kiểu chuyển động (lấy từ `/action-types`, cách hiện ở `utils/actionTools`): cầm công cụ rồi bấm mảnh là thêm với giá trị điền sẵn (`presetOf`), chưa mở hoạt động nào thì tự tạo cho bộ phận giữ mảnh đó. Trượt kéo mũi tên, Xoay bấm chấm ở mép làm bản lề rồi kéo vòng (`MotionGizmo`, dùng `TransformControls` của three): mảnh hiện luôn ở chỗ đang kéo, bắt dính 5 cm / 5°, giữ Shift kéo mịn 1 cm / 1°, khoá xoay camera khi kéo. Ô ít dùng của chuyển động vào mục Nâng cao. Ctrl+Z / Ctrl+Y: trong hoạt động là mọi thay đổi (`useActionDraft`, gõ liền nhau tính một lần), ngoài hoạt động là gán mảnh và xếp cây (`useUndoStack`). Luật chuyển động và API không đổi.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm), 18 phép kiểm: kéo mũi tên ra 1,00 m và kéo vòng ra 65° không gõ số, bắt dính, lưu đúng trục và mảnh, chạy thử, hoàn tác / làm lại ở cả hai chế độ, bấm chấm bản lề, giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-15 · WEB-EDITOR-UI (C) · Thêm bộ phận chỉ bằng tên, ngay trên mảnh hoặc trong cây
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-C-bo-phan`, sau #195; cần Backend #267 / contract.55): bấm mảnh chưa gán thì menu hiện cạnh chỗ bấm (`PieceMenu`): gán vào bộ phận đang chọn / bộ phận khác, hoặc gõ tên là thành bộ phận mới. Phím N và nút Thêm bộ phận gõ tên ngay trong cây; menu ⋯ / chuột phải của dòng có Thêm bộ phận con và 4 lệnh xếp (thay hàng nút mũi tên, kéo thả giữ nguyên); quá 8 bộ phận thì có ô tìm. Vị trí, Chức năng để trống được khi còn là bản nháp, ô trống có lời nhắc. Cột phải xếp lại: Tên, Vị trí, Chức năng, Mảnh, phần còn lại gập. Mục đang sử dụng vẫn dùng hộp thoại đủ ô vì máy chủ đòi đủ chữ ngay. Hộp tạo mới gập ô Mã thành một dòng.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend nhánh #267 (CSDL tạm), 17 phép kiểm: tạo 4 bộ phận của moóc không mở hộp thoại nào, gán sẵn mảnh, bộ phận con đúng cha, Esc thì thôi, menu xếp thứ tự, nhắc ô thiếu, điền sau rồi lưu.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-15 · WEB-EDITOR-UI (B) · Khung soạn mới: thanh công cụ, dải 4 bước, ba cột kéo được
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-B-khung-cong-cu`, sau #194; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn B): tách `VehicleEditorPage` thành `VehicleEditor` (trạng thái), `EditorHeader`, `EditorToolbar`, `ViewerPane`, `ResizeHandle`. Đầu trang còn một dòng: tên, dải Model · Bộ phận · Hoạt động · Sử dụng (thiếu thì có dấu, bấm tới đúng chỗ), đã lưu hay chưa. Thanh công cụ có hai chế độ Bộ phận / Hoạt động; chế độ Hoạt động vẫn giữ cây, hoạt động hiện ngay dưới bộ phận của nó. Cột trái có tab Bộ phận / Mảnh chưa gán; hai cột kéo được bề rộng, gập được, nhớ trên máy. Phím tắt 1, 2, V, G, N, C, F, phím cách, Ctrl+S. Vào màn soạn thì thanh bên Portal tự thu, thoát ra về như đã chọn. Cách lưu không đổi.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm), 15 phép kiểm: tạo bộ phận, gán mảnh, phím tắt, gõ chữ không kích phím tắt, Ctrl+S lưu bộ phận và hoạt động, hỏi khi chưa lưu, chạy thử, đưa vào sử dụng, 1440 px không cuộn trang, 390 px không cuộn ngang, giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-15 · WEB-EDITOR-UI (A) · Gọi đúng "xe" và "thiết bị", Thêm xe không còn ra dolly
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-A-ten-goi`; Duy 15/12: "Thêm phương tiện" mà lại thêm được dolly; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn A): menu và trang W-04 tên "Xe và thiết bị", tab "Xe" · "Thiết bị kéo đẩy"; nút là "Thêm xe" / "Thêm thiết bị" theo tab, hộp tạo chỉ liệt kê loại của tab đó, loại thêm mới vào đúng tab. Câu thông báo, hộp xác nhận dùng `nounOf`.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm): 6 phép kiểm — chữ ở trang, menu, hai hộp tạo, danh sách loại từng tab.
+**Còn lại**: tab bên Unity đổi ở bản build sau; B – E của plan.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-14 · WEB-VEHICLE-CRUD (2b) · Soạn và chạy thử hoạt động của bộ phận trên model 3D (contract.54)
 
 **Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2b`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2b; Web #191 đã merge):

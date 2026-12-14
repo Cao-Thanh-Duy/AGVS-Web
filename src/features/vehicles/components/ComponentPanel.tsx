@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Ban, LoaderCircle, MousePointerClick, RotateCcw, Trash2, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Ban, ChevronRight, LoaderCircle, MousePointerClick, RotateCcw, Trash2, X } from 'lucide-react';
+import { useEffect, useState, type RefObject } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { FormField } from '@/shared/components/FormField';
@@ -26,16 +25,21 @@ const required = (label: string, n: number) =>
   text(n).refine((s) => s.trim() !== '', `Ô ${label} là bắt buộc.`);
 
 // giới hạn khớp Backend (VehicleComponentInputValidator)
-const schema = z.object({
+const draftSchema = z.object({
   name: required('Tên bộ phận', 100),
   zone: z.enum(['EXTERIOR', 'CABIN', 'EXTERNAL_EQUIPMENT']),
-  location: required('Vị trí', 500),
-  function: required('Chức năng', 1000),
+  location: text(500),
+  function: text(1000),
   operation: text(5000),
   inspection: text(5000),
   safetyNote: text(1000),
 });
-type FormValues = z.infer<typeof schema>;
+/** Đang sử dụng thì học viên đọc ngay nên không để trống được. */
+const liveSchema = draftSchema.extend({
+  location: required('Vị trí', 500),
+  function: required('Chức năng', 1000),
+});
+type FormValues = z.infer<typeof draftSchema>;
 
 const toForm = (c: VehicleComponent): FormValues => ({
   name: c.name,
@@ -48,9 +52,8 @@ const toForm = (c: VehicleComponent): FormValues => ({
 });
 const emptyToNull = (s: string) => s.trim() || null;
 
-export type PanelTab = 'info' | 'actions';
-
 interface ComponentPanelProps {
+  formRef: RefObject<HTMLFormElement | null>;
   vehicle: VehicleDetail;
   component: VehicleComponent;
   /** Đang bấm mảnh trên model để gán cho bộ phận này. */
@@ -58,18 +61,16 @@ interface ComponentPanelProps {
   onPickingChange: (picking: boolean) => void;
   onRemovePiece: (piece: string) => void;
   onDirtyChange: (dirty: boolean) => void;
-  /** Bỏ chọn bộ phận, về danh sách mảnh chưa gán. */
+  /** Bỏ chọn bộ phận, không sửa bộ phận nào. */
   onClose: () => void;
   onDeleted: () => void;
-  tab: PanelTab;
-  onTabChange: (tab: PanelTab) => void;
   actionCount: number;
-  /** Nội dung tab Hoạt động. */
-  actions: ReactNode;
+  onOpenActions: () => void;
 }
 
 /** Cột phải của màn soạn: mảnh 3D (lưu ngay khi bấm) và phần chữ học viên đọc (bấm Lưu). */
 export function ComponentPanel({
+  formRef,
   vehicle,
   component: c,
   picking,
@@ -78,10 +79,8 @@ export function ComponentPanel({
   onDirtyChange,
   onClose,
   onDeleted,
-  tab,
-  onTabChange,
   actionCount,
-  actions,
+  onOpenActions,
 }: ComponentPanelProps) {
   const update = useUpdateComponent(vehicle.id);
   const setStatus = useSetComponentStatus(vehicle.id);
@@ -94,10 +93,15 @@ export function ComponentPanel({
     reset,
     setError,
     formState: { errors, isDirty },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(c) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(vehicle.status === 'ACTIVE' ? liveSchema : draftSchema),
+    defaultValues: toForm(c),
+  });
   const pieces = c.nodes ?? [];
   const children = vehicle.components.filter((x) => x.parentId === c.id).length;
   const retired = c.status === 'RETIRED';
+  const hiddenError = Boolean(errors.operation ?? errors.inspection ?? errors.safetyNote ?? errors.zone);
+  const missing = (value: string) => (value ? undefined : 'Cần có trước khi đưa vào sử dụng.');
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -174,8 +178,8 @@ export function ComponentPanel({
             variant="ghost"
             size="icon"
             className="size-8"
-            title="Đóng, xem mảnh chưa gán"
-            aria-label="Đóng, xem mảnh chưa gán"
+            title="Bỏ chọn"
+            aria-label="Bỏ chọn bộ phận"
             onClick={onClose}
           >
             <X aria-hidden />
@@ -183,16 +187,27 @@ export function ComponentPanel({
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => onTabChange(v as PanelTab)} className="min-w-0">
-        <TabsList className="h-10">
-          <TabsTrigger value="info">Thông tin</TabsTrigger>
-          <TabsTrigger value="actions">
-            Hoạt động <span className="font-mono">{actionCount}</span>
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="actions">{actions}</TabsContent>
-        {/* Luôn giữ form: sang tab Hoạt động rồi quay lại thì chữ chưa lưu vẫn còn */}
-        <TabsContent value="info" forceMount className="grid gap-5 data-[state=inactive]:hidden">
+      <div className="grid gap-5">
+        <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="grid gap-4">
+          <FormField id="part-name" label="Tên" error={errors.name?.message}>
+            <Input {...register('name')} autoComplete="off" />
+          </FormField>
+          <FormField
+            id="part-location"
+            label="Vị trí"
+            error={errors.location?.message}
+            hint={missing(c.location)}
+          >
+            <Input {...register('location')} autoComplete="off" placeholder="Hông trái thùng hàng" />
+          </FormField>
+          <FormField
+            id="part-function"
+            label="Chức năng"
+            error={errors.function?.message}
+            hint={missing(c.function)}
+          >
+            <Textarea {...register('function')} rows={3} placeholder="Che hàng khi kéo, mở ra để bốc xếp" />
+          </FormField>
           <section aria-labelledby="pieces-title" className="grid gap-2">
             <h3 id="pieces-title" className="text-sm font-medium">
               Mảnh 3D
@@ -224,6 +239,7 @@ export function ComponentPanel({
               </p>
             )}
             <Button
+              type="button"
               variant={picking ? 'default' : 'outline'}
               size="sm"
               className="w-fit"
@@ -239,57 +255,60 @@ export function ComponentPanel({
               </p>
             ) : null}
           </section>
-
-          <form onSubmit={(e) => void onSubmit(e)} noValidate className="grid gap-4">
-            <FormField id="part-name" label="Tên bộ phận" error={errors.name?.message}>
-              <Input {...register('name')} autoComplete="off" />
-            </FormField>
-            <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
-              <NativeSelect {...register('zone')}>
-                {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
-                  <option key={z} value={z}>
-                    {ZONE_LABELS[z]}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField id="part-location" label="Vị trí" error={errors.location?.message}>
-              <Input {...register('location')} autoComplete="off" />
-            </FormField>
-            <FormField id="part-function" label="Chức năng" error={errors.function?.message}>
-              <Textarea {...register('function')} rows={3} />
-            </FormField>
-            <FormField id="part-operation" label="Cách dùng" error={errors.operation?.message}>
-              <Textarea {...register('operation')} rows={3} />
-            </FormField>
-            <FormField id="part-inspection" label="Kiểm tra trước ca" error={errors.inspection?.message}>
-              <Textarea {...register('inspection')} rows={2} />
-            </FormField>
-            <FormField id="part-safety" label="Lưu ý an toàn" error={errors.safetyNote?.message}>
-              <Textarea {...register('safetyNote')} rows={2} />
-            </FormField>
-            <ErrorList messages={messages} />
-            <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 border-t border-border bg-card px-4 py-3">
-              <Button type="submit" size="sm" disabled={!isDirty || update.isPending}>
-                {update.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
-                Lưu
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={!isDirty || update.isPending}
-                onClick={() => {
-                  reset(toForm(c));
-                  setMessages([]);
-                }}
-              >
-                Huỷ thay đổi
-              </Button>
+          <details open={hiddenError || undefined}>
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              Cách dùng, kiểm tra, an toàn, khu vực
+            </summary>
+            <div className="mt-3 grid gap-4">
+              <FormField id="part-operation" label="Cách dùng" error={errors.operation?.message}>
+                <Textarea {...register('operation')} rows={3} />
+              </FormField>
+              <FormField id="part-inspection" label="Kiểm tra trước ca" error={errors.inspection?.message}>
+                <Textarea {...register('inspection')} rows={2} />
+              </FormField>
+              <FormField id="part-safety" label="Lưu ý an toàn" error={errors.safetyNote?.message}>
+                <Textarea {...register('safetyNote')} rows={2} />
+              </FormField>
+              <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
+                <NativeSelect {...register('zone')}>
+                  {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
+                    <option key={z} value={z}>
+                      {ZONE_LABELS[z]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
             </div>
-          </form>
-        </TabsContent>
-      </Tabs>
+          </details>
+          <button
+            type="button"
+            onClick={onOpenActions}
+            className="-mx-1 flex w-fit cursor-pointer items-center gap-1 rounded-xl px-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            Hoạt động <span className="font-mono">{actionCount}</span>{' '}
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
+          <ErrorList messages={messages} />
+          <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 border-t border-border bg-card px-4 py-3">
+            <Button type="submit" size="sm" disabled={!isDirty || update.isPending}>
+              {update.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
+              Lưu
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!isDirty || update.isPending}
+              onClick={() => {
+                reset(toForm(c));
+                setMessages([]);
+              }}
+            >
+              Huỷ thay đổi
+            </Button>
+          </div>
+        </form>
+      </div>
 
       <ConfirmDialog
         open={confirm === 'retire'}

@@ -20,19 +20,14 @@ export function PieceList({ pieces, hasModel, focused, onFocus }: PieceListProps
     return pieces.filter((p) => p.toLowerCase().includes(q));
   }, [pieces, query]);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
-      <div className="grid gap-1">
-        <h2 className="text-sm font-semibold">
-          Mảnh chưa gán <span className="font-mono text-muted-foreground">{pieces.length}</span>
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {!hasModel
-            ? 'Tải model lên thì danh sách mảnh hiện ở đây.'
-            : pieces.length === 0
-              ? 'Mọi mảnh đã thuộc một bộ phận. Chọn bộ phận bên trái để sửa.'
-              : 'Không bắt buộc gán hết: mảnh chưa gán vẫn hiện, học viên chỉ không bấm được.'}
-        </p>
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
+      <p className="text-xs text-muted-foreground">
+        {!hasModel
+          ? 'Tải model lên thì danh sách mảnh hiện ở đây.'
+          : pieces.length === 0
+            ? 'Mọi mảnh đã thuộc một bộ phận. Chọn bộ phận trong cây để sửa.'
+            : 'Không bắt buộc gán hết: mảnh chưa gán vẫn hiện, học viên chỉ không bấm được.'}
+      </p>
       {pieces.length > 8 ? (
         <div className="relative">
           <Search

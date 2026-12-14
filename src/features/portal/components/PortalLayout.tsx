@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation, useMatch } from 'react-router';
 
 import { useAuth, useCurrentUser } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
@@ -23,15 +23,19 @@ export function PortalLayout() {
   const { logout } = useAuth();
   const user = useCurrentUser();
   const { pathname } = useLocation();
-  const [collapsed, setCollapsed] = useState(() => readPref(COLLAPSE_KEY) === '1');
+  const [preferred, setPreferred] = useState(() => readPref(COLLAPSE_KEY) === '1');
+  // Màn soạn model 3D cần bề ngang: vào thì tự thu, mở lại được, thoát ra thì về như đã chọn
+  const wide = useMatch(`${ROUTES.vehicles}/:id`) !== null;
+  const [opened, setOpened] = useState<string | null>(null);
+  const collapsed = wide ? opened !== pathname : preferred;
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
-  const toggleCollapsed = () =>
-    setCollapsed((c) => {
-      writePref(COLLAPSE_KEY, c ? '0' : '1');
-      return !c;
-    });
+  function toggleCollapsed() {
+    if (wide) return setOpened(collapsed ? pathname : null);
+    writePref(COLLAPSE_KEY, collapsed ? '0' : '1');
+    setPreferred(!collapsed);
+  }
   const askLogout = () => {
     setMenuOpen(false);
     setLogoutOpen(true);

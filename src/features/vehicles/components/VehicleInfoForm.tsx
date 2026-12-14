@@ -18,7 +18,7 @@ import { groupOf, isUploaded, type VehicleDetail } from '../types';
 
 const schema = z.object({
   typeId: z.string(),
-  name: z.string().trim().min(1, 'Ô Tên xe là bắt buộc.').max(100, 'Tên xe dài tối đa 100 ký tự.'),
+  name: z.string().trim().min(1, 'Ô Tên là bắt buộc.').max(100, 'Tên dài tối đa 100 ký tự.'),
   specifications: z.array(
     z.object({
       label: z.string().trim().min(1, 'Nhập tên thông số.'),

@@ -15,7 +15,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { authoringErrors, usePublishVehicle } from '../api/authoringApi';
 import type { VehicleDetail, VehicleReadiness } from '../types';
 
-/** Nút Đưa vào sử dụng kèm danh sách phần còn thiếu; phương tiện đang dùng thì không hiện. */
+/** Nút Đưa vào sử dụng kèm danh sách phần còn thiếu; đang dùng thì không hiện. */
 export function PublishControl({
   vehicle,
   readiness,

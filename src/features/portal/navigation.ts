@@ -69,7 +69,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: 'Nội dung mô phỏng',
     icon: Layers,
     items: [
-      { to: ROUTES.vehicles, label: 'Phương tiện', screen: 'W-04', icon: Truck, roles: [TM] },
+      { to: ROUTES.vehicles, label: 'Xe và thiết bị', screen: 'W-04', icon: Truck, roles: [TM] },
       { to: ROUTES.scenarios, label: 'Kịch bản', screen: 'W-05', icon: Map, roles: [TM] },
       { to: ROUTES.manuals, label: 'Giáo trình', screen: 'W-16', icon: BookOpenText, roles: [TM] },
       {

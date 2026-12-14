@@ -5,6 +5,7 @@ import type {
   ComponentAction,
   ComponentActionInput,
   StepMotion,
+  Vector,
   VehicleComponent,
   VehicleModel,
 } from '../types';
@@ -118,7 +119,11 @@ function defaultOf(p: ActionParam): unknown {
 /** Thời lượng lúc mới thêm; kiểu lạ dùng 2 giây. Nhãn và tô sáng để 0 = tới hết bước. */
 const START_DURATION: Record<string, number> = { HIGHLIGHT: 0, LABEL: 0, LIGHT: 3 };
 
-export function newMotion(type: ActionType, pieces: readonly string[]): StepMotion {
+export function newMotion(
+  type: ActionType,
+  pieces: readonly string[],
+  preset: Record<string, unknown> = {},
+): StepMotion {
   const params: Record<string, unknown> = {};
   for (const p of type.params) {
     const value = defaultOf(p);
@@ -127,11 +132,45 @@ export function newMotion(type: ActionType, pieces: readonly string[]): StepMoti
   return {
     typeCode: type.code,
     nodes: type.requiresNodes ? [...pieces] : [],
-    params,
+    params: { ...params, ...preset },
     delaySec: 0,
     durationSec: START_DURATION[type.code] ?? 2,
     role: 'PRIMARY',
   };
+}
+
+interface PresetContext {
+  /** Hộp bao mảnh vừa bấm. */
+  box: { min: Vector; max: Vector } | null;
+  /** Tên bộ phận, làm chữ của nhãn. */
+  name: string;
+  clips: VehicleModel['clips'];
+}
+
+/** Giá trị điền sẵn khi thêm bằng công cụ, để chạy được ngay; Trượt, Xoay bắt đầu từ 0 rồi kéo trên model. */
+export function presetOf(typeCode: string, { box, name, clips }: PresetContext): Record<string, unknown> {
+  switch (typeCode) {
+    case 'TRANSLATE':
+      return { axis: [0, 1, 0], toM: 0 };
+    case 'ROTATE':
+      return { axis: [0, 1, 0], toDeg: 0 };
+    case 'SPIN': {
+      // Bánh xe, cánh quạt dẹt theo trục quay: lấy chiều mỏng nhất của mảnh
+      const sizes = box ? box.max.map((x, i) => x - (box.min[i] ?? 0)) : [0, 1, 1];
+      const thin = sizes.indexOf(Math.min(...sizes));
+      return { axis: [0, 1, 2].map((i) => (i === thin ? 1 : 0)), degPerSec: 180 };
+    }
+    case 'LIGHT':
+      return { mode: 'ON' };
+    case 'SHAKE':
+      return { amplitudeM: 0.005 };
+    case 'LABEL':
+      return { text: name.slice(0, 60) };
+    case 'CLIP':
+      return clips[0] ? { clip: clips[0].name } : {};
+    default:
+      return {};
+  }
 }
 
 /** Animation có sẵn: thời lượng theo file và tốc độ, máy chủ cũng tính lại như vậy. */
@@ -169,3 +208,7 @@ export function swapped<T>(list: readonly T[], index: number, by: 1 | -1): T[] {
   next[index + by] = a;
   return next;
 }
+
+/** Ô ít khi phải đổi: có sẵn mặc định, cất vào Nâng cao. Tham số mới của máy chủ không có trong đây thì hiện luôn. */
+const ADVANCED = new Set(['fromDeg', 'fromM', 'ease', 'arrow', 'frequencyHz', 'offset', 'reverse']);
+export const isAdvanced = (p: ActionParam) => ADVANCED.has(p.key);

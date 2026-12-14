@@ -20,6 +20,8 @@ export interface ClassFilters {
   pageSize: number;
   q?: string;
   status?: ClassStatus;
+  /** contract.53: chỉ lớp của khoá học này. */
+  courseId?: string;
 }
 
 export const classesKeys = {

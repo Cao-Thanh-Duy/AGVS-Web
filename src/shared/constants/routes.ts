@@ -14,6 +14,7 @@ export const ROUTES = {
   simulationSettings: '/portal/simulation-settings',
   exercises: '/portal/exercises',
   reviews: '/portal/reviews',
+  courses: '/portal/courses',
   classes: '/portal/classes',
   results: '/portal/results',
   profile: '/portal/profile',

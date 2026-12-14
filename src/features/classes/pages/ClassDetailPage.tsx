@@ -166,6 +166,15 @@ export function ClassDetailPage() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            to={`${ROUTES.courses}/${c.courseId}`}
+            title="Xem báo cáo khoá học"
+            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Badge variant="secondary" className="hover:bg-muted">
+              Khoá: {c.courseCode} · {c.courseName}
+            </Badge>
+          </Link>
           <Badge variant="secondary" className="gap-1.5">
             <GraduationCap aria-hidden /> Giảng viên: {c.instructorName}
           </Badge>

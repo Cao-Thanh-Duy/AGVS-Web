@@ -66,6 +66,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-COURSES · Khoá học, báo cáo khoá, lớp chọn khoá (contract.53)
+
+**Đã làm** (nhánh `feature/WEB-COURSES-khoa-hoc`; nhận xét hội đồng 12/12 điểm 5 + 6; Duy 14/12: chỉ Training Manager quản lý khoá; Backend PR #264):
+
+- Feature `courses`: trang Khoá học W-17 (menu Đào tạo, Training Manager + giảng viên) — lưới thẻ khoá (mã, tên, số lớp, học viên, thời gian, trạng thái), lọc trạng thái; Training Manager có Tạo khoá học / Sửa (`CourseDialog`: mã, tên, mô tả, ngày bắt đầu / kết thúc; trùng mã / tên báo ở ô), Kết thúc / Mở lại (hộp xác nhận).
+- Chi tiết khoá = báo cáo tổng kết: 4 ô số (lớp + bài giao, học viên + đạt hết bài, tỉ lệ đạt trên lượt giao, điểm trung bình) + bảng từng lớp (giảng viên, học viên, bài giao, đã làm, đạt, điểm TB, đạt hết bài; bấm tên lớp mở W-11). Giảng viên chỉ thấy lớp của mình.
+- Lớp: P-11 bắt buộc chọn khoá đang mở (khoá đã kết thúc không chọn được, chọn sẵn khoá đang lọc); W-10 lọc theo khoá, thẻ ghi mã khoá; W-11 chip khoá mở báo cáo khoá.
+- `Stat` của portal xuất ra để dùng lại; `gen:api` theo contract.53.
+  **Kiểm tra**: `npm run typecheck`, `lint`, `prettier --check` sạch (Web không có bộ test). Xem trên trình duyệt với Backend #264 + CSDL dev: danh sách khoá, tạo khoá K90 (chuyển sang trang báo cáo, đã xoá sau), báo cáo Khoá chung 27 lớp đủ số liệu, hộp Tạo lớp có ô chọn khoá, hàng lọc theo khoá ở W-10.
+  **Ảnh hưởng Agent-Rules**: 01 (feature `courses`), 03.
+
 ### 2026-12-13 · WEB-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi (contract.52)
 
 **Đã làm** (nhánh `feature/WEB-WEIGHTS`; đi cùng Backend #263; nhận xét hội đồng 12/12, Duy 13/12 chọn hướng: Training Manager đặt khung, người soạn chọn trong khung, gắn vào phiên bản bài): `gen:api` theo contract.52.

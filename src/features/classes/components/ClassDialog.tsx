@@ -13,7 +13,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useCourses } from '@/features/courses';
 import { RoundCheck } from '@/shared/components/RoundCheck';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError } from '@/shared/utils/apiErrors';
@@ -27,23 +29,35 @@ interface ClassDialogProps {
   value: TrainingClass | null;
   onOpenChange: (open: boolean) => void;
   onSaved?: (saved: TrainingClass) => void;
+  /** Khoá chọn sẵn khi tạo lớp (đang lọc theo khoá ở danh sách lớp). */
+  defaultCourseId?: string;
 }
 
 /** P-11 Create / Edit Class (SRS 3.7.1): tên lớp (duy nhất trong các lớp của giảng viên), mô tả, mở / đóng nhận thành viên. */
-export function ClassDialog({ open, value, onOpenChange, onSaved }: ClassDialogProps) {
+export function ClassDialog({ open, value, onOpenChange, onSaved, defaultCourseId }: ClassDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         {open ? (
-          <ClassForm key={value?.id ?? 'new'} value={value} onOpenChange={onOpenChange} onSaved={onSaved} />
+          <ClassForm
+            key={value?.id ?? 'new'}
+            value={value}
+            onOpenChange={onOpenChange}
+            onSaved={onSaved}
+            defaultCourseId={defaultCourseId}
+          />
         ) : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'open'>) {
+function ClassForm({ value, onOpenChange, onSaved, defaultCourseId }: Omit<ClassDialogProps, 'open'>) {
   const save = useSaveClass();
+  // Hội đồng 12/12: lớp bắt buộc thuộc một khoá học đang mở (khoá do Training Manager tạo)
+  const courses = useCourses();
+  const [courseId, setCourseId] = useState(value?.courseId ?? defaultCourseId ?? '');
+  const [courseError, setCourseError] = useState<string>();
   const [name, setName] = useState(value?.name ?? '');
   const [description, setDescription] = useState(value?.description ?? '');
   const [joiningOpen, setJoiningOpen] = useState(value?.joiningOpen ?? true);
@@ -56,6 +70,8 @@ function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'ope
     if (!trimmed) return setError('Ô Tên lớp là bắt buộc.'); // MSG-06
     if (trimmed.length < 3 || trimmed.length > 120) return setError('Tên lớp dài 3–120 ký tự.'); // MSG-07
     setError(undefined);
+    if (!courseId) return setCourseError('Chọn khoá học của lớp.');
+    setCourseError(undefined);
     setFormError(undefined);
     try {
       const saved = await save.mutateAsync({
@@ -65,6 +81,7 @@ function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'ope
           description: description.trim() || null,
           joiningOpen,
           rowVersion: value?.rowVersion ?? null,
+          courseId,
         },
       });
       toast.success('Đã lưu thành công.'); // MSG-09
@@ -74,6 +91,7 @@ function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'ope
       const code = toApiError(err)?.code;
       if (code === 'DUPLICATE')
         setError('Bạn đã có lớp trùng tên. Chọn tên khác.'); // MSG-08
+      else if (code === 'INVALID_STATE') setCourseError(describeApiError(err));
       else setFormError(describeApiError(err));
     }
   }
@@ -88,6 +106,26 @@ function ClassForm({ value, onOpenChange, onSaved }: Omit<ClassDialogProps, 'ope
       </DialogHeader>
       <FormField id="class-name" label="Tên lớp" error={error}>
         <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+      </FormField>
+      <FormField
+        id="class-course"
+        label="Khoá học"
+        error={courseError}
+        hint={courses.isError ? describeApiError(courses.error) : 'Khoá đã kết thúc không nhận lớp mới.'}
+      >
+        <NativeSelect value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+          <option value="" disabled>
+            {courses.isPending ? 'Đang tải…' : 'Chọn khoá học'}
+          </option>
+          {courses.data
+            ?.filter((c) => c.status === 'ACTIVE' || c.id === value?.courseId)
+            .map((c) => (
+              <option key={c.id} value={c.id} disabled={c.status !== 'ACTIVE'}>
+                {c.code} · {c.name}
+                {c.status === 'ACTIVE' ? '' : ' (đã kết thúc)'}
+              </option>
+            ))}
+        </NativeSelect>
       </FormField>
       <FormField id="class-desc" label="Mô tả (tuỳ chọn)">
         <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />

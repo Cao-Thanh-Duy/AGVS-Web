@@ -6,6 +6,7 @@ import {
   ClipboardList,
   GraduationCap,
   Layers,
+  Library,
   LayoutDashboard,
   Map,
   Package,
@@ -87,6 +88,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: ROUTES.exercises, label: 'Bài tập', screen: 'W-07', icon: ClipboardList, roles: [TM, INS] },
       { to: ROUTES.reviews, label: 'Duyệt bài tập', screen: 'W-09', icon: ClipboardCheck, roles: [TM] },
+      { to: ROUTES.courses, label: 'Khoá học', screen: 'W-17', icon: Library, roles: [TM, INS] },
       { to: ROUTES.classes, label: 'Lớp học', screen: 'W-10', icon: GraduationCap, roles: [TM, INS] },
       { to: ROUTES.results, label: 'Kết quả học viên', screen: 'W-12', icon: ChartColumn, roles: [TM, INS] },
     ],

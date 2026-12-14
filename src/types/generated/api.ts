@@ -1272,6 +1272,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách khoá học, khoá đang mở trước (contract.53) */
+        get: operations["listCourses"];
+        put?: never;
+        /** Tạo khoá học — chỉ Training Manager (contract.53) */
+        post: operations["createCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết khoá học */
+        get: operations["getCourse"];
+        /** Sửa khoá học — chỉ Training Manager; Khoá chung (CHUNG) không đổi mã được (422 INVALID_STATE) */
+        put: operations["updateCourse"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kết thúc khoá học — không nhận lớp mới, lớp cũ giữ nguyên (Training Manager) */
+        post: operations["endCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mở lại khoá học đã kết thúc (Training Manager) */
+        post: operations["reopenCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{courseId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        /** Báo cáo tổng kết khoá học — từng lớp và cả khoá; giảng viên chỉ thấy lớp của mình (contract.53) */
+        get: operations["getCourseReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classes/{classId}": {
         parameters: {
             query?: never;
@@ -3101,6 +3196,90 @@ export interface components {
             /** @default true */
             joiningOpen: boolean;
             rowVersion?: string | null;
+            /**
+             * Format: uuid
+             * @description contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ
+             */
+            courseId?: string | null;
+        };
+        /**
+         * @description ENDED: không nhận lớp mới, lớp cũ giữ nguyên
+         * @enum {string}
+         */
+        CourseStatus: "ACTIVE" | "ENDED";
+        CourseInput: {
+            /**
+             * @description Lưu chữ hoa, duy nhất (409)
+             * @example K18
+             */
+            code: string;
+            /**
+             * @description Duy nhất không phân biệt hoa thường (409)
+             * @example Khoá K18
+             */
+            name: string;
+            description?: string | null;
+            /** Format: date */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description Không trước startsOn (400)
+             */
+            endsOn?: string | null;
+            rowVersion?: string | null;
+        };
+        Course: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string | null;
+            /** Format: date */
+            startsOn?: string | null;
+            /** Format: date */
+            endsOn?: string | null;
+            status: components["schemas"]["CourseStatus"];
+            classCount: number;
+            activeClassCount: number;
+            /** @description Học viên khác nhau trong các lớp của khoá */
+            traineeCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            rowVersion: string;
+        };
+        /** @description contract.53 — ô = học viên × bài giao của lớp, điểm theo cách lấy điểm của bài giao (như ClassProgress); averageScore trên các ô có điểm; traineesAllPassed = học viên đạt mọi bài được giao */
+        CourseReport: {
+            /** Format: uuid */
+            courseId: string;
+            code: string;
+            name: string;
+            status: components["schemas"]["CourseStatus"];
+            /** Format: date */
+            startsOn?: string | null;
+            /** Format: date */
+            endsOn?: string | null;
+            classCount: number;
+            traineeCount: number;
+            assignmentCount: number;
+            cellCount: number;
+            attemptedCount: number;
+            passedCount: number;
+            averageScore?: number | null;
+            traineesAllPassed: number;
+            classes: {
+                /** Format: uuid */
+                classId: string;
+                name: string;
+                instructorName: string;
+                status: components["schemas"]["ClassStatus"];
+                traineeCount: number;
+                assignmentCount: number;
+                cellCount: number;
+                attemptedCount: number;
+                passedCount: number;
+                averageScore?: number | null;
+                traineesAllPassed: number;
+            }[];
         };
         TrainingClass: {
             /** Format: uuid */
@@ -3119,6 +3298,15 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             rowVersion: string;
+            /**
+             * Format: uuid
+             * @description contract.53
+             */
+            courseId: string;
+            /** @description contract.53 */
+            courseCode: string;
+            /** @description contract.53 */
+            courseName: string;
         };
         ClassPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["TrainingClass"][];
@@ -3151,6 +3339,13 @@ export interface components {
             instructorName: string;
             /** Format: date-time */
             joinedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description contract.53
+             */
+            courseId?: string | null;
+            /** @description contract.53 — Unity nhóm lớp theo khoá */
+            courseName?: string | null;
         };
         /**
          * @description CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)
@@ -3265,6 +3460,8 @@ export interface components {
             /** Format: uuid */
             assignmentId?: string | null;
             className?: string | null;
+            /** @description contract.53 — chỉ bài giao: khoá học của lớp (Unity nhóm Bài được giao theo khoá → lớp) */
+            courseName?: string | null;
             /** Format: date-time */
             dueAt?: string | null;
             version: components["schemas"]["ExerciseVersion"];
@@ -3983,6 +4180,7 @@ export interface components {
         VersionId: string;
         SyllabusId: string;
         ClassId: string;
+        CourseId: string;
         AssignmentId: string;
         /** @description UUID do client sinh */
         SessionId: string;
@@ -5816,6 +6014,8 @@ export interface operations {
                 /** @description Từ khoá tìm kiếm */
                 q?: components["parameters"]["Q"];
                 status?: components["schemas"]["ClassStatus"];
+                /** @description contract.53 — chỉ lớp của khoá học này */
+                courseId?: string;
             };
             header?: never;
             path?: never;
@@ -5858,6 +6058,186 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             409: components["responses"]["Duplicate"];
+        };
+    };
+    listCourses: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CourseStatus"];
+                /** @description Từ khoá tìm kiếm */
+                q?: components["parameters"]["Q"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"][];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+        };
+    };
+    createCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Duplicate"];
+        };
+    };
+    getCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Duplicate"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    endCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    reopenCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    getCourseReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseReport"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getClass: {

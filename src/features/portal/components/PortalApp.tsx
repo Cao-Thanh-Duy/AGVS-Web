@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { AuditLogPage } from '@/features/audit';
 import { ProfilePage, RequireAuth } from '@/features/auth';
 import { ClassesRoutes } from '@/features/classes';
+import { CoursesRoutes } from '@/features/courses';
 import { ExercisesRoutes, ReviewsRoutes } from '@/features/exercises';
 import { ManualsPage } from '@/features/manuals';
 import { ReleasesPage } from '@/features/releases';
@@ -31,6 +32,7 @@ const PAGES: Partial<Record<string, ReactNode>> = {
   [ROUTES.simulationSettings]: <SimulationSettingsPage />, // WEB-05
   [ROUTES.exercises]: <ExercisesRoutes />, // WEB-06
   [ROUTES.reviews]: <ReviewsRoutes />, // WEB-07, WEB-REVIEW
+  [ROUTES.courses]: <CoursesRoutes />, // WEB-COURSES
   [ROUTES.classes]: <ClassesRoutes />, // WEB-08
   [ROUTES.results]: <ResultsRoutes />, // WEB-09
   [ROUTES.auditLogs]: <AuditLogPage />, // WEB-10

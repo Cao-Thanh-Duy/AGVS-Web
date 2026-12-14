@@ -1,0 +1,79 @@
+import type { LucideIcon } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
+
+import { cn } from '@/shared/utils/cn';
+
+export interface Tool {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  /** Phím tắt, dạng của `useShortcuts`. */
+  keys?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  /** Chỉ hiện icon (nút quen thuộc: hoàn tác, góc nhìn). */
+  iconOnly?: boolean;
+  run: () => void;
+}
+
+const keyLabel = (keys: string) => keys.replace('Space', 'Phím cách');
+
+/** Thanh công cụ của màn soạn. Hẹp thì nút còn icon, rê chuột hiện tên và phím tắt. */
+export function EditorToolbar({
+  start,
+  groups,
+  end,
+}: {
+  start?: ReactNode;
+  groups: readonly (readonly Tool[])[];
+  end?: ReactNode;
+}) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="Công cụ"
+      className="@container flex min-h-12 shrink-0 items-center gap-2 overflow-x-auto rounded-2xl border border-border bg-card px-2 py-1 [scrollbar-width:thin]"
+    >
+      {start}
+      {groups.map((tools, i) =>
+        tools.length === 0 ? null : (
+          <Fragment key={i}>
+            <span className="h-6 w-px shrink-0 bg-border" aria-hidden />
+            <div className="flex shrink-0 items-center gap-0.5">
+              {tools.map((t) => (
+                <ToolButton key={t.id} tool={t} />
+              ))}
+            </div>
+          </Fragment>
+        ),
+      )}
+      {end ? <div className="ml-auto flex shrink-0 items-center gap-1">{end}</div> : null}
+    </div>
+  );
+}
+
+export function ToolButton({ tool }: { tool: Tool }) {
+  const { label, keys, icon: Icon, pressed, disabled, iconOnly, run } = tool;
+  return (
+    <button
+      type="button"
+      title={keys ? `${label} (${keyLabel(keys)})` : label}
+      aria-label={label}
+      aria-pressed={pressed}
+      aria-keyshortcuts={keys}
+      disabled={disabled}
+      onClick={(e) => {
+        // Bấm chuột xong trả tiêu điểm cho trang, không thì phím cách bấm lại nút này thay vì chạy thử
+        if (e.detail > 0) e.currentTarget.blur();
+        run();
+      }}
+      className={cn(
+        'flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+        pressed ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+      )}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {iconOnly ? null : <span className="@max-[72rem]:hidden">{label}</span>}
+    </button>
+  );
+}

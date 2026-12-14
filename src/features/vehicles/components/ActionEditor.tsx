@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
@@ -44,6 +44,7 @@ import { NumberInput } from './NumberInput';
 type StepView = NonNullable<ActionStep['camera']>;
 
 interface ActionEditorProps {
+  formRef: RefObject<HTMLFormElement | null>;
   vehicleId: string;
   component: VehicleComponent;
   components: VehicleComponent[];
@@ -59,6 +60,7 @@ interface ActionEditorProps {
 
 /** Soạn một hoạt động: các bước chạy nối tiếp, chuyển động trong một bước chạy cùng lúc. Lưu trọn một lần. */
 export function ActionEditor({
+  formRef,
   vehicleId,
   component,
   components,
@@ -110,6 +112,7 @@ export function ActionEditor({
 
   return (
     <form
+      ref={formRef}
       className="flex min-h-0 flex-1 flex-col"
       noValidate
       onSubmit={(e) => {

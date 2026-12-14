@@ -6,14 +6,14 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
-  Plus,
+  Play,
 } from 'lucide-react';
-import { useMemo, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { Fragment, useMemo, useState, type DragEvent, type KeyboardEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 
-import type { ComponentTreeItem, VehicleComponent } from '../types';
+import type { ComponentAction, ComponentTreeItem, VehicleComponent } from '../types';
 import {
   moveComponent,
   stepComponent,
@@ -34,8 +34,11 @@ interface ComponentTreeProps {
   selectedId: string | null;
   /** Bộ phận còn thiếu gì đó để đưa vào sử dụng → câu báo. */
   issues: ReadonlyMap<string, string>;
+  /** Có thì hiện hoạt động ngay dưới bộ phận của nó. */
+  actions: readonly ComponentAction[] | null;
+  openActionId: string | null;
+  onOpenAction: (action: ComponentAction) => void;
   onSelect: (id: string) => void;
-  onAdd: () => void;
   onMove: (items: ComponentTreeItem[]) => void;
 }
 
@@ -44,8 +47,10 @@ export function ComponentTree({
   components,
   selectedId,
   issues,
+  actions,
+  openActionId,
+  onOpenAction,
   onSelect,
-  onAdd,
   onMove,
 }: ComponentTreeProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -83,15 +88,7 @@ export function ComponentTree({
   }
 
   return (
-    <div className="flex min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
-        <h2 className="text-sm font-semibold">
-          Bộ phận <span className="font-mono text-muted-foreground">{components.length}</span>
-        </h2>
-        <Button size="sm" variant="outline" onClick={onAdd}>
-          <Plus aria-hidden /> Thêm
-        </Button>
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex gap-1 px-3 pb-2" role="toolbar" aria-label="Xếp bộ phận đang chọn">
         {STEPS.map(({ direction, label, icon: Icon }) => {
           const items = selectedId ? stepComponent(components, selectedId, direction) : null;
@@ -113,7 +110,8 @@ export function ComponentTree({
       </div>
       {rows.length === 0 ? (
         <p className="px-4 pb-6 text-sm text-muted-foreground">
-          Chưa có bộ phận. Bấm một mảnh trên model rồi chọn Tạo bộ phận, hoặc bấm Thêm.
+          Chưa có bộ phận. Bấm một mảnh trên model rồi chọn Tạo bộ phận, hoặc bấm Thêm bộ phận ở thanh công
+          cụ.
         </p>
       ) : (
         <div role="tree" aria-label="Cây bộ phận" className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -122,97 +120,119 @@ export function ComponentTree({
             const open = !collapsed.has(c.id);
             const issue = issues.get(c.id);
             const target = drop?.id === c.id ? drop.position : null;
+            const own = actions?.filter((a) => a.componentId === c.id) ?? [];
             return (
-              <div
-                key={c.id}
-                draggable
-                onDragStart={(e) => {
-                  setDragging(c.id);
-                  e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('text/plain', c.id); // Firefox chỉ bắt đầu kéo khi có dữ liệu
-                }}
-                onDragEnd={() => {
-                  setDragging(null);
-                  setDrop(null);
-                }}
-                onDragOver={(e) => {
-                  if (!dragging) return;
-                  const position = positionAt(e);
-                  if (!moveComponent(components, dragging, c.id, position)) return setDrop(null);
-                  e.preventDefault();
-                  if (drop?.id !== c.id || drop.position !== position) setDrop({ id: c.id, position });
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const items = dragging && moveComponent(components, dragging, c.id, positionAt(e));
-                  if (items) onMove(items);
-                }}
-                style={{ paddingLeft: `${(depth - 1) * 1.1}rem` }}
-                className={cn(
-                  'relative flex items-center rounded-xl',
-                  dragging === c.id && 'opacity-40',
-                  target === 'inside' && 'ring-2 ring-brand ring-inset',
-                  target === 'before' &&
-                    'before:absolute before:inset-x-1 before:-top-px before:h-0.5 before:bg-brand',
-                  target === 'after' &&
-                    'after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:bg-brand',
-                )}
-              >
-                {childCount > 0 ? (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={open ? `Gập ${c.name}` : `Mở ${c.name}`}
-                    onClick={() => toggle(c.id)}
-                    className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
-                  >
-                    {open ? (
-                      <ChevronDown className="size-4" aria-hidden />
-                    ) : (
-                      <ChevronRight className="size-4" aria-hidden />
-                    )}
-                  </button>
-                ) : (
-                  <span className="size-6 shrink-0" />
-                )}
-                <button
-                  type="button"
-                  role="treeitem"
-                  aria-level={depth}
-                  aria-selected={selected}
-                  aria-expanded={childCount > 0 ? open : undefined}
-                  onClick={() => onSelect(c.id)}
-                  onKeyDown={(e) => onKeyDown(e, index)}
+              <Fragment key={c.id}>
+                <div
+                  draggable
+                  onDragStart={(e) => {
+                    setDragging(c.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', c.id); // Firefox chỉ bắt đầu kéo khi có dữ liệu
+                  }}
+                  onDragEnd={() => {
+                    setDragging(null);
+                    setDrop(null);
+                  }}
+                  onDragOver={(e) => {
+                    if (!dragging) return;
+                    const position = positionAt(e);
+                    if (!moveComponent(components, dragging, c.id, position)) return setDrop(null);
+                    e.preventDefault();
+                    if (drop?.id !== c.id || drop.position !== position) setDrop({ id: c.id, position });
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const items = dragging && moveComponent(components, dragging, c.id, positionAt(e));
+                    if (items) onMove(items);
+                  }}
+                  style={{ paddingLeft: `${(depth - 1) * 1.1}rem` }}
                   className={cn(
-                    'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+                    'relative flex items-center rounded-xl',
+                    dragging === c.id && 'opacity-40',
+                    target === 'inside' && 'ring-2 ring-brand ring-inset',
+                    target === 'before' &&
+                      'before:absolute before:inset-x-1 before:-top-px before:h-0.5 before:bg-brand',
+                    target === 'after' &&
+                      'after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:bg-brand',
                   )}
                 >
-                  <span
+                  {childCount > 0 ? (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={open ? `Gập ${c.name}` : `Mở ${c.name}`}
+                      onClick={() => toggle(c.id)}
+                      className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted"
+                    >
+                      {open ? (
+                        <ChevronDown className="size-4" aria-hidden />
+                      ) : (
+                        <ChevronRight className="size-4" aria-hidden />
+                      )}
+                    </button>
+                  ) : (
+                    <span className="size-6 shrink-0" />
+                  )}
+                  <button
+                    type="button"
+                    role="treeitem"
+                    aria-level={depth}
+                    aria-selected={selected}
+                    aria-expanded={childCount > 0 ? open : undefined}
+                    onClick={() => onSelect(c.id)}
+                    onKeyDown={(e) => onKeyDown(e, index)}
                     className={cn(
-                      'min-w-0 flex-1 truncate',
-                      c.status === 'RETIRED' && 'line-through opacity-60',
+                      'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                   >
-                    {c.name}
-                  </span>
-                  {issue ? (
-                    <CircleAlert
-                      className={cn('size-4 shrink-0', selected ? '' : 'text-destructive')}
-                      aria-label={issue}
-                    />
-                  ) : null}
-                  <span
-                    title="Số mảnh 3D"
+                    <span
+                      className={cn(
+                        'min-w-0 flex-1 truncate',
+                        c.status === 'RETIRED' && 'line-through opacity-60',
+                      )}
+                    >
+                      {c.name}
+                    </span>
+                    {issue ? (
+                      <CircleAlert
+                        className={cn('size-4 shrink-0', selected ? '' : 'text-destructive')}
+                        aria-label={issue}
+                      />
+                    ) : null}
+                    <span
+                      title="Số mảnh 3D"
+                      className={cn(
+                        'shrink-0 font-mono text-xs',
+                        selected ? 'text-on-ink-muted' : 'text-muted-foreground',
+                      )}
+                    >
+                      {c.nodes?.length ?? 0}
+                    </span>
+                  </button>
+                </div>
+                {own.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => onOpenAction(a)}
+                    aria-pressed={a.id === openActionId}
+                    style={{ marginLeft: `${depth * 1.1 + 0.7}rem` }}
                     className={cn(
-                      'shrink-0 font-mono text-xs',
-                      selected ? 'text-on-ink-muted' : 'text-muted-foreground',
+                      'flex w-[calc(100%-2rem)] min-w-0 cursor-pointer items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      a.id === openActionId
+                        ? 'bg-muted font-semibold'
+                        : 'text-muted-foreground hover:bg-muted',
                     )}
                   >
-                    {c.nodes?.length ?? 0}
-                  </span>
-                </button>
-              </div>
+                    <Play className="size-3 shrink-0" aria-hidden />
+                    <span className={cn('min-w-0 flex-1 truncate', a.status === 'RETIRED' && 'line-through')}>
+                      {a.title}
+                    </span>
+                  </button>
+                ))}
+              </Fragment>
             );
           })}
         </div>

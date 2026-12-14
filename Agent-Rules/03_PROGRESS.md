@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (B) · Khung soạn mới: thanh công cụ, dải 4 bước, ba cột kéo được
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-B-khung-cong-cu`, sau #194; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn B): tách `VehicleEditorPage` thành `VehicleEditor` (trạng thái), `EditorHeader`, `EditorToolbar`, `ViewerPane`, `ResizeHandle`. Đầu trang còn một dòng: tên, dải Model · Bộ phận · Hoạt động · Sử dụng (thiếu thì có dấu, bấm tới đúng chỗ), đã lưu hay chưa. Thanh công cụ có hai chế độ Bộ phận / Hoạt động; chế độ Hoạt động vẫn giữ cây, hoạt động hiện ngay dưới bộ phận của nó. Cột trái có tab Bộ phận / Mảnh chưa gán; hai cột kéo được bề rộng, gập được, nhớ trên máy. Phím tắt 1, 2, V, G, N, C, F, phím cách, Ctrl+S. Vào màn soạn thì thanh bên Portal tự thu, thoát ra về như đã chọn. Cách lưu không đổi.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm), 15 phép kiểm: tạo bộ phận, gán mảnh, phím tắt, gõ chữ không kích phím tắt, Ctrl+S lưu bộ phận và hoạt động, hỏi khi chưa lưu, chạy thử, đưa vào sử dụng, 1440 px không cuộn trang, 390 px không cuộn ngang, giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-15 · WEB-EDITOR-UI (A) · Gọi đúng "xe" và "thiết bị", Thêm xe không còn ra dolly
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-A-ten-goi`; Duy 15/12: "Thêm phương tiện" mà lại thêm được dolly; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn A): menu và trang W-04 tên "Xe và thiết bị", tab "Xe" · "Thiết bị kéo đẩy"; nút là "Thêm xe" / "Thêm thiết bị" theo tab, hộp tạo chỉ liệt kê loại của tab đó, loại thêm mới vào đúng tab. Câu thông báo, hộp xác nhận dùng `nounOf`.

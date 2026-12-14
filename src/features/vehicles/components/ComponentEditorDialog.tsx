@@ -170,7 +170,7 @@ function ComponentForm({
       <div className="grid gap-4 sm:grid-cols-4">
         <LockedValue label="Mã" value={component.code ?? ''} mono />
         <LockedValue label="Khu vực" value={ZONE_LABELS[component.zone]} />
-        <LockedValue label="Highlight key" value={component.highlightKey} mono />
+        <LockedValue label="Highlight key" value={component.highlightKey ?? ''} mono />
         <LockedValue label="Thứ tự" value={String(component.displayOrder)} />
       </div>
       <p className="flex gap-2 text-xs text-muted-foreground">

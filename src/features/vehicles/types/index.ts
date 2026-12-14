@@ -2,27 +2,37 @@ import type { Schema } from '@/types/api';
 
 export type Vehicle = Schema<'Vehicle'>;
 export type VehicleDetail = Schema<'VehicleDetail'>;
-export type VehicleCategory = Schema<'VehicleCategory'>;
-export type VehicleStatus = Schema<'ActiveStatus'>;
+/** ACTIVE / RETIRED; DRAFT chỉ có ở phương tiện tự thêm, chưa đưa vào sử dụng. */
+export type VehicleStatus = Schema<'VehicleStatus'>;
+export type ActiveStatus = Schema<'ActiveStatus'>;
+export type VehicleType = Schema<'VehicleType'>;
+export type VehicleTypeInput = Schema<'VehicleTypeInput'>;
+export type VehicleGroup = Schema<'VehicleGroup'>;
+export type CreateVehicleRequest = Schema<'CreateVehicleRequest'>;
+export type VehicleModel = Schema<'VehicleModel'>;
+export type VehicleReadiness = Schema<'VehicleReadiness'>;
+export type ActivateModelRequest = Schema<'ActivateModelRequest'>;
+export type ComponentTreeItem = Schema<'ComponentTreeRequest'>['items'][number];
 export type SpecificationItem = Schema<'SpecificationItem'>;
 export type VehicleComponent = Schema<'VehicleComponent'>;
 export type VehicleComponentInput = Schema<'VehicleComponentInput'>;
 export type ComponentZone = VehicleComponentInput['zone'];
 export type UpdateVehicleRequest = Schema<'UpdateVehicleRequest'>;
 
-export const CATEGORY_LABELS: Record<VehicleCategory, string> = {
-  BAGGAGE_TRACTOR: 'Xe đầu kéo hành lý',
-  TOWBAR_TUG: 'Xe kéo đẩy tàu bay (towbar)',
-  TOWBAR: 'Cần kéo đẩy tàu bay',
-  DOLLY: 'Dolly hành lý',
+/** Tab của W-04 = tab ở S-02 của bản mô phỏng. */
+export const GROUP_LABELS: Record<VehicleGroup, string> = {
+  VEHICLE: 'Phương tiện',
+  EQUIPMENT: 'Thiết bị kéo đẩy',
 };
 
-/**
- * Xe lái được (F16D, F4D). Cần kéo (TOWBAR) và dolly (DOLLY) là thiết bị kéo đẩy: có bộ phận + thông số để tìm hiểu như Unity
- * (S-02 tab "Thiết bị kéo đẩy") nhưng không có kịch bản, tốc độ, bài tập — các màn chọn xe chỉ lấy xe lái được.
- */
-export function isDrivable(category: VehicleCategory): boolean {
-  return category === 'TOWBAR_TUG' || category === 'BAGGAGE_TRACTOR';
+/** Nhóm theo loại phương tiện; loại chưa có (Backend cũ) thì theo lái được hay không. */
+export function groupOf(v: Vehicle): VehicleGroup {
+  return v.type?.group ?? (v.drivable ? 'VEHICLE' : 'EQUIPMENT');
+}
+
+/** Training Manager tự tạo, model GLB tải lên: soạn được bộ phận, hoạt động. Còn lại gắn với bản mô phỏng, chỉ sửa chữ. */
+export function isUploaded(v: Pick<Vehicle, 'modelSource'>): boolean {
+  return v.modelSource === 'UPLOADED';
 }
 
 export const ZONE_LABELS: Record<ComponentZone, string> = {
@@ -30,3 +40,8 @@ export const ZONE_LABELS: Record<ComponentZone, string> = {
   CABIN: 'Trong cabin',
   EXTERNAL_EQUIPMENT: 'Thiết bị đi kèm',
 };
+
+/** Giới hạn khớp Backend (VehicleModelOptions) — kiểm trước để không phải chờ tải lên mới biết. */
+export const MAX_MODEL_BYTES = 50 * 1024 * 1024;
+/** Cây bộ phận tối đa 3 cấp (VehicleRules.MaxDepth). */
+export const MAX_DEPTH = 3;

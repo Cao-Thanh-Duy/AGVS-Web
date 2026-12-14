@@ -12,7 +12,7 @@ import { ResultsRoutes } from '@/features/results';
 import { ScenariosRoutes } from '@/features/scenarios';
 import { SimulationSettingsPage } from '@/features/simulation-settings';
 import { UsersPage } from '@/features/users';
-import { VehiclesPage } from '@/features/vehicles';
+import { VehiclesRoutes } from '@/features/vehicles';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { NAV_ITEMS } from '../navigation';
@@ -27,7 +27,7 @@ const relative = (to: string) => to.slice(ROUTES.portal.length + 1);
 
 /** Màn hình đã làm, theo route của menu. Task WEB-xx: thêm một dòng ở đây thay cho ComingSoonPage. */
 const PAGES: Partial<Record<string, ReactNode>> = {
-  [ROUTES.vehicles]: <VehiclesPage />, // WEB-04
+  [ROUTES.vehicles]: <VehiclesRoutes />, // WEB-04, WEB-VEHICLE-CRUD
   [ROUTES.scenarios]: <ScenariosRoutes />, // WEB-04
   [ROUTES.simulationSettings]: <SimulationSettingsPage />, // WEB-05
   [ROUTES.exercises]: <ExercisesRoutes />, // WEB-06

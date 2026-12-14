@@ -66,6 +66,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-VEHICLE-CRUD (2a) · Thêm phương tiện mới: model GLB, cây bộ phận, gán mảnh 3D (contract.54)
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2a`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2a; Backend #265):
+
+- W-04: nút Thêm phương tiện (tên → mã tự gợi ý, loại có thể thêm mới, file GLB tải kèm), nhãn Bản nháp, ảnh đại diện, nhóm tab theo loại, xoá bản nháp.
+- Màn soạn `/portal/vehicles/:id`: cây bộ phận kéo thả hoặc 4 nút (lên, xuống, ra, vào) + phím mũi tên; khung 3D kéo xoay, bấm chọn mảnh, tô mảnh đã gán, ẩn mảnh đã gán, phóng tới phần đang chọn; cột phải là mảnh chưa gán (có ô tìm) hoặc chi tiết bộ phận. Tạo bộ phận từ mảnh vừa bấm.
+- Các bản model: tải bản mới, gán lại mảnh đã đổi tên, chuyển, xoá. Ảnh đại diện tự chụp khi mở model lần đầu.
+- Đưa vào sử dụng chỉ bật khi đủ; "Còn thiếu N" bấm vào từng mục tới đúng chỗ.
+- Khác plan: màn dưới 1024 px vẫn soạn được (xếp dọc) thay vì chỉ xem.
+  **Lỗi tự tìm khi thử**: bấm nhanh hai mảnh liền nhau mất một lần bấm (tính từ dữ liệu của lần vẽ trước); `cancelQueries` với `revert: false` đưa truy vấn sang trạng thái lỗi làm màn soạn dựng lại. Đã sửa cả hai.
+  **Kiểm tra**: typecheck, lint, build sạch; Edge headless + Backend thật trên bản sao CSDL, 30 phép kiểm: tạo, từ chối WebP, gán mảnh (bấm nhanh 8 điểm), kéo xoay không gán nhầm, xếp cây bằng nút và kéo thả, hỏi trước khi bỏ chữ chưa lưu, đưa vào sử dụng, đổi model, F16D 538 mảnh / 29 MB hiện sau 8,6 giây (vẽ bằng phần mềm), giao diện tối, 390 px; bộ lọc Bài tập không lẫn phương tiện mới. Chưa thử: phần gán lại mảnh đã đổi tên trên giao diện (API đã thử ở Backend), trình duyệt khác Edge.
+  **Còn lại**: 2b soạn và chạy thử hoạt động.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-14 · WEB-UI · Ô ngày dd/mm/yyyy có lịch riêng
 
 **Đã làm** (nhánh `feature/WEB-UI-o-ngay`; Duy 14/12: làm luôn ô ngày sau ô chọn): `components/ui/date-input` (`DateInput`: `value` "yyyy-mm-dd", `onValueChange`) thay `<input type="date">` — ô gốc hiện theo ngôn ngữ trình duyệt (mm/dd/yyyy). Gõ tay (`14/12/2026`, `1-2-2026`, `14122026`) hoặc chọn trên lịch (tuần từ thứ Hai, phím mũi tên / Home / End / PageUp / PageDown, Hôm nay, Xoá ngày); ngày không có thật hoặc gõ dở thì rời ô về giá trị đang có. Đổi ở W-12, W-14, hộp khoá học, hộp tải giáo trình. Thêm `@radix-ui/react-popover`; ghim `@radix-ui/react-focus-scope` 1.3.4 để lịch trong hộp thoại giữ được con trỏ.

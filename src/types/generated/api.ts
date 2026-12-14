@@ -511,10 +511,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08) */
+        /**
+         * Danh sách phương tiện (W-04, cũng dùng cho bộ lọc W-07/W-08)
+         * @description contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy.
+         */
         get: operations["listVehicles"];
         put?: never;
-        post?: never;
+        /**
+         * Tạo phương tiện mới ở trạng thái nháp (contract.54)
+         * @description Chỉ để Tìm hiểu xe: không lái, không kịch bản. Mã duy nhất, lưu chữ hoa.
+         */
+        post: operations["createVehicle"];
         delete?: never;
         options?: never;
         head?: never;
@@ -534,11 +541,15 @@ export interface paths {
         get: operations["getVehicle"];
         /**
          * Sửa thông tin xe (SRS 3.4.1)
-         * @description Mã, nhóm xe và asset 3D do nhóm phát triển đặt, chỉ đọc. Không có thao tác thêm xe.
+         * @description Mã chỉ đọc. Loại đổi được bằng `typeId` với phương tiện tải lên (contract.54); phương tiện có sẵn thì bỏ qua.
          */
         put: operations["updateVehicle"];
         post?: never;
-        delete?: never;
+        /**
+         * Xoá bản nháp kèm model, bộ phận, hoạt động (contract.54)
+         * @description Chỉ bản DRAFT; phương tiện đã đưa vào sử dụng thì 422 INVALID_STATE (dùng Ngừng dùng).
+         */
+        delete: operations["deleteVehicle"];
         options?: never;
         head?: never;
         patch?: never;
@@ -556,7 +567,7 @@ export interface paths {
         get?: never;
         /**
          * Ngừng dùng / dùng lại xe
-         * @description Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy không tính.
+         * @description Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy và phương tiện tự thêm không tính. Bản nháp → 422 `INVALID_STATE` (dùng /publish).
          */
         put: operations["setVehicleStatus"];
         post?: never;
@@ -598,11 +609,14 @@ export interface paths {
         get?: never;
         /**
          * Sửa bộ phận
-         * @description contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua.
+         * @description contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua. contract.54 — phương tiện tải lên đổi được thêm code, zone, nodes (nodes null = giữ); parentId, displayOrder đổi ở /components/tree.
          */
         put: operations["updateVehicleComponent"];
         post?: never;
-        /** Xoá bộ phận */
+        /**
+         * Xoá bộ phận
+         * @description contract.54 — còn bộ phận con thì 422 `IN_USE`.
+         */
         delete: operations["deleteVehicleComponent"];
         options?: never;
         head?: never;
@@ -625,6 +639,300 @@ export interface paths {
          * @description Bộ phận RETIRED vẫn hiện trên Portal (W-04) nhưng không có trong `/client/content` (contract.17).
          */
         put: operations["setVehicleComponentStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicle-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loại phương tiện */
+        get: operations["listVehicleTypes"];
+        put?: never;
+        /** Thêm loại phương tiện */
+        post: operations["createVehicleType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/action-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kiểu chuyển động kèm định nghĩa tham số — Web sinh ô nhập từ đây */
+        get: operations["listActionTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        /** Còn thiếu gì để đưa vào sử dụng */
+        get: operations["getVehicleReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đưa vào sử dụng
+         * @description Unity đang mở nhận sự kiện content-changed ngay. Thiếu model / bộ phận / mảnh → 422 VEHICLE_INCOMPLETE, details liệt kê từng phần.
+         */
+        post: operations["publishVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        /** Các bản model, mới trước */
+        get: operations["listVehicleModels"];
+        put?: never;
+        /**
+         * Tải model GLB 2.0
+         * @description Tối đa 50 MB, 400.000 tam giác (đếm cả lưới dùng lại), ảnh PNG / JPEG ≤ 2048, nhận nén Draco; từ chối WebP, KTX2, Meshopt, file trỏ ra ngoài, mảnh không tên hoặc trùng tên. Bản đầu tiên dùng luôn; bản sau phải gọi /activate.
+         */
+        post: operations["uploadVehicleModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/models/{modelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Xoá bản model không còn dùng
+         * @description Bản đang dùng → 422 IN_USE.
+         */
+        delete: operations["deleteVehicleModel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/models/{modelId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chuyển sang dùng bản model này
+         * @description Phương tiện đã đưa vào sử dụng mà bản mới thiếu mảnh / animation đang dùng thì phải gán lại hết bằng renames, không thì 422 VEHICLE_INCOMPLETE. Bản nháp cho chuyển dù thiếu.
+         */
+        post: operations["activateVehicleModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/models/{modelId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * File GLB (Range, ETag = SHA-256)
+         * @description Mọi người đã đăng nhập, Unity dùng token simulator. File của bản nháp chỉ Training Manager (người khác 404).
+         */
+        get: operations["downloadVehicleModel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/models/{modelId}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        /** Ảnh đại diện */
+        get: operations["getVehicleThumbnail"];
+        /** Đặt ảnh đại diện (Web chụp từ khung 3D) */
+        put: operations["setVehicleThumbnail"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/components/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sắp lại cây bộ phận
+         * @description Gửi đủ mọi bộ phận; thiếu hoặc thừa (người khác vừa sửa) → 409 CONCURRENT_EDIT. Tối đa 3 cấp.
+         */
+        put: operations["moveVehicleComponents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        /** Mọi hoạt động của phương tiện kèm bước, chuyển động */
+        get: operations["listVehicleActions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/components/{componentId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Thêm hoạt động cho bộ phận
+         * @description Lưu trọn các bước trong một lần. Tham số kiểm theo params của ActionType, lỗi ở details steps[i].motions[j].params.<key>.
+         */
+        post: operations["createComponentAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/actions/{actionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Sửa hoạt động (thay trọn các bước, cần rowVersion) */
+        put: operations["updateComponentAction"];
+        post?: never;
+        /** Xoá hoạt động */
+        delete: operations["deleteComponentAction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/actions/{actionId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Ngừng dùng / dùng lại hoạt động */
+        put: operations["setComponentActionStatus"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1960,7 +2268,7 @@ export interface components {
          * @description Mã lỗi nghiệp vụ (HTTP 422) — Web/Launcher/Unity ánh xạ sang MSG-xx tương ứng.
          * @enum {string}
          */
-        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "ATTEMPTS_EXHAUSTED" | "ASSIGNMENT_OVERDUE" | "EXPORT_TOO_LARGE";
+        BusinessErrorCode: "LAST_ADMIN" | "LAST_ACTIVE_VEHICLE" | "VEHICLE_INCOMPLETE" | "VERSION_NOT_GREATER" | "NO_PREVIOUS_RELEASE" | "IN_USE" | "INVALID_STATE" | "EXERCISE_INCOMPLETE" | "OUT_OF_RANGE" | "STAGES_VEHICLE_MISMATCH" | "EXERCISE_NOT_READY" | "CLASS_EMPTY" | "CLASS_CODE_INVALID" | "ALREADY_MEMBER" | "SESSION_REJECTED" | "ATTEMPTS_EXHAUSTED" | "ASSIGNMENT_OVERDUE" | "EXPORT_TOO_LARGE";
         HealthResponse: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -2270,10 +2578,35 @@ export interface components {
             items: components["schemas"]["AuditLogEntry"][];
         };
         /**
-         * @description BAGGAGE_TRACTOR (F4D), TOWBAR_TUG (F16D) là xe lái được. TOWBAR (cần kéo đẩy AERO 2011067, HYDRO TOWA320S20RH1), DOLLY (dolly 5 feet) là thiết bị kéo đẩy: có bộ phận + thông số như xe, không có kịch bản / giới hạn tốc độ, không tính vào LAST_ACTIVE_VEHICLE và không có trong gói nội dung client.
+         * @description BAGGAGE_TRACTOR (F4D), TOWBAR_TUG (F16D) là xe lái được. TOWBAR (cần kéo đẩy AERO 2011067, HYDRO TOWA320S20RH1), DOLLY (dolly 5 feet) là thiết bị kéo đẩy: có bộ phận + thông số như xe, không có kịch bản / giới hạn tốc độ, không tính vào LAST_ACTIVE_VEHICLE. CUSTOM (contract.54) là phương tiện tự thêm trên Portal, loại thật ở `type`.
          * @enum {string}
          */
-        VehicleCategory: "BAGGAGE_TRACTOR" | "TOWBAR_TUG" | "TOWBAR" | "DOLLY";
+        VehicleCategory: "BAGGAGE_TRACTOR" | "TOWBAR_TUG" | "TOWBAR" | "DOLLY" | "CUSTOM";
+        /**
+         * @description contract.54 — DRAFT = đang soạn, chỉ Training Manager thấy, không gửi cho Unity
+         * @enum {string}
+         */
+        VehicleStatus: "DRAFT" | "ACTIVE" | "RETIRED";
+        /**
+         * @description Tab ở màn chọn phương tiện của Unity (S-02)
+         * @enum {string}
+         */
+        VehicleGroup: "VEHICLE" | "EQUIPMENT";
+        VehicleType: {
+            /** Format: uuid */
+            id: string;
+            /** @example CART */
+            code: string;
+            /** @example Moóc hàng */
+            name: string;
+            group: components["schemas"]["VehicleGroup"];
+            displayOrder: number;
+        };
+        VehicleTypeInput: {
+            code: string;
+            name: string;
+            group: components["schemas"]["VehicleGroup"];
+        };
         Vehicle: {
             /** Format: uuid */
             id: string;
@@ -2291,7 +2624,18 @@ export interface components {
             modelAssetKey: string;
             /** @example VJC-VJAA-M-096 */
             syllabusCode?: string;
-            status: components["schemas"]["ActiveStatus"];
+            status: components["schemas"]["VehicleStatus"];
+            /** @description contract.54 */
+            type?: components["schemas"]["VehicleType"] | null;
+            /**
+             * @description contract.54 — model có sẵn trong bản Unity hay GLB tải lên
+             * @enum {string}
+             */
+            modelSource?: "BUILT_IN" | "UPLOADED";
+            /** @description contract.54 — có kịch bản / bài tập / giới hạn tốc độ; ô chọn xe lọc theo trường này */
+            drivable?: boolean;
+            /** @description contract.54 — đường dẫn sau /api/v1, cần token */
+            thumbnailPath?: string | null;
         };
         SpecificationItem: {
             /** @example Áp suất lốp */
@@ -2326,17 +2670,29 @@ export interface components {
             inspection?: string | null;
             safetyNote?: string | null;
             /**
-             * @description Tên mesh trong model; duy nhất trong một xe
+             * @description Khoá bộ phận, duy nhất trong một xe, không đổi sau khi tạo. contract.54 — phương tiện tải lên để trống thì máy chủ tự sinh
              * @example Part_banh_xe
              */
-            highlightKey: string;
+            highlightKey?: string;
             displayOrder: number;
+            /**
+             * Format: uuid
+             * @description contract.54 — bộ phận cha (tối đa 3 cấp), chỉ phương tiện tải lên
+             */
+            parentId?: string | null;
+            /** @description contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận */
+            nodes?: string[] | null;
         };
         VehicleDetail: components["schemas"]["Vehicle"] & {
             specifications: components["schemas"]["SpecificationItem"][];
             guidelines?: string | null;
             components: components["schemas"]["VehicleComponent"][];
             rowVersion: string;
+            /**
+             * Format: uuid
+             * @description contract.54
+             */
+            currentModelId?: string | null;
             /** @description contract.46 — 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của Unity; null = Unity dùng chữ có sẵn */
             overview?: components["schemas"]["VehicleOverview"] | null;
         };
@@ -2361,6 +2717,165 @@ export interface components {
             rowVersion: string;
             /** @description contract.46 — không gửi = giữ nguyên */
             overview?: components["schemas"]["VehicleOverview"] | null;
+            /**
+             * Format: uuid
+             * @description contract.54 — đổi loại của phương tiện tải lên; không gửi = giữ nguyên
+             */
+            typeId?: string | null;
+        };
+        CreateVehicleRequest: {
+            /** @example MOOC_HANG */
+            code: string;
+            /** @example Moóc hàng có mái che */
+            name: string;
+            /** Format: uuid */
+            typeId: string;
+            manufacturer?: string | null;
+        };
+        VehicleReadiness: {
+            ready: boolean;
+            issues: {
+                /** @description model, components, components.<id> hoặc actions.<id> */
+                field: string;
+                message: string;
+            }[];
+        };
+        /** @description [x, y, z] theo hệ toạ độ của GLB: mét, Y hướng lên, +Z đầu xe. Unity đổi sang hệ của mình (đảo X) */
+        Vector3: number[];
+        ModelBounds: {
+            min: components["schemas"]["Vector3"];
+            max: components["schemas"]["Vector3"];
+        };
+        VehicleModel: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            current: boolean;
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            sha256: string;
+            triangleCount: number;
+            /** @description Mảnh trong GLB (tên gốc; three.js đổi ký tự đặc biệt trong node.name, so bằng userData.name) */
+            nodes: {
+                name: string;
+                parent?: string | null;
+                hasMesh: boolean;
+            }[];
+            clips: {
+                name: string;
+                durationSec: number;
+            }[];
+            bounds: components["schemas"]["ModelBounds"];
+            /** @description Không chặn (model một khối, kích thước lạ) */
+            warnings: string[];
+            hasThumbnail: boolean;
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: string;
+            /** @description Mảnh / animation dữ liệu đang trỏ tới mà bản này không có */
+            missing: {
+                kind: components["schemas"]["ModelReferenceKind"];
+                name: string;
+                usedBy: string[];
+            }[];
+        };
+        /** @enum {string} */
+        ModelReferenceKind: "NODE" | "CLIP";
+        ActivateModelRequest: {
+            renames?: {
+                kind: components["schemas"]["ModelReferenceKind"];
+                from: string;
+                to: string;
+            }[] | null;
+        };
+        ComponentTreeRequest: {
+            items: {
+                /** Format: uuid */
+                componentId: string;
+                /** Format: uuid */
+                parentId?: string | null;
+                displayOrder: number;
+            }[];
+        };
+        ActionParam: {
+            /** @example toDeg */
+            key: string;
+            /** @example Tới góc */
+            label: string;
+            /** @enum {string} */
+            type: "NUMBER" | "VECTOR3" | "BOOLEAN" | "CHOICE" | "TEXT" | "COLOR" | "CLIP";
+            required: boolean;
+            min?: number | null;
+            /** @description NUMBER: giá trị lớn nhất; TEXT: số ký tự */
+            max?: number | null;
+            /** @example độ */
+            unit?: string | null;
+            options?: {
+                value: string;
+                label: string;
+            }[] | null;
+            defaultValue?: string | null;
+        };
+        ActionType: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB)
+             * @example ROTATE
+             */
+            code: string;
+            /** @example Xoay */
+            name: string;
+            requiresNodes: boolean;
+            params: components["schemas"]["ActionParam"][];
+            minClientVersion?: string | null;
+        };
+        /** @enum {string} */
+        MotionRole: "PRIMARY" | "SECONDARY";
+        StepCamera: {
+            position: components["schemas"]["Vector3"];
+            target: components["schemas"]["Vector3"];
+        };
+        StepMotion: {
+            typeCode: string;
+            nodes?: string[];
+            /** @description Theo ActionType.params; khoá lạ → 400 */
+            params?: {
+                [key: string]: unknown;
+            };
+            delaySec: number;
+            /** @description CLIP thì máy chủ tính từ file và tốc độ */
+            durationSec: number;
+            role?: components["schemas"]["MotionRole"];
+        };
+        ActionStep: {
+            caption: string;
+            source?: string | null;
+            note?: string | null;
+            camera?: components["schemas"]["StepCamera"] | null;
+            /** @default 0.8 */
+            holdSec: number;
+            /** @default 1.5 */
+            minDurationSec: number;
+            motions?: components["schemas"]["StepMotion"][];
+        };
+        ComponentActionInput: {
+            /** @example Mở cửa */
+            title: string;
+            source?: string | null;
+            dataNote?: string | null;
+            displayOrder: number;
+            steps: components["schemas"]["ActionStep"][];
+            /** @description Bắt buộc khi sửa */
+            rowVersion?: string | null;
+        };
+        ComponentAction: components["schemas"]["ComponentActionInput"] & {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            componentId: string;
+            status: components["schemas"]["ActiveStatus"];
         };
         SetActiveStatusRequest: {
             status: components["schemas"]["ActiveStatus"];
@@ -3414,6 +3929,8 @@ export interface components {
             vehicles: components["schemas"]["VehicleDetail"][];
             /** @description contract.31 — thiết bị kéo đẩy (TOWBAR, DOLLY) ACTIVE, cùng dạng vehicles */
             equipment?: components["schemas"]["VehicleDetail"][];
+            /** @description contract.54 — phương tiện tự thêm trên Portal, đang dùng. Danh sách riêng để bản Unity cũ không bị ảnh hưởng */
+            customVehicles?: components["schemas"]["ClientCustomVehicle"][];
             maps: components["schemas"]["ApronMap"][];
             syllabi: components["schemas"]["Syllabus"][];
             scenarios: components["schemas"]["Scenario"][];
@@ -3421,6 +3938,82 @@ export interface components {
             scoring: components["schemas"]["ScoringSettings"];
             speedLimits: components["schemas"]["SpeedLimitSettings"];
             faults: components["schemas"]["FaultDefinition"][];
+        };
+        /** @description contract.54 — chỉ danh sách và trường có kiểu (JsonUtility). Chuỗi rỗng = không có */
+        ClientCustomVehicle: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            typeName: string;
+            group: components["schemas"]["VehicleGroup"];
+            manufacturer?: string | null;
+            specifications: components["schemas"]["SpecificationItem"][];
+            overview?: components["schemas"]["VehicleOverview"] | null;
+            /** @description Bản Unity thấp nhất mở được; rỗng = không yêu cầu */
+            minClientVersion: string;
+            model: {
+                /** Format: uuid */
+                id: string;
+                version: number;
+                /** @description Kiểm file sau khi tải và so bản đã lưu trên máy */
+                sha256: string;
+                /** Format: int64 */
+                sizeBytes: number;
+                triangleCount: number;
+                /** @description Đường dẫn sau /api/v1 */
+                filePath: string;
+                thumbnailPath: string;
+                thumbnailSha256: string;
+                bounds: components["schemas"]["ModelBounds"];
+            };
+            /** @description Chỉ bộ phận đang dùng; cha đứng trước con */
+            components: {
+                /** @description Khoá lưu tiến độ khám phá, không đổi khi sửa tên */
+                key: string;
+                /** @description Rỗng = cấp 1 */
+                parentKey: string;
+                name: string;
+                location: string;
+                /** @enum {string} */
+                zone: "EXTERIOR" | "CABIN" | "EXTERNAL_EQUIPMENT";
+                function: string;
+                operation?: string | null;
+                inspection?: string | null;
+                safetyNote?: string | null;
+                nodes: string[];
+                actions: components["schemas"]["ClientComponentAction"][];
+            }[];
+        };
+        ClientComponentAction: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            source?: string | null;
+            dataNote?: string | null;
+            steps: {
+                caption: string;
+                source?: string | null;
+                note?: string | null;
+                hasCamera: boolean;
+                camera: components["schemas"]["StepCamera"];
+                holdSec: number;
+                minDurationSec: number;
+                motions: {
+                    typeCode: string;
+                    nodes: string[];
+                    params: {
+                        key: string;
+                        number: number;
+                        text: string;
+                        flag: boolean;
+                        vector: number[];
+                    }[];
+                    delaySec: number;
+                    durationSec: number;
+                    role: components["schemas"]["MotionRole"];
+                }[];
+            }[];
         };
         /** @enum {string} */
         EnrollmentType: "LEARN" | "PRACTICE" | "ASSIGNED" | "TEST_RUN" | "DEMO";
@@ -4894,7 +5487,7 @@ export interface operations {
     listVehicles: {
         parameters: {
             query?: {
-                status?: components["schemas"]["ActiveStatus"];
+                status?: components["schemas"]["VehicleStatus"];
             };
             header?: never;
             path?: never;
@@ -4911,6 +5504,32 @@ export interface operations {
                     "application/json": components["schemas"]["Vehicle"][];
                 };
             };
+        };
+    };
+    createVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVehicleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Conflict"];
         };
     };
     getVehicle: {
@@ -4962,6 +5581,28 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    deleteVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
         };
     };
     setVehicleStatus: {
@@ -5092,6 +5733,476 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VehicleComponent"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listVehicleTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleType"][];
+                };
+            };
+        };
+    };
+    createVehicleType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleTypeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleType"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listActionTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionType"][];
+                };
+            };
+        };
+    };
+    getVehicleReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleReadiness"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    publishVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    listVehicleModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    uploadVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description File .glb
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    deleteVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    activateVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    downloadVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "model/gltf-binary": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getVehicleThumbnail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setVehicleThumbnail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                modelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description PNG / JPEG ≤ 1 MB, mỗi cạnh 16 – 1024 điểm ảnh
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    moveVehicleComponents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentTreeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listVehicleActions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentAction"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    createComponentAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentActionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentAction"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    updateComponentAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentActionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentAction"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteComponentAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setComponentActionStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentAction"];
                 };
             };
             404: components["responses"]["NotFound"];

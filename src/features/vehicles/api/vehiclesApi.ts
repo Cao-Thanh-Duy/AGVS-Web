@@ -2,14 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
 
-import {
-  isDrivable,
-  type UpdateVehicleRequest,
-  type Vehicle,
-  type VehicleComponent,
-  type VehicleComponentInput,
-  type VehicleDetail,
-  type VehicleStatus,
+import type {
+  ActiveStatus,
+  UpdateVehicleRequest,
+  Vehicle,
+  VehicleComponent,
+  VehicleComponentInput,
+  VehicleDetail,
 } from '../types';
 
 export const vehiclesKeys = {
@@ -32,12 +31,12 @@ export function useVehicles() {
   return useQuery({ queryKey: vehiclesKeys.list(), queryFn: listVehicles });
 }
 
-/** Chỉ xe lái được (F16D, F4D) — cho bộ lọc / chọn xe của màn khác; thiết bị kéo đẩy không có kịch bản, bài tập. */
+/** Chỉ xe lái được (F16D, F4D) — cho bộ lọc / chọn xe của màn khác; thiết bị và phương tiện tự thêm không có kịch bản, bài tập. */
 export function useDrivableVehicles() {
   return useQuery({
     queryKey: vehiclesKeys.list(),
     queryFn: listVehicles,
-    select: (list: Vehicle[]) => list.filter((v) => isDrivable(v.category)),
+    select: (list: Vehicle[]) => list.filter((v) => v.drivable),
   });
 }
 
@@ -64,7 +63,7 @@ export function useUpdateVehicle(id: string) {
 export function useSetVehicleStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: VehicleStatus }) =>
+    mutationFn: async ({ id, status }: { id: string; status: ActiveStatus }) =>
       (await http.put<Vehicle>(`/vehicles/${id}/status`, { status })).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
   });
@@ -76,7 +75,7 @@ export function useSaveComponent(vehicleId: string) {
   return useMutation({
     mutationFn: async ({ componentId, body }: { componentId: string; body: VehicleComponentInput }) =>
       (await http.put<VehicleComponent>(`/vehicles/${vehicleId}/components/${componentId}`, body)).data,
-    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.detail(vehicleId) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
   });
 }
 
@@ -84,12 +83,12 @@ export function useSaveComponent(vehicleId: string) {
 export function useSetComponentStatus(vehicleId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ componentId, status }: { componentId: string; status: VehicleStatus }) =>
+    mutationFn: async ({ componentId, status }: { componentId: string; status: ActiveStatus }) =>
       (
         await http.put<VehicleComponent>(`/vehicles/${vehicleId}/components/${componentId}/status`, {
           status,
         })
       ).data,
-    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.detail(vehicleId) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
   });
 }

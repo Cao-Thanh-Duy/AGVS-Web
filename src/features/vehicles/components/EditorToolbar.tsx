@@ -11,8 +11,8 @@ export interface Tool {
   keys?: string;
   pressed?: boolean;
   disabled?: boolean;
-  /** Chỉ hiện icon (nút quen thuộc: hoàn tác, góc nhìn). */
-  iconOnly?: boolean;
+  /** Chữ ngắn dưới icon; không có thì chỉ hiện icon (nút quen thuộc: hoàn tác, góc nhìn). */
+  short?: string;
   run: () => void;
 }
 
@@ -32,7 +32,7 @@ export function EditorToolbar({
     <div
       role="toolbar"
       aria-label="Công cụ"
-      className="@container flex min-h-12 shrink-0 items-center gap-2 overflow-x-auto rounded-2xl border border-border bg-card px-2 py-1 [scrollbar-width:thin]"
+      className="@container flex min-h-13 shrink-0 items-center gap-2 overflow-x-auto rounded-2xl border border-border bg-card px-2 py-1 [scrollbar-width:thin]"
     >
       {start}
       {groups.map((tools, i) =>
@@ -53,7 +53,7 @@ export function EditorToolbar({
 }
 
 export function ToolButton({ tool }: { tool: Tool }) {
-  const { label, keys, icon: Icon, pressed, disabled, iconOnly, run } = tool;
+  const { label, short, keys, icon: Icon, pressed, disabled, run } = tool;
   return (
     <button
       type="button"
@@ -68,12 +68,12 @@ export function ToolButton({ tool }: { tool: Tool }) {
         run();
       }}
       className={cn(
-        'flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+        'flex h-11 min-w-9 shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[0.6875rem] leading-none font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
         pressed ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
       )}
     >
       <Icon className="size-4 shrink-0" aria-hidden />
-      {iconOnly ? null : <span className="@max-[72rem]:hidden">{label}</span>}
+      {short ? <span className="@max-[48rem]:hidden">{short}</span> : null}
     </button>
   );
 }

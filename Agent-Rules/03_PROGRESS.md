@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (D) · Kéo chuyển động ngay trên model, hoàn tác
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-D-keo-tren-model`, sau #196): thanh công cụ có nút cho từng kiểu chuyển động (lấy từ `/action-types`, cách hiện ở `utils/actionTools`): cầm công cụ rồi bấm mảnh là thêm với giá trị điền sẵn (`presetOf`), chưa mở hoạt động nào thì tự tạo cho bộ phận giữ mảnh đó. Trượt kéo mũi tên, Xoay bấm chấm ở mép làm bản lề rồi kéo vòng (`MotionGizmo`, dùng `TransformControls` của three): mảnh hiện luôn ở chỗ đang kéo, bắt dính 5 cm / 5°, giữ Shift kéo mịn 1 cm / 1°, khoá xoay camera khi kéo. Ô ít dùng của chuyển động vào mục Nâng cao. Ctrl+Z / Ctrl+Y: trong hoạt động là mọi thay đổi (`useActionDraft`, gõ liền nhau tính một lần), ngoài hoạt động là gán mảnh và xếp cây (`useUndoStack`). Luật chuyển động và API không đổi.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm), 18 phép kiểm: kéo mũi tên ra 1,00 m và kéo vòng ra 65° không gõ số, bắt dính, lưu đúng trục và mảnh, chạy thử, hoàn tác / làm lại ở cả hai chế độ, bấm chấm bản lề, giao diện tối.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-15 · WEB-EDITOR-UI (C) · Thêm bộ phận chỉ bằng tên, ngay trên mảnh hoặc trong cây
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-C-bo-phan`, sau #195; cần Backend #267 / contract.55): bấm mảnh chưa gán thì menu hiện cạnh chỗ bấm (`PieceMenu`): gán vào bộ phận đang chọn / bộ phận khác, hoặc gõ tên là thành bộ phận mới. Phím N và nút Thêm bộ phận gõ tên ngay trong cây; menu ⋯ / chuột phải của dòng có Thêm bộ phận con và 4 lệnh xếp (thay hàng nút mũi tên, kéo thả giữ nguyên); quá 8 bộ phận thì có ô tìm. Vị trí, Chức năng để trống được khi còn là bản nháp, ô trống có lời nhắc. Cột phải xếp lại: Tên, Vị trí, Chức năng, Mảnh, phần còn lại gập. Mục đang sử dụng vẫn dùng hộp thoại đủ ô vì máy chủ đòi đủ chữ ngay. Hộp tạo mới gập ô Mã thành một dòng.

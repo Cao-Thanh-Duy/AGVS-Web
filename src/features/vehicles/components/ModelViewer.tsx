@@ -16,6 +16,7 @@ import type { PlaybackClock } from '../utils/actionTimeline';
 import { ModelAnimator, roundVector } from '../utils/modelAnimator';
 
 import { ModelPlayback, MotionGuides, type Orbit } from './ModelPlayback';
+import { MotionGizmo, type MotionParams } from './MotionGizmo';
 
 /** Mảnh bị ẩn chuyển sang lớp này: `visible = false` sẽ ẩn cả mảnh con, còn lớp thì chỉ ẩn đúng mảnh đó (cả khi vẽ lẫn khi bấm). */
 const HIDDEN_LAYER = 5;
@@ -89,6 +90,8 @@ interface ModelViewerProps {
   clock: PlaybackClock;
   /** Chuyển động đang soạn: vẽ trục, tâm và hướng khi không chạy thử. */
   guide?: StepMotion | null;
+  /** Kéo tay cầm của chuyển động đang soạn (Trượt, Xoay). */
+  onDrag?: (params: MotionParams) => void;
   /** Model đã dựng xong, camera ở góc mặc định. */
   onReady?: () => void;
   ref?: Ref<ModelViewerHandle>;
@@ -240,7 +243,7 @@ interface SceneProps extends Omit<ModelViewerProps, 'path' | 'ref'> {
   handle?: Ref<ModelViewerHandle>;
 }
 
-function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }: SceneProps) {
+function Scene({ model, toneOf, onPick, onPoint, clock, guide, onDrag, onReady, handle }: SceneProps) {
   const get = useThree((s) => s.get);
   const controls = useThree((s) => s.controls);
   const whole = useMemo(() => new Box3().setFromObject(model.scene), [model]);
@@ -270,6 +273,24 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }
     get().invalidate();
     return restore;
   }, [model, toneOf, get, previewing]);
+
+  // Kéo được thì hiện mảnh ở đích; đang bấm chọn tâm xoay thì trả về chỗ gốc, điểm bấm mới đúng hệ của xe
+  const draggable =
+    !previewing &&
+    !onPoint &&
+    Boolean(guide?.nodes?.length) &&
+    (guide?.typeCode === 'TRANSLATE' || guide?.typeCode === 'ROTATE');
+  const poseKey = draggable ? JSON.stringify(guide) : null;
+  useEffect(() => {
+    if (poseKey === null) return;
+    model.animator.pose(JSON.parse(poseKey) as StepMotion);
+    get().invalidate();
+    return () => {
+      model.animator.pose(null);
+      get().invalidate();
+    };
+  }, [model, poseKey, get]);
+  const onHandle = useRef(false);
 
   useImperativeHandle(
     handle,
@@ -302,7 +323,7 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }
         object={model.scene}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
-          if (e.delta > CLICK_SLOP) return;
+          if (e.delta > CLICK_SLOP || onHandle.current) return;
           if (onPoint) onPoint(roundVector(e.point));
           else
             onPick(model.pieceOf.get(e.object) ?? null, {
@@ -314,7 +335,21 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }
       {previewing ? (
         <ModelPlayback animator={model.animator} clock={clock} colors={colors} size={size} />
       ) : guide ? (
-        <MotionGuides animator={model.animator} motions={[guide]} color={colors.guide} size={size} />
+        <>
+          <MotionGuides animator={model.animator} motions={[guide]} color={colors.guide} size={size} />
+          {draggable && onDrag ? (
+            <MotionGizmo
+              // Mảnh, kiểu khác là tay cầm khác
+              key={`${guide.typeCode}:${(guide.nodes ?? []).join()}`}
+              animator={model.animator}
+              motion={guide}
+              busy={onHandle}
+              color={colors.guide}
+              size={size}
+              onChange={onDrag}
+            />
+          ) : null}
+        </>
       ) : null}
     </>
   );

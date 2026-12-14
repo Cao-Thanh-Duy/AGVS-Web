@@ -217,6 +217,26 @@ export class ModelAnimator {
     });
   }
 
+  /** Đặt mảnh ở đích của một chuyển động để thấy ngay lúc đang kéo; null = về tư thế gốc. Không đụng màu. */
+  pose(m: StepMotion | null) {
+    const offsets = new Map<Object3D, Offset>();
+    const axis = m && direction(m);
+    if (m && axis)
+      for (const piece of m.nodes ?? []) {
+        const object = this.pieces.get(piece);
+        if (!object) continue;
+        const slide = m.typeCode === 'TRANSLATE';
+        offsets.set(object, {
+          axis,
+          pivot: this.pivotOf(m, piece),
+          degrees: slide ? 0 : toNumber(m.params?.toDeg),
+          shift: axis.clone().multiplyScalar(slide ? toNumber(m.params?.toM) : 0),
+          shake: new Vector3(),
+        });
+      }
+    this.place(offsets, [], 1);
+  }
+
   apply(steps: readonly ActionStep[], time: number, colors: { primary: Color; secondary: Color }) {
     const end = actionDuration(steps);
     /** 1 khi đang chạy, giảm về 0 trong lúc trả mảnh về chỗ cũ. */

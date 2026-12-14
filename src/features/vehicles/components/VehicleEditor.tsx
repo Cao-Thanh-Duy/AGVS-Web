@@ -15,9 +15,19 @@ import {
   PanelRight,
   Play,
   Plus,
+  Redo2,
   SquareMousePointer,
+  Undo2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react';
 import { useBlocker } from 'react-router';
 import { toast } from 'sonner';
 
@@ -39,9 +49,21 @@ import {
 import { useActionDraft } from '../hooks/useActionDraft';
 import { usePanelSize } from '../hooks/usePanelSize';
 import { useShortcuts } from '../hooks/useShortcuts';
-import type { ComponentAction, VehicleDetail, VehicleModel } from '../types';
-import { firstBroken, newDraft, toDraft, topPieces } from '../utils/actionDraft';
+import { useUndoStack } from '../hooks/useUndoStack';
+import type { ActionType, ComponentAction, ComponentTreeItem, VehicleDetail, VehicleModel } from '../types';
+import {
+  clipDuration,
+  emptyStep,
+  firstBroken,
+  MAX_MOTIONS,
+  newDraft,
+  newMotion,
+  presetOf,
+  toDraft,
+  topPieces,
+} from '../utils/actionDraft';
 import { PlaybackClock } from '../utils/actionTimeline';
+import { actionTool } from '../utils/actionTools';
 import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
@@ -85,6 +107,9 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const [naming, setNaming] = useState<{ parentId: string | null } | null>(null);
   const [leftTab, setLeftTab] = useState<'tree' | 'pieces'>('tree');
   const [picking, setPicking] = useState(false);
+  /** Kiểu chuyển động đang cầm: bấm mảnh kế tiếp là thêm. */
+  const [tool, setTool] = useState<ActionType | null>(null);
+  const playing = useSyncExternalStore(clock.subscribe, () => clock.get().total > 0);
   const [showAssigned, setShowAssigned] = useState(true);
   const [hideAssigned, setHideAssigned] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
@@ -96,6 +121,12 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const [pending, setPending] = useState<{ run: () => void } | null>(null);
 
   const components = vehicle.components;
+  const parts = useUndoStack(
+    `${vehicle.currentModelId}:${components
+      .map((c) => c.id)
+      .sort()
+      .join()}`,
+  );
   const model = models.data?.find((m) => m.id === vehicle.currentModelId);
   const selected = components.find((c) => c.id === selectedId) ?? null;
   const owners = useMemo(() => pieceOwners(model?.nodes ?? [], components), [model, components]);
@@ -154,6 +185,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       action.close();
       setPicking(false);
       setFocused(null);
+      setTool(null);
       run();
     };
     if (dirty) setPending({ run: go });
@@ -205,8 +237,22 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const showError = (error: unknown) => toast.error(authoringErrors(error).join(' '));
 
   function togglePiece(piece: string, componentId = selectedId) {
-    const holder = componentId && toggleNode(componentId, piece, showError);
+    if (!componentId) return;
+    const toggle = () => toggleNode(componentId, piece, showError);
+    const holder = toggle();
     if (holder) toast.error(`Mảnh này đã thuộc “${holder}”. Bỏ ở bộ phận đó trước.`);
+    else parts.push(toggle, toggle);
+  }
+
+  function moveParts(items: ComponentTreeItem[]) {
+    const before = components.map((c) => ({
+      componentId: c.id,
+      parentId: c.parentId ?? null,
+      displayOrder: c.displayOrder,
+    }));
+    const put = (to: ComponentTreeItem[]) => () => move.mutate(to, { onError: showError });
+    put(items)();
+    parts.push(put(before), put(items));
   }
 
   const needsDetails = vehicle.status === 'ACTIVE';
@@ -247,6 +293,66 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     setPicking(pick && Boolean(model));
   }
 
+  /**
+   * Thêm chuyển động bằng công cụ. Đang soạn thì vào bước đang mở; chưa mở hoạt động nào thì tạo mới cho bộ phận giữ mảnh đó.
+   * `piece` null: kiểu không cần mảnh (Rung cả model, animation có sẵn).
+   */
+  function addMotion(type: ActionType, piece: string | null) {
+    if (!model) return;
+    setTool(null);
+    const componentId = action.draft?.componentId ?? (piece ? owners.get(piece)?.componentId : selectedId);
+    const part = components.find((c) => c.id === componentId);
+    if (!part)
+      return void toast.info(
+        piece
+          ? 'Mảnh này chưa thuộc bộ phận nào. Sang Bộ phận gán mảnh trước.'
+          : 'Chọn bộ phận trong cây trước.',
+      );
+    const pieces = piece ? [piece] : [];
+    const added = newMotion(
+      type,
+      pieces,
+      presetOf(type.code, {
+        box: viewer.current?.bounds(pieces) ?? null,
+        name: part.name,
+        clips: model.clips,
+      }),
+    );
+    const title = `${actionTool(type.code, type.name).short} ${part.name.toLowerCase()}`.slice(0, 100);
+    const motion = { ...added, durationSec: clipDuration(added, model.clips) ?? added.durationSec };
+    if (action.draft) {
+      const index = Math.min(Math.max(action.open.step, 0), action.draft.steps.length - 1);
+      const motions = action.draft.steps[index]?.motions ?? [];
+      if (motions.length >= MAX_MOTIONS)
+        return void toast.info(`Mỗi bước tối đa ${MAX_MOTIONS} chuyển động.`);
+      action.edit({
+        title: action.draft.title || title,
+        steps: action.draft.steps.map((s, i) => (i === index ? { ...s, motions: [...motions, motion] } : s)),
+      });
+      action.focus({ step: index, motion: motions.length });
+      return;
+    }
+    const last = ordered.filter((a) => a.componentId === part.id).at(-1)?.displayOrder ?? -1;
+    setSelectedId(part.id);
+    action.start({
+      ...newDraft(part.id, last + 1),
+      title,
+      steps: [{ ...emptyStep(), motions: [motion] }],
+    });
+    action.focus({ step: 0, motion: 0 });
+  }
+
+  /** Bấm mảnh khi đang soạn: mở chuyển động của mảnh đó ở bước đang mở. */
+  function openMotionOf(piece: string) {
+    const chain: string[] = [];
+    const parentOf = new Map(model?.nodes.map((n) => [n.name, n.parent ?? null]));
+    for (let at: string | null | undefined = piece; at && !chain.includes(at); at = parentOf.get(at))
+      chain.push(at);
+    const motions = action.draft?.steps[action.open.step]?.motions ?? [];
+    const found = motions.findIndex((m) => m.nodes?.some((n) => chain.includes(n)));
+    if (found >= 0) action.focus({ step: action.open.step, motion: found });
+  }
+
   /** Bấm mảnh cho chuyển động đang mở: bấm lại thì bỏ. */
   function pickForMotion(piece: string) {
     const pieces = action.motion?.nodes ?? [];
@@ -259,8 +365,13 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   }
 
   function onPick(piece: string | null, at?: { x: number; y: number }) {
+    if (tool) {
+      if (piece) addMotion(tool, piece);
+      return;
+    }
     if (action.draft) {
       if (piece && action.pick === 'pieces') pickForMotion(piece);
+      else if (piece) openMotionOf(piece);
       return;
     }
     if (picking) {
@@ -314,9 +425,17 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const shownPieces = motionPieces ?? (focused ? [focused] : (selected?.nodes ?? []));
   const editing = action.draft && selected && model ? action.draft : null;
 
+  const dragHint =
+    action.motion?.typeCode === 'TRANSLATE' && !action.motion.params?.toM
+      ? 'Kéo mũi tên trên model tới chỗ cần. Giữ Shift để kéo mịn.'
+      : action.motion?.typeCode === 'ROTATE' && !action.motion.params?.toDeg
+        ? 'Bấm chấm ở mép làm bản lề, rồi kéo vòng để xoay. Giữ Shift để kéo mịn.'
+        : null;
+
   const modes: Tool[] = [
     {
       id: 'mode-parts',
+      short: 'Bộ phận',
       label: 'Bộ phận',
       icon: Layers,
       keys: '1',
@@ -325,6 +444,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
     {
       id: 'mode-actions',
+      short: 'Hoạt động',
       label: 'Hoạt động',
       icon: Film,
       keys: '2',
@@ -335,6 +455,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const partTools: Tool[] = [
     {
       id: 'select',
+      short: 'Chọn',
       label: 'Chọn',
       icon: MousePointer2,
       keys: 'V',
@@ -344,6 +465,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
     {
       id: 'assign',
+      short: 'Gán mảnh',
       label: 'Gán mảnh',
       icon: SquareMousePointer,
       keys: 'G',
@@ -353,15 +475,47 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
     {
       id: 'add-part',
+      short: 'Bộ phận mới',
       label: 'Thêm bộ phận',
       icon: Plus,
       keys: 'N',
       run: () => addPart(null),
     },
   ];
+  const motionTools: Tool[] = [
+    {
+      id: 'select-motion',
+      label: 'Chọn',
+      short: 'Chọn',
+      icon: MousePointer2,
+      keys: 'V',
+      pressed: !tool,
+      disabled: !model,
+      run: () => setTool(null),
+    },
+    ...(actionTypes.data ?? []).map((type): Tool => {
+      const { short, icon, keys } = actionTool(type.code, type.name);
+      return {
+        id: type.code,
+        label: type.code === 'CLIP' && !model?.clips.length ? 'Model này không có animation' : type.name,
+        short,
+        icon,
+        keys,
+        pressed: tool?.code === type.code,
+        disabled: !model || (type.code === 'CLIP' && model.clips.length === 0),
+        run: () => {
+          clock.stop();
+          action.setPick(null);
+          if (type.requiresNodes) setTool(tool?.code === type.code ? null : type);
+          else addMotion(type, null);
+        },
+      };
+    }),
+  ];
   const actionTools: Tool[] = [
     {
       id: 'add-action',
+      short: 'Hoạt động mới',
       label: 'Thêm hoạt động',
       icon: Plus,
       keys: 'N',
@@ -370,6 +524,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
     {
       id: 'view',
+      short: 'Góc nhìn',
       label: 'Lấy góc nhìn cho bước',
       icon: Camera,
       keys: 'C',
@@ -378,6 +533,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
     {
       id: 'play',
+      short: 'Chạy thử',
       label: 'Chạy thử',
       icon: Play,
       keys: 'Space',
@@ -390,7 +546,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       id: 'home',
       label: 'Về góc mở đầu',
       icon: Home,
-      iconOnly: true,
       disabled: !model,
       run: () => viewer.current?.focus([]),
     },
@@ -399,7 +554,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       label: 'Phóng tới phần đang chọn',
       icon: Crosshair,
       keys: 'F',
-      iconOnly: true,
       disabled: shownPieces.length === 0,
       run: () => viewer.current?.focus(shownPieces),
     },
@@ -410,7 +564,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
             id: 'paint',
             label: 'Tô màu mảnh đã gán',
             icon: Paintbrush,
-            iconOnly: true,
             pressed: showAssigned,
             run: () => setShowAssigned((v) => !v),
           },
@@ -418,7 +571,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
             id: 'hide',
             label: 'Ẩn mảnh đã gán',
             icon: hideAssigned ? EyeOff : Eye,
-            iconOnly: true,
             pressed: hideAssigned,
             run: () => setHideAssigned((v) => !v),
           },
@@ -426,14 +578,41 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
             id: 'thumbnail',
             label: 'Đặt góc đang xem làm ảnh đại diện',
             icon: ImagePlus,
-            iconOnly: true,
             disabled: !model || thumbnail.isPending,
             run: () => model && void takeThumbnail(model, false),
           },
         ]),
   ];
-  const groups = [mode === 'parts' ? partTools : actionTools, viewTools];
-  useShortcuts(modes, mode === 'parts' ? partTools : actionTools, viewTools, [
+  const history = action.draft ? action : parts;
+  const undoTools: Tool[] = [
+    {
+      id: 'undo',
+      label: 'Hoàn tác',
+      icon: Undo2,
+      keys: 'Ctrl+Z',
+      disabled: !history.canUndo,
+      run: history.undo,
+    },
+    {
+      id: 'redo',
+      label: 'Làm lại',
+      icon: Redo2,
+      keys: 'Ctrl+Y',
+      disabled: !history.canRedo,
+      run: history.redo,
+    },
+  ];
+  const groups =
+    mode === 'parts' ? [partTools, undoTools, viewTools] : [motionTools, undoTools, actionTools, viewTools];
+  useShortcuts(modes, ...groups, [
+    {
+      keys: 'Escape',
+      run: () => {
+        setTool(null);
+        action.setPick(null);
+        startPicking(false);
+      },
+    },
     { keys: 'Ctrl+S', run: () => form.current?.requestSubmit() },
   ]);
 
@@ -464,6 +643,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               tool={{
                 id: 'model',
                 label: model ? `Model bản ${model.version}` : 'Tải model',
+                short: model ? `Model bản ${model.version}` : 'Tải model',
                 icon: Box,
                 // Đang soạn hoạt động thì khoá: đổi model giữa chừng làm tên mảnh trong bản nháp lệch
                 disabled: Boolean(editing),
@@ -476,7 +656,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
                   id: 'left',
                   label: left.open ? 'Gập cột trái' : 'Mở cột trái',
                   icon: PanelLeft,
-                  iconOnly: true,
                   run: left.toggle,
                 }}
               />
@@ -485,7 +664,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
                   id: 'right',
                   label: right.open ? 'Gập cột phải' : 'Mở cột phải',
                   icon: PanelRight,
-                  iconOnly: true,
                   run: right.toggle,
                 }}
               />
@@ -535,7 +713,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               }}
               onAddInside={addPart}
               onSelect={select}
-              onMove={(items) => move.mutate(items, { onError: showError })}
+              onMove={moveParts}
             />
           ) : (
             <PieceList
@@ -560,7 +738,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           error={models.error}
           onRetry={() => void models.refetch()}
           onUpload={() => setModelOpen(true)}
-          highlighted={picking || action.pick !== null}
+          highlighted={picking || action.pick !== null || tool !== null}
           toneOf={toneOf}
           onPick={onPick}
           onPoint={
@@ -573,12 +751,20 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           }
           clock={clock}
           guide={editing ? action.motion : null}
+          onDrag={(params) => action.editMotion({ params }, 'params')}
           // Bản model chưa có ảnh đại diện thì chụp góc mở đầu, người soạn không phải nhớ làm
           onReady={() => {
             if (model && !model.hasThumbnail) void takeThumbnail(model, true);
           }}
         >
-          {action.pick ? (
+          {tool ? (
+            <Notice>
+              <span>{actionTool(tool.code, tool.name).prompt}</span>
+              <Button size="sm" variant="outline" onClick={() => setTool(null)}>
+                Huỷ
+              </Button>
+            </Notice>
+          ) : action.pick ? (
             <Notice>
               <span>
                 {action.pick === 'pivot' ? 'Bấm vào chỗ làm tâm xoay' : 'Bấm mảnh để thêm, bấm lại để bỏ'}
@@ -614,6 +800,10 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               onOpenDetails={() => leave(() => setAdding({ piece: freePiece, parentId: null }))}
               onClose={() => setFocused(null)}
             />
+          ) : editing && !playing && dragHint ? (
+            <Notice>
+              <span className="pr-2">{dragHint}</span>
+            </Notice>
           ) : null}
         </ViewerPane>
 

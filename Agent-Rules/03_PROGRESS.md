@@ -66,6 +66,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-VEHICLE-CRUD (2b) · Soạn và chạy thử hoạt động của bộ phận trên model 3D (contract.54)
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2b`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2b; Web #191 đã merge):
+
+- Chi tiết bộ phận có 2 tab Thông tin · Hoạt động. Tab Hoạt động: danh sách (số bước, thời lượng, Chạy thử, Sửa, đưa lên = thứ tự phím 1 – 9 trong bản mô phỏng, ngừng dùng / dùng lại, xoá có hỏi), quá 9 hoạt động thì nhắc bản mô phỏng chỉ hiện 9.
+- Màn soạn chiếm chỗ cây bộ phận: tên, nguồn, ghi chú số liệu; mỗi bước có chú thích, "Lấy góc đang xem" (xem lại / bỏ), lưu ý, nguồn, thời gian dừng, đổi thứ tự / xoá; mỗi chuyển động chọn kiểu từ `/action-types` (Xoay, Trượt, Quay liên tục, Đèn, Rung, Tô sáng, Nhãn chữ, Animation có sẵn), mảnh mặc định là mảnh của bộ phận và bộ phận con, thêm mảnh bằng bấm trên model hoặc gõ tên; trục chọn theo hướng của xe hoặc tự nhập, tâm xoay chọn mép của mảnh hoặc bấm điểm trên model; animation có sẵn chọn theo tên, thời lượng tự tính theo tốc độ như máy chủ. Lỗi máy chủ ghi "Bước 2, chuyển động 1: …", tô đỏ đúng thẻ và mở sẵn chỗ sai.
+- Chạy thử ngay trên model: chú thích từng bước, tạm dừng / chạy tiếp, tua, bước trước / sau, tốc độ ×0,5 – ×2, camera bay theo góc của bước, mảnh chính tô cam / phụ xanh, mũi tên hướng (xanh lá) và nhãn chữ; xong thì mảnh về chỗ cũ. Lúc đang soạn, chuyển động đang mở hiện trục, tâm, hướng ngay trên model.
+- Rời trang / đổi bộ phận khi hoạt động chưa lưu thì hỏi. Đang soạn thì ẩn nút Model và Đưa vào sử dụng.
+- Đổi model mà hoạt động trỏ tới mảnh / animation không còn: thẻ chuyển động báo "Thiếu trong model đang dùng", mục ở "Còn thiếu" mở đúng hoạt động và chuyển động hỏng.
+  **Kiểm tra**: typecheck, lint, prettier, build sạch. 31 phép kiểm logic (thời gian bước giống `MotionMath`, nhịp chớp giống `BeaconFlash`, tốc độ / tua / trả về, xoay quanh bản lề đúng 90° khi cha có dời / xoay, mảnh con đi theo, trượt theo hệ xe, bỏ mảnh con trùng). Edge headless + Backend thật trên bản sao CSDL: 25 phép kiểm soạn (lưu, lỗi thiếu góc đúng chuyển động, tham số và góc nhìn lưu đúng, model đổi khi chạy thử và về như cũ, bấm tâm xoay, hỏi khi rời trang, animation có sẵn chạy + thời lượng khớp máy chủ, đổi thứ tự, ngừng dùng, 390 px, giao diện tối) + 7 phép kiểm gán lại tên khi đổi model (phần còn nợ của 2a).
+  **Chưa kiểm**: trình duyệt khác Edge; so từng khung với Unity (Unity chưa làm, giai đoạn 3).
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-14 · WEB-VEHICLE-CRUD (2a) · Thêm phương tiện mới: model GLB, cây bộ phận, gán mảnh 3D (contract.54)
 
 **Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2a`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2a; Backend #265):

@@ -4,7 +4,11 @@ import { http, toApiError } from '@/api/client';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
 import type {
+  ActionType,
   ActivateModelRequest,
+  ActiveStatus,
+  ComponentAction,
+  ComponentActionInput,
   ComponentTreeItem,
   CreateVehicleRequest,
   VehicleComponent,
@@ -24,6 +28,8 @@ export const authoringKeys = {
   types: ['vehicles', 'types'] as const,
   models: (id: string) => ['vehicles', 'models', id] as const,
   readiness: (id: string) => ['vehicles', 'readiness', id] as const,
+  actionTypes: ['vehicles', 'action-types'] as const,
+  actions: (id: string) => ['vehicles', 'actions', id] as const,
   file: (path: string) => ['vehicle-files', path] as const,
 };
 
@@ -43,6 +49,7 @@ function refresh(qc: QueryClient, id: string) {
     qc.invalidateQueries({ queryKey: vehiclesKeys.list() }),
     qc.invalidateQueries({ queryKey: authoringKeys.readiness(id) }),
     qc.invalidateQueries({ queryKey: authoringKeys.models(id) }),
+    qc.invalidateQueries({ queryKey: authoringKeys.actions(id) }),
   ]);
 }
 
@@ -305,5 +312,69 @@ export function useMoveComponents(vehicleId: string) {
       );
     },
     onSettled: () => refreshAfterLast(qc, vehicleId, mutationKey),
+  });
+}
+
+// ─────────────── hoạt động
+
+/** Kiểu chuyển động và các ô nhập của từng kiểu: chỉ đổi khi máy chủ lên bản mới. */
+export function useActionTypes() {
+  return useQuery({
+    queryKey: authoringKeys.actionTypes,
+    queryFn: async () => (await http.get<ActionType[]>('/action-types')).data,
+    staleTime: Infinity,
+  });
+}
+
+export function useActions(vehicleId: string) {
+  return useQuery({
+    queryKey: authoringKeys.actions(vehicleId),
+    queryFn: async () => (await http.get<ComponentAction[]>(`/vehicles/${vehicleId}/actions`)).data,
+  });
+}
+
+/** Lưu trọn một hoạt động: `actionId` null là tạo mới. Đưa kết quả vào bộ nhớ đệm ngay để lần lưu sau có `rowVersion` mới. */
+export function useSaveAction(vehicleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      componentId: string;
+      actionId: string | null;
+      body: ComponentActionInput;
+    }) =>
+      input.actionId
+        ? (await http.put<ComponentAction>(`/vehicles/${vehicleId}/actions/${input.actionId}`, input.body))
+            .data
+        : (
+            await http.post<ComponentAction>(
+              `/vehicles/${vehicleId}/components/${input.componentId}/actions`,
+              input.body,
+            )
+          ).data,
+    onSuccess: (saved) => {
+      qc.setQueryData<ComponentAction[]>(authoringKeys.actions(vehicleId), (old) => [
+        ...(old ?? []).filter((a) => a.id !== saved.id),
+        saved,
+      ]);
+      return refresh(qc, vehicleId);
+    },
+  });
+}
+
+export function useSetActionStatus(vehicleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ actionId, status }: { actionId: string; status: ActiveStatus }) =>
+      (await http.put<ComponentAction>(`/vehicles/${vehicleId}/actions/${actionId}/status`, { status })).data,
+    onSuccess: () => refresh(qc, vehicleId),
+  });
+}
+
+export function useDeleteAction(vehicleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (actionId: string) =>
+      void (await http.delete(`/vehicles/${vehicleId}/actions/${actionId}`)),
+    onSuccess: () => refresh(qc, vehicleId),
   });
 }

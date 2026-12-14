@@ -2,7 +2,7 @@ import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree, type RootState, type ThreeEvent } from '@react-three/fiber';
 import { useQuery } from '@tanstack/react-query';
 import { LoaderCircle } from 'lucide-react';
-import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useSyncExternalStore, type Ref } from 'react';
 import { Box3, Color, Vector3, type Material, type Mesh, type Object3D, type PerspectiveCamera } from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11,6 +11,11 @@ import { StateBox } from '@/shared/components/StateBox';
 import { MEDIA } from '@/shared/constants/media';
 
 import { downloadModel } from '../api/authoringApi';
+import type { ActionStep, StepMotion, Vector } from '../types';
+import type { PlaybackClock } from '../utils/actionTimeline';
+import { ModelAnimator, roundVector } from '../utils/modelAnimator';
+
+import { ModelPlayback, MotionGuides, type Orbit } from './ModelPlayback';
 
 /** Mảnh bị ẩn chuyển sang lớp này: `visible = false` sẽ ẩn cả mảnh con, còn lớp thì chỉ ẩn đúng mảnh đó (cả khi vẽ lẫn khi bấm). */
 const HIDDEN_LAYER = 5;
@@ -24,6 +29,7 @@ interface LoadedModel {
   /** Tên mảnh gốc trong GLB của mỗi lưới. */
   pieceOf: Map<Object3D, string>;
   materials: Map<Mesh, Material | Material[]>;
+  animator: ModelAnimator;
 }
 
 /**
@@ -36,10 +42,13 @@ async function loadModel(path: string): Promise<LoadedModel> {
     const gltf = await new GLTFLoader().setDRACOLoader(draco).parseAsync(await downloadModel(path), '');
     const names = (gltf.parser.json as { nodes?: { name?: string }[] }).nodes ?? [];
     const pieceOf = new Map<Object3D, string>();
+    const objectOf = new Map<string, Object3D>();
     const materials = new Map<Mesh, Material | Material[]>();
     const walk = (object: Object3D, piece: string | undefined) => {
       const index = gltf.parser.associations.get(object)?.nodes;
-      const name = (index === undefined ? undefined : names[index]?.name) ?? piece;
+      const own = index === undefined ? undefined : names[index]?.name;
+      const name = own ?? piece;
+      if (own && !objectOf.has(own)) objectOf.set(own, object);
       if ((object as Mesh).isMesh) {
         if (name) pieceOf.set(object, name);
         materials.set(object as Mesh, (object as Mesh).material);
@@ -47,7 +56,8 @@ async function loadModel(path: string): Promise<LoadedModel> {
       for (const child of object.children) walk(child, name);
     };
     walk(gltf.scene, undefined);
-    return { scene: gltf.scene, pieceOf, materials };
+    const animator = new ModelAnimator(gltf.scene, objectOf, gltf.animations, materials);
+    return { scene: gltf.scene, pieceOf, materials, animator };
   } finally {
     draco.dispose();
   }
@@ -60,6 +70,11 @@ export interface ModelViewerHandle {
   focus: (pieces: readonly string[]) => void;
   /** Ảnh cả phương tiện theo hướng đang xem, không tô màu. null khi chưa dựng xong. */
   capture: () => Promise<Blob | null>;
+  /** Góc đang xem, để lưu vào một bước. */
+  view: () => NonNullable<ActionStep['camera']> | null;
+  look: (view: NonNullable<ActionStep['camera']>) => void;
+  /** Hộp bao các mảnh ở tư thế gốc (mét, hệ của xe); null khi không mảnh nào có hình. */
+  bounds: (pieces: readonly string[]) => { min: Vector; max: Vector } | null;
 }
 
 interface ModelViewerProps {
@@ -67,6 +82,12 @@ interface ModelViewerProps {
   path: string;
   toneOf: (piece: string) => PieceTone;
   onPick: (piece: string | null) => void;
+  /** Có thì lần bấm kế tiếp lấy điểm trên mặt model thay cho chọn mảnh. */
+  onPoint?: ((point: Vector) => void) | null;
+  /** Đồng hồ chạy thử hoạt động. */
+  clock: PlaybackClock;
+  /** Chuyển động đang soạn: vẽ trục, tâm và hướng khi không chạy thử. */
+  guide?: StepMotion | null;
   /** Model đã dựng xong, camera ở góc mặc định. */
   onReady?: () => void;
   ref?: Ref<ModelViewerHandle>;
@@ -119,11 +140,6 @@ function paintModel(model: LoadedModel, toneOf: (piece: string) => PieceTone): (
     for (const [mesh, original] of model.materials) mesh.material = original;
     for (const copy of cache.values()) copy.dispose();
   };
-}
-
-interface Orbit {
-  target: Vector3;
-  update: () => void;
 }
 
 /** Khoảng cách từ tâm hộp để cả 8 góc nằm trong khung khi nhìn từ hướng `from` (vector đơn vị), chừa lề 8 %. */
@@ -209,16 +225,36 @@ function captureModel(state: RootState, model: LoadedModel, whole: Box3): Promis
   return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
 }
 
+function lookFrom(state: RootState, view: NonNullable<ActionStep['camera']>) {
+  const controls = state.controls as unknown as Orbit | null;
+  if (!controls) return;
+  state.camera.position.fromArray(view.position);
+  controls.target.fromArray(view.target);
+  controls.update();
+  state.invalidate();
+}
+
 interface SceneProps extends Omit<ModelViewerProps, 'path' | 'ref'> {
   model: LoadedModel;
   handle?: Ref<ModelViewerHandle>;
 }
 
-function Scene({ model, toneOf, onPick, onReady, handle }: SceneProps) {
+function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }: SceneProps) {
   const get = useThree((s) => s.get);
   const controls = useThree((s) => s.controls);
   const whole = useMemo(() => new Box3().setFromObject(model.scene), [model]);
+  const size = useMemo(() => whole.getSize(new Vector3()).length(), [whole]);
   const ready = useRef(false);
+  const previewing = useSyncExternalStore(clock.subscribe, () => clock.get().total > 0);
+  // Mũi tên khác màu cả hai màu tô, không thì vẽ trên mảnh đang tô là lẫn mất
+  const colors = useMemo(
+    () => ({
+      primary: tokenColor('--c-accent'),
+      secondary: tokenColor('--p-c1'),
+      guide: tokenColor('--p-c3'),
+    }),
+    [],
+  );
 
   useEffect(() => {
     if (!controls || ready.current) return;
@@ -228,10 +264,11 @@ function Scene({ model, toneOf, onPick, onReady, handle }: SceneProps) {
   }, [controls, get, whole, onReady]);
 
   useEffect(() => {
+    if (previewing) return; // lúc chạy thử thì ModelPlayback giữ vật liệu
     const restore = paintModel(model, toneOf);
     get().invalidate();
     return restore;
-  }, [model, toneOf, get]);
+  }, [model, toneOf, get, previewing]);
 
   useImperativeHandle(
     handle,
@@ -244,18 +281,37 @@ function Scene({ model, toneOf, onPick, onReady, handle }: SceneProps) {
         frameBox(get(), whole, target, undefined, 1.8);
       },
       capture: () => captureModel(get(), model, whole),
+      view() {
+        const { camera, controls: orbit } = get();
+        const target = (orbit as unknown as Orbit | null)?.target;
+        return target ? { position: roundVector(camera.position), target: roundVector(target) } : null;
+      },
+      look: (view) => lookFrom(get(), view),
+      bounds(pieces) {
+        const box = model.animator.boxOf(pieces);
+        return box.isEmpty() ? null : { min: roundVector(box.min), max: roundVector(box.max) };
+      },
     }),
     [get, model, whole],
   );
 
   return (
-    <primitive
-      object={model.scene}
-      onClick={(e: ThreeEvent<MouseEvent>) => {
-        e.stopPropagation();
-        if (e.delta <= CLICK_SLOP) onPick(model.pieceOf.get(e.object) ?? null);
-      }}
-    />
+    <>
+      <primitive
+        object={model.scene}
+        onClick={(e: ThreeEvent<MouseEvent>) => {
+          e.stopPropagation();
+          if (e.delta > CLICK_SLOP) return;
+          if (onPoint) onPoint(roundVector(e.point));
+          else onPick(model.pieceOf.get(e.object) ?? null);
+        }}
+      />
+      {previewing ? (
+        <ModelPlayback animator={model.animator} clock={clock} colors={colors} size={size} />
+      ) : guide ? (
+        <MotionGuides animator={model.animator} motions={[guide]} color={colors.guide} size={size} />
+      ) : null}
+    </>
   );
 }
 

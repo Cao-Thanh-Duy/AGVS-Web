@@ -66,6 +66,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-DANH-GIA-LOP · Trạng thái lớp, trọng số bài giao, xếp loại trình độ, tổng kết lớp (contract.56)
+
+**Đã làm** (nhánh `feature/WEB-DANH-GIA-LOP`; Backend `feature/BE-DANH-GIA-LOP`; hội đồng 12/12 — trạng thái lớp, báo cáo tổng kết lớp, phân loại trình độ theo thời gian, trọng số bài tập):
+
+- P-11 / W-11: tạo lớp "Sắp mở"; nhãn Sắp mở / Đang học / Đã kết thúc; nút Bắt đầu lớp, Kết thúc, Mở lại lớp (có xác nhận). Lớp sắp mở chưa giao bài được.
+- P-12: ô Trọng số ×1 – ×10 khi giao bài và sửa hạn; danh sách bài giao ghi "trọng số ×N".
+- Tab Tiến độ thành Tổng kết lớp: 4 ô (làm hết, đạt hết, điểm TB theo trọng số, số học viên theo xếp loại), cột Xếp loại + % thời gian, nút Xuất PDF / CSV.
+- W-12 cột Xếp loại; W-13 ô Xếp loại + % thời gian ước tính; báo cáo khoá có xếp loại cả khoá và từng lớp.
+- W-06 tab Quy tắc chấm điểm: nhóm "Xếp loại trình độ" (5 mốc, kiểm Giỏi ≥ Khá, thời gian tăng dần).
+- `shared/components/LevelBadge.tsx`, `shared/constants/levels.ts` dùng chung.
+  **Kiểm tra**: typecheck, lint, build sạch; thử trình duyệt với Backend + CSDL demo cục bộ 32/32.
+  **Thay đổi hợp đồng API**: dùng contract.56.
+  **Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-15 · WEB-EDITOR-UI (E) · Dòng thời gian, 5 mẫu hoạt động
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-E-dong-thoi-gian`, sau #197): mở hoạt động thì dưới model có dòng thời gian (`Timeline`): bước xếp nối nhau, chú thích gõ ngay trên bước, thanh chuyển động kéo giữa đổi lúc bắt đầu, kéo hai đầu đổi thời lượng (dính 0,1 giây, mũi tên / Shift + mũi tên cho bàn phím), bấm thước để tua, chạy từ một bước, đổi chỗ / xoá / thêm bước, Lưu. Cột phải chỉ còn thuộc tính của bước hoặc chuyển động đang mở (`ActionEditor`, `MotionPanel` thay `MotionCard`). Nút Hoạt động mới (N) mở 5 mẫu `utils/actionTemplates`: Cửa trượt, Cửa bản lề, Quay bánh xe, Bật đèn, Nhấc chốt, và Trống; chọn mẫu rồi bấm mảnh thì số điền theo cỡ, chỗ của mảnh. Lưu lần đầu không còn làm ô đang gõ mất tiêu điểm.

@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { PageHeader } from '@/features/portal';
+import { LEVEL_LABELS } from '@/shared/constants/levels';
 import { GROUP_LABELS, MISTAKE_LABELS, type MistakeGroup } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { LessonPreview } from '@/shared/components/LessonPreview';
@@ -116,7 +117,7 @@ export function SessionDetailPage() {
           .filter(Boolean)
           .join(' · ')}
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <Fact label="Kết quả" value={OUTCOME_LABELS[d.outcome] + (d.late ? ' (nộp trễ)' : '')} />
         <Fact
           label="Điểm"
@@ -130,6 +131,12 @@ export function SessionDetailPage() {
           value={totalSec === null ? '—' : formatDuration(totalSec)}
           note={d.timeLimitMin ? `Tối đa ${d.timeLimitMin} phút` : undefined}
           warn={totalSec !== null && !!d.timeLimitMin && totalSec > d.timeLimitMin * 60}
+        />
+        {/* hội đồng 12/12 (contract.56): xếp loại theo điểm và thời gian làm so với thời gian ước tính của bài */}
+        <Fact
+          label="Xếp loại"
+          value={d.level ? LEVEL_LABELS[d.level] : 'Chưa xếp loại'}
+          note={d.timePct == null ? undefined : `${Math.round(d.timePct)}% thời gian ước tính`}
         />
         <Fact label="Thời tiết" value={d.weatherPresetName ?? '—'} />
         <Fact label="Phản ứng sự cố" value={d.reactionTimeSec == null ? '—' : `${d.reactionTimeSec} giây`} />

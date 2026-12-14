@@ -61,6 +61,7 @@ function ClassForm({ value, onOpenChange, onSaved, defaultCourseId }: Omit<Class
   const [name, setName] = useState(value?.name ?? '');
   const [description, setDescription] = useState(value?.description ?? '');
   const [joiningOpen, setJoiningOpen] = useState(value?.joiningOpen ?? true);
+  const [planned, setPlanned] = useState(false);
   const [error, setError] = useState<string>();
   const [formError, setFormError] = useState<string>();
 
@@ -82,6 +83,7 @@ function ClassForm({ value, onOpenChange, onSaved, defaultCourseId }: Omit<Class
           joiningOpen,
           rowVersion: value?.rowVersion ?? null,
           courseId,
+          planned: value ? undefined : planned,
         },
       });
       toast.success('Đã lưu thành công.'); // MSG-09
@@ -134,6 +136,17 @@ function ClassForm({ value, onOpenChange, onSaved, defaultCourseId }: Omit<Class
         <RoundCheck checked={joiningOpen} onChange={(e) => setJoiningOpen(e.target.checked)} />
         Cho học viên vào lớp bằng mã
       </label>
+      {value ? null : (
+        <label className="flex cursor-pointer items-start gap-2 text-sm">
+          <RoundCheck checked={planned} onChange={(e) => setPlanned(e.target.checked)} />
+          <span className="grid gap-0.5">
+            <span>Lớp sắp mở, chưa bắt đầu học</span>
+            <span className="text-xs text-muted-foreground">
+              Thêm được học viên, chưa giao bài được. Bấm Bắt đầu lớp khi vào học.
+            </span>
+          </span>
+        </label>
+      )}
       {formError ? (
         <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {formError}

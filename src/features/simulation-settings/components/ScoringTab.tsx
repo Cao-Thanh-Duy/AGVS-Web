@@ -104,12 +104,57 @@ const groupSchema = z
       });
   });
 
+// hội đồng 12/12 (contract.56): mốc xếp loại — điểm 0 – 100 (Giỏi ≥ Khá), thời gian 10 – 300 % (Giỏi ≤ Khá ≤ Trung bình)
+const levelSchema = z
+  .object({
+    excellentScore: intField('Điểm Giỏi', 0, 100),
+    goodScore: intField('Điểm Khá', 0, 100),
+    excellentTimePct: intField('Thời gian Giỏi', 10, 300),
+    goodTimePct: intField('Thời gian Khá', 10, 300),
+    averageTimePct: intField('Thời gian Trung bình', 10, 300),
+  })
+  .superRefine((v, ctx) => {
+    const n = (s: string) => Number(s);
+    if (isInt(v.excellentScore, 0, 100) && isInt(v.goodScore, 0, 100) && n(v.excellentScore) < n(v.goodScore))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['excellentScore'],
+        message: 'Điểm Giỏi không được thấp hơn điểm Khá.',
+      });
+    const times = [v.excellentTimePct, v.goodTimePct, v.averageTimePct];
+    if (
+      times.every((s) => isInt(s, 10, 300)) &&
+      !(n(times[0]!) <= n(times[1]!) && n(times[1]!) <= n(times[2]!))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['goodTimePct'],
+        message: 'Thời gian phải tăng dần: Giỏi ≤ Khá ≤ Trung bình.',
+      });
+  });
+type LevelKey = keyof z.infer<typeof levelSchema>;
+const LEVEL_FIELDS: [LevelKey, string, string][] = [
+  ['excellentScore', 'Giỏi — điểm từ', 'điểm'],
+  ['excellentTimePct', 'Giỏi — thời gian tối đa', '% ước tính'],
+  ['goodScore', 'Khá — điểm từ', 'điểm'],
+  ['goodTimePct', 'Khá — thời gian tối đa', '% ước tính'],
+  ['averageTimePct', 'Trung bình — thời gian tối đa', '% ước tính, cần đạt bài'],
+];
+const DEFAULT_LEVELS = {
+  excellentScore: 90,
+  excellentTimePct: 80,
+  goodScore: 80,
+  goodTimePct: 100,
+  averageTimePct: 120,
+};
+
 const schema = z.object({
   rules: z.array(ruleSchema),
   passThreshold: rangeSchema('Ngưỡng đạt', 0, 100),
   timeLimitMin: rangeSchema('Giới hạn thời gian', 1, 120),
   groups: z.array(groupSchema),
   stageWeight: rangeSchema('Trọng số giai đoạn', 1, 10),
+  levels: levelSchema,
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -180,6 +225,9 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
         max: g.max ?? 2,
       })),
       stageWeight: toStrings(settings.stageWeight ?? { default: 1, min: 1, max: 5 }),
+      levels: Object.fromEntries(
+        Object.entries(settings.levels ?? DEFAULT_LEVELS).map(([k, n]) => [k, String(n)]),
+      ) as Record<LevelKey, string>,
     },
   });
   const { fields: groupFields } = useFieldArray({ control, name: 'groups' });
@@ -230,6 +278,14 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
             }
           : {}),
         ...(settings.stageWeight ? { stageWeight: toNumbers(v.stageWeight) } : {}),
+        ...(settings.levels
+          ? {
+              levels: Object.fromEntries(Object.entries(v.levels).map(([k, s]) => [k, Number(s)])) as Record<
+                LevelKey,
+                number
+              >,
+            }
+          : {}),
       });
       toast.success('Đã lưu thành công.'); // MSG-09
     } catch (error) {
@@ -294,6 +350,29 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
             errors={errors.stageWeight}
           />
         </div>
+      ) : null}
+
+      {settings.levels ? (
+        <fieldset className="grid gap-3 rounded-lg border border-border p-4">
+          <legend className="px-1 text-sm font-medium">Xếp loại trình độ</legend>
+          <p className="text-xs text-muted-foreground">
+            Xếp loại học viên theo điểm và thời gian làm so với thời gian ước tính của bài. Không đủ mức Trung
+            bình (hoặc chưa đạt bài) là Cần luyện thêm. Đổi mốc thì kết quả cũ xếp loại lại theo mốc mới.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {LEVEL_FIELDS.map(([key, label, hint]) => (
+              <FormField
+                key={key}
+                id={`levels-${key}`}
+                label={label}
+                hint={hint}
+                error={errors.levels?.[key]?.message}
+              >
+                <Input {...register(`levels.${key}`)} inputMode="numeric" className="font-mono" />
+              </FormField>
+            ))}
+          </div>
+        </fieldset>
       ) : null}
 
       <div className="overflow-x-auto rounded-lg border border-border">

@@ -1,6 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type ComponentProps, type ReactNode } from 'react';
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/shared/utils/cn';
 
 export interface Tool {
@@ -11,6 +17,12 @@ export interface Tool {
   keys?: string;
   pressed?: boolean;
   disabled?: boolean;
+  /** Nút mở danh sách thay vì chạy ngay; `run` mở danh sách (phím tắt dùng). */
+  menu?: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    items: { id: string; label: string; icon: LucideIcon; disabled?: boolean; run: () => void }[];
+  };
   /** Chữ ngắn dưới icon; không có thì chỉ hiện icon (nút quen thuộc: hoàn tác, góc nhìn). */
   short?: string;
   run: () => void;
@@ -41,7 +53,7 @@ export function EditorToolbar({
             <span className="h-6 w-px shrink-0 bg-border" aria-hidden />
             <div className="flex shrink-0 items-center gap-0.5">
               {tools.map((t) => (
-                <ToolButton key={t.id} tool={t} />
+                <ToolItem key={t.id} tool={t} />
               ))}
             </div>
           </Fragment>
@@ -52,10 +64,30 @@ export function EditorToolbar({
   );
 }
 
-export function ToolButton({ tool }: { tool: Tool }) {
+function ToolItem({ tool }: { tool: Tool }) {
+  const { menu } = tool;
+  if (!menu) return <ToolButton tool={tool} />;
+  return (
+    <DropdownMenu open={menu.open} onOpenChange={menu.onOpenChange}>
+      <DropdownMenuTrigger asChild>
+        <ToolButton tool={{ ...tool, run: () => undefined }} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {menu.items.map(({ id, label, icon: Icon, disabled, run }) => (
+          <DropdownMenuItem key={id} disabled={disabled} onSelect={run}>
+            <Icon aria-hidden /> {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function ToolButton({ tool, ...trigger }: { tool: Tool } & Omit<ComponentProps<'button'>, 'onClick'>) {
   const { label, short, keys, icon: Icon, pressed, disabled, run } = tool;
   return (
     <button
+      {...trigger}
       type="button"
       title={keys ? `${label} (${keyLabel(keys)})` : label}
       aria-label={label}

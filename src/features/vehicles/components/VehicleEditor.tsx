@@ -63,6 +63,7 @@ import {
   topPieces,
 } from '../utils/actionDraft';
 import { PlaybackClock } from '../utils/actionTimeline';
+import { ACTION_TEMPLATES, type ActionTemplate } from '../utils/actionTemplates';
 import { actionTool } from '../utils/actionTools';
 import { pieceOwners } from '../utils/pieces';
 
@@ -78,6 +79,7 @@ import { NewComponentDialog } from './NewComponentDialog';
 import { PieceList } from './PieceList';
 import { PieceMenu } from './PieceMenu';
 import { ResizeHandle } from './ResizeHandle';
+import { Timeline } from './Timeline';
 import { Notice, ViewerPane } from './ViewerPane';
 
 type Mode = 'parts' | 'actions';
@@ -99,6 +101,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const action = useActionDraft(() => clock.stop());
   const left = usePanelSize('left', 272, 200, 480);
   const right = usePanelSize('right', 352, 288, 560);
+  const bottom = usePanelSize('timeline', 172, 120, 400);
 
   const [mode, setMode] = useState<Mode>('parts');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -109,6 +112,9 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const [picking, setPicking] = useState(false);
   /** Kiểu chuyển động đang cầm: bấm mảnh kế tiếp là thêm. */
   const [tool, setTool] = useState<ActionType | null>(null);
+  /** Mẫu đang cầm: bấm mảnh kế tiếp là có cả hoạt động. */
+  const [template, setTemplate] = useState<ActionTemplate | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const playing = useSyncExternalStore(clock.subscribe, () => clock.get().total > 0);
   const [showAssigned, setShowAssigned] = useState(true);
   const [hideAssigned, setHideAssigned] = useState(false);
@@ -186,6 +192,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       setPicking(false);
       setFocused(null);
       setTool(null);
+      setTemplate(null);
       run();
     };
     if (dirty) setPending({ run: go });
@@ -342,6 +349,27 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     action.focus({ step: 0, motion: 0 });
   }
 
+  /** Dựng hoạt động từ mẫu cho bộ phận giữ mảnh vừa bấm. */
+  function buildFrom(from: ActionTemplate, piece: string) {
+    const part = components.find((c) => c.id === owners.get(piece)?.componentId);
+    if (!part) return void toast.info('Mảnh này chưa thuộc bộ phận nào. Sang Bộ phận gán mảnh trước.');
+    const box = viewer.current?.bounds([piece]);
+    const whole = viewer.current?.bounds((model?.nodes ?? []).map((n) => n.name));
+    if (!box || !whole) return;
+    const last = ordered.filter((a) => a.componentId === part.id).at(-1)?.displayOrder ?? -1;
+    const { title, steps } = from.build({
+      types: actionTypes.data ?? [],
+      piece,
+      box,
+      whole,
+      name: part.name.toLowerCase(),
+    });
+    setTemplate(null);
+    setSelectedId(part.id);
+    action.start({ ...newDraft(part.id, last + 1), title: title.slice(0, 100), steps });
+    action.focus({ step: 0, motion: 0 });
+  }
+
   /** Bấm mảnh khi đang soạn: mở chuyển động của mảnh đó ở bước đang mở. */
   function openMotionOf(piece: string) {
     const chain: string[] = [];
@@ -367,6 +395,10 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   function onPick(piece: string | null, at?: { x: number; y: number }) {
     if (tool) {
       if (piece) addMotion(tool, piece);
+      return;
+    }
+    if (template) {
+      if (piece) buildFrom(template, piece);
       return;
     }
     if (action.draft) {
@@ -489,9 +521,12 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       short: 'Chọn',
       icon: MousePointer2,
       keys: 'V',
-      pressed: !tool,
+      pressed: !tool && !template,
       disabled: !model,
-      run: () => setTool(null),
+      run: () => {
+        setTool(null);
+        setTemplate(null);
+      },
     },
     ...(actionTypes.data ?? []).map((type): Tool => {
       const { short, icon, keys } = actionTool(type.code, type.name);
@@ -506,6 +541,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
         run: () => {
           clock.stop();
           action.setPick(null);
+          setTemplate(null);
           if (type.requiresNodes) setTool(tool?.code === type.code ? null : type);
           else addMotion(type, null);
         },
@@ -519,8 +555,27 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       label: 'Thêm hoạt động',
       icon: Plus,
       keys: 'N',
-      disabled: !canAct || !selected,
-      run: () => selected && editAction(null, selected.id),
+      disabled: !canAct,
+      run: () => setTemplatesOpen(true),
+      menu: {
+        open: templatesOpen,
+        onOpenChange: setTemplatesOpen,
+        items: [
+          ...ACTION_TEMPLATES.map((t) => ({
+            id: t.id,
+            label: t.label,
+            icon: t.icon,
+            run: () => leave(() => setTemplate(t)),
+          })),
+          {
+            id: 'empty',
+            label: selected ? `Trống, cho ${selected.name}` : 'Trống (chọn bộ phận trước)',
+            icon: Plus,
+            disabled: !selected,
+            run: () => selected && editAction(null, selected.id),
+          },
+        ],
+      },
     },
     {
       id: 'view',
@@ -609,6 +664,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       keys: 'Escape',
       run: () => {
         setTool(null);
+        setTemplate(null);
         action.setPick(null);
         startPicking(false);
       },
@@ -738,7 +794,8 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           error={models.error}
           onRetry={() => void models.refetch()}
           onUpload={() => setModelOpen(true)}
-          highlighted={picking || action.pick !== null || tool !== null}
+          highlighted={picking || action.pick !== null || tool !== null || template !== null}
+          captionOnly={Boolean(editing)}
           toneOf={toneOf}
           onPick={onPick}
           onPoint={
@@ -757,10 +814,17 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
             if (model && !model.hasThumbnail) void takeThumbnail(model, true);
           }}
         >
-          {tool ? (
+          {tool || template ? (
             <Notice>
-              <span>{actionTool(tool.code, tool.name).prompt}</span>
-              <Button size="sm" variant="outline" onClick={() => setTool(null)}>
+              <span>{tool ? actionTool(tool.code, tool.name).prompt : template?.prompt}</span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setTool(null);
+                  setTemplate(null);
+                }}
+              >
                 Huỷ
               </Button>
             </Notice>
@@ -817,7 +881,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
         >
           {editing && selected && model ? (
             <ActionEditor
-              key={editing.id ?? 'new'}
+              key={action.session}
               formRef={form}
               vehicleId={vehicle.id}
               component={selected}
@@ -828,8 +892,6 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               getView={() => viewer.current?.view() ?? null}
               onLook={(view) => viewer.current?.look(view)}
               getBounds={(pieces) => viewer.current?.bounds(pieces) ?? null}
-              onPlay={play}
-              onClose={() => leave(() => undefined)}
             />
           ) : !selected ? (
             <p className="p-4 text-sm text-muted-foreground">
@@ -867,12 +929,31 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
                 hasModel={canAct}
                 onPlay={(a) => clock.play(a.steps)}
                 onEdit={(a) => editAction(a, a.componentId)}
-                onCreate={() => editAction(null, selected.id)}
+                onCreate={() => setTemplatesOpen(true)}
               />
             </div>
           )}
         </section>
       </div>
+
+      {editing && model ? (
+        <div className="shrink-0 lg:h-(--bottom)" style={{ '--bottom': `${bottom.size}px` } as CSSProperties}>
+          <ResizeHandle panel={bottom} side="bottom" label="Chiều cao dòng thời gian" />
+          <div className="h-44 lg:h-[calc(100%-0.5rem)]">
+            <Timeline
+              key={action.session}
+              editor={action}
+              clock={clock}
+              types={actionTypes.data ?? []}
+              model={model}
+              saving={saving}
+              onPlay={play}
+              onSave={() => form.current?.requestSubmit()}
+              onClose={() => leave(() => undefined)}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <ModelDialog
         vehicle={vehicle}

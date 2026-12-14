@@ -1,15 +1,4 @@
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  Camera,
-  Eye,
-  LoaderCircle,
-  Play,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Camera, ChevronRight, Eye, X } from 'lucide-react';
 import { useId, useState, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 
@@ -19,26 +8,23 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
-import { cn } from '@/shared/utils/cn';
 
 import { authoringErrors, useSaveAction } from '../api/authoringApi';
 import type { ActionDraftState } from '../hooks/useActionDraft';
 import type { ActionStep, ActionType, StepMotion, Vector, VehicleComponent, VehicleModel } from '../types';
 import {
   componentPieces,
-  emptyStep,
   errorPlace,
+  isBroken,
   MAX_MOTIONS,
-  MAX_STEPS,
   newMotion,
-  swapped,
   toBody,
   toDraft,
 } from '../utils/actionDraft';
-import { stepDuration } from '../utils/actionTimeline';
+import { actionTool } from '../utils/actionTools';
 
 import { ErrorList } from './FileDrop';
-import { MotionCard } from './MotionCard';
+import { MotionPanel } from './MotionPanel';
 import { NumberInput } from './NumberInput';
 
 type StepView = NonNullable<ActionStep['camera']>;
@@ -54,11 +40,9 @@ interface ActionEditorProps {
   getView: () => StepView | null;
   onLook: (view: StepView) => void;
   getBounds: (pieces: readonly string[]) => { min: Vector; max: Vector } | null;
-  onPlay: (fromStep: number) => void;
-  onClose: () => void;
 }
 
-/** Soạn một hoạt động: các bước chạy nối tiếp, chuyển động trong một bước chạy cùng lúc. Lưu trọn một lần. */
+/** Thuộc tính của hoạt động, bước hoặc chuyển động đang mở; xếp bước và chỉnh thời gian ở dòng thời gian. Lưu trọn một lần. */
 export function ActionEditor({
   formRef,
   vehicleId,
@@ -70,14 +54,15 @@ export function ActionEditor({
   getView,
   onLook,
   getBounds,
-  onPlay,
-  onClose,
 }: ActionEditorProps) {
   const save = useSaveAction(vehicleId);
   const [messages, setMessages] = useState<string[]>([]);
   const { draft, open, errors } = editor;
   if (!draft) return null;
-  const steps = draft.steps;
+  const at = Math.min(Math.max(open.step, 0), draft.steps.length - 1);
+  const step = draft.steps[at];
+  const motion = open.motion === null ? undefined : step?.motions?.[open.motion];
+  if (!step) return null;
 
   async function submit() {
     if (!draft) return;
@@ -93,9 +78,10 @@ export function ActionEditor({
     } catch (error) {
       const details = toApiError(error)?.details ?? [];
       editor.setErrors(Object.fromEntries(details.map((d) => [d.field, d.message])));
-      setMessages(
-        details.length > 0 ? details.map((d) => errorPlace(d.field) + d.message) : authoringErrors(error),
-      );
+      const all =
+        details.length > 0 ? details.map((d) => errorPlace(d.field) + d.message) : authoringErrors(error);
+      setMessages(all);
+      toast.error(`Chưa lưu được. ${all[0] ?? ''}`);
       // Mở sẵn chỗ sai đầu tiên
       const place = /^steps\[(\d+)\](?:\.motions\[(\d+)\])?/.exec(
         details.find((d) => d.field.startsWith('steps['))?.field ?? '',
@@ -104,10 +90,10 @@ export function ActionEditor({
     }
   }
 
-  function setSteps(next: ActionStep[], at: number) {
+  function setMotions(next: StepMotion[], opened: number | null) {
     setMessages([]);
-    editor.edit({ steps: next });
-    editor.focus({ step: Math.min(Math.max(at, 0), next.length - 1), motion: null });
+    editor.editStep(at, { motions: next });
+    editor.focus({ step: at, motion: opened });
   }
 
   return (
@@ -121,123 +107,73 @@ export function ActionEditor({
       }}
     >
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex w-fit cursor-pointer items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> {component.name}
-        </button>
-        <FormField id="action-title" label="Tên hoạt động" error={errors.title}>
-          <Input
-            value={draft.title}
-            maxLength={100}
-            autoComplete="off"
-            placeholder="Mở cửa"
-            onChange={(e) => editor.edit({ title: e.target.value }, 'title')}
+        {motion && open.motion !== null ? (
+          <MotionPanel
+            id={`motion-${at}-${open.motion}`}
+            stepNumber={at + 1}
+            motion={motion}
+            type={types.find((t) => t.code === motion.typeCode)}
+            path={`steps[${at}].motions[${open.motion}]`}
+            editor={editor}
+            model={model}
+            getBounds={getBounds}
+            onBack={() => editor.focus({ step: at, motion: null })}
+            onDelete={() =>
+              setMotions(
+                (step.motions ?? []).filter((_, i) => i !== open.motion),
+                null,
+              )
+            }
           />
-        </FormField>
-        <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground">Nguồn và ghi chú số liệu</summary>
-          <div className="mt-3 grid gap-3">
-            <FormField id="action-source" label="Nguồn giáo trình" error={errors.source}>
+        ) : (
+          <>
+            <FormField id="action-title" label={`Tên hoạt động của ${component.name}`} error={errors.title}>
               <Input
-                value={draft.source}
-                maxLength={200}
+                value={draft.title}
+                maxLength={100}
                 autoComplete="off"
-                onChange={(e) => editor.edit({ source: e.target.value }, 'source')}
+                placeholder="Mở cửa"
+                onChange={(e) => editor.edit({ title: e.target.value }, 'title')}
               />
             </FormField>
-            <FormField id="action-data" label="Ghi chú số liệu" error={errors.dataNote}>
-              <Input
-                value={draft.dataNote}
-                maxLength={500}
-                autoComplete="off"
-                placeholder="Góc mở là giá trị minh hoạ"
-                onChange={(e) => editor.edit({ dataNote: e.target.value }, 'dataNote')}
-              />
-            </FormField>
-          </div>
-        </details>
-
-        <ol className="m-0 grid list-none gap-3 p-0">
-          {steps.map((s, i) => (
-            <li
-              key={i}
-              className={cn(
-                'min-w-0 rounded-2xl border',
-                i === open.step ? 'border-foreground/30' : 'border-border',
-                Object.keys(errors).some((k) => k.startsWith(`steps[${i}]`)) && 'border-destructive',
-              )}
-            >
-              <div className="flex items-center gap-1 p-2">
-                <button
-                  type="button"
-                  aria-expanded={i === open.step}
-                  onClick={() => editor.focus({ step: i === open.step ? -1 : i, motion: null })}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-left text-sm"
-                >
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted font-mono text-xs">
-                    {i + 1}
-                  </span>
-                  <span className={cn('min-w-0 flex-1 truncate', !s.caption && 'text-muted-foreground')}>
-                    {s.caption || 'Chưa có chú thích'}
-                  </span>
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                    {stepDuration(s).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} s
-                  </span>
-                </button>
-                <IconButton label={`Chạy từ bước ${i + 1}`} onClick={() => onPlay(i)}>
-                  <Play aria-hidden />
-                </IconButton>
+            <details open={Boolean(errors.source ?? errors.dataNote) || undefined}>
+              <summary className="cursor-pointer text-sm text-muted-foreground">Nâng cao</summary>
+              <div className="mt-3 grid gap-3">
+                <FormField id="action-source" label="Nguồn giáo trình" error={errors.source}>
+                  <Input
+                    value={draft.source}
+                    maxLength={200}
+                    autoComplete="off"
+                    onChange={(e) => editor.edit({ source: e.target.value }, 'source')}
+                  />
+                </FormField>
+                <FormField id="action-data" label="Ghi chú số liệu" error={errors.dataNote}>
+                  <Input
+                    value={draft.dataNote}
+                    maxLength={500}
+                    autoComplete="off"
+                    placeholder="Góc mở là giá trị minh hoạ"
+                    onChange={(e) => editor.edit({ dataNote: e.target.value }, 'dataNote')}
+                  />
+                </FormField>
               </div>
-              {i === open.step ? (
-                <StepBody
-                  step={s}
-                  index={i}
-                  count={steps.length}
-                  editor={editor}
-                  model={model}
-                  types={types}
-                  defaultPieces={componentPieces(component.id, components, model.nodes)}
-                  getView={getView}
-                  onLook={onLook}
-                  getBounds={getBounds}
-                  onMove={(by) => setSteps(swapped(steps, i, by), i + by)}
-                  onDelete={() =>
-                    setSteps(
-                      steps.filter((_, j) => j !== i),
-                      i - 1,
-                    )
-                  }
-                />
-              ) : null}
-            </li>
-          ))}
-        </ol>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          disabled={steps.length >= MAX_STEPS}
-          onClick={() => setSteps([...steps, emptyStep()], steps.length)}
-        >
-          <Plus aria-hidden /> Thêm bước
-        </Button>
+            </details>
+            <div className="border-t border-border" />
+            <StepPanel
+              key={at}
+              step={step}
+              index={at}
+              editor={editor}
+              model={model}
+              types={types}
+              defaultPieces={componentPieces(component.id, components, model.nodes)}
+              getView={getView}
+              onLook={onLook}
+              onMotions={setMotions}
+            />
+          </>
+        )}
         <ErrorList messages={messages} />
-      </div>
-      <div className="flex gap-2 border-t border-border bg-card px-4 py-3">
-        <Button type="submit" size="sm" disabled={!editor.dirty || save.isPending}>
-          {save.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
-          Lưu
-        </Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => onPlay(0)}>
-          <Play aria-hidden /> Chạy thử
-        </Button>
-        <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={onClose}>
-          Đóng
-        </Button>
       </div>
     </form>
   );
@@ -270,45 +206,36 @@ function IconButton({
   );
 }
 
-interface StepBodyProps extends Pick<
+interface StepPanelProps extends Pick<
   ActionEditorProps,
-  'editor' | 'model' | 'types' | 'getView' | 'onLook' | 'getBounds'
+  'editor' | 'model' | 'types' | 'getView' | 'onLook'
 > {
   step: ActionStep;
   index: number;
-  count: number;
   defaultPieces: string[];
-  onMove: (by: 1 | -1) => void;
-  onDelete: () => void;
+  onMotions: (next: StepMotion[], opened: number | null) => void;
 }
 
-function StepBody({
+function StepPanel({
   step,
   index,
-  count,
   editor,
   model,
   types,
   defaultPieces,
   getView,
   onLook,
-  getBounds,
-  onMove,
-  onDelete,
-}: StepBodyProps) {
+  onMotions,
+}: StepPanelProps) {
   const id = useId();
   const motions = step.motions ?? [];
   const { camera } = step;
   const errorOf = (key: string) => editor.errors[`steps[${index}].${key}`];
   const set = (patch: Partial<ActionStep>, field: string) => editor.editStep(index, patch, field);
 
-  function setMotions(next: StepMotion[], opened: number | null) {
-    editor.editStep(index, { motions: next });
-    editor.focus({ step: index, motion: opened });
-  }
-
   return (
-    <div className="grid gap-4 border-t border-border p-3">
+    <div className="grid gap-4">
+      <h2 className="text-base font-semibold">Bước {index + 1}</h2>
       <FormField id={`${id}-caption`} label="Chú thích học viên đọc" error={errorOf('caption')}>
         <Textarea
           rows={2}
@@ -356,27 +283,27 @@ function StepBody({
             Chưa có. Bước chỉ có chú thích và góc nhìn cũng chạy được.
           </p>
         ) : (
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {motions.map((m, j) => (
-              <MotionCard
-                key={j}
-                id={`${id}-m${j}`}
-                motion={m}
-                type={types.find((t) => t.code === m.typeCode)}
-                path={`steps[${index}].motions[${j}]`}
-                editor={editor}
-                model={model}
-                opened={editor.open.motion === j}
-                getBounds={getBounds}
-                onToggle={() => editor.focus({ step: index, motion: editor.open.motion === j ? null : j })}
-                onDelete={() =>
-                  setMotions(
-                    motions.filter((_, k) => k !== j),
-                    null,
-                  )
-                }
-              />
-            ))}
+          <ul className="m-0 grid list-none gap-1 p-0">
+            {motions.map((m, j) => {
+              const name = types.find((t) => t.code === m.typeCode)?.name ?? m.typeCode;
+              const { icon: Icon } = actionTool(m.typeCode, name);
+              return (
+                <li key={j}>
+                  <button
+                    type="button"
+                    onClick={() => editor.focus({ step: index, motion: j })}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{name}</span>
+                    {isBroken(m, model) ? (
+                      <span className="text-xs font-medium text-destructive">Thiếu trong model</span>
+                    ) : null}
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
         {motions.length < MAX_MOTIONS ? (
@@ -385,7 +312,7 @@ function StepBody({
             value=""
             onChange={(e) => {
               const type = types.find((t) => t.code === e.target.value);
-              if (type) setMotions([...motions, newMotion(type, defaultPieces)], motions.length);
+              if (type) onMotions([...motions, newMotion(type, defaultPieces)], motions.length);
             }}
           >
             <option value="">Thêm chuyển động…</option>
@@ -398,10 +325,8 @@ function StepBody({
         ) : null}
       </div>
 
-      <details>
-        <summary className="cursor-pointer text-sm text-muted-foreground">
-          Lưu ý, nguồn, thời gian dừng
-        </summary>
+      <details open={['note', 'source', 'holdSec', 'minDurationSec'].some((k) => errorOf(k)) || undefined}>
+        <summary className="cursor-pointer text-sm text-muted-foreground">Nâng cao</summary>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <FormField
             id={`${id}-note`}
@@ -445,18 +370,6 @@ function StepBody({
           </FormField>
         </div>
       </details>
-
-      <div className="flex justify-end gap-1">
-        <IconButton label="Đưa bước lên" disabled={index === 0} onClick={() => onMove(-1)}>
-          <ArrowUp aria-hidden />
-        </IconButton>
-        <IconButton label="Đưa bước xuống" disabled={index === count - 1} onClick={() => onMove(1)}>
-          <ArrowDown aria-hidden />
-        </IconButton>
-        <IconButton label="Xoá bước" disabled={count === 1} onClick={onDelete}>
-          <Trash2 aria-hidden />
-        </IconButton>
-      </div>
     </div>
   );
 }

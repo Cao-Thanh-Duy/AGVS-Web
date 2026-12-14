@@ -48,6 +48,7 @@ export function MotionGizmo({ animator, motion, busy, color, size, onChange }: M
   const events = useThree((s) => s.events);
   const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
+  const viewport = useThree((s) => s.size);
   const proxy = useMemo(() => new Object3D(), []);
   const latest = useRef({ motion, onChange });
   const base = useRef(new Vector3());
@@ -62,6 +63,8 @@ export function MotionGizmo({ animator, motion, busy, color, size, onChange }: M
   useEffect(() => {
     latest.current = { motion, onChange };
   });
+  // Khung chỉ vẽ khi cần: dòng thời gian vừa mở làm khung thấp đi thì phải vẽ thêm một lần, không thì chữ số đo đứng sai chỗ
+  useEffect(() => invalidate(), [viewport, invalidate]);
 
   // Đặt tay cầm ở đích của chuyển động; số sửa ở cột phải thì tay cầm cũng theo
   useEffect(() => {

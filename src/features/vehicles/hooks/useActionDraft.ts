@@ -30,6 +30,8 @@ export function useActionDraft(onEdit: () => void) {
   const [pick, setPick] = useState<PickMode | null>(null);
   /** Lỗi máy chủ trả theo đường dẫn ô, dạng "steps[0].motions[1].params.axis". */
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Đổi mỗi lần mở hoạt động khác; lưu lần đầu thì không, để ô đang gõ không mất tiêu điểm. */
+  const [session, setSession] = useState(0);
   const lastEdit = useRef({ field: '', at: 0 });
 
   const step = draft?.steps[open.step];
@@ -96,12 +98,14 @@ export function useActionDraft(onEdit: () => void) {
     setErrors({});
     if (!keepPlace) {
       setHistory(NO_HISTORY);
+      setSession((n) => n + 1);
       focus({ step: 0, motion: null });
     }
   }
 
   return {
     draft,
+    session,
     open,
     pick,
     errors,

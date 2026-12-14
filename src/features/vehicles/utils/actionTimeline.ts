@@ -102,6 +102,11 @@ export class PlaybackClock {
   seek(time: number) {
     this.set({ time: Math.min(Math.max(time, 0), this.state.total), playing: false });
   }
+  /** Dừng ở một thời điểm của hoạt động (tua trên dòng thời gian khi chưa chạy). */
+  show(steps: readonly ActionStep[], time: number) {
+    const total = actionDuration(steps) + RESTORE_SEC;
+    this.set({ steps, total, time: Math.min(Math.max(time, 0), total - RESTORE_SEC), playing: false });
+  }
   setSpeed(speed: number) {
     this.set({ speed });
   }

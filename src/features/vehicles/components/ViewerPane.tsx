@@ -21,6 +21,8 @@ interface ViewerPaneProps extends Omit<ComponentProps<typeof Viewer>, 'path' | '
   error: unknown;
   onRetry: () => void;
   onUpload: () => void;
+  /** Đang có dòng thời gian bên dưới. */
+  captionOnly: boolean;
   /** Viền sáng: lần bấm kế tiếp lên model có tác dụng riêng. */
   highlighted: boolean;
   /** Lớp nổi trên model: lời nhắc, menu của mảnh. */
@@ -36,6 +38,7 @@ export function ViewerPane({
   error,
   onRetry,
   onUpload,
+  captionOnly,
   highlighted,
   children,
   ref,
@@ -54,7 +57,7 @@ export function ViewerPane({
           <Suspense fallback={<Centered />}>
             <ModelViewer ref={ref} path={modelFilePath(vehicleId, model.id)} {...viewer} />
           </Suspense>
-          <PlaybackBar clock={viewer.clock} />
+          <PlaybackBar clock={viewer.clock} captionOnly={captionOnly} />
           {children}
         </>
       ) : pending ? (

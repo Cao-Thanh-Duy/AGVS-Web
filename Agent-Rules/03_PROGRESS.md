@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (E) · Dòng thời gian, 5 mẫu hoạt động
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-E-dong-thoi-gian`, sau #197): mở hoạt động thì dưới model có dòng thời gian (`Timeline`): bước xếp nối nhau, chú thích gõ ngay trên bước, thanh chuyển động kéo giữa đổi lúc bắt đầu, kéo hai đầu đổi thời lượng (dính 0,1 giây, mũi tên / Shift + mũi tên cho bàn phím), bấm thước để tua, chạy từ một bước, đổi chỗ / xoá / thêm bước, Lưu. Cột phải chỉ còn thuộc tính của bước hoặc chuyển động đang mở (`ActionEditor`, `MotionPanel` thay `MotionCard`). Nút Hoạt động mới (N) mở 5 mẫu `utils/actionTemplates`: Cửa trượt, Cửa bản lề, Quay bánh xe, Bật đèn, Nhấc chốt, và Trống; chọn mẫu rồi bấm mảnh thì số điền theo cỡ, chỗ của mảnh. Lưu lần đầu không còn làm ô đang gõ mất tiêu điểm.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend thật (CSDL tạm), chạy lại cả bộ của C, D, E: 56 phép kiểm (5 mẫu lưu được, kéo thanh đổi thời lượng và lúc bắt đầu, một lần kéo là một lần hoàn tác, tua, thiếu chú thích thì báo đúng bước, 1440 px không cuộn trang, 390 px không cuộn ngang, giao diện tối).
+**Chưa kiểm**: model có mảnh xoay sẵn trong file (F16D); màn cảm ứng; chạy trên bản mô phỏng với hoạt động soạn bằng màn mới (giai đoạn F).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-15 · WEB-EDITOR-UI (D) · Kéo chuyển động ngay trên model, hoàn tác
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-D-keo-tren-model`, sau #196): thanh công cụ có nút cho từng kiểu chuyển động (lấy từ `/action-types`, cách hiện ở `utils/actionTools`): cầm công cụ rồi bấm mảnh là thêm với giá trị điền sẵn (`presetOf`), chưa mở hoạt động nào thì tự tạo cho bộ phận giữ mảnh đó. Trượt kéo mũi tên, Xoay bấm chấm ở mép làm bản lề rồi kéo vòng (`MotionGizmo`, dùng `TransformControls` của three): mảnh hiện luôn ở chỗ đang kéo, bắt dính 5 cm / 5°, giữ Shift kéo mịn 1 cm / 1°, khoá xoay camera khi kéo. Ô ít dùng của chuyển động vào mục Nâng cao. Ctrl+Z / Ctrl+Y: trong hoạt động là mọi thay đổi (`useActionDraft`, gõ liền nhau tính một lần), ngoài hoạt động là gán mảnh và xếp cây (`useUndoStack`). Luật chuyển động và API không đổi.

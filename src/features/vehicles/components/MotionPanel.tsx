@@ -1,4 +1,4 @@
-import { ChevronDown, MousePointerClick, X } from 'lucide-react';
+import { ChevronLeft, MousePointerClick, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -14,45 +14,40 @@ import { clipDuration, isAdvanced, isBroken, topPieces } from '../utils/actionDr
 import { MotionFields } from './MotionFields';
 import { NumberInput } from './NumberInput';
 
-interface MotionCardProps {
+interface MotionPanelProps {
   id: string;
+  stepNumber: number;
   motion: StepMotion;
   type: ActionType | undefined;
   /** Đường dẫn lỗi của chuyển động, dạng "steps[0].motions[1]". */
   path: string;
   editor: ActionDraftState;
   model: VehicleModel;
-  opened: boolean;
   getBounds: (pieces: readonly string[]) => { min: Vector; max: Vector } | null;
-  onToggle: () => void;
+  /** Về thuộc tính của bước. */
+  onBack: () => void;
   onDelete: () => void;
 }
 
-/** Một chuyển động trong bước: gập thì một dòng tóm tắt, mở thì đủ ô nhập và model vẽ trục, hướng của nó. */
-export function MotionCard({
+/** Thuộc tính của chuyển động đang mở; trục, hướng của nó vẽ trên model. */
+export function MotionPanel({
   id,
+  stepNumber,
   motion: m,
   type,
   path,
   editor,
   model,
-  opened,
   getBounds,
-  onToggle,
+  onBack,
   onDelete,
-}: MotionCardProps) {
+}: MotionPanelProps) {
   const errorOf = (key: string) => editor.errors[`${path}.${key}`];
   const broken = isBroken(m, model);
-  const bad = broken || Object.keys(editor.errors).some((k) => k.startsWith(path));
   const pieces = m.nodes ?? [];
   const fromClip = m.typeCode === 'CLIP';
   const untilEnd = m.typeCode === 'HIGHLIGHT' || m.typeCode === 'LABEL';
   const usesPieces = type?.requiresNodes ?? pieces.length > 0;
-  const duration =
-    untilEnd && m.durationSec === 0
-      ? 'tới hết bước'
-      : `${m.durationSec.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây`;
-
   const advanced = type?.params.filter(isAdvanced) ?? [];
   const fields = {
     id,
@@ -73,30 +68,18 @@ export function MotionCard({
   };
 
   return (
-    <li className={cn('rounded-xl bg-muted/60', bad && 'ring-1 ring-destructive')}>
-      <div className="flex items-center gap-1 pr-1">
-        <button
-          type="button"
-          aria-expanded={opened}
-          onClick={onToggle}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm"
-        >
-          <ChevronDown
-            className={cn('size-4 shrink-0 transition-transform', !opened && '-rotate-90')}
-            aria-hidden
-          />
-          <span className="font-medium">{type?.name ?? m.typeCode}</span>
-          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-            {broken ? (
-              <span className="font-medium text-destructive">Thiếu trong model đang dùng</span>
-            ) : (
-              <>
-                {usesPieces ? `${pieces.length} mảnh · ` : ''}
-                {duration}
-              </>
-            )}
-          </span>
-        </button>
+    <div className="grid gap-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="grid min-w-0 gap-1">
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex w-fit cursor-pointer items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" aria-hidden /> Bước {stepNumber}
+          </button>
+          <h2 className="text-base font-semibold break-words">{type?.name ?? m.typeCode}</h2>
+        </div>
         <Button
           type="button"
           size="icon"
@@ -106,70 +89,69 @@ export function MotionCard({
           title="Xoá chuyển động"
           onClick={onDelete}
         >
-          <X aria-hidden />
+          <Trash2 aria-hidden />
         </Button>
       </div>
-      {opened ? (
-        <div className="grid gap-3 px-3 pb-3">
-          {usesPieces || m.typeCode === 'SHAKE' ? (
-            <PiecesField
-              id={id}
-              pieces={pieces}
-              model={model}
-              hint={m.typeCode === 'SHAKE' ? 'Không chọn mảnh nào thì rung cả model.' : undefined}
-              error={errorOf('nodes')}
-              picking={editor.pick === 'pieces'}
-              onPicking={(on) => editor.setPick(on ? 'pieces' : null)}
-              onChange={(nodes) => editor.editMotion({ nodes }, 'nodes')}
-            />
-          ) : null}
-          {type ? <MotionFields {...fields} params={type.params.filter((p) => !isAdvanced(p))} /> : null}
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              id={`${id}-duration`}
-              label="Kéo dài"
-              error={errorOf('durationSec')}
-              hint={fromClip ? 'Theo animation và tốc độ' : untilEnd ? '0 là tới hết bước' : undefined}
-            >
-              <NumberInput
-                unit="giây"
-                disabled={fromClip}
-                value={m.durationSec}
-                onChange={(n) => editor.editMotion({ durationSec: n ?? 0 }, 'durationSec')}
-              />
-            </FormField>
-            <FormField id={`${id}-delay`} label="Bắt đầu sau" error={errorOf('delaySec')}>
-              <NumberInput
-                unit="giây"
-                value={m.delaySec}
-                onChange={(n) => editor.editMotion({ delaySec: n ?? 0 }, 'delaySec')}
-              />
-            </FormField>
-          </div>
-          {fromClip && advanced.length === 0 ? null : (
-            <details open={advanced.some((p) => errorOf(`params.${p.key}`)) || undefined}>
-              <summary className="cursor-pointer text-sm text-muted-foreground">Nâng cao</summary>
-              <div className="mt-3 grid gap-3">
-                {advanced.length > 0 ? <MotionFields {...fields} params={advanced} /> : null}
-                {fromClip ? null : (
-                  <FormField id={`${id}-role`} label="Màu tô lúc chạy">
-                    <NativeSelect
-                      value={m.role ?? 'PRIMARY'}
-                      onChange={(e) =>
-                        editor.editMotion({ role: e.target.value as StepMotion['role'] }, 'role')
-                      }
-                    >
-                      <option value="PRIMARY">Chính, thứ học viên cần nhìn</option>
-                      <option value="SECONDARY">Phụ, chạy theo</option>
-                    </NativeSelect>
-                  </FormField>
-                )}
-              </div>
-            </details>
-          )}
-        </div>
+      {broken ? (
+        <p className="text-sm font-medium text-destructive">
+          Thiếu mảnh hoặc animation trong model đang dùng.
+        </p>
       ) : null}
-    </li>
+      {usesPieces || m.typeCode === 'SHAKE' ? (
+        <PiecesField
+          id={id}
+          pieces={pieces}
+          model={model}
+          hint={m.typeCode === 'SHAKE' ? 'Không chọn mảnh nào thì rung cả model.' : undefined}
+          error={errorOf('nodes')}
+          picking={editor.pick === 'pieces'}
+          onPicking={(on) => editor.setPick(on ? 'pieces' : null)}
+          onChange={(nodes) => editor.editMotion({ nodes }, 'nodes')}
+        />
+      ) : null}
+      {type ? <MotionFields {...fields} params={type.params.filter((p) => !isAdvanced(p))} /> : null}
+      <div className="grid grid-cols-2 gap-3">
+        <FormField
+          id={`${id}-duration`}
+          label="Kéo dài"
+          error={errorOf('durationSec')}
+          hint={fromClip ? 'Theo animation và tốc độ' : untilEnd ? '0 là tới hết bước' : undefined}
+        >
+          <NumberInput
+            unit="giây"
+            disabled={fromClip}
+            value={m.durationSec}
+            onChange={(n) => editor.editMotion({ durationSec: n ?? 0 }, 'durationSec')}
+          />
+        </FormField>
+        <FormField id={`${id}-delay`} label="Bắt đầu sau" error={errorOf('delaySec')}>
+          <NumberInput
+            unit="giây"
+            value={m.delaySec}
+            onChange={(n) => editor.editMotion({ delaySec: n ?? 0 }, 'delaySec')}
+          />
+        </FormField>
+      </div>
+      {fromClip && advanced.length === 0 ? null : (
+        <details open={advanced.some((p) => errorOf(`params.${p.key}`)) || undefined}>
+          <summary className="cursor-pointer text-sm text-muted-foreground">Nâng cao</summary>
+          <div className="mt-3 grid gap-3">
+            {advanced.length > 0 ? <MotionFields {...fields} params={advanced} /> : null}
+            {fromClip ? null : (
+              <FormField id={`${id}-role`} label="Màu tô lúc chạy">
+                <NativeSelect
+                  value={m.role ?? 'PRIMARY'}
+                  onChange={(e) => editor.editMotion({ role: e.target.value as StepMotion['role'] }, 'role')}
+                >
+                  <option value="PRIMARY">Chính, thứ học viên cần nhìn</option>
+                  <option value="SECONDARY">Phụ, chạy theo</option>
+                </NativeSelect>
+              </FormField>
+            )}
+          </div>
+        </details>
+      )}
+    </div>
   );
 }
 

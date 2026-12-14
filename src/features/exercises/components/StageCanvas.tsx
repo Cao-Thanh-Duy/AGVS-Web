@@ -27,7 +27,15 @@ import { cn } from '@/shared/utils/cn';
 import { useCanvasView } from '@/shared/hooks/useCanvasView';
 import { CONDITION_LABELS, FAULT_LABELS, type ExerciseStageInput } from '../types';
 import type { StageContinuity } from '../utils/continuity';
-import { newStage, renumber, stageSpeedCap, stageWeightRange, type Draft, type Errors } from '../utils/draft';
+import {
+  newStage,
+  normalizeConditions,
+  renumber,
+  stageSpeedCap,
+  stageWeightRange,
+  type Draft,
+  type Errors,
+} from '../utils/draft';
 import {
   contentSize,
   linkEdge,
@@ -456,7 +464,7 @@ export function StageCanvas({
                   </span>
                   {stage.completionConditions.length > 0 ? (
                     <span className="flex flex-wrap gap-1.5">
-                      {stage.completionConditions.map((c, k) => (
+                      {normalizeConditions(stage.completionConditions).map((c, k) => (
                         <span
                           key={k}
                           className="rounded-full bg-secondary px-2.5 py-1 text-[11px] leading-tight"

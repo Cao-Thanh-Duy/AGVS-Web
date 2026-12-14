@@ -140,7 +140,8 @@ export function normalizeRules(
 ): Draft {
   return {
     ...draft,
-    stages: draft.stages.map((stage) => {
+    stages: draft.stages.map((raw) => {
+      const stage = { ...raw, completionConditions: normalizeConditions(raw.completionConditions) };
       const scenario = scenarios.get(stage.scenarioId);
       if (!scenario) return stage;
       const allowed = allowedRuleKeys(
@@ -160,8 +161,49 @@ export function normalizeRules(
   };
 }
 
-export function defaultCondition(): CompletionCondition {
-  return { type: 'STEP_SEQUENCE', feedbackWhenMissed: 'Chưa hoàn thành đúng thứ tự các bước.' };
+/** Lời nhắc mặc định của các điều kiện hoàn thành. */
+export const CONDITION_FEEDBACK = {
+  steps: 'Chưa hoàn thành đúng thứ tự các bước.',
+  safeStop: 'Chưa dừng hẳn và gài phanh tay khi kết thúc giai đoạn.',
+  time: 'Quá thời gian cho phép của bài.',
+} as const;
+
+// Bản mô phỏng chấm ba loại này như nhau: bài học của kịch bản đã xong (ROUTE_FOLLOWED, FINAL_POSITION là dữ liệu cũ).
+const STEP_TYPES: readonly CompletionCondition['type'][] = [
+  'STEP_SEQUENCE',
+  'ROUTE_FOLLOWED',
+  'FINAL_POSITION',
+];
+
+/**
+ * Điều kiện hoàn thành theo dạng Portal soạn (Duy 14/12): luôn có "làm xong mọi bước" + tuỳ chọn dừng hẳn gài phanh tay,
+ * không quá thời gian cả bài. Bài cũ chọn "Đi đúng tuyến" / "Dừng đúng vị trí cuối" gộp về "làm xong mọi bước".
+ */
+export function normalizeConditions(list: readonly CompletionCondition[]): CompletionCondition[] {
+  const steps = list.find((c) => STEP_TYPES.includes(c.type));
+  const safe = list.find((c) => c.type === 'SAFETY_CONDITION');
+  const time = list.find((c) => c.type === 'WITHIN_TIME_LIMIT');
+  return [
+    { type: 'STEP_SEQUENCE', feedbackWhenMissed: steps?.feedbackWhenMissed ?? CONDITION_FEEDBACK.steps },
+    ...(safe
+      ? [
+          {
+            type: 'SAFETY_CONDITION' as const,
+            safetyCheckKey: 'PARKING_BRAKE_ON',
+            feedbackWhenMissed: safe.feedbackWhenMissed,
+          },
+        ]
+      : []),
+    ...(time ? [{ type: 'WITHIN_TIME_LIMIT' as const, feedbackWhenMissed: time.feedbackWhenMissed }] : []),
+  ];
+}
+
+/** Giai đoạn mới: làm xong mọi bước và dừng hẳn, gài phanh tay (như bản mô phỏng mặc định). */
+export function defaultConditions(): CompletionCondition[] {
+  return normalizeConditions([
+    { type: 'STEP_SEQUENCE', feedbackWhenMissed: CONDITION_FEEDBACK.steps },
+    { type: 'SAFETY_CONDITION', feedbackWhenMissed: CONDITION_FEEDBACK.safeStop },
+  ]);
 }
 
 /** Stage mới lấy mặc định từ kịch bản: tuyến và điểm xuất phát đầu tiên, các bước bắt buộc (SRS 3.6.1). */
@@ -187,7 +229,7 @@ export function newStage(
     startWeatherPresetId: first?.id ?? '',
     weatherChange: null,
     rules: defaultRules(scenario, scoring, speedLimitKmh),
-    completionConditions: [defaultCondition()],
+    completionConditions: defaultConditions(),
     weight: stageWeightRange(scoring).default,
   };
 }

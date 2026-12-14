@@ -45,3 +45,12 @@ export const ZONE_LABELS: Record<ComponentZone, string> = {
 export const MAX_MODEL_BYTES = 50 * 1024 * 1024;
 /** Cây bộ phận tối đa 3 cấp (VehicleRules.MaxDepth). */
 export const MAX_DEPTH = 3;
+
+export type ActionType = Schema<'ActionType'>;
+export type ActionParam = Schema<'ActionParam'>;
+export type ActionStep = Schema<'ActionStep'>;
+export type StepMotion = Schema<'StepMotion'>;
+export type ComponentAction = Schema<'ComponentAction'>;
+export type ComponentActionInput = Schema<'ComponentActionInput'>;
+/** [x, y, z] theo hệ của file GLB: mét, Y lên, +Z đầu xe, +X bên trái xe. */
+export type Vector = Schema<'Vector3'>;

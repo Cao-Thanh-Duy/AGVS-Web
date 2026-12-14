@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
@@ -125,10 +126,10 @@ function CourseForm({ value, onOpenChange, onSaved }: Omit<CourseDialogProps, 'o
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField id="course-start" label="Ngày bắt đầu (tuỳ chọn)">
-          <Input type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+          <DateInput value={startsOn} onValueChange={setStartsOn} />
         </FormField>
         <FormField id="course-end" label="Ngày kết thúc (tuỳ chọn)" error={errors.endsOn}>
-          <Input type="date" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+          <DateInput value={endsOn} onValueChange={setEndsOn} />
         </FormField>
       </div>
       {formError ? (

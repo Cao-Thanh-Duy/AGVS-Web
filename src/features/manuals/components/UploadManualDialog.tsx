@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
@@ -164,7 +165,7 @@ function UploadForm({
             error={errors['issueDate']}
             hint="Đọc từ đầu trang của lần ban hành mới nhất; sửa nếu sai."
           >
-            <Input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
+            <DateInput value={issueDate} onValueChange={setIssueDate} />
           </FormField>
         </div>
       )}

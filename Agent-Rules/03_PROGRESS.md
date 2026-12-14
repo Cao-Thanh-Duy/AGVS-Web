@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-UI · Ô ngày dd/mm/yyyy có lịch riêng
+
+**Đã làm** (nhánh `feature/WEB-UI-o-ngay`; Duy 14/12: làm luôn ô ngày sau ô chọn): `components/ui/date-input` (`DateInput`: `value` "yyyy-mm-dd", `onValueChange`) thay `<input type="date">` — ô gốc hiện theo ngôn ngữ trình duyệt (mm/dd/yyyy). Gõ tay (`14/12/2026`, `1-2-2026`, `14122026`) hoặc chọn trên lịch (tuần từ thứ Hai, phím mũi tên / Home / End / PageUp / PageDown, Hôm nay, Xoá ngày); ngày không có thật hoặc gõ dở thì rời ô về giá trị đang có. Đổi ở W-12, W-14, hộp khoá học, hộp tải giáo trình. Thêm `@radix-ui/react-popover`; ghim `@radix-ui/react-focus-scope` 1.3.4 để lịch trong hộp thoại giữ được con trỏ.
+**Kiểm tra**: typecheck, lint, build sạch. API mock + Edge chạy ẩn 16/16: gõ tay → URL, 31/02 bị bỏ, bàn phím, chuột, xoá, khoảng ngược báo lỗi, trong hộp thoại Esc chỉ đóng lịch, tạo khoá gửi đúng `yyyy-mm-dd`; 390 px không cuộn ngang; giao diện tối. Form tạo tài khoản ở 390 px (còn nợ của mục dưới): chọn vai trò gửi đúng.
+**Chưa kiểm**: với Backend thật; hộp tải giáo trình (cần nạp PDF).
+**Ảnh hưởng Agent-Rules**: 01 §2, 03.
+
 ### 2026-12-14 · WEB-UI · Ô chọn có giao diện riêng, tab Hoàn thành bỏ chọn loại
 
 **Đã làm** (nhánh `feature/WEB-UI-o-chon-hoan-thanh`; Duy 14/12: "các field lọc xấu quá", "điều kiện hoàn thành đang vô nghĩa", "chỗ nào có cái đó cũng fix hết"):

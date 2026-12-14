@@ -1,0 +1,423 @@
+import {
+  Box3,
+  Color,
+  Matrix4,
+  PropertyBinding,
+  Quaternion,
+  Vector3,
+  type AnimationClip,
+  type Material,
+  type Mesh,
+  type Object3D,
+} from 'three';
+
+import type { ActionStep, StepMotion, Vector } from '../types';
+
+import {
+  actionDuration,
+  eased,
+  lampOn,
+  RESTORE_SEC,
+  shownDuring,
+  stepAt,
+  stepStarts,
+} from './actionTimeline';
+
+type Materials = Map<Mesh, Material | Material[]>;
+
+interface Rest {
+  position: Vector3;
+  quaternion: Quaternion;
+  scale: Vector3;
+  /** Đổi hệ của cha (tư thế gốc) sang hệ của xe, và ngược lại. */
+  parentWorld: Matrix4;
+  parentInverse: Matrix4;
+  worldInverse: Matrix4;
+}
+
+/** Phần một mảnh lệch khỏi tư thế gốc, trong hệ của xe. Chuyển động sau ghi đè chuyển động trước cùng loại. */
+interface Offset {
+  axis: Vector3;
+  pivot: Vector3;
+  degrees: number;
+  shift: Vector3;
+  shake: Vector3;
+}
+
+interface ClipPose {
+  clip: AnimationClip;
+  seconds: number;
+}
+
+/** Nội suy của một đường animation; kiểu của three.js không khai báo hàm này. */
+interface Track {
+  name: string;
+  getValueSize: () => number;
+  createInterpolant: (result: Float32Array) => { evaluate: (t: number) => ArrayLike<number> };
+}
+
+const toVector = (v: unknown): Vector3 | null =>
+  Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x))
+    ? new Vector3(...(v as [number, number, number]))
+    : null;
+const toNumber = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+const direction = (m: StepMotion) => {
+  const axis = toVector(m.params?.axis);
+  return axis && axis.lengthSq() > 1e-8 ? axis.normalize() : null;
+};
+
+/** Bán kính lớn nhất của hộp quanh một trục đi qua `pivot`. */
+function reach(box: Box3, pivot: Vector3, axis: Vector3): number {
+  let radius = 0;
+  for (let i = 0; i < 8; i++) {
+    const corner = new Vector3(
+      i & 1 ? box.max.x : box.min.x,
+      i & 2 ? box.max.y : box.min.y,
+      i & 4 ? box.max.z : box.min.z,
+    ).sub(pivot);
+    radius = Math.max(radius, corner.projectOnPlane(axis).length());
+  }
+  return radius;
+}
+
+export interface Guide {
+  kind: 'arc' | 'line';
+  /** Điểm dọc đường đi, đầu mũi tên ở điểm cuối. */
+  points: Vector3[];
+  /** Hai đầu trục xoay. */
+  axis?: [Vector3, Vector3];
+}
+
+/**
+ * Đặt tư thế model theo thời gian của hoạt động. Tính lại từ tư thế gốc mỗi lần nên tua tới tua lui được.
+ *
+ * Quy ước dùng chung với bản mô phỏng: góc, khoảng cách so với tư thế gốc; trục và tâm theo hệ của xe (file GLB) ở tư thế gốc; một mảnh vừa
+ * xoay vừa trượt thì trượt theo hướng đã xoay; không đặt tâm thì lấy tâm hộp bao của mảnh (gồm mảnh con).
+ */
+export class ModelAnimator {
+  private readonly rest = new Map<Object3D, Rest>();
+  private readonly meshBoxes = new Map<Object3D, Box3>();
+  private readonly painted = new Map<string, Material>();
+  private moved = new Set<Object3D>();
+  private readonly scene: Object3D;
+  private readonly pieces: ReadonlyMap<string, Object3D>;
+  private readonly clips: readonly AnimationClip[];
+  private readonly materials: Materials;
+
+  constructor(
+    scene: Object3D,
+    pieces: ReadonlyMap<string, Object3D>,
+    clips: readonly AnimationClip[],
+    materials: Materials,
+  ) {
+    this.scene = scene;
+    this.pieces = pieces;
+    this.clips = clips;
+    this.materials = materials;
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      const parentWorld = o === scene || !o.parent ? new Matrix4() : o.parent.matrixWorld.clone();
+      this.rest.set(o, {
+        position: o.position.clone(),
+        quaternion: o.quaternion.clone(),
+        scale: o.scale.clone(),
+        parentWorld,
+        parentInverse: parentWorld.clone().invert(),
+        worldInverse: o.matrixWorld.clone().invert(),
+      });
+      const geometry = (o as Mesh).isMesh ? (o as Mesh).geometry : null;
+      if (!geometry) return;
+      geometry.computeBoundingBox();
+      if (geometry.boundingBox)
+        this.meshBoxes.set(o, geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    });
+  }
+
+  /** Hộp bao các mảnh ở tư thế gốc. */
+  boxOf(pieces: readonly string[]): Box3 {
+    const box = new Box3();
+    for (const piece of pieces)
+      this.pieces.get(piece)?.traverse((o) => {
+        const mesh = this.meshBoxes.get(o);
+        if (mesh) box.union(mesh);
+      });
+    return box;
+  }
+
+  private centerOf(piece: string): Vector3 | null {
+    const box = this.boxOf([piece]);
+    return box.isEmpty() ? null : box.getCenter(new Vector3());
+  }
+
+  private pivotOf(m: StepMotion, piece: string) {
+    return toVector(m.params?.pivot) ?? this.centerOf(piece) ?? new Vector3();
+  }
+
+  /** Vị trí nhãn lúc này: mép trên của mảnh cộng phần dời, đi theo mảnh đang chuyển động. */
+  anchor(m: StepMotion): Vector3 | null {
+    const piece = m.nodes?.[0];
+    const object = piece && this.pieces.get(piece);
+    if (!object) return null;
+    const box = this.boxOf([piece]);
+    if (box.isEmpty()) return null;
+    const at = box.getCenter(new Vector3()).setY(box.max.y);
+    const rest = this.rest.get(object);
+    if (rest) at.applyMatrix4(rest.worldInverse).applyMatrix4(object.matrixWorld);
+    return at.add(toVector(m.params?.offset) ?? new Vector3());
+  }
+
+  /** Mũi tên chỉ hướng của từng mảnh; null khi kiểu này không có hướng hoặc còn thiếu số. */
+  guides(m: StepMotion): Guide[] {
+    const axis = direction(m);
+    if (!axis) return [];
+    return (m.nodes ?? []).flatMap((piece): Guide[] => {
+      const box = this.boxOf([piece]);
+      if (box.isEmpty()) return [];
+      const center = box.getCenter(new Vector3());
+      if (m.typeCode === 'TRANSLATE') {
+        const from = toNumber(m.params?.fromM);
+        const to = toNumber(m.params?.toM);
+        if (from === to) return [];
+        return [
+          {
+            kind: 'line',
+            points: [from, to].map((d) => center.clone().addScaledVector(axis, d)),
+          },
+        ];
+      }
+      const pivot = this.pivotOf(m, piece);
+      const radius = Math.max(reach(box, pivot, axis) * 0.8, 0.02);
+      const half = axis.clone().multiplyScalar(radius * 0.6);
+      const spin = m.typeCode === 'SPIN';
+      const from = spin ? 0 : toNumber(m.params?.fromDeg);
+      const sweep = spin
+        ? Math.sign(toNumber(m.params?.degPerSec)) * 270
+        : Math.min(Math.max(toNumber(m.params?.toDeg) - from, -330), 330);
+      const start = center.clone().sub(pivot).projectOnPlane(axis);
+      // Tâm trùng tâm mảnh (bánh xe): không có hướng nào nổi bật, lấy phía trên, trục đứng thì lấy phía trước
+      if (start.length() < radius * 0.05)
+        start.set(0, Math.abs(axis.y) > 0.9 ? 0 : 1, Math.abs(axis.y) > 0.9 ? 1 : 0).projectOnPlane(axis);
+      start.setLength(radius);
+      return [
+        {
+          kind: 'arc',
+          axis: [pivot.clone().sub(half), pivot.clone().add(half)],
+          points:
+            sweep === 0
+              ? []
+              : Array.from({ length: 33 }, (_, i) =>
+                  start
+                    .clone()
+                    .applyAxisAngle(axis, ((from + (sweep * i) / 32) * Math.PI) / 180)
+                    .add(pivot),
+                ),
+        },
+      ];
+    });
+  }
+
+  apply(steps: readonly ActionStep[], time: number, colors: { primary: Color; secondary: Color }) {
+    const end = actionDuration(steps);
+    /** 1 khi đang chạy, giảm về 0 trong lúc trả mảnh về chỗ cũ. */
+    const strength = time < end ? 1 : 1 - eased('SMOOTH', Math.min((time - end) / RESTORE_SEC, 1));
+    const offsets = new Map<Object3D, Offset>();
+    const poses: ClipPose[] = [];
+    const lamps = new Map<Mesh, { on: boolean; color: string | null }>();
+    const glow = new Map<Mesh, 'primary' | 'secondary'>();
+    const offsetOf = (object: Object3D) => {
+      const found = offsets.get(object) ?? {
+        axis: new Vector3(0, 1, 0),
+        pivot: new Vector3(),
+        degrees: 0,
+        shift: new Vector3(),
+        shake: new Vector3(),
+      };
+      offsets.set(object, found);
+      return found;
+    };
+    const eachMesh = (m: StepMotion, run: (mesh: Mesh) => void) => {
+      for (const piece of m.nodes ?? [])
+        this.pieces.get(piece)?.traverse((o) => (o as Mesh).isMesh && run(o as Mesh));
+    };
+
+    const starts = stepStarts(steps);
+    const current = stepAt(steps, time);
+    steps.forEach((step, index) => {
+      const stepTime = time - (starts[index] ?? 0);
+      if (stepTime < 0) return;
+      for (const m of step.motions ?? []) {
+        const highlights = m.typeCode === 'HIGHLIGHT' || m.typeCode === 'LABEL';
+        if (index === current && (!highlights || shownDuring(m, stepTime)) && m.typeCode !== 'SHAKE')
+          eachMesh(m, (mesh) => {
+            if (glow.get(mesh) !== 'primary')
+              glow.set(mesh, m.role === 'SECONDARY' ? 'secondary' : 'primary');
+          });
+        const elapsed = stepTime - m.delaySec;
+        if (elapsed < 0) continue;
+        const k = m.durationSec > 0 ? Math.min(elapsed / m.durationSec, 1) : 1;
+        const p = m.params ?? {};
+        const between = (from: number, to: number) => from + (to - from) * eased(p.ease, k);
+        const axis = direction(m);
+        const turn = (degrees: number) => {
+          for (const piece of m.nodes ?? []) {
+            const object = this.pieces.get(piece);
+            if (object && axis)
+              Object.assign(offsetOf(object), {
+                axis,
+                pivot: this.pivotOf(m, piece),
+                degrees: degrees * strength,
+              });
+          }
+        };
+        switch (m.typeCode) {
+          case 'ROTATE':
+            turn(between(toNumber(p.fromDeg), toNumber(p.toDeg)));
+            break;
+          case 'SPIN':
+            turn(toNumber(p.degPerSec) * Math.min(elapsed, m.durationSec));
+            break;
+          case 'TRANSLATE':
+            for (const piece of m.nodes ?? []) {
+              const object = this.pieces.get(piece);
+              if (object && axis)
+                offsetOf(object)
+                  .shift.copy(axis)
+                  .multiplyScalar(between(toNumber(p.fromM), toNumber(p.toM)) * strength);
+            }
+            break;
+          case 'SHAKE': {
+            if (k >= 1 || strength < 1) break;
+            const phase = elapsed * toNumber(p.frequencyHz, 12) * Math.PI * 2;
+            const size = toNumber(p.amplitudeM) * Math.sin(Math.PI * k);
+            const targets = m.nodes?.length
+              ? m.nodes.flatMap((piece) => this.pieces.get(piece) ?? [])
+              : [this.scene];
+            for (const object of targets)
+              offsetOf(object)
+                .shake.set(Math.sin(phase * 0.91), Math.sin(phase), Math.sin(phase * 1.13))
+                .multiplyScalar(size);
+            break;
+          }
+          case 'CLIP': {
+            const clip = this.clips.find((c) => c.name === p.clip);
+            if (!clip) break;
+            const played = Math.min(elapsed * toNumber(p.speed, 1), clip.duration);
+            poses.push({ clip, seconds: p.reverse === true ? clip.duration - played : played });
+            break;
+          }
+          case 'LIGHT':
+            if (strength < 1) break;
+            eachMesh(m, (mesh) =>
+              lamps.set(mesh, {
+                on: lampOn(p.mode, elapsed, m.durationSec, toNumber(p.blinkHz, 1.5)),
+                color: typeof p.color === 'string' ? p.color : null,
+              }),
+            );
+        }
+      }
+    });
+
+    this.place(offsets, poses, strength);
+    this.paint(lamps, glow, colors);
+  }
+
+  private place(offsets: Map<Object3D, Offset>, poses: ClipPose[], strength: number) {
+    for (const object of this.moved) this.toRest(object);
+    this.moved = new Set(offsets.keys());
+    for (const pose of poses)
+      for (const track of pose.clip.tracks as unknown as Track[]) {
+        const { nodeName, propertyName } = PropertyBinding.parseTrackName(track.name);
+        const object = PropertyBinding.findNode(this.scene, nodeName) as Object3D | null;
+        const rest = object && this.rest.get(object);
+        if (!rest) continue;
+        const value = Array.from(
+          track.createInterpolant(new Float32Array(track.getValueSize())).evaluate(pose.seconds),
+        );
+        this.moved.add(object);
+        if (propertyName === 'quaternion')
+          object.quaternion.copy(rest.quaternion).slerp(new Quaternion().fromArray(value), strength);
+        else if (propertyName === 'position' || propertyName === 'scale')
+          object[propertyName].copy(rest[propertyName]).lerp(new Vector3().fromArray(value), strength);
+      }
+    for (const object of this.moved) {
+      object.updateMatrix();
+      const offset = offsets.get(object);
+      const rest = this.rest.get(object);
+      if (!offset || !rest) continue;
+      // Lệch trong hệ của xe, đặt giữa hai phép đổi hệ của cha: mảnh cha chuyển động thì mảnh con đi theo
+      const delta = new Matrix4()
+        .makeTranslation(offset.shake)
+        .multiply(new Matrix4().makeTranslation(offset.pivot))
+        .multiply(new Matrix4().makeRotationAxis(offset.axis, (offset.degrees * Math.PI) / 180))
+        .multiply(new Matrix4().makeTranslation(offset.shift.clone().sub(offset.pivot)));
+      object.matrixAutoUpdate = false;
+      object.matrix.premultiply(rest.parentWorld).premultiply(delta).premultiply(rest.parentInverse);
+      object.matrixWorldNeedsUpdate = true;
+    }
+    this.scene.updateMatrixWorld();
+  }
+
+  private toRest(object: Object3D) {
+    const rest = this.rest.get(object);
+    if (!rest) return;
+    object.matrixAutoUpdate = true;
+    object.position.copy(rest.position);
+    object.quaternion.copy(rest.quaternion);
+    object.scale.copy(rest.scale);
+    object.updateMatrix();
+    object.matrixWorldNeedsUpdate = true;
+  }
+
+  private paint(
+    lamps: Map<Mesh, { on: boolean; color: string | null }>,
+    glow: Map<Mesh, 'primary' | 'secondary'>,
+    colors: { primary: Color; secondary: Color },
+  ) {
+    for (const [mesh, original] of this.materials) {
+      const lamp = lamps.get(mesh);
+      const role = glow.get(mesh);
+      if (!lamp && !role) {
+        mesh.material = original;
+        continue;
+      }
+      const key = lamp ? `lamp:${lamp.on}:${lamp.color}` : `${role}:${role && colors[role].getHexString()}`;
+      const shade = (material: Material) => {
+        const id = `${material.uuid}:${key}`;
+        const copy =
+          this.painted.get(id) ??
+          glowing(material, lamp ? (lamp.on ? (lamp.color ?? 'own') : 'off') : colors[role ?? 'primary']);
+        this.painted.set(id, copy);
+        return copy;
+      };
+      mesh.material = Array.isArray(original) ? original.map(shade) : shade(original);
+    }
+  }
+
+  /** Về tư thế và vật liệu gốc, bỏ các bản sao vật liệu. */
+  reset() {
+    for (const object of this.moved) this.toRest(object);
+    this.moved.clear();
+    this.scene.updateMatrixWorld();
+    for (const [mesh, original] of this.materials) mesh.material = original;
+    for (const copy of this.painted.values()) copy.dispose();
+    this.painted.clear();
+  }
+}
+
+/** Bản sao vật liệu phát sáng: màu riêng, 'own' = màu của mảnh, 'off' = tắt hẳn, Color = viền sáng nhẹ để dễ thấy mảnh đang chạy. */
+function glowing(material: Material, light: string | Color): Material {
+  const copy = material.clone() as Material & { color?: Color; emissive?: Color; emissiveMap?: unknown };
+  if (!copy.emissive) return copy;
+  if (light instanceof Color) copy.emissive.lerp(light, 0.45);
+  else if (light === 'off') copy.emissive.set(0, 0, 0);
+  else {
+    copy.emissiveMap = null;
+    if (light !== 'own') copy.emissive.set(light);
+    else if (copy.color) copy.emissive.copy(copy.color);
+    copy.emissive.multiplyScalar(1.6);
+  }
+  return copy;
+}
+
+export const roundVector = (v: Vector3): Vector => v.toArray().map((x) => Math.round(x * 1000) / 1000);

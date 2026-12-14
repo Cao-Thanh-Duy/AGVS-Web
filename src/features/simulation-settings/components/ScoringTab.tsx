@@ -14,7 +14,14 @@ import { StateBox } from '@/shared/components/StateBox';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useScoreRules, useUpdateScoreRules } from '../api/settingsApi';
-import { ALWAYS_CRITICAL, MISTAKE_LABELS, type MistakeType, type ScoringSettings } from '../types';
+import {
+  ALWAYS_CRITICAL,
+  GROUP_LABELS,
+  MISTAKE_LABELS,
+  type MistakeGroup,
+  type MistakeType,
+  type ScoringSettings,
+} from '../types';
 
 const CRITICAL_PENALTY = 100;
 
@@ -74,11 +81,37 @@ const ruleSchema = z
       });
   });
 
+const fmt = (n: number) => String(n).replace('.', ',');
+
+// hệ số nhóm lỗi: bước 0,1 trong khoảng máy chủ cho (mặc định 0,5 – 2); nhận cả dấu phẩy
+const parseWeight = (s: string) => Number(s.trim().replace(',', '.'));
+const groupSchema = z
+  .object({ group: z.string(), weight: z.string(), min: z.number(), max: z.number() })
+  .superRefine((v, ctx) => {
+    const n = parseWeight(v.weight);
+    const tenths = Math.round(n * 10);
+    if (
+      v.weight.trim() === '' ||
+      !Number.isFinite(n) ||
+      Math.abs(n * 10 - tenths) > 1e-9 ||
+      n < v.min ||
+      n > v.max
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['weight'],
+        message: `Hệ số phải từ ${fmt(v.min)} đến ${fmt(v.max)}, bước 0,1.`, // MSG-07
+      });
+  });
+
 const schema = z.object({
   rules: z.array(ruleSchema),
   passThreshold: rangeSchema('Ngưỡng đạt', 0, 100),
   timeLimitMin: rangeSchema('Giới hạn thời gian', 1, 120),
+  groups: z.array(groupSchema),
+  stageWeight: rangeSchema('Trọng số giai đoạn', 1, 10),
 });
+
 type FormValues = z.infer<typeof schema>;
 
 const toStrings = (r: { default: number; min: number; max: number }) => ({
@@ -140,8 +173,17 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       })),
       passThreshold: toStrings(settings.passThreshold),
       timeLimitMin: toStrings(settings.timeLimitMin),
+      groups: (settings.groups ?? []).map((g) => ({
+        group: g.group,
+        weight: fmt(g.weight),
+        min: g.min ?? 0.5,
+        max: g.max ?? 2,
+      })),
+      stageWeight: toStrings(settings.stageWeight ?? { default: 1, min: 1, max: 5 }),
     },
   });
+  const { fields: groupFields } = useFieldArray({ control, name: 'groups' });
+  const groupOf = new Map(settings.rules.map((r) => [r.mistakeType, r.group]));
   const { fields } = useFieldArray({ control, name: 'rules' });
   const criticalFlags = useWatch({ control, name: 'rules' }).map((r) => r.critical);
   // Duy 09/12: tích Nguy hiểm thì điểm trừ thành 100 / 100 / 100 (Backend cũng ép); bỏ tích thì trả số cũ
@@ -175,6 +217,19 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
         })),
         passThreshold: toNumbers(v.passThreshold),
         timeLimitMin: toNumbers(v.timeLimitMin),
+        // máy chủ cũ không có trọng số thì không gửi (giữ nguyên)
+        ...(settings.groups
+          ? {
+              groups: v.groups.map((g) => ({
+                group: g.group as MistakeGroup,
+                label: GROUP_LABELS[g.group as MistakeGroup] ?? g.group,
+                weight: parseWeight(g.weight),
+                min: g.min,
+                max: g.max,
+              })),
+            }
+          : {}),
+        ...(settings.stageWeight ? { stageWeight: toNumbers(v.stageWeight) } : {}),
       });
       toast.success('Đã lưu thành công.'); // MSG-09
     } catch (error) {
@@ -209,6 +264,38 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
         />
       </div>
 
+      {settings.groups ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* hội đồng 12/12: Training Manager chỉnh mức nặng nhẹ theo nhóm lỗi; chỉ áp cho phiên bản bài lưu sau đó */}
+          <fieldset className="grid gap-3 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-medium">Hệ số nhóm lỗi</legend>
+            <p className="text-xs text-muted-foreground">
+              Điểm trừ thật = điểm trừ của quy tắc × hệ số nhóm (làm tròn, tối đa 100). Bài định sẵn lên phiên
+              bản mới ngay; bài đã duyệt hoặc đang giao giữ hệ số cũ.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {groupFields.map((g, i) => (
+                <FormField
+                  key={g.id}
+                  id={`group-${g.group}`}
+                  label={GROUP_LABELS[g.group as MistakeGroup] ?? g.group}
+                  error={errors.groups?.[i]?.weight?.message}
+                  hint={`${fmt(g.min)} – ${fmt(g.max)}`}
+                >
+                  <Input {...register(`groups.${i}.weight`)} inputMode="decimal" className="font-mono" />
+                </FormField>
+              ))}
+            </div>
+          </fieldset>
+          <RangeFields
+            title="Trọng số giai đoạn (người soạn chọn trong khoảng)"
+            prefix="stageWeight"
+            register={register}
+            errors={errors.stageWeight}
+          />
+        </div>
+      ) : null}
+
       <div className="overflow-x-auto rounded-lg border border-border">
         <Table>
           <caption className="sr-only">Quy tắc chấm điểm theo loại lỗi</caption>
@@ -236,7 +323,15 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                 <TableRow key={f.id} className="align-top">
                   <TableCell>
                     <span className="font-medium">{name}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">{f.mistakeType}</span>
+                    <span className="block font-mono text-xs text-muted-foreground">
+                      {f.mistakeType}
+                      {groupOf.get(f.mistakeType as MistakeType) ? (
+                        <span className="font-sans">
+                          {' '}
+                          · {GROUP_LABELS[groupOf.get(f.mistakeType as MistakeType) as MistakeGroup]}
+                        </span>
+                      ) : null}
+                    </span>
                   </TableCell>
                   {(
                     [
@@ -307,12 +402,17 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
           {update.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
           Lưu quy tắc chấm điểm
         </Button>
+        {update.isPending && settings.groups ? (
+          <span role="status" className="ml-3 text-sm text-muted-foreground">
+            Đang lưu và đưa các bài định sẵn lên phiên bản mới, có thể mất khoảng nửa phút…
+          </span>
+        ) : null}
       </div>
     </form>
   );
 }
 
-type RangeKey = 'passThreshold' | 'timeLimitMin';
+type RangeKey = 'passThreshold' | 'timeLimitMin' | 'stageWeight';
 
 function RangeFields({
   title,

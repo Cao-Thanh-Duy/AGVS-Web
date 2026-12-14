@@ -66,6 +66,78 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-VEHICLE-CRUD (2b) · Soạn và chạy thử hoạt động của bộ phận trên model 3D (contract.54)
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2b`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2b; Web #191 đã merge):
+
+- Chi tiết bộ phận có 2 tab Thông tin · Hoạt động. Tab Hoạt động: danh sách (số bước, thời lượng, Chạy thử, Sửa, đưa lên = thứ tự phím 1 – 9 trong bản mô phỏng, ngừng dùng / dùng lại, xoá có hỏi), quá 9 hoạt động thì nhắc bản mô phỏng chỉ hiện 9.
+- Màn soạn chiếm chỗ cây bộ phận: tên, nguồn, ghi chú số liệu; mỗi bước có chú thích, "Lấy góc đang xem" (xem lại / bỏ), lưu ý, nguồn, thời gian dừng, đổi thứ tự / xoá; mỗi chuyển động chọn kiểu từ `/action-types` (Xoay, Trượt, Quay liên tục, Đèn, Rung, Tô sáng, Nhãn chữ, Animation có sẵn), mảnh mặc định là mảnh của bộ phận và bộ phận con, thêm mảnh bằng bấm trên model hoặc gõ tên; trục chọn theo hướng của xe hoặc tự nhập, tâm xoay chọn mép của mảnh hoặc bấm điểm trên model; animation có sẵn chọn theo tên, thời lượng tự tính theo tốc độ như máy chủ. Lỗi máy chủ ghi "Bước 2, chuyển động 1: …", tô đỏ đúng thẻ và mở sẵn chỗ sai.
+- Chạy thử ngay trên model: chú thích từng bước, tạm dừng / chạy tiếp, tua, bước trước / sau, tốc độ ×0,5 – ×2, camera bay theo góc của bước, mảnh chính tô cam / phụ xanh, mũi tên hướng (xanh lá) và nhãn chữ; xong thì mảnh về chỗ cũ. Lúc đang soạn, chuyển động đang mở hiện trục, tâm, hướng ngay trên model.
+- Rời trang / đổi bộ phận khi hoạt động chưa lưu thì hỏi. Đang soạn thì ẩn nút Model và Đưa vào sử dụng.
+- Đổi model mà hoạt động trỏ tới mảnh / animation không còn: thẻ chuyển động báo "Thiếu trong model đang dùng", mục ở "Còn thiếu" mở đúng hoạt động và chuyển động hỏng.
+  **Kiểm tra**: typecheck, lint, prettier, build sạch. 31 phép kiểm logic (thời gian bước giống `MotionMath`, nhịp chớp giống `BeaconFlash`, tốc độ / tua / trả về, xoay quanh bản lề đúng 90° khi cha có dời / xoay, mảnh con đi theo, trượt theo hệ xe, bỏ mảnh con trùng). Edge headless + Backend thật trên bản sao CSDL: 25 phép kiểm soạn (lưu, lỗi thiếu góc đúng chuyển động, tham số và góc nhìn lưu đúng, model đổi khi chạy thử và về như cũ, bấm tâm xoay, hỏi khi rời trang, animation có sẵn chạy + thời lượng khớp máy chủ, đổi thứ tự, ngừng dùng, 390 px, giao diện tối) + 7 phép kiểm gán lại tên khi đổi model (phần còn nợ của 2a).
+  **Chưa kiểm**: trình duyệt khác Edge; so từng khung với Unity (Unity chưa làm, giai đoạn 3).
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-14 · WEB-VEHICLE-CRUD (2a) · Thêm phương tiện mới: model GLB, cây bộ phận, gán mảnh 3D (contract.54)
+
+**Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2a`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2a; Backend #265):
+
+- W-04: nút Thêm phương tiện (tên → mã tự gợi ý, loại có thể thêm mới, file GLB tải kèm), nhãn Bản nháp, ảnh đại diện, nhóm tab theo loại, xoá bản nháp.
+- Màn soạn `/portal/vehicles/:id`: cây bộ phận kéo thả hoặc 4 nút (lên, xuống, ra, vào) + phím mũi tên; khung 3D kéo xoay, bấm chọn mảnh, tô mảnh đã gán, ẩn mảnh đã gán, phóng tới phần đang chọn; cột phải là mảnh chưa gán (có ô tìm) hoặc chi tiết bộ phận. Tạo bộ phận từ mảnh vừa bấm.
+- Các bản model: tải bản mới, gán lại mảnh đã đổi tên, chuyển, xoá. Ảnh đại diện tự chụp khi mở model lần đầu.
+- Đưa vào sử dụng chỉ bật khi đủ; "Còn thiếu N" bấm vào từng mục tới đúng chỗ.
+- Khác plan: màn dưới 1024 px vẫn soạn được (xếp dọc) thay vì chỉ xem.
+  **Lỗi tự tìm khi thử**: bấm nhanh hai mảnh liền nhau mất một lần bấm (tính từ dữ liệu của lần vẽ trước); `cancelQueries` với `revert: false` đưa truy vấn sang trạng thái lỗi làm màn soạn dựng lại. Đã sửa cả hai.
+  **Kiểm tra**: typecheck, lint, build sạch; Edge headless + Backend thật trên bản sao CSDL, 30 phép kiểm: tạo, từ chối WebP, gán mảnh (bấm nhanh 8 điểm), kéo xoay không gán nhầm, xếp cây bằng nút và kéo thả, hỏi trước khi bỏ chữ chưa lưu, đưa vào sử dụng, đổi model, F16D 538 mảnh / 29 MB hiện sau 8,6 giây (vẽ bằng phần mềm), giao diện tối, 390 px; bộ lọc Bài tập không lẫn phương tiện mới. Chưa thử: phần gán lại mảnh đã đổi tên trên giao diện (API đã thử ở Backend), trình duyệt khác Edge.
+  **Còn lại**: 2b soạn và chạy thử hoạt động.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-14 · WEB-UI · Ô ngày dd/mm/yyyy có lịch riêng
+
+**Đã làm** (nhánh `feature/WEB-UI-o-ngay`; Duy 14/12: làm luôn ô ngày sau ô chọn): `components/ui/date-input` (`DateInput`: `value` "yyyy-mm-dd", `onValueChange`) thay `<input type="date">` — ô gốc hiện theo ngôn ngữ trình duyệt (mm/dd/yyyy). Gõ tay (`14/12/2026`, `1-2-2026`, `14122026`) hoặc chọn trên lịch (tuần từ thứ Hai, phím mũi tên / Home / End / PageUp / PageDown, Hôm nay, Xoá ngày); ngày không có thật hoặc gõ dở thì rời ô về giá trị đang có. Đổi ở W-12, W-14, hộp khoá học, hộp tải giáo trình. Thêm `@radix-ui/react-popover`; ghim `@radix-ui/react-focus-scope` 1.3.4 để lịch trong hộp thoại giữ được con trỏ.
+**Kiểm tra**: typecheck, lint, build sạch. API mock + Edge chạy ẩn 16/16: gõ tay → URL, 31/02 bị bỏ, bàn phím, chuột, xoá, khoảng ngược báo lỗi, trong hộp thoại Esc chỉ đóng lịch, tạo khoá gửi đúng `yyyy-mm-dd`; 390 px không cuộn ngang; giao diện tối. Form tạo tài khoản ở 390 px (còn nợ của mục dưới): chọn vai trò gửi đúng.
+**Chưa kiểm**: với Backend thật; hộp tải giáo trình (cần nạp PDF).
+**Ảnh hưởng Agent-Rules**: 01 §2, 03.
+
+### 2026-12-14 · WEB-UI · Ô chọn có giao diện riêng, tab Hoàn thành bỏ chọn loại
+
+**Đã làm** (nhánh `feature/WEB-UI-o-chon-hoan-thanh`; Duy 14/12: "các field lọc xấu quá", "điều kiện hoàn thành đang vô nghĩa", "chỗ nào có cái đó cũng fix hết"):
+
+- `components/ui/native-select` giữ API của `<select>` (option / optgroup, value / defaultValue, onChange, register của react-hook-form) nhưng vẽ bằng Radix Select (`@radix-ui/react-select`): danh sách bo tròn, tích ở mục đang chọn, nhóm có tiêu đề, cuộn khi dài, sáng / tối theo token Portal — mọi ô chọn của Portal đổi theo, không sửa chỗ dùng. Một `<select>` ẩn giữ giá trị thật; chọn thì đặt giá trị + phát sự kiện change. `package.json` ghim `@radix-ui/react-dismissable-layer` 1.2.4 (overrides): hai bản khác nhau làm Esc trong ô chọn đóng luôn hộp thoại.
+- W-08 tab Hoàn thành: "Hoàn thành mọi bước của kịch bản" luôn có + 2 điều kiện bật / tắt "Dừng hẳn, gài phanh tay khi kết thúc" (giai đoạn mới bật sẵn), "Không quá thời gian cả bài"; mỗi cái có lời nhắc. Bản mô phỏng chấm "Đúng thứ tự / Đi đúng tuyến / Dừng đúng vị trí cuối" như nhau (bài học xong) nên gộp về một (`normalizeConditions`, chạy khi hiện và khi lưu). Backend / Unity không đổi.
+  **Kiểm tra**: typecheck, lint sạch. Backend develop + trình duyệt (`AGVS.CT-Duy`): ô lọc W-07, ô Xe + Nhóm bài trong hộp thêm giai đoạn (Esc chỉ đóng danh sách), ô có nhóm W-12 (lọc đổi URL), hộp sửa thời tiết W-06 (register: Trời quang khoá Cường độ), giao diện tối; tab Hoàn thành bật / tắt.
+  **Chưa kiểm**: 390 px; form tạo tài khoản (chỉ Admin).
+  **Ảnh hưởng Agent-Rules**: 01 §2 (Radix Select), 03.
+
+### 2026-12-14 · WEB-COURSES · Khoá học, báo cáo khoá, lớp chọn khoá (contract.53)
+
+**Đã làm** (nhánh `feature/WEB-COURSES-khoa-hoc`; nhận xét hội đồng 12/12 điểm 5 + 6; Duy 14/12: chỉ Training Manager quản lý khoá; Backend PR #264):
+
+- Feature `courses`: trang Khoá học W-17 (menu Đào tạo, Training Manager + giảng viên) — lưới thẻ khoá (mã, tên, số lớp, học viên, thời gian, trạng thái), lọc trạng thái; Training Manager có Tạo khoá học / Sửa (`CourseDialog`: mã, tên, mô tả, ngày bắt đầu / kết thúc; trùng mã / tên báo ở ô), Kết thúc / Mở lại (hộp xác nhận).
+- Chi tiết khoá = báo cáo tổng kết: 4 ô số (lớp + bài giao, học viên + đạt hết bài, tỉ lệ đạt trên lượt giao, điểm trung bình) + bảng từng lớp (giảng viên, học viên, bài giao, đã làm, đạt, điểm TB, đạt hết bài; bấm tên lớp mở W-11). Giảng viên chỉ thấy lớp của mình.
+- Lớp: P-11 bắt buộc chọn khoá đang mở (khoá đã kết thúc không chọn được, chọn sẵn khoá đang lọc); W-10 lọc theo khoá, thẻ ghi mã khoá; W-11 chip khoá mở báo cáo khoá.
+- `Stat` của portal xuất ra để dùng lại; `gen:api` theo contract.53.
+  **Kiểm tra**: `npm run typecheck`, `lint`, `prettier --check` sạch (Web không có bộ test). Xem trên trình duyệt với Backend #264 + CSDL dev: danh sách khoá, tạo khoá K90 (chuyển sang trang báo cáo, đã xoá sau), báo cáo Khoá chung 27 lớp đủ số liệu, hộp Tạo lớp có ô chọn khoá, hàng lọc theo khoá ở W-10.
+  **Ảnh hưởng Agent-Rules**: 01 (feature `courses`), 03.
+
+### 2026-12-13 · WEB-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi (contract.52)
+
+**Đã làm** (nhánh `feature/WEB-WEIGHTS`; đi cùng Backend #263; nhận xét hội đồng 12/12, Duy 13/12 chọn hướng: Training Manager đặt khung, người soạn chọn trong khung, gắn vào phiên bản bài): `gen:api` theo contract.52.
+
+- W-06 tab Quy tắc chấm điểm: khối **Hệ số nhóm lỗi** (An toàn, Quy trình, Kỹ năng lái, Thời gian; 0,5 – 2, bước 0,1, nhận dấu phẩy) và **Trọng số giai đoạn** (mặc định / tối thiểu / tối đa, 1 – 10); mỗi loại lỗi ghi nhóm. Lưu hệ số thì Backend đưa mọi bài định sẵn lên phiên bản mới (~20 giây): lời gọi này timeout 120 giây, có dòng báo đang chạy, xong làm mới danh sách bài.
+- W-08 bảng chỉnh giai đoạn: nhóm **Trọng số trong điểm bài** (ô số trong khoảng của W-06, ngoài khoảng vào danh sách vấn đề). Giai đoạn mới lấy trọng số mặc định. Tab Quy tắc: mức độ theo điểm trừ thật (đã nhân hệ số nhóm), ghi "→ thật −15" khi khác điểm trừ gốc; bản đã lưu dùng `weightedPenalty` Backend trả.
+- W-13: cột **Trọng số** ở bảng Điểm từng giai đoạn (bài từ 2 giai đoạn); ghi chú điểm tính trung bình có trọng số ("Trung bình có trọng số N giai đoạn" khi có trọng số khác 1); dòng hệ số nhóm lỗi của bài dưới Dòng thời gian lỗi khi khác 1.
+  **Kiểm tra**: lint 0 warning, `tsc -b`, build, prettier sạch. Backend local nhánh #263, `AGVS.CT-Duy`: W-06 nhập 2,5 → "Hệ số phải từ 0,5 đến 2, bước 0,1."; lưu An toàn 1,5 và trọng số tối đa 3 → 200; W-08 (bản sao EX03-F16D) ô Trọng số "Từ 1 đến 3", nhập 4 → 1 vấn đề, nhập 2 → Lưu nháp 200; tab Quy tắc Quá tốc độ 10 "→ thật −15", Rất nặng; W-13 phiên cũ cột ×1, ghi chú "Trung bình 5 giai đoạn"; 375 px W-06 không cuộn ngang; đã trả hệ số về mặc định.
+  **Chưa kiểm**: W-13 với phiên chấm theo trọng số khác 1 (CSDL dev chưa có phiên như vậy — cần Unity nộp).
+  **Ảnh hưởng Agent-Rules**: 01 §8 (trọng số); 03.
+
+### 2026-12-12 · WEB-CLASS-PROGRESS · W-11 tab Tiến độ: học viên × bài giao (contract.51)
+
+**Đã làm** (nhánh `feature/WEB-CLASS-PROGRESS`; đi cùng Backend #262; nhận xét hội đồng 12/12: giảng viên chưa thấy học viên đã làm những bài nào, tổng bao nhiêu): `gen:api` theo contract.51. W-11 thêm tab thứ ba **Tiến độ** (`?tab=progress`, `ProgressPanel`, `useClassProgress` = `GET /classes/{id}/progress`): mỗi học viên một dòng — đã làm / số bài giao · số đạt, lần làm gần nhất, điểm trung bình, số bài tự học / tự luyện ngoài lớp; mỗi bài giao một cột (tên, phiên bản, số người đã làm / đạt). Ô là điểm theo cách tính của bài giao, xanh đạt / đỏ chưa đạt / — chưa làm, ×N số lượt, "trễ"; bấm ô mở lượt tính điểm ở W-13. Dòng tóm tắt: số học viên, bài giao, người đã làm ít nhất một bài, người làm đủ. Dải tab lớp xuống dòng khi màn hẹp.
+**Kiểm tra**: lint 0 warning, format, build sạch. Backend local (develop + #262, dữ liệu demo), `AGVS.TM-Hoang`, lớp K18-B: 18 học viên × 4 bài, số khớp API; bấm ô "Chưa đạt · 2 lượt" mở đúng phiên W-13 (lượt điểm cao nhất); 1440 px bảng cuộn ngang trong thẻ, trang không tràn; 390 px không cuộn ngang, 3 tab xuống dòng.
+**Ảnh hưởng Agent-Rules**: 01 §4 (feature classes: 3 tab); 03.
+
 ### 2026-12-11 · WEB-RESULTS · Tỉ lệ đạt theo bài xếp giảm dần từ 100% về 0%
 
 **Đã làm** (nhánh `fix/WEB-RESULTS-ti-le-dat-giam-dan`; Duy 11/12: thẻ Tỉ lệ đạt theo bài ở W-12 xếp thấp nhất trước làm 6 dòng đầu bị chiếm bởi các bài chưa có người đạt 0%): sửa `SummaryTiles` sắp xếp `passRateByExercise` giảm dần theo `passRate` (`b.passRate - a.passRate`, bằng nhau giữ thứ tự tên bài tiếng Việt) và đổi nhãn phụ `hint` từ `"Thấp nhất trước"` sang `"Cao nhất trước"`.

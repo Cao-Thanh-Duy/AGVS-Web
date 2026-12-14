@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { PageHeader } from '@/features/portal';
-import { MISTAKE_LABELS } from '@/features/simulation-settings';
+import { GROUP_LABELS, MISTAKE_LABELS, type MistakeGroup } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { LessonPreview } from '@/shared/components/LessonPreview';
 import { StateBox } from '@/shared/components/StateBox';
@@ -21,7 +21,7 @@ import { TrackLegend, TrackMap } from '../components/TrackMap';
 import { MODE_LABELS, OUTCOME_LABELS, SEVERITY_LABELS, type SessionViolation, type Severity } from '../types';
 import { pickApronMap } from '../utils/apronMaps';
 import { formatDuration, formatElapsed } from '../utils/format';
-import { scoreNote, stageRows, type StageRow } from '../utils/scoreNote';
+import { changedGroupWeights, scoreNote, stageRows, stageWeight, type StageRow } from '../utils/scoreNote';
 import { stageSpans } from '../utils/stageSpans';
 import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
@@ -183,6 +183,17 @@ export function SessionDetailPage() {
                 ),
               className: 'w-48',
             },
+            // hội đồng 12/12 (contract.52): điểm bài = trung bình có trọng số các giai đoạn
+            ...(rows.length > 1
+              ? [
+                  {
+                    key: 'weight',
+                    header: 'Trọng số',
+                    cell: (s: StageRow) => `×${stageWeight(d, s.stageNumber)}`,
+                    className: 'w-24 font-mono',
+                  },
+                ]
+              : []),
             {
               key: 'score',
               header: 'Điểm',
@@ -240,6 +251,15 @@ export function SessionDetailPage() {
             </NativeSelect>
           </div>
         </div>
+        {changedGroupWeights(d).length > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Điểm trừ đã nhân hệ số nhóm lỗi của bài:{' '}
+            {changedGroupWeights(d)
+              .map(([g, w]) => `${GROUP_LABELS[g as MistakeGroup] ?? g} ×${String(w).replace('.', ',')}`)
+              .join(' · ')}
+            .
+          </p>
+        ) : null}
         <DataTable
           columns={timelineColumns}
           rows={shown}

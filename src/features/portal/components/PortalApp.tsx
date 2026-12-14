@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { AuditLogPage } from '@/features/audit';
 import { ProfilePage, RequireAuth } from '@/features/auth';
 import { ClassesRoutes } from '@/features/classes';
+import { CoursesRoutes } from '@/features/courses';
 import { ExercisesRoutes, ReviewsRoutes } from '@/features/exercises';
 import { ManualsPage } from '@/features/manuals';
 import { ReleasesPage } from '@/features/releases';
@@ -11,7 +12,7 @@ import { ResultsRoutes } from '@/features/results';
 import { ScenariosRoutes } from '@/features/scenarios';
 import { SimulationSettingsPage } from '@/features/simulation-settings';
 import { UsersPage } from '@/features/users';
-import { VehiclesPage } from '@/features/vehicles';
+import { VehiclesRoutes } from '@/features/vehicles';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { NAV_ITEMS } from '../navigation';
@@ -26,11 +27,12 @@ const relative = (to: string) => to.slice(ROUTES.portal.length + 1);
 
 /** Màn hình đã làm, theo route của menu. Task WEB-xx: thêm một dòng ở đây thay cho ComingSoonPage. */
 const PAGES: Partial<Record<string, ReactNode>> = {
-  [ROUTES.vehicles]: <VehiclesPage />, // WEB-04
+  [ROUTES.vehicles]: <VehiclesRoutes />, // WEB-04, WEB-VEHICLE-CRUD
   [ROUTES.scenarios]: <ScenariosRoutes />, // WEB-04
   [ROUTES.simulationSettings]: <SimulationSettingsPage />, // WEB-05
   [ROUTES.exercises]: <ExercisesRoutes />, // WEB-06
   [ROUTES.reviews]: <ReviewsRoutes />, // WEB-07, WEB-REVIEW
+  [ROUTES.courses]: <CoursesRoutes />, // WEB-COURSES
   [ROUTES.classes]: <ClassesRoutes />, // WEB-08
   [ROUTES.results]: <ResultsRoutes />, // WEB-09
   [ROUTES.auditLogs]: <AuditLogPage />, // WEB-10

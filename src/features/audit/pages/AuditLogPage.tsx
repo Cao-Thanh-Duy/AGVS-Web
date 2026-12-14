@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ROLE_LABELS } from '@/features/auth';
 import { PageHeader } from '@/features/portal';
@@ -182,10 +182,10 @@ export function AuditLogPage() {
           </NativeSelect>
         </FormField>
         <FormField id="au-from" label="Từ ngày">
-          <Input type="date" value={fromDay} onChange={(e) => setParam('from', e.target.value)} />
+          <DateInput value={fromDay} onValueChange={(v) => setParam('from', v)} />
         </FormField>
         <FormField id="au-to" label="Đến ngày" error={rangeError}>
-          <Input type="date" value={toDay} onChange={(e) => setParam('to', e.target.value)} />
+          <DateInput value={toDay} onValueChange={(v) => setParam('to', v)} />
         </FormField>
       </form>
       <DataTable

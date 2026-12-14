@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useCurrentUser } from '@/features/auth';
 import { useClasses, useMembers } from '@/features/classes';
@@ -296,14 +296,14 @@ export function ResultsPage() {
           </NativeSelect>
         </FormField>
         <FormField id="rs-from" label="Từ ngày">
-          <Input type="date" value={fromDay} onChange={(e) => setParam('from', e.target.value)} />
+          <DateInput value={fromDay} onValueChange={(v) => setParam('from', v)} />
         </FormField>
         <FormField
           id="rs-to"
           label="Đến ngày"
           error={invalidRange ? 'Ngày kết thúc phải sau ngày bắt đầu.' : undefined}
         >
-          <Input type="date" value={toDay} onChange={(e) => setParam('to', e.target.value)} />
+          <DateInput value={toDay} onValueChange={(v) => setParam('to', v)} />
         </FormField>
         <FormField id="rs-sort" label="Sắp xếp">
           <NativeSelect value={sort} onChange={(e) => setParam('sort', e.target.value)}>

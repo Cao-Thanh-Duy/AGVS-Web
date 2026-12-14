@@ -10,6 +10,7 @@ import type {
   ClassInput,
   ClassMember,
   ClassPage,
+  ClassProgress,
   ClassStatus,
   TrainingClass,
 } from '../types';
@@ -19,6 +20,8 @@ export interface ClassFilters {
   pageSize: number;
   q?: string;
   status?: ClassStatus;
+  /** contract.53: chỉ lớp của khoá học này. */
+  courseId?: string;
 }
 
 export const classesKeys = {
@@ -27,6 +30,7 @@ export const classesKeys = {
   detail: (id: string) => ['classes', 'detail', id] as const,
   members: (id: string) => ['classes', 'members', id] as const,
   assignments: (id: string) => ['classes', 'assignments', id] as const,
+  progress: (id: string) => ['classes', 'progress', id] as const,
   assignmentResults: (id: string, exerciseId: string) =>
     ['classes', 'assignment-results', id, exerciseId] as const,
 };
@@ -73,6 +77,14 @@ export function useAssignmentResults(classId: string, exerciseId: string | undef
         })
       ).data,
     enabled: !!classId && !!exerciseId,
+  });
+}
+
+/** Tiến độ lớp (contract.51): mỗi học viên đã làm / đạt những bài giao nào, kèm số bài tự luyện ngoài lớp. */
+export function useClassProgress(id: string) {
+  return useQuery({
+    queryKey: classesKeys.progress(id),
+    queryFn: async () => (await http.get<ClassProgress>(`/classes/${id}/progress`)).data,
   });
 }
 

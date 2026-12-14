@@ -17,6 +17,16 @@ export function stageRows(d: SessionDetail): StageRow[] {
   );
 }
 
+/** Trọng số của giai đoạn trong điểm bài (contract.52); phiên cũ / không có thì 1. */
+export function stageWeight(d: SessionDetail, stageNumber: number): number {
+  return d.plannedStages?.find((p) => p.stageNumber === stageNumber)?.weight ?? 1;
+}
+
+/** Hệ số nhóm lỗi khác 1 của phiên bản bài khi chấm lượt này (contract.52). */
+export function changedGroupWeights(d: SessionDetail): [string, number][] {
+  return Object.entries(d.groupWeights ?? {}).filter(([, w]) => w !== 1);
+}
+
 /** Số giai đoạn có lỗi mức Nguy hiểm (CRITICAL). */
 export function criticalStages(d: SessionDetail): number[] {
   return d.stages
@@ -26,7 +36,8 @@ export function criticalStages(d: SessionDetail): number[] {
 
 /**
  * Giải thích điểm bài (contract.43, Lanh 08/12): có lỗi Nguy hiểm ở bất kỳ giai đoạn nào → cả bài 0 điểm; còn lại trung bình mọi
- * giai đoạn của phiên bản bài, giai đoạn chưa làm tính 0. Chỉ ghi khi số khớp điểm máy chủ — phiên chấm theo luật cũ không có ghi chú sai.
+ * giai đoạn của phiên bản bài, giai đoạn chưa làm tính 0, có trọng số theo giai đoạn (contract.52). Chỉ ghi khi số khớp điểm máy chủ —
+ * phiên chấm theo luật cũ không có ghi chú sai.
  */
 export function scoreNote(d: SessionDetail): { note?: string; warn?: boolean } {
   if (d.score == null || d.mode === 'LEARN') return {};
@@ -39,11 +50,16 @@ export function scoreNote(d: SessionDetail): { note?: string; warn?: boolean } {
   }
   const rows = stageRows(d);
   if (rows.length < 2) return {};
-  const average = Math.round(rows.reduce((sum, r) => sum + (r.missing ? 0 : r.score), 0) / rows.length);
-  if (average !== d.score) return {};
+  const weights = rows.map((r) => Math.max(1, stageWeight(d, r.stageNumber)));
+  const total = weights.reduce((a, w) => a + w, 0);
+  const sum = rows.reduce((acc, r, i) => acc + (r.missing ? 0 : r.score) * (weights[i] ?? 1), 0);
+  // làm tròn như máy chủ (MidpointRounding.AwayFromZero, điểm không âm)
+  if (Math.floor(sum / total + 0.5) !== d.score) return {};
   const missing = rows.filter((r) => r.missing).length;
+  const weighted = weights.some((w) => w !== 1);
   return {
     note:
-      `Trung bình ${rows.length} giai đoạn` + (missing > 0 ? ` · ${missing} giai đoạn chưa làm tính 0` : ''),
+      (weighted ? `Trung bình có trọng số ${rows.length} giai đoạn` : `Trung bình ${rows.length} giai đoạn`) +
+      (missing > 0 ? ` · ${missing} giai đoạn chưa làm tính 0` : ''),
   };
 }

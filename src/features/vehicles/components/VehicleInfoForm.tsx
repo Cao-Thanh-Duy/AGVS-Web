@@ -7,14 +7,17 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/shared/components/FormField';
 import { describeApiError, fieldErrors } from '@/shared/utils/apiErrors';
 
 import { useUpdateVehicle } from '../api/vehiclesApi';
-import { CATEGORY_LABELS, isDrivable, type VehicleDetail } from '../types';
+import { useVehicleTypes } from '../api/authoringApi';
+import { groupOf, isUploaded, type VehicleDetail } from '../types';
 
 const schema = z.object({
+  typeId: z.string(),
   name: z.string().trim().min(1, 'Ô Tên xe là bắt buộc.').max(100, 'Tên xe dài tối đa 100 ký tự.'),
   specifications: z.array(
     z.object({
@@ -35,6 +38,7 @@ type FormValues = z.infer<typeof schema>;
 
 function toForm(v: VehicleDetail): FormValues {
   return {
+    typeId: v.type?.id ?? '',
     name: v.name,
     specifications: v.specifications.map((s) => ({
       label: s.label,
@@ -68,7 +72,9 @@ const OVERVIEW_FIELDS = [
  */
 export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
   // Thiết bị kéo đẩy (cần kéo, dolly) dùng cùng form với xe, chỉ đổi chữ
-  const noun = isDrivable(vehicle.category) ? 'xe' : 'thiết bị';
+  const noun = groupOf(vehicle) === 'VEHICLE' ? 'xe' : 'thiết bị';
+  const uploaded = isUploaded(vehicle);
+  const types = useVehicleTypes();
   const update = useUpdateVehicle(vehicle.id);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -101,6 +107,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
           safetyNote: emptyToNull(values.overview.safetyNote),
         },
         rowVersion: vehicle.rowVersion,
+        typeId: uploaded ? values.typeId || null : null, // phương tiện có sẵn: loại do nhóm phát triển đặt
       });
       reset(toForm(saved));
       toast.success('Đã lưu thành công. Bản mô phỏng đang mở sẽ cập nhật ngay.'); // MSG-09
@@ -117,18 +124,35 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <dl className="grid gap-4 rounded-lg border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <ReadOnly label={`Mã ${noun}`} value={vehicle.code} mono />
-        <ReadOnly label={`Nhóm ${noun}`} value={CATEGORY_LABELS[vehicle.category]} />
-        <ReadOnly label="Asset 3D" value={vehicle.modelAssetKey} mono />
-        <ReadOnly label="Giáo trình" value={vehicle.syllabusCode ?? '—'} mono />
-        <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
-          Các mục trên do nhóm phát triển đặt cùng bản client, Portal chỉ xem.
-        </p>
+        {uploaded ? null : <ReadOnly label={`Nhóm ${noun}`} value={vehicle.type?.name ?? '—'} />}
+        {uploaded ? (
+          <ReadOnly label="Bộ phận" value={String(vehicle.components.length)} mono />
+        ) : (
+          <>
+            <ReadOnly label="Asset 3D" value={vehicle.modelAssetKey} mono />
+            <ReadOnly label="Giáo trình" value={vehicle.syllabusCode ?? '—'} mono />
+            <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
+              Các mục trên do nhóm phát triển đặt cùng bản client, Portal chỉ xem.
+            </p>
+          </>
+        )}
       </dl>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="vehicle-name" label={`Tên ${noun}`} error={errors.name?.message}>
           <Input {...register('name')} autoComplete="off" />
         </FormField>
+        {uploaded ? (
+          <FormField id="vehicle-type" label={`Loại ${noun}`}>
+            <NativeSelect {...register('typeId')} disabled={types.isPending}>
+              {(types.data ?? (vehicle.type ? [vehicle.type] : [])).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        ) : null}
       </div>
 
       <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
@@ -205,8 +229,10 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
       <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
         <legend className="mb-1 text-sm font-medium">Tổng quan</legend>
         <p className="text-xs text-muted-foreground">
-          Chữ bảng Tổng quan ở màn tìm hiểu {noun} của bản mô phỏng. Để trống mục nào thì bản mô phỏng dùng
-          chữ có sẵn cho mục đó.
+          Chữ bảng Tổng quan ở màn tìm hiểu {noun} của bản mô phỏng.{' '}
+          {uploaded
+            ? 'Mục để trống thì không hiện.'
+            : 'Để trống mục nào thì bản mô phỏng dùng chữ có sẵn cho mục đó.'}
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           {OVERVIEW_FIELDS.map((f) => (

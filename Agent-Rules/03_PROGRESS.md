@@ -66,6 +66,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-14 · WEB-UI · Ô chọn có giao diện riêng, tab Hoàn thành bỏ chọn loại
+
+**Đã làm** (nhánh `feature/WEB-UI-o-chon-hoan-thanh`; Duy 14/12: "các field lọc xấu quá", "điều kiện hoàn thành đang vô nghĩa", "chỗ nào có cái đó cũng fix hết"):
+
+- `components/ui/native-select` giữ API của `<select>` (option / optgroup, value / defaultValue, onChange, register của react-hook-form) nhưng vẽ bằng Radix Select (`@radix-ui/react-select`): danh sách bo tròn, tích ở mục đang chọn, nhóm có tiêu đề, cuộn khi dài, sáng / tối theo token Portal — mọi ô chọn của Portal đổi theo, không sửa chỗ dùng. Một `<select>` ẩn giữ giá trị thật; chọn thì đặt giá trị + phát sự kiện change. `package.json` ghim `@radix-ui/react-dismissable-layer` 1.2.4 (overrides): hai bản khác nhau làm Esc trong ô chọn đóng luôn hộp thoại.
+- W-08 tab Hoàn thành: "Hoàn thành mọi bước của kịch bản" luôn có + 2 điều kiện bật / tắt "Dừng hẳn, gài phanh tay khi kết thúc" (giai đoạn mới bật sẵn), "Không quá thời gian cả bài"; mỗi cái có lời nhắc. Bản mô phỏng chấm "Đúng thứ tự / Đi đúng tuyến / Dừng đúng vị trí cuối" như nhau (bài học xong) nên gộp về một (`normalizeConditions`, chạy khi hiện và khi lưu). Backend / Unity không đổi.
+  **Kiểm tra**: typecheck, lint sạch. Backend develop + trình duyệt (`AGVS.CT-Duy`): ô lọc W-07, ô Xe + Nhóm bài trong hộp thêm giai đoạn (Esc chỉ đóng danh sách), ô có nhóm W-12 (lọc đổi URL), hộp sửa thời tiết W-06 (register: Trời quang khoá Cường độ), giao diện tối; tab Hoàn thành bật / tắt.
+  **Chưa kiểm**: 390 px; form tạo tài khoản (chỉ Admin).
+  **Ảnh hưởng Agent-Rules**: 01 §2 (Radix Select), 03.
+
 ### 2026-12-14 · WEB-COURSES · Khoá học, báo cáo khoá, lớp chọn khoá (contract.53)
 
 **Đã làm** (nhánh `feature/WEB-COURSES-khoa-hoc`; nhận xét hội đồng 12/12 điểm 5 + 6; Duy 14/12: chỉ Training Manager quản lý khoá; Backend PR #264):

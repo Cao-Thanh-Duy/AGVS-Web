@@ -70,11 +70,11 @@ export const DETECTION_LABELS: Record<EvaluationRule['detectionMethod'], string>
 };
 
 export const CONDITION_LABELS: Record<CompletionCondition['type'], string> = {
-  STEP_SEQUENCE: 'Đúng thứ tự các bước',
+  STEP_SEQUENCE: 'Hoàn thành mọi bước của kịch bản',
   ROUTE_FOLLOWED: 'Đi đúng tuyến',
   FINAL_POSITION: 'Dừng đúng vị trí cuối',
-  SAFETY_CONDITION: 'Điều kiện an toàn',
-  WITHIN_TIME_LIMIT: 'Trong thời gian cho phép',
+  SAFETY_CONDITION: 'Dừng hẳn, gài phanh tay khi kết thúc',
+  WITHIN_TIME_LIMIT: 'Không quá thời gian cả bài',
 };
 
 export const FAULT_LABELS: Record<FaultCode, string> = {

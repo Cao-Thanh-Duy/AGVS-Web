@@ -1,4 +1,4 @@
-import { ChevronDown, Lock, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ListChecks, Lock, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
   type WeatherPreset,
 } from '@/features/simulation-settings';
 import { FormField } from '@/shared/components/FormField';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { cn } from '@/shared/utils/cn';
 
 import {
@@ -26,7 +27,8 @@ import {
 } from '../types';
 import {
   allowedRuleKeys,
-  defaultCondition,
+  CONDITION_FEEDBACK,
+  normalizeConditions,
   isCollisionRule,
   isDarkOrWet,
   isRequiredRule,
@@ -54,7 +56,6 @@ interface StageRulesProps {
 }
 
 const DETECTIONS = Object.keys(DETECTION_LABELS) as EvaluationRule['detectionMethod'][];
-const CONDITIONS = Object.keys(CONDITION_LABELS) as CompletionCondition['type'][];
 
 /**
  * Tab Quy tắc của bảng chỉnh giai đoạn (W-08, bố cục A): mỗi quy tắc một dòng (loại lỗi, mức độ, điểm trừ), bấm mũi tên mới
@@ -356,86 +357,106 @@ interface StageCompletionProps {
   onChange: (stage: ExerciseStageInput) => void;
 }
 
-/** Tab Hoàn thành của bảng chỉnh giai đoạn: điều kiện để giai đoạn kết thúc đạt. */
+/** Tab Hoàn thành của bảng chỉnh giai đoạn: làm xong mọi bước (luôn có) + 2 điều kiện bật / tắt (Duy 14/12). */
 export function StageCompletion({ index: i, stage, errors, readOnly, onChange }: StageCompletionProps) {
-  const setCond = (j: number, patch: Partial<CompletionCondition>) =>
-    onChange({
-      ...stage,
-      completionConditions: stage.completionConditions.map((c, k) => (k === j ? { ...c, ...patch } : c)),
-    });
+  const conds = normalizeConditions(stage.completionConditions);
+  const find = (type: CompletionCondition['type']) => conds.find((c) => c.type === type);
+  // lỗi theo vị trí trong danh sách đang lưu (bài cũ có thể chưa theo thứ tự đã chuẩn hoá)
+  const errorOf = (type: CompletionCondition['type']) => {
+    const j = stage.completionConditions.findIndex((c) =>
+      type === 'STEP_SEQUENCE'
+        ? !['SAFETY_CONDITION', 'WITHIN_TIME_LIMIT'].includes(c.type)
+        : c.type === type,
+    );
+    return j < 0 ? undefined : errors[`stages.${i}.completionConditions.${j}.feedbackWhenMissed`];
+  };
+  const write = (list: CompletionCondition[]) =>
+    onChange({ ...stage, completionConditions: normalizeConditions(list) });
+  const setFeedback = (type: CompletionCondition['type'], text: string) =>
+    write(conds.map((c) => (c.type === type ? { ...c, feedbackWhenMissed: text } : c)));
+  const toggle = (type: CompletionCondition['type'], on: boolean, feedback: string) =>
+    write(on ? [...conds, { type, feedbackWhenMissed: feedback }] : conds.filter((c) => c.type !== type));
+
+  const steps = find('STEP_SEQUENCE');
+  const optional = [
+    {
+      type: 'SAFETY_CONDITION' as const,
+      title: 'Dừng hẳn, gài phanh tay khi kết thúc',
+      hint: 'Kết thúc giai đoạn mà xe còn chạy hoặc chưa gài phanh tay thì giai đoạn không đạt.',
+      feedback: CONDITION_FEEDBACK.safeStop,
+    },
+    {
+      type: 'WITHIN_TIME_LIMIT' as const,
+      title: 'Không quá thời gian cả bài',
+      hint: 'Xong giai đoạn khi đã quá "Thời gian cả bài" thì giai đoạn không đạt.',
+      feedback: CONDITION_FEEDBACK.time,
+    },
+  ];
+
   return (
-    <fieldset disabled={readOnly} className="@container grid min-w-0 gap-2 p-1">
-      {stage.completionConditions.length === 0 ? (
-        <p className="rounded-2xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Chưa có điều kiện, giai đoạn sẽ không kết thúc được.
-        </p>
-      ) : null}
-      {stage.completionConditions.map((c, j) => (
-        <div
-          key={j}
-          role="group"
-          aria-label={`Điều kiện ${j + 1}`}
-          className="grid gap-3 rounded-2xl border border-border bg-card p-3 @md:grid-cols-[13rem_minmax(0,1fr)_auto]"
+    <fieldset disabled={readOnly} className="grid min-w-0 gap-3 p-1">
+      <div className="grid gap-3 rounded-2xl border border-border bg-card p-3">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 grid size-8 flex-none place-items-center rounded-full bg-primary text-primary-foreground">
+            <ListChecks className="size-4" aria-hidden />
+          </span>
+          <div className="grid gap-0.5">
+            <p className="text-sm font-medium">{CONDITION_LABELS.STEP_SEQUENCE}</p>
+            <p className="text-xs text-muted-foreground">
+              Luôn có: giai đoạn chỉ đạt khi người học làm xong các bước bắt buộc của kịch bản theo đúng thứ
+              tự.
+            </p>
+          </div>
+        </div>
+        <FormField
+          id={`stage-${i}-cond-steps-msg`}
+          label="Lời nhắc khi chưa đạt"
+          error={errorOf('STEP_SEQUENCE')}
         >
-          <FormField id={`stage-${i}-cond-${j}-type`} label="Loại">
-            <NativeSelect
-              value={c.type}
-              onChange={(e) => setCond(j, { type: e.target.value as CompletionCondition['type'] })}
-            >
-              {CONDITIONS.map((t) => (
-                <option key={t} value={t}>
-                  {CONDITION_LABELS[t]}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <FormField
-            id={`stage-${i}-cond-${j}-msg`}
-            label="Lời nhắc khi chưa đạt"
-            error={errors[`stages.${i}.completionConditions.${j}.feedbackWhenMissed`]}
+          <Input
+            value={steps?.feedbackWhenMissed ?? ''}
+            onChange={(e) => setFeedback('STEP_SEQUENCE', e.target.value)}
+          />
+        </FormField>
+      </div>
+
+      <p className="px-1 pt-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        Điều kiện thêm
+      </p>
+      {optional.map((o) => {
+        const cond = find(o.type);
+        const checkId = `stage-${i}-cond-${o.type}`;
+        return (
+          <div
+            key={o.type}
+            className={cn(
+              'grid gap-3 rounded-2xl border p-3 transition-colors',
+              cond ? 'border-border bg-card' : 'border-dashed border-border bg-transparent',
+            )}
           >
-            <Input
-              value={c.feedbackWhenMissed}
-              onChange={(e) => setCond(j, { feedbackWhenMissed: e.target.value })}
-            />
-          </FormField>
-          {readOnly || stage.completionConditions.length <= 1 ? null : (
-            <div className="flex items-end">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() =>
-                  onChange({
-                    ...stage,
-                    completionConditions: stage.completionConditions.filter((_, k) => k !== j),
-                  })
-                }
-                aria-label={`Xoá điều kiện ${j + 1}`}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </div>
-          )}
-        </div>
-      ))}
-      {readOnly ? null : (
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              onChange({
-                ...stage,
-                completionConditions: [...stage.completionConditions, defaultCondition()],
-              })
-            }
-          >
-            <Plus aria-hidden /> Thêm điều kiện
-          </Button>
-        </div>
-      )}
+            <label htmlFor={checkId} className="flex cursor-pointer items-start gap-3">
+              <RoundCheck
+                id={checkId}
+                className="mt-0.5"
+                checked={!!cond}
+                onChange={(e) => toggle(o.type, e.target.checked, o.feedback)}
+              />
+              <span className="grid gap-0.5">
+                <span className="text-sm font-medium">{o.title}</span>
+                <span className="text-xs text-muted-foreground">{o.hint}</span>
+              </span>
+            </label>
+            {cond ? (
+              <FormField id={`${checkId}-msg`} label="Lời nhắc khi chưa đạt" error={errorOf(o.type)}>
+                <Input
+                  value={cond.feedbackWhenMissed}
+                  onChange={(e) => setFeedback(o.type, e.target.value)}
+                />
+              </FormField>
+            ) : null}
+          </div>
+        );
+      })}
     </fieldset>
   );
 }

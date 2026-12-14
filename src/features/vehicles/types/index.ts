@@ -21,7 +21,7 @@ export type UpdateVehicleRequest = Schema<'UpdateVehicleRequest'>;
 
 /** Tab của W-04 = tab ở S-02 của bản mô phỏng. */
 export const GROUP_LABELS: Record<VehicleGroup, string> = {
-  VEHICLE: 'Phương tiện',
+  VEHICLE: 'Xe',
   EQUIPMENT: 'Thiết bị kéo đẩy',
 };
 
@@ -29,6 +29,11 @@ export const GROUP_LABELS: Record<VehicleGroup, string> = {
 export function groupOf(v: Vehicle): VehicleGroup {
   return v.type?.group ?? (v.drivable ? 'VEHICLE' : 'EQUIPMENT');
 }
+
+/** Gọi đúng "xe" hay "thiết bị" trong câu cho người dùng (Duy 15/12): dolly, moóc, cần kéo không phải xe. */
+export const GROUP_NOUNS: Record<VehicleGroup, string> = { VEHICLE: 'xe', EQUIPMENT: 'thiết bị' };
+
+export const nounOf = (v: Vehicle): string => GROUP_NOUNS[groupOf(v)];
 
 /** Training Manager tự tạo, model GLB tải lên: soạn được bộ phận, hoạt động. Còn lại gắn với bản mô phỏng, chỉ sửa chữ. */
 export function isUploaded(v: Pick<Vehicle, 'modelSource'>): boolean {

@@ -35,7 +35,15 @@ import { CreateVehicleDialog } from '../components/CreateVehicleDialog';
 import { VehicleInfoForm } from '../components/VehicleInfoForm';
 import { VehicleStatusBadge } from '../components/VehicleStatusBadge';
 import { VehicleThumbnail } from '../components/VehicleThumbnail';
-import { GROUP_LABELS, groupOf, isUploaded, type Vehicle, type VehicleGroup } from '../types';
+import {
+  GROUP_LABELS,
+  GROUP_NOUNS,
+  groupOf,
+  isUploaded,
+  nounOf,
+  type Vehicle,
+  type VehicleGroup,
+} from '../types';
 
 const LAST_ACTIVE = {
   title: 'Không thể ngừng dùng xe',
@@ -82,7 +90,7 @@ export function VehiclesPage() {
   return (
     <>
       <PageHeader
-        title="Phương tiện"
+        title="Xe và thiết bị"
         titleAddon={
           <Tabs value={group} onValueChange={(g) => switchGroup(g as VehicleGroup)}>
             <TabsList aria-label="Loại">
@@ -100,7 +108,7 @@ export function VehiclesPage() {
         description="Thông tin, thông số và bộ phận học viên xem ở màn Tìm hiểu xe của bản mô phỏng."
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden /> Thêm phương tiện
+            <Plus aria-hidden /> Thêm {GROUP_NOUNS[group]}
           </Button>
         }
       />
@@ -112,7 +120,7 @@ export function VehiclesPage() {
       />
       {vehicles.isPending ? (
         <StateBox>
-          <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải danh sách xe…
+          <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải danh sách…
         </StateBox>
       ) : vehicles.isError ? (
         <StateBox tone="error">
@@ -122,7 +130,9 @@ export function VehiclesPage() {
           </Button>
         </StateBox>
       ) : list.length === 0 ? (
-        <StateBox>Chưa có {GROUP_LABELS[group].toLowerCase()} nào. Bấm Thêm phương tiện để tạo.</StateBox>
+        <StateBox>
+          Chưa có {GROUP_LABELS[group].toLowerCase()} nào. Bấm Thêm {GROUP_NOUNS[group]} để tạo.
+        </StateBox>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
           <nav
@@ -222,7 +232,7 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
   if (vehicle.isPending) {
     return (
       <StateBox>
-        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải thông tin xe…
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải thông tin…
       </StateBox>
     );
   }
@@ -310,7 +320,7 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
           {draft
             ? 'Bản nháp: chỉ Training Manager thấy. Soạn xong model và bộ phận rồi bấm Đưa vào sử dụng ở màn soạn.'
             : uploaded
-              ? 'Đang ngừng dùng: học viên không thấy phương tiện này trong bản mô phỏng.'
+              ? `Đang ngừng dùng: học viên không thấy ${nounOf(v)} này trong bản mô phỏng.`
               : drivable
                 ? 'Xe đang ngừng dùng: học viên không thấy xe này cùng kịch bản và bài tập của nó. Lịch sử phiên tập vẫn giữ.'
                 : 'Thiết bị đang ngừng dùng: chỉ ẩn trên Portal, không ảnh hưởng kịch bản và bài tập.'}
@@ -343,7 +353,7 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
       <ConfirmDialog
         open={confirmRetire}
         onOpenChange={setConfirmRetire}
-        title={uploaded ? 'Ngừng dùng phương tiện' : drivable ? 'Ngừng dùng xe' : 'Ngừng dùng thiết bị'}
+        title={`Ngừng dùng ${nounOf(v)}`}
         description={
           drivable
             ? `Bạn có chắc muốn ngừng dùng ${v.name}? Học viên sẽ không thấy xe này cùng kịch bản và bài tập của nó; bài đã giao còn mở vẫn hiện tới khi đóng.`

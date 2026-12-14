@@ -62,7 +62,7 @@ export const TARGET_LABELS: Record<string, string> = {
   USER: 'Tài khoản',
   CLASS: 'Lớp học',
   CLASS_EXERCISE: 'Bài giao',
-  VEHICLE: 'Phương tiện',
+  VEHICLE: 'Xe, thiết bị',
   EXERCISE: 'Bài tập',
   EXERCISE_VERSION: 'Phiên bản bài tập',
   WEATHER_PRESET: 'Thời tiết',

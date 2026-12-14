@@ -146,7 +146,7 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
         columns={columns}
         rows={rows}
         getRowId={(c) => c.id}
-        emptyMessage="Xe này chưa có bộ phận nào. Bộ phận lấy theo danh mục của bản client."
+        emptyMessage="Chưa có bộ phận nào. Bộ phận lấy theo danh mục của bản client."
         caption={`Bộ phận của ${vehicle.name}`}
       />
 

@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { FilterPills } from '@/shared/components/FilterPills';
 import { FormField } from '@/shared/components/FormField';
 
 import {
@@ -23,7 +22,7 @@ import {
   useUploadModel,
   useVehicleTypes,
 } from '../api/authoringApi';
-import { GROUP_LABELS, type VehicleDetail, type VehicleGroup } from '../types';
+import { GROUP_LABELS, GROUP_NOUNS, type VehicleDetail, type VehicleGroup } from '../types';
 import { checkModelFile } from '../utils/modelFile';
 import { suggestCode } from '../utils/pieces';
 
@@ -34,7 +33,7 @@ const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/;
 
 interface CreateVehicleDialogProps {
   open: boolean;
-  /** Nhóm đang xem ở W-04: chọn sẵn loại đầu tiên của nhóm. */
+  /** Nhóm đang xem ở W-04: chỉ tạo được loại của nhóm này (Duy 15/12: "Thêm xe" không được ra dolly). */
   group: VehicleGroup;
   onOpenChange: (open: boolean) => void;
   onCreated: (vehicle: VehicleDetail) => void;
@@ -71,7 +70,6 @@ function CreateForm({
   const [code, setCode] = useState<string | null>(null); // null = theo tên
   const [picked, setPicked] = useState<string | null>(null);
   const [typeName, setTypeName] = useState('');
-  const [typeGroup, setTypeGroup] = useState<VehicleGroup>(group);
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [formErrors, setFormErrors] = useState<string[]>([]);
@@ -79,20 +77,22 @@ function CreateForm({
   /** Đã tạo xong nhưng model bị từ chối: lần bấm sau chỉ tải lại file, không tạo thêm bản nháp nữa. */
   const [created, setCreated] = useState<VehicleDetail | null>(null);
 
-  const list = types.data ?? [];
-  const typeId = picked ?? (list.find((t) => t.group === group) ?? list[0])?.id ?? '';
+  const noun = GROUP_NOUNS[group];
+  const list = (types.data ?? []).filter((t) => t.group === group);
+  // Nhóm chưa có loại nào thì mở sẵn ô thêm loại
+  const typeId = picked ?? list[0]?.id ?? (types.data ? NEW_TYPE : '');
   const shownCode = code ?? suggestCode(name);
   const busy = create.isPending || createType.isPending || upload.isPending;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const next: Errors = {};
-    if (!name.trim()) next.name = 'Ô Tên phương tiện là bắt buộc.';
+    if (!name.trim()) next.name = `Ô Tên ${noun} là bắt buộc.`;
     else if (name.trim().length > 100) next.name = 'Tên tối đa 100 ký tự.';
-    if (!CODE_PATTERN.test(shownCode))
+    if (name.trim() && !CODE_PATTERN.test(shownCode))
       next.code = 'Mã từ 2 đến 32 ký tự: chữ không dấu, số, gạch dưới, gạch nối.';
     if (!created && typeId === NEW_TYPE && !typeName.trim()) next.type = 'Nhập tên loại mới.';
-    else if (!created && !typeId) next.type = 'Chọn loại phương tiện.';
+    else if (!created && !typeId) next.type = `Chọn loại ${noun}.`;
     if (file) next.file = checkModelFile(file) ?? undefined;
     setErrors(next);
     setFormErrors([]);
@@ -107,7 +107,7 @@ function CreateForm({
           const type = await createType.mutateAsync({
             code: suggestCode(typeName).replace(/-/g, '_'),
             name: typeName.trim(),
-            group: typeGroup,
+            group,
           });
           id = type.id;
           setPicked(id);
@@ -134,37 +134,57 @@ function CreateForm({
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-5">
       <DialogHeader>
-        <DialogTitle>Thêm phương tiện</DialogTitle>
+        <DialogTitle>Thêm {noun}</DialogTitle>
         <DialogDescription>
-          Phương tiện mới dùng cho màn Tìm hiểu xe. Học viên chỉ thấy sau khi bạn bấm Đưa vào sử dụng.
+          Học viên xem ở màn Tìm hiểu của bản mô phỏng, chỉ thấy sau khi bạn bấm Đưa vào sử dụng.
         </DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          id="new-vehicle-name"
-          label="Tên phương tiện"
-          error={errors.name}
-          className="sm:col-span-2"
-        >
+        <FormField id="new-vehicle-name" label={`Tên ${noun}`} error={errors.name} className="sm:col-span-2">
           <Input
             value={name}
             disabled={busy || Boolean(created)}
             autoComplete="off"
-            placeholder="Moóc hàng có mái che"
+            placeholder={group === 'VEHICLE' ? 'Xe băng chuyền' : 'Moóc hàng có mái che'}
             onChange={(e) => setName(e.target.value)}
           />
         </FormField>
-        <FormField id="new-vehicle-code" label="Mã" error={errors.code} hint="Không đổi được sau khi tạo.">
-          <Input
-            value={shownCode}
-            disabled={busy || Boolean(created)}
-            autoComplete="off"
-            className="font-mono"
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField id="new-vehicle-type" label="Loại" error={typeId === NEW_TYPE ? undefined : errors.type}>
+        {code !== null || errors.code ? (
+          <FormField
+            id="new-vehicle-code"
+            label="Mã"
+            error={errors.code}
+            hint="Không đổi được sau khi tạo."
+            className="sm:col-span-2"
+          >
+            <Input
+              value={shownCode}
+              disabled={busy || Boolean(created)}
+              autoComplete="off"
+              className="font-mono"
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+        ) : shownCode ? (
+          <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+            Mã <span className="font-mono text-foreground">{shownCode}</span>, không đổi được sau khi tạo.{' '}
+            <button
+              type="button"
+              disabled={busy || Boolean(created)}
+              onClick={() => setCode(shownCode)}
+              className="cursor-pointer underline underline-offset-4"
+            >
+              Sửa
+            </button>
+          </p>
+        ) : null}
+        <FormField
+          id="new-vehicle-type"
+          label="Loại"
+          error={typeId === NEW_TYPE ? undefined : errors.type}
+          className="sm:col-span-2"
+        >
           <NativeSelect
             value={typeId}
             disabled={busy || Boolean(created) || types.isPending}
@@ -187,22 +207,11 @@ function CreateForm({
               value={typeName}
               disabled={busy}
               autoComplete="off"
-              placeholder="Xe băng chuyền"
+              placeholder={group === 'VEHICLE' ? 'Xe nâng hàng' : 'Moóc chở nước'}
               onChange={(e) => setTypeName(e.target.value)}
             />
           </FormField>
-          <div className="grid gap-2">
-            <span className="text-sm font-medium">Hiện ở tab</span>
-            <FilterPills
-              label="Hiện ở tab"
-              value={typeGroup}
-              onChange={setTypeGroup}
-              options={[
-                { value: 'VEHICLE', label: GROUP_LABELS.VEHICLE },
-                { value: 'EQUIPMENT', label: GROUP_LABELS.EQUIPMENT },
-              ]}
-            />
-          </div>
+          <p className="text-xs text-muted-foreground">Loại mới nằm ở tab {GROUP_LABELS[group]}.</p>
         </div>
       ) : null}
 

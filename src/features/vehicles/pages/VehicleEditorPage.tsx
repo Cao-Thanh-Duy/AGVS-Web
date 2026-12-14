@@ -47,7 +47,7 @@ import { PlaybackBar } from '../components/PlaybackBar';
 import { PublishControl } from '../components/PublishControl';
 import { VehicleStatusBadge } from '../components/VehicleStatusBadge';
 import { useActionDraft } from '../hooks/useActionDraft';
-import { isUploaded, type ComponentAction, type VehicleDetail, type VehicleModel } from '../types';
+import { isUploaded, nounOf, type ComponentAction, type VehicleDetail, type VehicleModel } from '../types';
 import { firstBroken, newDraft, toDraft, topPieces } from '../utils/actionDraft';
 import { PlaybackClock } from '../utils/actionTimeline';
 import { pieceOwners } from '../utils/pieces';
@@ -64,7 +64,7 @@ export function VehicleEditorPage() {
   if (vehicle.isPending)
     return (
       <StateBox>
-        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải phương tiện…
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải…
       </StateBox>
     );
   if (vehicle.isError)
@@ -261,7 +261,7 @@ function Editor({ vehicle }: { vehicle: VehicleDetail }) {
         to={`${ROUTES.vehicles}?vehicle=${vehicle.id}`}
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden /> Thông tin phương tiện
+        <ArrowLeft className="size-4" aria-hidden /> Thông tin {nounOf(vehicle)}
       </Link>
       <PageHeader
         title={vehicle.name}

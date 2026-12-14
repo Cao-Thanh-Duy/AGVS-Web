@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (A) · Gọi đúng "xe" và "thiết bị", Thêm xe không còn ra dolly
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-A-ten-goi`; Duy 15/12: "Thêm phương tiện" mà lại thêm được dolly; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn A): menu và trang W-04 tên "Xe và thiết bị", tab "Xe" · "Thiết bị kéo đẩy"; nút là "Thêm xe" / "Thêm thiết bị" theo tab, hộp tạo chỉ liệt kê loại của tab đó, loại thêm mới vào đúng tab. Câu thông báo, hộp xác nhận dùng `nounOf`.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend thật (CSDL tạm): 6 phép kiểm — chữ ở trang, menu, hai hộp tạo, danh sách loại từng tab.
+**Còn lại**: tab bên Unity đổi ở bản build sau; B – E của plan.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-14 · WEB-VEHICLE-CRUD (2b) · Soạn và chạy thử hoạt động của bộ phận trên model 3D (contract.54)
 
 **Đã làm** (nhánh `feature/WEB-VEHICLE-CRUD-2b`; nhận xét hội đồng 12/12 điểm 2; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 2b; Web #191 đã merge):

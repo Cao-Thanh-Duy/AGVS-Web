@@ -97,7 +97,7 @@ export function MotionCard({
               id={id}
               pieces={pieces}
               model={model}
-              hint={m.typeCode === 'SHAKE' ? 'Không chọn mảnh nào thì rung cả phương tiện.' : undefined}
+              hint={m.typeCode === 'SHAKE' ? 'Không chọn mảnh nào thì rung cả model.' : undefined}
               error={errorOf('nodes')}
               picking={editor.pick === 'pieces'}
               onPicking={(on) => editor.setPick(on ? 'pieces' : null)}

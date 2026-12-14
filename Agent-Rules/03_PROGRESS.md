@@ -75,6 +75,7 @@
 - Tab Tiến độ thành Tổng kết lớp: 4 ô (làm hết, đạt hết, điểm TB theo trọng số, số học viên theo xếp loại), cột Xếp loại + % thời gian, nút Xuất PDF / CSV.
 - W-12 cột Xếp loại; W-13 ô Xếp loại + % thời gian ước tính; báo cáo khoá có xếp loại cả khoá và từng lớp.
 - W-06 tab Quy tắc chấm điểm: nhóm "Xếp loại trình độ" (5 mốc, kiểm Giỏi ≥ Khá, thời gian tăng dần).
+- Xếp loại học viên = trung bình theo trọng số xếp loại các bài đã làm (Duy 15/12 nới); chú thích tab Tổng kết và báo cáo khoá ghi rõ.
 - `shared/components/LevelBadge.tsx`, `shared/constants/levels.ts` dùng chung.
   **Kiểm tra**: typecheck, lint, build sạch; thử trình duyệt với Backend + CSDL demo cục bộ 32/32.
   **Thay đổi hợp đồng API**: dùng contract.56.

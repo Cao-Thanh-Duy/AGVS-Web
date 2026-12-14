@@ -3781,7 +3781,7 @@ export interface components {
          * @enum {string|null}
          */
         ProficiencyLevel: "EXCELLENT" | "GOOD" | "AVERAGE" | "NEEDS_PRACTICE" | null;
-        /** @description contract.56 — số học viên theo xếp loại; unrated = chưa làm hết bài giao */
+        /** @description contract.56 — số học viên theo xếp loại; unrated = chưa có bài nào xếp loại được */
         LevelCounts: {
             excellent: number;
             good: number;
@@ -4604,7 +4604,7 @@ export interface components {
             /** @description Số bài luyện tập đã tự làm ngoài lớp */
             selfPracticeCount: number;
             cells: components["schemas"]["ProgressCell"][];
-            /** @description contract.56 — chỉ khi đã làm hết bài giao; điểm, thời gian theo trọng số bài giao */
+            /** @description contract.56 — trung bình có trọng số xếp loại các bài (Giỏi 3, Khá 2, Trung bình 1, Cần luyện thêm 0; ≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình); bài đã đóng hoặc quá hạn không cho làm trễ mà chưa làm tính Cần luyện thêm; null = chưa bài nào xếp loại được */
             level?: components["schemas"]["ProficiencyLevel"];
             timePct?: number | null;
         };

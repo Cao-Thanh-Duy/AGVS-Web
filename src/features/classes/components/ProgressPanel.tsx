@@ -219,8 +219,9 @@ export function ProgressPanel({ classId }: { classId: string }) {
       {data ? (
         <p className="text-xs text-muted-foreground">
           Điểm xanh là đạt, đỏ là chưa đạt, — là chưa làm; ×N là số lượt. Bấm điểm để mở lượt tính điểm. Tự
-          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Xếp loại theo điểm và thời gian
-          làm so với thời gian ước tính của bài; học viên làm hết bài giao mới được xếp loại.
+          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Xếp loại từng bài theo điểm và
+          thời gian làm so với thời gian ước tính; xếp loại học viên là trung bình theo trọng số các bài đã
+          làm (bài lỡ hạn tính Cần luyện thêm).
         </p>
       ) : null}
     </section>

@@ -185,8 +185,8 @@ export function CourseDetailPage() {
         {r ? (
           <p className="text-xs text-muted-foreground">
             Mỗi lượt giao là một học viên với một bài giao của lớp. Đã làm, đạt tính theo cách lấy điểm của
-            bài giao; điểm trung bình theo trọng số bài giao. Học viên làm hết bài giao của lớp mới được xếp
-            loại. Bấm tên lớp để xem tiến độ từng học viên.
+            bài giao; điểm trung bình theo trọng số bài giao. Xếp loại học viên là trung bình theo trọng số
+            xếp loại các bài đã làm. Bấm tên lớp để xem tiến độ từng học viên.
           </p>
         ) : null}
       </section>

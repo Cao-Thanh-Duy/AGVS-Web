@@ -56,7 +56,12 @@ function checkDue(local: string): string | null {
   return new Date(local).getTime() > Date.now() ? null : 'Hạn nộp phải ở tương lai.'; // MSG-31
 }
 
-const DEFAULT_OPTIONS: AssignmentOptions = { maxAttempts: null, scoringMethod: 'BEST', allowLate: true };
+const DEFAULT_OPTIONS: AssignmentOptions = {
+  maxAttempts: null,
+  scoringMethod: 'BEST',
+  allowLate: true,
+  weight: 1,
+};
 
 /** Ô "Số lần làm" (chuỗi để gõ được) → số, null = không giới hạn; trả lỗi khi ngoài 1 – 20. */
 function parseAttempts(text: string): { value: number | null; error?: string } {
@@ -71,7 +76,8 @@ function parseAttempts(text: string): { value: number | null; error?: string } {
 /** Tóm tắt tuỳ chọn ở bảng: "3 lần · Trung bình các lượt". */
 function optionsSummary(a: Assignment): string {
   const times = a.maxAttempts ? `${a.maxAttempts} lần` : 'Không giới hạn';
-  return `${times} · ${SCORING_METHODS[a.scoringMethod ?? 'BEST'].label}`;
+  const weight = (a.weight ?? 1) > 1 ? ` · trọng số ×${a.weight}` : '';
+  return `${times} · ${SCORING_METHODS[a.scoringMethod ?? 'BEST'].label}${weight}`;
 }
 
 type Dialog =
@@ -197,6 +203,7 @@ export function AssignmentsPanel({
         </h2>
         {canAssign ? (
           <Button size="sm" onClick={() => setDialog({ kind: 'assign' })} disabled={archived}>
+            {/* lớp sắp mở hoặc đã kết thúc chưa giao bài được (contract.56) */}
             <Plus aria-hidden /> Giao bài
           </Button>
         ) : (
@@ -412,6 +419,7 @@ function DueForm({ assignment, onClose }: { assignment: Assignment; onClose: () 
     maxAttempts: assignment.maxAttempts ?? null,
     scoringMethod: assignment.scoringMethod ?? 'BEST',
     allowLate: assignment.allowLate ?? true,
+    weight: assignment.weight ?? 1,
   });
   const [attempts, setAttempts] = useState(assignment.maxAttempts ? String(assignment.maxAttempts) : '');
   const [error, setError] = useState<string>();
@@ -535,6 +543,23 @@ function OptionsFields({
           </NativeSelect>
         </FormField>
       </div>
+      <FormField
+        id={`${idPrefix}-weight`}
+        label="Trọng số trong điểm tổng kết"
+        hint="Bài quan trọng hơn thì đặt cao hơn. Điểm trung bình của học viên, lớp, khoá tính theo trọng số."
+      >
+        <NativeSelect
+          value={String(options.weight)}
+          onChange={(e) => onOptions({ ...options, weight: Number(e.target.value) })}
+        >
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+            <option key={n} value={n}>
+              ×{n}
+              {n === 1 ? ' (mặc định)' : ''}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
       <label className="flex cursor-pointer items-start gap-3 text-sm">
         <RoundCheck
           checked={options.allowLate}

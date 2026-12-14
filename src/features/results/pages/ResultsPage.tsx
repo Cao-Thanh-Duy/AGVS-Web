@@ -14,6 +14,7 @@ import { PageHeader } from '@/features/portal';
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
+import { LevelBadge } from '@/shared/components/LevelBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { saveBlob } from '@/shared/utils/files';
@@ -168,6 +169,13 @@ export function ResultsPage() {
       ),
     },
     { key: 'best', header: 'Điểm cao nhất', cell: (r) => r.bestScore ?? '—', className: 'w-28' },
+    // hội đồng 12/12: xếp loại theo điểm và thời gian so với ước tính (contract.56)
+    {
+      key: 'level',
+      header: 'Xếp loại',
+      cell: (r) => (r.status === 'NOT_STARTED' ? '—' : <LevelBadge level={r.level} timePct={r.timePct} />),
+      className: 'hidden w-32 sm:table-cell',
+    },
     { key: 'count', header: 'Số lần', cell: (r) => r.attemptCount, className: 'hidden w-20 sm:table-cell' },
     {
       key: 'last',

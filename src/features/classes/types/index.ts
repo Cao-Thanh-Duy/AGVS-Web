@@ -14,11 +14,12 @@ export type ClassProgress = Schema<'ClassProgress'>;
 export type ProgressTrainee = Schema<'ProgressTrainee'>;
 export type ProgressCell = Schema<'ProgressCell'>;
 
-/** Tuỳ chọn bài giao (Duy 28/11, contract.34): maxAttempts null = không giới hạn. */
+/** Tuỳ chọn bài giao (Duy 28/11, contract.34): maxAttempts null = không giới hạn; weight 1 – 10 (contract.56). */
 export interface AssignmentOptions {
   maxAttempts: number | null;
   scoringMethod: ScoringMethod;
   allowLate: boolean;
+  weight: number;
 }
 
 /** Cách lấy điểm khi học viên làm nhiều lượt — nhãn ngắn và câu giải thích. */
@@ -33,7 +34,8 @@ export const SCORING_METHODS: Record<ScoringMethod, { label: string; hint: strin
 };
 
 export const CLASS_STATUS_LABELS: Record<ClassStatus, string> = {
-  ACTIVE: 'Đang dùng',
+  PLANNED: 'Sắp mở',
+  ACTIVE: 'Đang học',
   ARCHIVED: 'Đã kết thúc',
 };
 

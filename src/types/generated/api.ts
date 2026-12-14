@@ -1714,6 +1714,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classes/{classId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bắt đầu lớp sắp mở (contract.56) */
+        post: operations["startClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mở lại lớp đã kết thúc; khoá phải đang mở (contract.56) */
+        post: operations["reopenClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classes/{classId}/class-code": {
         parameters: {
             query?: never;
@@ -2162,6 +2200,23 @@ export interface paths {
          * @description Hai loại dòng (`kind`): ASSIGNED = một học viên × một bài giao của lớp (enrollment ASSIGNED, bài giao đã huỷ bị bỏ); LEARN / PRACTICE = một học viên × một bài tự luyện ngoài lớp đã làm ít nhất một lần (`className`, `assignmentId` null). Chạy thử, trình diễn không tính. Mặc định trả cả hai; `source` = CLASS chỉ bài giao, SELF chỉ tự luyện; lọc `classId` thì chỉ còn bài giao của lớp đó. Tự luyện: giảng viên thấy học viên các lớp mình, Training Manager thấy mọi học viên. `lastSessionId` = phiên đã kết thúc gần nhất (mở W-13). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ). `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
          */
         get: operations["listTraineeResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bản tổng kết lớp PDF / CSV (contract.56) */
+        get: operations["exportClassReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2654,6 +2709,7 @@ export interface components {
             /** @description RETIRED = ngừng dùng, không có trong gói nội dung client (contract.17) */
             status: components["schemas"]["ActiveStatus"];
         };
+        /** @description contract.55 — xe / thiết bị tự thêm còn là bản nháp (DRAFT) hoặc đang ngừng dùng thì location, function để chuỗi rỗng được; đang dùng hoặc có sẵn thì bắt buộc (400). Đưa vào sử dụng khi còn bộ phận thiếu thì 422 VEHICLE_INCOMPLETE. */
         VehicleComponentInput: {
             /** @example F16D-009 */
             code?: string | null;
@@ -3433,6 +3489,19 @@ export interface components {
             };
             /** @description contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20) */
             groups?: components["schemas"]["MistakeGroupWeight"][] | null;
+            /** @description contract.56 — mốc xếp loại: Giỏi = điểm ≥ excellentScore và thời gian ≤ excellentTimePct %; Khá tương tự; Trung bình = đạt và thời gian ≤ averageTimePct %; còn lại Cần luyện thêm. Bỏ trống khi lưu = giữ nguyên */
+            levels?: {
+                /** @example 90 */
+                excellentScore: number;
+                /** @example 80 */
+                excellentTimePct: number;
+                /** @example 80 */
+                goodScore: number;
+                /** @example 100 */
+                goodTimePct: number;
+                /** @example 120 */
+                averageTimePct: number;
+            } | null;
             /** @description contract.52 — trọng số giai đoạn: default = mặc định khi người soạn không chọn, [min, max] = khoảng người soạn được chọn (số nguyên, 1 ≤ min ≤ default ≤ max ≤ 10). Bỏ trống khi lưu = giữ nguyên */
             stageWeight?: {
                 /** @example 1 */
@@ -3702,8 +3771,35 @@ export interface components {
             /** @description Bắt buộc khi RETURN */
             reason?: string;
         };
-        /** @enum {string} */
-        ClassStatus: "ACTIVE" | "ARCHIVED";
+        /**
+         * @description contract.56 — PLANNED = sắp mở (nhận học viên, chưa giao bài) → ACTIVE (POST /start) → ARCHIVED = đã kết thúc (POST /archive), mở lại được (POST /reopen)
+         * @enum {string}
+         */
+        ClassStatus: "ACTIVE" | "ARCHIVED" | "PLANNED";
+        /**
+         * @description contract.56 — xếp loại theo điểm và % thời gian ước tính (mốc ở ScoringSettings.levels); null = chưa xếp loại
+         * @enum {string|null}
+         */
+        ProficiencyLevel: "EXCELLENT" | "GOOD" | "AVERAGE" | "NEEDS_PRACTICE" | null;
+        /** @description contract.56 — số học viên theo xếp loại; unrated = chưa có bài nào xếp loại được */
+        LevelCounts: {
+            excellent: number;
+            good: number;
+            average: number;
+            needsPractice: number;
+            unrated: number;
+        };
+        /** @description contract.56 — tổng kết lớp; averageScore theo trọng số bài giao */
+        ClassSummary: {
+            traineeCount: number;
+            assignmentCount: number;
+            /** @description Học viên đã làm hết bài giao */
+            finishedTrainees: number;
+            /** @description Học viên đạt hết bài giao */
+            passedTrainees: number;
+            averageScore: number | null;
+            levels: components["schemas"]["LevelCounts"];
+        };
         ClassInput: {
             /** @example K18 - F16D - Ca sáng */
             name: string;
@@ -3711,6 +3807,8 @@ export interface components {
             /** @default true */
             joiningOpen: boolean;
             rowVersion?: string | null;
+            /** @description contract.56 — true = tạo ở trạng thái PLANNED (sắp mở); bỏ trống = false; chỉ xét khi tạo */
+            planned?: boolean;
             /**
              * Format: uuid
              * @description contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ
@@ -3781,6 +3879,7 @@ export interface components {
             passedCount: number;
             averageScore?: number | null;
             traineesAllPassed: number;
+            levels: components["schemas"]["LevelCounts"];
             classes: {
                 /** Format: uuid */
                 classId: string;
@@ -3794,6 +3893,7 @@ export interface components {
                 passedCount: number;
                 averageScore?: number | null;
                 traineesAllPassed: number;
+                levels: components["schemas"]["LevelCounts"];
             }[];
         };
         TrainingClass: {
@@ -3890,6 +3990,8 @@ export interface components {
             scoringMethod?: components["schemas"]["ScoringMethod"];
             /** @description contract.34 — quá hạn còn cho làm (lượt ghi trễ); mặc định true */
             allowLate?: boolean | null;
+            /** @description contract.56 — trọng số trong điểm tổng kết học viên / lớp / khoá; mặc định 1 */
+            weight?: number | null;
         };
         Assignment: {
             /** Format: uuid */
@@ -3916,6 +4018,8 @@ export interface components {
             scoringMethod?: components["schemas"]["ScoringMethod"];
             /** @description contract.34 */
             allowLate?: boolean;
+            /** @description contract.56 — trọng số 1 – 10 */
+            weight: number;
         };
         ClientContentPackage: {
             /**
@@ -4299,6 +4403,9 @@ export interface components {
             clientVersion?: string;
             /** Format: uuid */
             exerciseVersionId?: string | null;
+            level?: components["schemas"]["ProficiencyLevel"];
+            /** @description contract.56 — thời gian làm so với ước tính (%) */
+            timePct?: number | null;
             /** @description contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên */
             canComment?: boolean;
             /** @description contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt */
@@ -4440,6 +4547,9 @@ export interface components {
             /** Format: date-time */
             lastAttemptAt?: string | null;
             frequentMistakes?: components["schemas"]["MistakeType"][];
+            level?: components["schemas"]["ProficiencyLevel"];
+            /** @description contract.56 — thời gian làm so với thời gian ước tính của bài (%) */
+            timePct?: number | null;
         };
         TraineeResultPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["TraineeResult"][];
@@ -4453,6 +4563,7 @@ export interface components {
             exercises: components["schemas"]["ProgressExercise"][];
             /** @description Hàng — học viên của lớp; cells cùng thứ tự với exercises */
             trainees: components["schemas"]["ProgressTrainee"][];
+            summary: components["schemas"]["ClassSummary"];
         };
         ProgressExercise: {
             /** Format: uuid */
@@ -4472,6 +4583,8 @@ export interface components {
             passedCount: number;
             /** @description Trung bình điểm của học viên đã có điểm */
             averageScore: number | null;
+            /** @description contract.56 — trọng số bài giao */
+            weight: number;
         };
         ProgressTrainee: {
             /** Format: uuid */
@@ -4491,6 +4604,9 @@ export interface components {
             /** @description Số bài luyện tập đã tự làm ngoài lớp */
             selfPracticeCount: number;
             cells: components["schemas"]["ProgressCell"][];
+            /** @description contract.56 — trung bình có trọng số xếp loại các bài (Giỏi 3, Khá 2, Trung bình 1, Cần luyện thêm 0; ≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình); bài đã đóng hoặc quá hạn không cho làm trễ mà chưa làm tính Cần luyện thêm; null = chưa bài nào xếp loại được */
+            level?: components["schemas"]["ProficiencyLevel"];
+            timePct?: number | null;
         };
         ProgressCell: {
             /** Format: uuid */
@@ -4509,6 +4625,9 @@ export interface components {
             bestSessionId: string | null;
             /** Format: uuid */
             lastSessionId: string | null;
+            level?: components["schemas"]["ProficiencyLevel"];
+            /** @description contract.56 — thời gian làm so với thời gian ước tính của bài (%) */
+            timePct?: number | null;
         };
         ResultSummary: {
             /** @example 32 */
@@ -7424,6 +7543,56 @@ export interface operations {
             };
         };
     };
+    startClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    reopenClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingClass"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
     regenerateClassCode: {
         parameters: {
             query?: never;
@@ -7654,6 +7823,8 @@ export interface operations {
                     maxAttempts?: number | null;
                     scoringMethod?: components["schemas"]["ScoringMethod"];
                     allowLate?: boolean | null;
+                    /** @description contract.56 — bỏ trống = giữ nguyên */
+                    weight?: number | null;
                 };
             };
         };
@@ -8058,6 +8229,33 @@ export interface operations {
                 };
             };
             400: components["responses"]["ValidationFailed"];
+        };
+    };
+    exportClassReport: {
+        parameters: {
+            query?: {
+                format?: "PDF" | "CSV";
+            };
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getClassProgress: {

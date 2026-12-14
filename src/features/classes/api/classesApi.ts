@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
+import { saveBlob } from '@/shared/utils/files';
 
 import type {
   AddMembersResult,
@@ -104,13 +105,26 @@ export function useSaveClass() {
   });
 }
 
-/** Kết thúc (lưu trữ) lớp hoặc tạo lại mã lớp (mã cũ hết hiệu lực). */
+/** Bắt đầu lớp sắp mở, kết thúc / mở lại lớp (contract.56), hoặc tạo lại mã lớp (mã cũ hết hiệu lực). */
 export function useClassAction() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: 'archive' | 'class-code' }) =>
+    mutationFn: async ({ id, action }: { id: string; action: ClassAction }) =>
       (await http.post<TrainingClass>(`/classes/${id}/${action}`, {})).data,
     onSuccess: invalidate,
+  });
+}
+
+export type ClassAction = 'start' | 'archive' | 'reopen' | 'class-code';
+
+/** Bản tổng kết lớp PDF / CSV (contract.56). */
+export function useClassReport() {
+  return useMutation({
+    mutationFn: async ({ id, format }: { id: string; format: 'PDF' | 'CSV' }) => {
+      const res = await http.get<Blob>(`/classes/${id}/report`, { params: { format }, responseType: 'blob' });
+      const name = /filename="?([^";]+)/.exec(String(res.headers['content-disposition'] ?? ''))?.[1];
+      saveBlob(res.data, name ?? `tong-ket-lop.${format.toLowerCase()}`);
+    },
   });
 }
 

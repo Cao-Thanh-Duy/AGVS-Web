@@ -9,7 +9,9 @@ import {
   ChartNoAxesColumn,
   GraduationCap,
   Pencil,
+  Play,
   RefreshCw,
+  RotateCcw,
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -26,7 +28,14 @@ import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
-import { useAssignments, useClass, useClassAction, useMembers, useSaveClass } from '../api/classesApi';
+import {
+  useAssignments,
+  useClass,
+  useClassAction,
+  useMembers,
+  useSaveClass,
+  type ClassAction,
+} from '../api/classesApi';
 import { AssignmentsPanel } from '../components/AssignmentsPanel';
 import { ClassDialog } from '../components/ClassDialog';
 import { MembersPanel } from '../components/MembersPanel';
@@ -35,19 +44,32 @@ import { CLASS_STATUS_LABELS } from '../types';
 
 type Tab = 'members' | 'assignments' | 'progress';
 
+type Confirm = ClassAction | 'joining';
+
 const CONFIRM: Record<
-  'archive' | 'class-code' | 'joining',
+  Confirm,
   {
     title: (open: boolean) => string;
     description: (open: boolean) => string;
     label: (open: boolean) => string;
   }
 > = {
+  start: {
+    title: () => 'Bắt đầu lớp?',
+    description: () => 'Lớp chuyển sang Đang học và giao bài được. Học viên đã vào lớp giữ nguyên.',
+    label: () => 'Bắt đầu lớp',
+  },
   archive: {
     title: () => 'Kết thúc lớp này?',
     description: () =>
-      'Lớp chuyển sang Đã kết thúc: không sửa, không thêm học viên, không giao bài mới, học viên không vào lớp được nữa. Bài giao đang mở vẫn mở và kết quả được giữ.',
+      'Lớp chuyển sang Đã kết thúc: không sửa, không thêm học viên, không giao bài mới, học viên không vào lớp được nữa. Bài giao đang mở vẫn mở và kết quả được giữ. Mở lại được khi khoá học còn mở.',
     label: () => 'Kết thúc lớp',
+  },
+  reopen: {
+    title: () => 'Mở lại lớp đã kết thúc?',
+    description: () =>
+      'Lớp trở lại Đang học: sửa, thêm học viên và giao bài được như trước. Khoá học của lớp phải còn mở.',
+    label: () => 'Mở lại lớp',
   },
   'class-code': {
     title: () => 'Tạo mã lớp mới?',
@@ -80,12 +102,13 @@ export function ClassDetailPage() {
   const action = useClassAction();
   const save = useSaveClass();
   const [editing, setEditing] = useState(false);
-  const [confirm, setConfirm] = useState<'archive' | 'class-code' | 'joining' | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
 
   if (cls.isPending) return <StateBox>Đang tải…</StateBox>;
   if (cls.isError || !cls.data) return <StateBox tone="error">{describeApiError(cls.error)}</StateBox>;
   const c = cls.data;
   const archived = c.status === 'ARCHIVED';
+  const planned = c.status === 'PLANNED';
   // lớp do người đang đăng nhập tạo (tên đăng nhập không phân biệt hoa thường)
   const isOwner = c.instructorUsername.toLowerCase() === user.username.toLowerCase();
 
@@ -117,13 +140,26 @@ export function ClassDetailPage() {
                 <Pencil aria-hidden /> Sửa
               </Button>
               {/* Duy 28/11: Đóng lớp = không nhận học viên mới (vào bằng mã) nhưng vẫn giao bài; Kết thúc = lưu trữ lớp */}
-              <Button variant="outline" onClick={() => setConfirm('joining')} disabled={archived}>
-                {c.joiningOpen ? <DoorClosed aria-hidden /> : <DoorOpen aria-hidden />}
-                {c.joiningOpen ? 'Đóng lớp' : 'Mở lại lớp'}
-              </Button>
-              <Button variant="outline" onClick={() => setConfirm('archive')} disabled={archived}>
-                <Flag aria-hidden /> Kết thúc
-              </Button>
+              {archived ? null : (
+                <Button variant="outline" onClick={() => setConfirm('joining')}>
+                  {c.joiningOpen ? <DoorClosed aria-hidden /> : <DoorOpen aria-hidden />}
+                  {c.joiningOpen ? 'Đóng lớp' : 'Mở lại lớp'}
+                </Button>
+              )}
+              {/* hội đồng 12/12: Sắp mở → Đang học → Đã kết thúc, mở lại được (contract.56) */}
+              {planned ? (
+                <Button onClick={() => setConfirm('start')}>
+                  <Play aria-hidden /> Bắt đầu lớp
+                </Button>
+              ) : archived ? (
+                <Button variant="outline" onClick={() => setConfirm('reopen')}>
+                  <RotateCcw aria-hidden /> Mở lại lớp
+                </Button>
+              ) : (
+                <Button variant="outline" onClick={() => setConfirm('archive')}>
+                  <Flag aria-hidden /> Kết thúc
+                </Button>
+              )}
             </>
           ) : (
             <Badge variant="secondary" className="gap-1.5">
@@ -178,7 +214,9 @@ export function ClassDetailPage() {
           <Badge variant="secondary" className="gap-1.5">
             <GraduationCap aria-hidden /> Giảng viên: {c.instructorName}
           </Badge>
-          <Badge variant={archived ? 'secondary' : 'default'}>{CLASS_STATUS_LABELS[c.status]}</Badge>
+          <Badge variant={c.status === 'ACTIVE' ? 'default' : 'secondary'}>
+            {CLASS_STATUS_LABELS[c.status]}
+          </Badge>
           <Badge variant="secondary">
             {c.joiningOpen ? 'Đang nhận học viên' : 'Đã đóng · không nhận học viên mới'}
           </Badge>
@@ -206,7 +244,7 @@ export function ClassDetailPage() {
           <MembersPanel classId={id} archived={archived} canEdit={isOwner} />
         </TabsContent>
         <TabsContent value="assignments" className="mt-4 min-w-0">
-          <AssignmentsPanel classId={id} archived={archived} canAssign={isOwner} />
+          <AssignmentsPanel classId={id} archived={archived || planned} canAssign={isOwner} />
         </TabsContent>
         <TabsContent value="progress" className="mt-4 min-w-0">
           <ProgressPanel classId={id} />

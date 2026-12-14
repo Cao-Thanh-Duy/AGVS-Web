@@ -12,15 +12,12 @@ import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { LevelCountsLine } from '@/shared/components/LevelBadge';
+import { CLASS_STATUS_LABELS } from '@/features/classes';
 
 import { useCourse, useCourseAction, useCourseReport } from '../api/coursesApi';
 import { CourseDialog } from '../components/CourseDialog';
 import { COURSE_STATUS_LABELS, courseSpan, type CourseReportClass } from '../types';
-
-const CLASS_STATUS: Record<CourseReportClass['status'], string> = {
-  ACTIVE: 'Đang dùng',
-  ARCHIVED: 'Đã kết thúc',
-};
 
 /** "12/30 · 40 %" — số ô trên tổng ô và tỉ lệ; không có ô thì "—". */
 function ratio(n: number, total: number): string {
@@ -61,7 +58,7 @@ export function CourseDetailPage() {
           </Link>
           <span className="text-xs text-muted-foreground">
             {k.instructorName}
-            {k.status === 'ACTIVE' ? '' : ` · ${CLASS_STATUS[k.status]}`}
+            {k.status === 'ACTIVE' ? '' : ` · ${CLASS_STATUS_LABELS[k.status]}`}
           </span>
         </div>
       ),
@@ -86,6 +83,12 @@ export function CourseDetailPage() {
       header: 'Đạt hết bài',
       className: 'w-28 font-mono',
       cell: (k) => `${k.traineesAllPassed}/${k.traineeCount}`,
+    },
+    {
+      key: 'levels',
+      header: 'Xếp loại',
+      className: 'min-w-56',
+      cell: (k) => <LevelCountsLine counts={k.levels} />,
     },
   ];
 
@@ -159,11 +162,17 @@ export function CourseDetailPage() {
             <Stat
               label="Điểm trung bình"
               value={r?.averageScore ?? (r ? '—' : undefined)}
-              sub="trên các bài đã có điểm"
+              sub="theo trọng số bài giao"
               mono
             />
           </dl>
         )}
+        {r ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl border border-border bg-card px-4 py-3">
+            <span className="text-sm font-medium">Xếp loại học viên</span>
+            <LevelCountsLine counts={r.levels} />
+          </div>
+        ) : null}
         <DataTable
           columns={columns}
           rows={r?.classes}
@@ -176,7 +185,8 @@ export function CourseDetailPage() {
         {r ? (
           <p className="text-xs text-muted-foreground">
             Mỗi lượt giao là một học viên với một bài giao của lớp. Đã làm, đạt tính theo cách lấy điểm của
-            bài giao; điểm trung bình trên các lượt giao đã có điểm. Bấm tên lớp để xem tiến độ từng học viên.
+            bài giao; điểm trung bình theo trọng số bài giao. Xếp loại học viên là trung bình theo trọng số
+            xếp loại các bài đã làm. Bấm tên lớp để xem tiến độ từng học viên.
           </p>
         ) : null}
       </section>

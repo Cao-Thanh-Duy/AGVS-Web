@@ -29,6 +29,7 @@ import {
   authoringErrors,
   useActions,
   useActionTypes,
+  useCreateComponent,
   useMoveComponents,
   useReadiness,
   useSetThumbnail,
@@ -53,6 +54,7 @@ import { ModelDialog } from './ModelDialog';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
 import { NewComponentDialog } from './NewComponentDialog';
 import { PieceList } from './PieceList';
+import { PieceMenu } from './PieceMenu';
 import { ResizeHandle } from './ResizeHandle';
 import { Notice, ViewerPane } from './ViewerPane';
 
@@ -66,6 +68,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const readiness = useReadiness(vehicle.id);
   const toggleNode = useTogglePiece(vehicle.id);
   const move = useMoveComponents(vehicle.id);
+  const create = useCreateComponent(vehicle.id);
   const thumbnail = useSetThumbnail(vehicle.id);
   const actions = useActions(vehicle.id);
   const actionTypes = useActionTypes();
@@ -78,12 +81,15 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const [mode, setMode] = useState<Mode>('parts');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const [naming, setNaming] = useState<{ parentId: string | null } | null>(null);
   const [leftTab, setLeftTab] = useState<'tree' | 'pieces'>('tree');
   const [picking, setPicking] = useState(false);
   const [showAssigned, setShowAssigned] = useState(true);
   const [hideAssigned, setHideAssigned] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
-  const [adding, setAdding] = useState<{ piece: string | null } | null>(null);
+  /** Hộp thêm bộ phận đầy đủ ô, chỉ dùng khi đang sử dụng: tên thôi thì máy chủ không nhận. */
+  const [adding, setAdding] = useState<{ piece: string | null; parentId: string | null } | null>(null);
   const [textDirty, setDirty] = useState(false);
   const dirty = textDirty || action.dirty;
   /** Việc chờ người dùng đồng ý bỏ phần chữ chưa lưu. */
@@ -97,15 +103,14 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     () => (model?.nodes ?? []).filter((n) => n.hasMesh && !owners.has(n.name)).map((n) => n.name),
     [model, owners],
   );
-  const partIssues = useMemo(
-    () =>
-      new Map(
-        (readiness.data?.issues ?? [])
-          .filter((i) => i.field.startsWith('components.'))
-          .map((i) => [i.field.slice('components.'.length), i.message]),
-      ),
-    [readiness.data],
-  );
+  const partIssues = useMemo(() => {
+    const all = new Map<string, string>();
+    for (const { field, message } of readiness.data?.issues ?? []) {
+      const id = field.startsWith('components.') ? field.slice('components.'.length) : null;
+      if (id) all.set(id, [all.get(id), message].filter(Boolean).join('. '));
+    }
+    return all;
+  }, [readiness.data]);
   const ordered = useMemo(
     () => [...(actions.data ?? [])].sort((a, b) => a.displayOrder - b.displayOrder),
     [actions.data],
@@ -199,9 +204,47 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
 
   const showError = (error: unknown) => toast.error(authoringErrors(error).join(' '));
 
-  function togglePiece(piece: string) {
-    const holder = selectedId && toggleNode(selectedId, piece, showError);
+  function togglePiece(piece: string, componentId = selectedId) {
+    const holder = componentId && toggleNode(componentId, piece, showError);
     if (holder) toast.error(`Mảnh này đã thuộc “${holder}”. Bỏ ở bộ phận đó trước.`);
+  }
+
+  const needsDetails = vehicle.status === 'ACTIVE';
+  function addPart(parentId: string | null) {
+    leave(() => {
+      setMode('parts');
+      setLeftTab('tree');
+      if (!left.open) left.toggle();
+      if (needsDetails) setAdding({ piece: null, parentId });
+      else setNaming({ parentId });
+    });
+  }
+
+  /** Chỉ cần tên: vị trí, chức năng điền ở cột phải, máy chủ đòi lúc đưa vào sử dụng. */
+  async function createPart(name: string, parentId: string | null, piece: string | null) {
+    try {
+      const part = await create.mutateAsync({
+        name,
+        zone: 'EXTERIOR',
+        location: '',
+        function: '',
+        highlightKey: '', // máy chủ tự sinh khoá
+        displayOrder: Math.max(0, ...components.map((c) => c.displayOrder)) + 1,
+        parentId,
+        nodes: piece ? [piece] : [],
+      });
+      openPart(part.id, piece === null);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  /** Mở bộ phận vừa tạo; chưa có mảnh thì vào chế độ gán luôn. */
+  function openPart(id: string, pick: boolean) {
+    setMode('parts');
+    setSelectedId(id);
+    setFocused(null);
+    setPicking(pick && Boolean(model));
   }
 
   /** Bấm mảnh cho chuyển động đang mở: bấm lại thì bỏ. */
@@ -215,7 +258,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     action.editMotion({ nodes: next }, 'nodes');
   }
 
-  function onPick(piece: string | null) {
+  function onPick(piece: string | null, at?: { x: number; y: number }) {
     if (action.draft) {
       if (piece && action.pick === 'pieces') pickForMotion(piece);
       return;
@@ -230,7 +273,10 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       select(owner.componentId);
     }
     // Giữ bộ phận đang chọn để gán được mảnh vừa bấm cho nó
-    else setFocused(piece);
+    else {
+      setFocused(piece);
+      setMenuAt(at ?? null);
+    }
   }
 
   async function takeThumbnail(of: VehicleModel, quiet: boolean) {
@@ -310,7 +356,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       label: 'Thêm bộ phận',
       icon: Plus,
       keys: 'N',
-      run: () => leave(() => setAdding({ piece: null })),
+      run: () => addPart(null),
     },
   ];
   const actionTools: Tool[] = [
@@ -481,6 +527,13 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               actions={mode === 'actions' ? ordered : null}
               openActionId={editing?.id ?? null}
               onOpenAction={(a) => a.id !== editing?.id && editAction(a, a.componentId)}
+              naming={naming}
+              onNamed={(name) => {
+                const parentId = naming?.parentId ?? null;
+                setNaming(null);
+                if (name) void createPart(name, parentId, null);
+              }}
+              onAddInside={addPart}
               onSelect={select}
               onMove={(items) => move.mutate(items, { onError: showError })}
             />
@@ -491,6 +544,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               focused={focused}
               onFocus={(p) => {
                 setFocused(p);
+                setMenuAt(null);
                 viewer.current?.focus([p]);
               }}
             />
@@ -543,24 +597,23 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               </Button>
             </Notice>
           ) : freePiece && !editing ? (
-            <Notice>
-              <span className="max-w-56 truncate font-mono text-xs">{freePiece}</span>
-              {selected ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    togglePiece(freePiece);
-                    setFocused(null);
-                  }}
-                >
-                  Gán vào <span className="max-w-32 truncate">“{selected.name}”</span>
-                </Button>
-              ) : null}
-              <Button size="sm" onClick={() => leave(() => setAdding({ piece: freePiece }))}>
-                <Plus aria-hidden /> Tạo bộ phận
-              </Button>
-            </Notice>
+            <PieceMenu
+              key={freePiece}
+              piece={freePiece}
+              at={menuAt}
+              components={components}
+              selected={selected}
+              busy={create.isPending}
+              needsDetails={needsDetails}
+              onAssign={(id) => {
+                togglePiece(freePiece, id);
+                setFocused(null);
+                select(id);
+              }}
+              onCreate={(name) => leave(() => void createPart(name, null, freePiece))}
+              onOpenDetails={() => leave(() => setAdding({ piece: freePiece, parentId: null }))}
+              onClose={() => setFocused(null)}
+            />
           ) : null}
         </ViewerPane>
 
@@ -591,7 +644,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           ) : !selected ? (
             <p className="p-4 text-sm text-muted-foreground">
               {components.length === 0
-                ? 'Bấm một mảnh trên model rồi chọn Tạo bộ phận để bắt đầu.'
+                ? 'Bấm một mảnh trên model rồi đặt tên để có bộ phận đầu tiên.'
                 : mode === 'parts'
                   ? 'Chọn một bộ phận trong cây hoặc trên model để sửa.'
                   : 'Chọn bộ phận cần hoạt động trong cây hoặc trên model.'}
@@ -640,15 +693,10 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       <NewComponentDialog
         vehicle={vehicle}
         open={adding !== null}
-        parentId={selectedId}
+        parentId={adding?.parentId ?? null}
         piece={adding?.piece ?? null}
         onOpenChange={(open) => !open && setAdding(null)}
-        onCreated={(id) => {
-          setMode('parts');
-          setSelectedId(id);
-          setFocused(null);
-          setPicking(!adding?.piece && Boolean(model)); // chưa có mảnh thì vào chế độ chọn mảnh luôn
-        }}
+        onCreated={(id) => openPart(id, !adding?.piece)}
       />
       <ConfirmDialog
         open={pending !== null}

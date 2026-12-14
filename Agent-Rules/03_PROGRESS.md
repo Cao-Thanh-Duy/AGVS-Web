@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · WEB-EDITOR-UI (C) · Thêm bộ phận chỉ bằng tên, ngay trên mảnh hoặc trong cây
+
+**Đã làm** (nhánh `feature/WEB-EDITOR-C-bo-phan`, sau #195; cần Backend #267 / contract.55): bấm mảnh chưa gán thì menu hiện cạnh chỗ bấm (`PieceMenu`): gán vào bộ phận đang chọn / bộ phận khác, hoặc gõ tên là thành bộ phận mới. Phím N và nút Thêm bộ phận gõ tên ngay trong cây; menu ⋯ / chuột phải của dòng có Thêm bộ phận con và 4 lệnh xếp (thay hàng nút mũi tên, kéo thả giữ nguyên); quá 8 bộ phận thì có ô tìm. Vị trí, Chức năng để trống được khi còn là bản nháp, ô trống có lời nhắc. Cột phải xếp lại: Tên, Vị trí, Chức năng, Mảnh, phần còn lại gập. Mục đang sử dụng vẫn dùng hộp thoại đủ ô vì máy chủ đòi đủ chữ ngay. Hộp tạo mới gập ô Mã thành một dòng.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend nhánh #267 (CSDL tạm), 17 phép kiểm: tạo 4 bộ phận của moóc không mở hộp thoại nào, gán sẵn mảnh, bộ phận con đúng cha, Esc thì thôi, menu xếp thứ tự, nhắc ô thiếu, điền sau rồi lưu.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-15 · WEB-EDITOR-UI (B) · Khung soạn mới: thanh công cụ, dải 4 bước, ba cột kéo được
 
 **Đã làm** (nhánh `feature/WEB-EDITOR-B-khung-cong-cu`, sau #194; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn B): tách `VehicleEditorPage` thành `VehicleEditor` (trạng thái), `EditorHeader`, `EditorToolbar`, `ViewerPane`, `ResizeHandle`. Đầu trang còn một dòng: tên, dải Model · Bộ phận · Hoạt động · Sử dụng (thiếu thì có dấu, bấm tới đúng chỗ), đã lưu hay chưa. Thanh công cụ có hai chế độ Bộ phận / Hoạt động; chế độ Hoạt động vẫn giữ cây, hoạt động hiện ngay dưới bộ phận của nó. Cột trái có tab Bộ phận / Mảnh chưa gán; hai cột kéo được bề rộng, gập được, nhớ trên máy. Phím tắt 1, 2, V, G, N, C, F, phím cách, Ctrl+S. Vào màn soạn thì thanh bên Portal tự thu, thoát ra về như đã chọn. Cách lưu không đổi.

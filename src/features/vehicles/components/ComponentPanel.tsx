@@ -25,16 +25,21 @@ const required = (label: string, n: number) =>
   text(n).refine((s) => s.trim() !== '', `Ô ${label} là bắt buộc.`);
 
 // giới hạn khớp Backend (VehicleComponentInputValidator)
-const schema = z.object({
+const draftSchema = z.object({
   name: required('Tên bộ phận', 100),
   zone: z.enum(['EXTERIOR', 'CABIN', 'EXTERNAL_EQUIPMENT']),
-  location: required('Vị trí', 500),
-  function: required('Chức năng', 1000),
+  location: text(500),
+  function: text(1000),
   operation: text(5000),
   inspection: text(5000),
   safetyNote: text(1000),
 });
-type FormValues = z.infer<typeof schema>;
+/** Đang sử dụng thì học viên đọc ngay nên không để trống được. */
+const liveSchema = draftSchema.extend({
+  location: required('Vị trí', 500),
+  function: required('Chức năng', 1000),
+});
+type FormValues = z.infer<typeof draftSchema>;
 
 const toForm = (c: VehicleComponent): FormValues => ({
   name: c.name,
@@ -88,10 +93,15 @@ export function ComponentPanel({
     reset,
     setError,
     formState: { errors, isDirty },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(c) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(vehicle.status === 'ACTIVE' ? liveSchema : draftSchema),
+    defaultValues: toForm(c),
+  });
   const pieces = c.nodes ?? [];
   const children = vehicle.components.filter((x) => x.parentId === c.id).length;
   const retired = c.status === 'RETIRED';
+  const hiddenError = Boolean(errors.operation ?? errors.inspection ?? errors.safetyNote ?? errors.zone);
+  const missing = (value: string) => (value ? undefined : 'Cần có trước khi đưa vào sử dụng.');
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -178,81 +188,106 @@ export function ComponentPanel({
       </div>
 
       <div className="grid gap-5">
-        <section aria-labelledby="pieces-title" className="grid gap-2">
-          <h3 id="pieces-title" className="text-sm font-medium">
-            Mảnh 3D
-          </h3>
-          {pieces.length > 0 ? (
-            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-              {pieces.map((p) => (
-                <li
-                  key={p}
-                  className="flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 font-mono text-xs"
-                >
-                  <span className="truncate">{p}</span>
-                  <button
-                    type="button"
-                    onClick={() => onRemovePiece(p)}
-                    aria-label={`Bỏ mảnh ${p}`}
-                    className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-input"
-                  >
-                    <X className="size-3" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {children > 0
-                ? 'Chưa có mảnh riêng. Bộ phận này chỉ gom nhóm các bộ phận con.'
-                : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
-            </p>
-          )}
-          <Button
-            variant={picking ? 'default' : 'outline'}
-            size="sm"
-            className="w-fit"
-            aria-pressed={picking}
-            disabled={!vehicle.currentModelId}
-            onClick={() => onPickingChange(!picking)}
-          >
-            <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
-          </Button>
-          {picking ? (
-            <p className="text-xs text-muted-foreground">
-              Bấm mảnh để gán, bấm lại để bỏ. Mỗi lần bấm được lưu ngay.
-            </p>
-          ) : null}
-        </section>
-
         <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="grid gap-4">
-          <FormField id="part-name" label="Tên bộ phận" error={errors.name?.message}>
+          <FormField id="part-name" label="Tên" error={errors.name?.message}>
             <Input {...register('name')} autoComplete="off" />
           </FormField>
-          <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
-            <NativeSelect {...register('zone')}>
-              {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
-                <option key={z} value={z}>
-                  {ZONE_LABELS[z]}
-                </option>
-              ))}
-            </NativeSelect>
+          <FormField
+            id="part-location"
+            label="Vị trí"
+            error={errors.location?.message}
+            hint={missing(c.location)}
+          >
+            <Input {...register('location')} autoComplete="off" placeholder="Hông trái thùng hàng" />
           </FormField>
-          <FormField id="part-location" label="Vị trí" error={errors.location?.message}>
-            <Input {...register('location')} autoComplete="off" />
+          <FormField
+            id="part-function"
+            label="Chức năng"
+            error={errors.function?.message}
+            hint={missing(c.function)}
+          >
+            <Textarea {...register('function')} rows={3} placeholder="Che hàng khi kéo, mở ra để bốc xếp" />
           </FormField>
-          <FormField id="part-function" label="Chức năng" error={errors.function?.message}>
-            <Textarea {...register('function')} rows={3} />
-          </FormField>
-          <FormField id="part-operation" label="Cách dùng" error={errors.operation?.message}>
-            <Textarea {...register('operation')} rows={3} />
-          </FormField>
-          <FormField id="part-inspection" label="Kiểm tra trước ca" error={errors.inspection?.message}>
-            <Textarea {...register('inspection')} rows={2} />
-          </FormField>
-          <FormField id="part-safety" label="Lưu ý an toàn" error={errors.safetyNote?.message}>
-            <Textarea {...register('safetyNote')} rows={2} />
-          </FormField>
+          <section aria-labelledby="pieces-title" className="grid gap-2">
+            <h3 id="pieces-title" className="text-sm font-medium">
+              Mảnh 3D
+            </h3>
+            {pieces.length > 0 ? (
+              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                {pieces.map((p) => (
+                  <li
+                    key={p}
+                    className="flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 font-mono text-xs"
+                  >
+                    <span className="truncate">{p}</span>
+                    <button
+                      type="button"
+                      onClick={() => onRemovePiece(p)}
+                      aria-label={`Bỏ mảnh ${p}`}
+                      className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-input"
+                    >
+                      <X className="size-3" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {children > 0
+                  ? 'Chưa có mảnh riêng. Bộ phận này chỉ gom nhóm các bộ phận con.'
+                  : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
+              </p>
+            )}
+            <Button
+              type="button"
+              variant={picking ? 'default' : 'outline'}
+              size="sm"
+              className="w-fit"
+              aria-pressed={picking}
+              disabled={!vehicle.currentModelId}
+              onClick={() => onPickingChange(!picking)}
+            >
+              <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
+            </Button>
+            {picking ? (
+              <p className="text-xs text-muted-foreground">
+                Bấm mảnh để gán, bấm lại để bỏ. Mỗi lần bấm được lưu ngay.
+              </p>
+            ) : null}
+          </section>
+          <details open={hiddenError || undefined}>
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              Cách dùng, kiểm tra, an toàn, khu vực
+            </summary>
+            <div className="mt-3 grid gap-4">
+              <FormField id="part-operation" label="Cách dùng" error={errors.operation?.message}>
+                <Textarea {...register('operation')} rows={3} />
+              </FormField>
+              <FormField id="part-inspection" label="Kiểm tra trước ca" error={errors.inspection?.message}>
+                <Textarea {...register('inspection')} rows={2} />
+              </FormField>
+              <FormField id="part-safety" label="Lưu ý an toàn" error={errors.safetyNote?.message}>
+                <Textarea {...register('safetyNote')} rows={2} />
+              </FormField>
+              <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
+                <NativeSelect {...register('zone')}>
+                  {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
+                    <option key={z} value={z}>
+                      {ZONE_LABELS[z]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+            </div>
+          </details>
+          <button
+            type="button"
+            onClick={onOpenActions}
+            className="-mx-1 flex w-fit cursor-pointer items-center gap-1 rounded-xl px-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            Hoạt động <span className="font-mono">{actionCount}</span>{' '}
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
           <ErrorList messages={messages} />
           <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 border-t border-border bg-card px-4 py-3">
             <Button type="submit" size="sm" disabled={!isDirty || update.isPending}>
@@ -273,14 +308,6 @@ export function ComponentPanel({
             </Button>
           </div>
         </form>
-        <button
-          type="button"
-          onClick={onOpenActions}
-          className="-mx-1 flex w-fit cursor-pointer items-center gap-1 rounded-xl px-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          Hoạt động <span className="font-mono">{actionCount}</span>{' '}
-          <ChevronRight className="size-4" aria-hidden />
-        </button>
       </div>
 
       <ConfirmDialog

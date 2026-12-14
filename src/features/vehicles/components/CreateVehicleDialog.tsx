@@ -89,7 +89,7 @@ function CreateForm({
     const next: Errors = {};
     if (!name.trim()) next.name = `Ô Tên ${noun} là bắt buộc.`;
     else if (name.trim().length > 100) next.name = 'Tên tối đa 100 ký tự.';
-    if (!CODE_PATTERN.test(shownCode))
+    if (name.trim() && !CODE_PATTERN.test(shownCode))
       next.code = 'Mã từ 2 đến 32 ký tự: chữ không dấu, số, gạch dưới, gạch nối.';
     if (!created && typeId === NEW_TYPE && !typeName.trim()) next.type = 'Nhập tên loại mới.';
     else if (!created && !typeId) next.type = `Chọn loại ${noun}.`;
@@ -150,16 +150,41 @@ function CreateForm({
             onChange={(e) => setName(e.target.value)}
           />
         </FormField>
-        <FormField id="new-vehicle-code" label="Mã" error={errors.code} hint="Không đổi được sau khi tạo.">
-          <Input
-            value={shownCode}
-            disabled={busy || Boolean(created)}
-            autoComplete="off"
-            className="font-mono"
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField id="new-vehicle-type" label="Loại" error={typeId === NEW_TYPE ? undefined : errors.type}>
+        {code !== null || errors.code ? (
+          <FormField
+            id="new-vehicle-code"
+            label="Mã"
+            error={errors.code}
+            hint="Không đổi được sau khi tạo."
+            className="sm:col-span-2"
+          >
+            <Input
+              value={shownCode}
+              disabled={busy || Boolean(created)}
+              autoComplete="off"
+              className="font-mono"
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+        ) : shownCode ? (
+          <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+            Mã <span className="font-mono text-foreground">{shownCode}</span>, không đổi được sau khi tạo.{' '}
+            <button
+              type="button"
+              disabled={busy || Boolean(created)}
+              onClick={() => setCode(shownCode)}
+              className="cursor-pointer underline underline-offset-4"
+            >
+              Sửa
+            </button>
+          </p>
+        ) : null}
+        <FormField
+          id="new-vehicle-type"
+          label="Loại"
+          error={typeId === NEW_TYPE ? undefined : errors.type}
+          className="sm:col-span-2"
+        >
           <NativeSelect
             value={typeId}
             disabled={busy || Boolean(created) || types.isPending}

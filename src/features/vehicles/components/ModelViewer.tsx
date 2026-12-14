@@ -81,7 +81,8 @@ interface ModelViewerProps {
   /** Đường dẫn file của một bản model (không đổi nội dung nên giữ được trong bộ nhớ). */
   path: string;
   toneOf: (piece: string) => PieceTone;
-  onPick: (piece: string | null) => void;
+  /** `at`: chỗ bấm, điểm ảnh trong khung. */
+  onPick: (piece: string | null, at?: { x: number; y: number }) => void;
   /** Có thì lần bấm kế tiếp lấy điểm trên mặt model thay cho chọn mảnh. */
   onPoint?: ((point: Vector) => void) | null;
   /** Đồng hồ chạy thử hoạt động. */
@@ -303,7 +304,11 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onReady, handle }
           e.stopPropagation();
           if (e.delta > CLICK_SLOP) return;
           if (onPoint) onPoint(roundVector(e.point));
-          else onPick(model.pieceOf.get(e.object) ?? null);
+          else
+            onPick(model.pieceOf.get(e.object) ?? null, {
+              x: e.nativeEvent.offsetX,
+              y: e.nativeEvent.offsetY,
+            });
         }}
       />
       {previewing ? (

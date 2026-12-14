@@ -143,7 +143,7 @@ export function CourseDetailPage() {
               mono
             />
             <Stat
-              label="Đã làm · đạt"
+              label="Tỉ lệ đạt"
               value={
                 r
                   ? r.cellCount === 0

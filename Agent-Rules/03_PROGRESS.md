@@ -74,7 +74,7 @@
 - Chi tiết khoá = báo cáo tổng kết: 4 ô số (lớp + bài giao, học viên + đạt hết bài, tỉ lệ đạt trên lượt giao, điểm trung bình) + bảng từng lớp (giảng viên, học viên, bài giao, đã làm, đạt, điểm TB, đạt hết bài; bấm tên lớp mở W-11). Giảng viên chỉ thấy lớp của mình.
 - Lớp: P-11 bắt buộc chọn khoá đang mở (khoá đã kết thúc không chọn được, chọn sẵn khoá đang lọc); W-10 lọc theo khoá, thẻ ghi mã khoá; W-11 chip khoá mở báo cáo khoá.
 - `Stat` của portal xuất ra để dùng lại; `gen:api` theo contract.53.
-  **Kiểm tra**: `npm run typecheck`, `lint`, `prettier --check` sạch (Web không có bộ test). Chưa xem bằng mắt trên trình duyệt (chưa đăng nhập Portal ở máy làm task).
+  **Kiểm tra**: `npm run typecheck`, `lint`, `prettier --check` sạch (Web không có bộ test). Xem trên trình duyệt với Backend #264 + CSDL dev: danh sách khoá, tạo khoá K90 (chuyển sang trang báo cáo, đã xoá sau), báo cáo Khoá chung 27 lớp đủ số liệu, hộp Tạo lớp có ô chọn khoá, hàng lọc theo khoá ở W-10.
   **Ảnh hưởng Agent-Rules**: 01 (feature `courses`), 03.
 
 ### 2026-12-13 · WEB-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi (contract.52)

@@ -66,7 +66,7 @@ export function ClassesPage() {
         <div className="flex flex-wrap items-center gap-2">
           <form
             role="search"
-            className="min-w-0 flex-1 sm:max-w-80"
+            className="min-w-56 flex-1 sm:max-w-80"
             onSubmit={(e) => {
               e.preventDefault();
               setParam('q', q.trim());
@@ -87,7 +87,7 @@ export function ClassesPage() {
               />
             </label>
           </form>
-          <label className="w-full sm:w-64">
+          <label className="w-full sm:w-52">
             <span className="sr-only">Lọc theo khoá học</span>
             <NativeSelect value={courseId ?? ''} onChange={(e) => setParam('course', e.target.value)}>
               <option value="">Mọi khoá học</option>

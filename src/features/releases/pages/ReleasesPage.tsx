@@ -1,4 +1,4 @@
-import { Copy, Upload } from 'lucide-react';
+import { Copy, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -14,7 +14,13 @@ import { FormField } from '@/shared/components/FormField';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatBytes, formatDateTime } from '@/shared/utils/format';
 
-import { useClientReleases, useRollbackRelease } from '../api/releasesApi';
+import {
+  usePurgeRelease,
+  useRestoreRelease,
+  useClientReleases,
+  useRollbackRelease,
+  useTrashRelease,
+} from '../api/releasesApi';
 import { UploadReleaseDialog } from '../components/UploadReleaseDialog';
 import { APP_LABELS, STATUS_LABELS, type ClientRelease, type ReleaseApp, type ReleaseStatus } from '../types';
 
@@ -24,17 +30,26 @@ const STATUS_VARIANT: Record<ReleaseStatus, 'success' | 'secondary' | 'destructi
   WITHDRAWN: 'destructive',
 };
 
-/** W-15 Client Releases (SRS 3.5.6, chỉ Admin): lịch sử bản phát hành, phát hành bản mới (UC-04), thu hồi (UC-05). */
+/**
+ * W-15 Client Releases (SRS 3.5.6, chỉ Admin): lịch sử bản phát hành, phát hành bản mới (UC-04), thu hồi (UC-05).
+ * Thùng rác (Duy 16/12, contract.57): xoá bản không còn phát hành → thùng rác, khôi phục được; xoá vĩnh viễn mới xoá file trên máy chủ.
+ */
 export function ReleasesPage() {
   const [params, setParams] = useSearchParams();
   const [uploadState, setUploadState] = useState(false);
   // ?upload=1 (nút "Phát hành bản mới" trên thanh trên Portal) mở sẵn hộp thoại phát hành
   const uploadOpen = uploadState || params.get('upload') === '1';
   const [rollbackTarget, setRollbackTarget] = useState<ClientRelease | null>(null);
+  const [trashTarget, setTrashTarget] = useState<ClientRelease | null>(null);
+  const [purgeTarget, setPurgeTarget] = useState<ClientRelease | null>(null);
   const app = (params.get('app') as ReleaseApp | null) ?? undefined;
   const page = Number(params.get('page') ?? 1) || 1;
-  const releases = useClientReleases({ app, page, pageSize: 20 });
+  const trash = params.get('view') === 'trash';
+  const releases = useClientReleases({ app, trash, page, pageSize: 20 });
   const rollback = useRollbackRelease();
+  const trashRelease = useTrashRelease();
+  const restore = useRestoreRelease();
+  const purge = usePurgeRelease();
 
   function setUploadOpen(open: boolean) {
     setUploadState(open);
@@ -75,6 +90,42 @@ export function ReleasesPage() {
             : describeApiError(err),
       );
       throw err; // giữ hộp xác nhận mở
+    }
+  }
+
+  function describeStateError(err: unknown, fallback: string) {
+    const code = toApiError(err)?.code;
+    return code === 'INVALID_STATE' || code === 'NOT_FOUND' ? fallback : describeApiError(err);
+  }
+
+  async function runTrash() {
+    if (!trashTarget) return;
+    try {
+      await trashRelease.mutateAsync(trashTarget.id);
+      toast.success(`Đã chuyển ${APP_LABELS[trashTarget.app]} ${trashTarget.version} vào thùng rác.`);
+    } catch (err) {
+      toast.error(describeStateError(err, 'Bản này đang phát hành hoặc đã ở thùng rác. Tải lại danh sách.'));
+      throw err;
+    }
+  }
+
+  async function runRestore(r: ClientRelease) {
+    try {
+      await restore.mutateAsync(r.id);
+      toast.success(`Đã khôi phục ${APP_LABELS[r.app]} ${r.version} về lịch sử.`);
+    } catch (err) {
+      toast.error(describeStateError(err, 'Bản này không còn ở thùng rác. Tải lại danh sách.'));
+    }
+  }
+
+  async function runPurge() {
+    if (!purgeTarget) return;
+    try {
+      await purge.mutateAsync(purgeTarget.id);
+      toast.success(`Đã xoá vĩnh viễn ${APP_LABELS[purgeTarget.app]} ${purgeTarget.version}.`);
+    } catch (err) {
+      toast.error(describeStateError(err, 'Bản này không còn ở thùng rác. Tải lại danh sách.'));
+      throw err;
     }
   }
 
@@ -140,16 +191,50 @@ export function ReleasesPage() {
         </div>
       ),
     },
+    ...(trash
+      ? [
+          {
+            key: 'deleted',
+            header: 'Xoá lúc',
+            cell: (r: ClientRelease) => (
+              <span className="whitespace-nowrap">{r.deletedAt ? formatDateTime(r.deletedAt) : '—'}</span>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'actions',
       header: <span className="sr-only">Thao tác</span>,
       className: 'text-right',
       cell: (r) =>
-        r.status === 'PUBLISHED' ? (
+        trash ? (
+          <div className="flex justify-end gap-1">
+            <Button variant="ghost" size="sm" disabled={restore.isPending} onClick={() => void runRestore(r)}>
+              <RotateCcw aria-hidden /> Khôi phục
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setPurgeTarget(r)}
+            >
+              <Trash2 aria-hidden /> Xoá vĩnh viễn
+            </Button>
+          </div>
+        ) : r.status === 'PUBLISHED' ? (
           <Button variant="ghost" size="sm" onClick={() => setRollbackTarget(r)}>
             Thu hồi
           </Button>
-        ) : null,
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Xoá ${APP_LABELS[r.app]} ${r.version}`}
+            onClick={() => setTrashTarget(r)}
+          >
+            <Trash2 aria-hidden /> Xoá
+          </Button>
+        ),
     },
   ];
 
@@ -178,6 +263,12 @@ export function ReleasesPage() {
             ))}
           </NativeSelect>
         </FormField>
+        <FormField id="rel-filter-view" label="Xem">
+          <NativeSelect value={trash ? 'trash' : ''} onChange={(e) => setParam('view', e.target.value)}>
+            <option value="">Lịch sử phát hành</option>
+            <option value="trash">Thùng rác</option>
+          </NativeSelect>
+        </FormField>
       </form>
       <DataTable
         columns={columns}
@@ -185,7 +276,7 @@ export function ReleasesPage() {
         getRowId={(r) => r.id}
         loading={releases.isPending}
         error={releases.isError ? describeApiError(releases.error) : null}
-        emptyMessage="Chưa có bản phát hành nào."
+        emptyMessage={trash ? 'Thùng rác trống.' : 'Chưa có bản phát hành nào.'}
         pagination={
           releases.data
             ? {
@@ -206,6 +297,24 @@ export function ReleasesPage() {
         confirmLabel="Thu hồi"
         destructive
         onConfirm={runRollback}
+      />
+      <ConfirmDialog
+        open={trashTarget !== null}
+        onOpenChange={(o) => !o && setTrashTarget(null)}
+        title={`Xoá ${trashTarget ? `${APP_LABELS[trashTarget.app]} ${trashTarget.version}` : ''}?`}
+        description="Bản này chuyển vào thùng rác, file gói vẫn còn trên máy chủ. Khôi phục được từ Thùng rác."
+        confirmLabel="Chuyển vào thùng rác"
+        destructive
+        onConfirm={runTrash}
+      />
+      <ConfirmDialog
+        open={purgeTarget !== null}
+        onOpenChange={(o) => !o && setPurgeTarget(null)}
+        title={`Xoá vĩnh viễn ${purgeTarget ? `${APP_LABELS[purgeTarget.app]} ${purgeTarget.version}` : ''}?`}
+        description={`File gói ${purgeTarget ? `${purgeTarget.fileName} (${formatBytes(purgeTarget.sizeBytes)})` : ''} bị xoá khỏi máy chủ. Không khôi phục được nữa.`}
+        confirmLabel="Xoá vĩnh viễn"
+        destructive
+        onConfirm={runPurge}
       />
     </>
   );

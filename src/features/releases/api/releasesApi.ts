@@ -11,6 +11,8 @@ export const releasesKeys = {
 
 export interface ReleasesQuery {
   app?: ReleaseApp;
+  /** true = thùng rác (contract.57). */
+  trash?: boolean;
   page: number;
   pageSize: number;
 }
@@ -59,6 +61,36 @@ export function useRollbackRelease() {
   return useMutation({
     mutationFn: async (releaseId: string) =>
       (await http.post<ClientRelease>(`/client-releases/${releaseId}/rollback`)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: releasesKeys.all }),
+  });
+}
+
+/** Chuyển bản không còn phát hành vào thùng rác (contract.57); file gói còn nguyên, khôi phục được. */
+export function useTrashRelease() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (releaseId: string) =>
+      (await http.delete<ClientRelease>(`/client-releases/${releaseId}`)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: releasesKeys.all }),
+  });
+}
+
+export function useRestoreRelease() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (releaseId: string) =>
+      (await http.post<ClientRelease>(`/client-releases/${releaseId}/restore`)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: releasesKeys.all }),
+  });
+}
+
+/** Xoá vĩnh viễn bản trong thùng rác: máy chủ xoá file gói, không hoàn tác được. */
+export function usePurgeRelease() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (releaseId: string) => {
+      await http.delete(`/client-releases/${releaseId}/purge`);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: releasesKeys.all }),
   });
 }

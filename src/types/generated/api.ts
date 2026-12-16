@@ -447,6 +447,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/client-releases/{releaseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Chuyển bản không còn dùng vào thùng rác (contract.57)
+         * @description Bản PUBLISHED → 422 `INVALID_STATE` (thu hồi trước). File gói giữ nguyên, khôi phục được; bản trong thùng rác không là đích rollback.
+         */
+        delete: operations["trashClientRelease"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-releases/{releaseId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khôi phục bản trong thùng rác về lịch sử (contract.57) */
+        post: operations["restoreClientRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-releases/{releaseId}/purge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Xoá vĩnh viễn bản trong thùng rác (contract.57)
+         * @description Chỉ bản đang ở thùng rác (khác → 422 `INVALID_STATE`). Xoá file gói khỏi máy chủ; dòng giữ lại cho số liệu lượt tải và nhật ký, không còn hiện ở đâu.
+         */
+        delete: operations["purgeClientRelease"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/downloads/{app}/{version}/{fileName}": {
         parameters: {
             query?: never;
@@ -2606,12 +2669,17 @@ export interface components {
              * @example 128
              */
             downloadCount: number;
+            /**
+             * Format: date-time
+             * @description contract.57 — lúc chuyển vào thùng rác; null = không trong thùng rác
+             */
+            deletedAt?: string | null;
         };
         ClientReleasePage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -5427,6 +5495,8 @@ export interface operations {
         parameters: {
             query?: {
                 app?: components["schemas"]["ReleaseApp"];
+                /** @description contract.57 — true = thùng rác (bản đã xoá, chưa xoá vĩnh viễn); false = lịch sử. Bản xoá vĩnh viễn không có ở cả hai */
+                trash?: boolean;
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
             };
@@ -5505,6 +5575,76 @@ export interface operations {
                     "application/json": components["schemas"]["ClientRelease"];
                 };
             };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    trashClientRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã chuyển vào thùng rác */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRelease"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    restoreClientRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã khôi phục */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRelease"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    purgeClientRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xoá vĩnh viễn */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
         };
     };

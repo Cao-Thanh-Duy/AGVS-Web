@@ -1,4 +1,4 @@
-import { Copy, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Copy, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -46,6 +46,8 @@ export function ReleasesPage() {
   const page = Number(params.get('page') ?? 1) || 1;
   const trash = params.get('view') === 'trash';
   const releases = useClientReleases({ app, trash, page, pageSize: 20 });
+  // số bản trong thùng rác cho nút ở đầu trang (chỉ cần total)
+  const trashCount = useClientReleases({ app, trash: true, page: 1, pageSize: 1 }).data?.total;
   const rollback = useRollbackRelease();
   const trashRelease = useTrashRelease();
   const restore = useRestoreRelease();
@@ -241,12 +243,30 @@ export function ReleasesPage() {
   return (
     <>
       <PageHeader
-        title="Bản phát hành"
-        description="Bản Simulation Client và Launcher học viên tải qua Launcher. Mỗi ứng dụng chỉ có một bản đang phát hành."
+        title={trash ? 'Thùng rác' : 'Bản phát hành'}
+        description={
+          trash
+            ? 'Bản đã xoá, file gói vẫn còn trên máy chủ. Khôi phục về lịch sử, hoặc xoá vĩnh viễn để giải phóng dung lượng.'
+            : 'Bản Simulation Client và Launcher học viên tải qua Launcher. Mỗi ứng dụng chỉ có một bản đang phát hành.'
+        }
         actions={
-          <Button onClick={() => setUploadOpen(true)}>
-            <Upload aria-hidden /> Phát hành bản mới
-          </Button>
+          <>
+            {trash ? (
+              <Button variant="outline" onClick={() => setParam('view', '')}>
+                <ArrowLeft aria-hidden /> Lịch sử phát hành
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => setParam('view', 'trash')}>
+                <Trash2 aria-hidden /> Thùng rác
+                {trashCount ? (
+                  <span className="font-mono text-xs text-muted-foreground">{trashCount}</span>
+                ) : null}
+              </Button>
+            )}
+            <Button onClick={() => setUploadOpen(true)}>
+              <Upload aria-hidden /> Phát hành bản mới
+            </Button>
+          </>
         }
       />
       <form
@@ -261,12 +281,6 @@ export function ReleasesPage() {
                 {APP_LABELS[a]}
               </option>
             ))}
-          </NativeSelect>
-        </FormField>
-        <FormField id="rel-filter-view" label="Xem">
-          <NativeSelect value={trash ? 'trash' : ''} onChange={(e) => setParam('view', e.target.value)}>
-            <option value="">Lịch sử phát hành</option>
-            <option value="trash">Thùng rác</option>
           </NativeSelect>
         </FormField>
       </form>

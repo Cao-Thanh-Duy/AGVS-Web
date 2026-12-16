@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-16 · WEB-NUT-THUNG-RAC · W-15 nút Thùng rác ở đầu trang
+
+**Đã làm** (nhánh `feature/WEB-NUT-THUNG-RAC`; Duy 16/12: thêm nút Thùng rác trong Bản phát hành cho dễ xem): đầu trang W-15 có nút Thùng rác (viền, kèm số bản trong thùng rác) cạnh Phát hành bản mới; trong thùng rác tiêu đề đổi thành "Thùng rác", nút đổi thành "Lịch sử phát hành" để quay về. Bỏ ô Xem ở bộ lọc. Vẫn dùng `?view=trash`.
+**Kiểm tra**: typecheck, lint, prettier sạch.
+**Chưa kiểm**: bấm thử trên trình duyệt (không có tài khoản Admin thử trên máy).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-16 · WEB-XOA-BAN-PHAT-HANH · W-15 xoá bản phát hành qua thùng rác (contract.57)
 
 **Đã làm** (nhánh `feature/WEB-XOA-BAN-PHAT-HANH`; Backend #271; Duy 16/12: xoá bản cũ để giảm dung lượng VPS, chỉ bản không dùng, qua thùng rác trước): `gen:api` theo contract.57. W-15 thêm ô Xem: Lịch sử phát hành / Thùng rác (`?view=trash`). Lịch sử: bản đang phát hành giữ nút Thu hồi, bản khác có nút Xoá (xác nhận, file vẫn còn). Thùng rác: cột Xoá lúc, nút Khôi phục và Xoá vĩnh viễn (xác nhận ghi tên file, dung lượng, không khôi phục được). W-14 có tên 3 hành động mới.

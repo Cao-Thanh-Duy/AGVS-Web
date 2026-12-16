@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-16 · WEB-XOA-BAN-PHAT-HANH · W-15 xoá bản phát hành qua thùng rác (contract.57)
+
+**Đã làm** (nhánh `feature/WEB-XOA-BAN-PHAT-HANH`; Backend #271; Duy 16/12: xoá bản cũ để giảm dung lượng VPS, chỉ bản không dùng, qua thùng rác trước): `gen:api` theo contract.57. W-15 thêm ô Xem: Lịch sử phát hành / Thùng rác (`?view=trash`). Lịch sử: bản đang phát hành giữ nút Thu hồi, bản khác có nút Xoá (xác nhận, file vẫn còn). Thùng rác: cột Xoá lúc, nút Khôi phục và Xoá vĩnh viễn (xác nhận ghi tên file, dung lượng, không khôi phục được). W-14 có tên 3 hành động mới.
+**Kiểm tra**: typecheck, lint, prettier sạch. Backend chạy được trên bản sao CSDL (migration áp dụng), test Backend 484/484.
+**Chưa kiểm**: bấm thử trên trình duyệt (không có tài khoản Admin thử trên máy).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-15 · WEB-DANH-GIA-LOP · Trạng thái lớp, trọng số bài giao, xếp loại trình độ, tổng kết lớp (contract.56)
 
 **Đã làm** (nhánh `feature/WEB-DANH-GIA-LOP`; Backend `feature/BE-DANH-GIA-LOP`; hội đồng 12/12 — trạng thái lớp, báo cáo tổng kết lớp, phân loại trình độ theo thời gian, trọng số bài tập):

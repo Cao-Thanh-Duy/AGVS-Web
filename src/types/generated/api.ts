@@ -576,7 +576,7 @@ export interface paths {
         };
         /**
          * Danh sách phương tiện (W-04, cũng dùng cho bộ lọc W-07/W-08)
-         * @description contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy.
+         * @description contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy. contract.59 — không gồm phương tiện trong thùng rác.
          */
         get: operations["listVehicles"];
         put?: never;
@@ -634,6 +634,50 @@ export interface paths {
          */
         put: operations["setVehicleStatus"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chuyển xe / thiết bị vào thùng rác (contract.59)
+         * @description Chỉ phương tiện tự thêm (UPLOADED) đang RETIRED; giữ nguyên model, bộ phận, hoạt động. Có sẵn (BUILT_IN), đang dùng, bản nháp (dùng DELETE) hoặc đã ở thùng rác → 422 INVALID_STATE.
+         */
+        post: operations["trashVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicleId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Khôi phục xe / thiết bị từ thùng rác (contract.59)
+         * @description Khôi phục vẫn RETIRED (Dùng lại là bước riêng). Không ở thùng rác → 422 INVALID_STATE. Dùng lại / đưa vào sử dụng phương tiện còn trong thùng rác → 422 INVALID_STATE.
+         */
+        post: operations["restoreVehicle"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2701,7 +2745,7 @@ export interface components {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "VEHICLE_TRASHED" | "VEHICLE_RESTORED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -2781,6 +2825,11 @@ export interface components {
             drivable?: boolean;
             /** @description contract.54 — đường dẫn sau /api/v1, cần token */
             thumbnailPath?: string | null;
+            /**
+             * Format: date-time
+             * @description contract.59 — lúc chuyển vào thùng rác; null = không ở thùng rác
+             */
+            deletedAt?: string | null;
         };
         SpecificationItem: {
             /** @example Áp suất lốp */
@@ -5811,6 +5860,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: components["schemas"]["VehicleStatus"];
+                /** @description contract.59 — true = chỉ phương tiện trong thùng rác (Training Manager; vai trò khác nhận danh sách rỗng) */
+                trash?: boolean;
             };
             header?: never;
             path?: never;
@@ -5952,6 +6003,54 @@ export interface operations {
                     "application/json": components["schemas"]["Vehicle"];
                 };
             };
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    trashVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã chuyển vào thùng rác */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vehicle"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    restoreVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã khôi phục */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vehicle"];
+                };
+            };
+            404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
         };
     };

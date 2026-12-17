@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   CircleAlert,
   Info,
   LoaderCircle,
@@ -20,6 +21,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/features/portal';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { VehicleModelView } from '@/shared/components/VehicleModelView';
@@ -27,9 +29,17 @@ import { ROUTES } from '@/shared/constants/routes';
 import { equipmentStill, vehicleModelId } from '@/shared/constants/vehicleModels';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
+import { formatDateTime } from '@/shared/utils/format';
 
 import { authoringErrors, useDeleteVehicle } from '../api/authoringApi';
-import { useSetVehicleStatus, useVehicle, useVehicles } from '../api/vehiclesApi';
+import {
+  useRestoreVehicle,
+  useSetVehicleStatus,
+  useTrashedVehicles,
+  useTrashVehicle,
+  useVehicle,
+  useVehicles,
+} from '../api/vehiclesApi';
 import { ComponentsTab } from '../components/ComponentsTab';
 import { CreateVehicleDialog } from '../components/CreateVehicleDialog';
 import { VehicleInfoForm } from '../components/VehicleInfoForm';
@@ -58,12 +68,16 @@ const GROUP_PARAM: Record<VehicleGroup, string> = { VEHICLE: 'vehicles', EQUIPME
 /**
  * W-04 Vehicle Management (SRS 3.4.1, 3.4.2; hội đồng 12/12 điểm 2). Hai nhóm như Unity S-02, theo loại phương tiện. 5 phương tiện có
  * sẵn gắn với bản client nên chỉ sửa chữ; phương tiện tự thêm soạn model và bộ phận ở `/portal/vehicles/:id`.
+ * Thùng rác (Duy 17/12, contract.59, `?view=trash`): xe / thiết bị tự thêm đang ngừng dùng xoá vào đây, khôi phục vẫn ngừng dùng.
  */
 export function VehiclesPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const vehicles = useVehicles();
+  const trashed = useTrashedVehicles();
+  const trash = params.get('view') === 'trash';
+  const trashCount = trashed.data?.length ?? 0;
   const all = vehicles.data ?? [];
   const picked = all.find((v) => v.id === params.get('vehicle'));
   // Nhóm theo xe đang chọn trong URL (link cũ chỉ có ?vehicle=) rồi tới ?group=
@@ -81,6 +95,10 @@ export function VehiclesPage() {
     setParams({ vehicle: id, tab: nextTab }, { replace: true });
   }
 
+  function openTrash(open: boolean) {
+    setParams(open ? { view: 'trash' } : { group: GROUP_PARAM[group] }, { replace: true });
+  }
+
   function switchGroup(next: VehicleGroup) {
     const first = all.find((v) => groupOf(v) === next);
     const value = GROUP_PARAM[next];
@@ -90,26 +108,46 @@ export function VehiclesPage() {
   return (
     <>
       <PageHeader
-        title="Xe và thiết bị"
+        title={trash ? 'Thùng rác' : 'Xe và thiết bị'}
         titleAddon={
-          <Tabs value={group} onValueChange={(g) => switchGroup(g as VehicleGroup)}>
-            <TabsList aria-label="Loại">
-              <TabsTrigger value="VEHICLE">
-                <Truck aria-hidden /> {GROUP_LABELS.VEHICLE}
-                <Badge variant="secondary">{count('VEHICLE')}</Badge>
-              </TabsTrigger>
-              <TabsTrigger value="EQUIPMENT">
-                <Wrench aria-hidden /> {GROUP_LABELS.EQUIPMENT}
-                <Badge variant="secondary">{count('EQUIPMENT')}</Badge>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          trash ? undefined : (
+            <Tabs value={group} onValueChange={(g) => switchGroup(g as VehicleGroup)}>
+              <TabsList aria-label="Loại">
+                <TabsTrigger value="VEHICLE">
+                  <Truck aria-hidden /> {GROUP_LABELS.VEHICLE}
+                  <Badge variant="secondary">{count('VEHICLE')}</Badge>
+                </TabsTrigger>
+                <TabsTrigger value="EQUIPMENT">
+                  <Wrench aria-hidden /> {GROUP_LABELS.EQUIPMENT}
+                  <Badge variant="secondary">{count('EQUIPMENT')}</Badge>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )
         }
-        description="Thông tin, thông số và bộ phận học viên xem ở màn Tìm hiểu xe của bản mô phỏng."
+        description={
+          trash
+            ? 'Xe và thiết bị đã xoá khi đang ngừng dùng. Model, bộ phận và hoạt động vẫn giữ; khôi phục thì về danh sách ở trạng thái ngừng dùng.'
+            : 'Thông tin, thông số và bộ phận học viên xem ở màn Tìm hiểu xe của bản mô phỏng.'
+        }
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden /> Thêm {GROUP_NOUNS[group]}
-          </Button>
+          trash ? (
+            <Button variant="outline" onClick={() => openTrash(false)}>
+              <ArrowLeft aria-hidden /> Xe và thiết bị
+            </Button>
+          ) : (
+            <>
+              <Button variant="outline" onClick={() => openTrash(true)}>
+                <Trash2 aria-hidden /> Thùng rác
+                {trashCount ? (
+                  <span className="font-mono text-xs text-muted-foreground">{trashCount}</span>
+                ) : null}
+              </Button>
+              <Button onClick={() => setCreating(true)}>
+                <Plus aria-hidden /> Thêm {GROUP_NOUNS[group]}
+              </Button>
+            </>
+          )
         }
       />
       <CreateVehicleDialog
@@ -118,7 +156,9 @@ export function VehiclesPage() {
         onOpenChange={setCreating}
         onCreated={(v) => void navigate(`${ROUTES.vehicles}/${v.id}`)}
       />
-      {vehicles.isPending ? (
+      {trash ? (
+        <TrashList onRestored={(id) => setParams({ vehicle: id }, { replace: true })} />
+      ) : vehicles.isPending ? (
         <StateBox>
           <LoaderCircle className="size-5 animate-spin" aria-hidden /> Đang tải danh sách…
         </StateBox>
@@ -155,11 +195,71 @@ export function VehiclesPage() {
               tab={tab}
               onTabChange={(t) => select(selectedId, t)}
               activeCount={all.filter((v) => v.drivable && v.status === 'ACTIVE').length}
+              onTrashed={() => setParams({ group: GROUP_PARAM[group] }, { replace: true })}
             />
           ) : null}
         </div>
       )}
     </>
+  );
+}
+
+function TrashList({ onRestored }: { onRestored: (id: string) => void }) {
+  const trashed = useTrashedVehicles();
+  const restore = useRestoreVehicle();
+
+  async function runRestore(v: Vehicle) {
+    try {
+      await restore.mutateAsync(v.id);
+      toast.success(`Đã khôi phục ${v.name}. ${nounOf(v)} đang ngừng dùng, bấm Dùng lại khi cần.`);
+      onRestored(v.id);
+    } catch (error) {
+      toast.error(describeApiError(error));
+    }
+  }
+
+  const columns: DataTableColumn<Vehicle>[] = [
+    {
+      key: 'name',
+      header: 'Tên',
+      cell: (v) => (
+        <div className="grid gap-0.5">
+          <span className="font-medium">{v.name}</span>
+          <span className="text-xs text-muted-foreground">
+            <span className="font-mono">{v.code}</span> · {v.type?.name ?? '—'}
+          </span>
+        </div>
+      ),
+    },
+    { key: 'group', header: 'Nhóm', cell: (v) => GROUP_LABELS[groupOf(v)] },
+    {
+      key: 'deleted',
+      header: 'Xoá lúc',
+      cell: (v) => (
+        <span className="whitespace-nowrap">{v.deletedAt ? formatDateTime(v.deletedAt) : '—'}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Thao tác</span>,
+      className: 'text-right',
+      cell: (v) => (
+        <Button variant="ghost" size="sm" disabled={restore.isPending} onClick={() => void runRestore(v)}>
+          <RotateCcw aria-hidden /> Khôi phục
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      rows={trashed.data}
+      getRowId={(v) => v.id}
+      loading={trashed.isPending}
+      error={trashed.isError ? describeApiError(trashed.error) : null}
+      emptyMessage="Thùng rác trống."
+    />
   );
 }
 
@@ -219,12 +319,16 @@ interface VehiclePanelProps {
   tab: Tab;
   onTabChange: (tab: Tab) => void;
   activeCount: number;
+  /** Xoá vào thùng rác xong: trang chọn xe khác cùng nhóm. */
+  onTrashed: () => void;
 }
 
-function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) {
+function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehiclePanelProps) {
   const vehicle = useVehicle(id);
   const setStatus = useSetVehicleStatus();
   const remove = useDeleteVehicle();
+  const trashVehicle = useTrashVehicle();
+  const [confirmTrash, setConfirmTrash] = useState(false);
   const [confirmRetire, setConfirmRetire] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState<typeof LAST_ACTIVE | null>(null);
@@ -307,10 +411,22 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
               Ngừng dùng
             </Button>
           ) : (
-            <Button variant="outline" onClick={() => void reactivate()} disabled={setStatus.isPending}>
-              {setStatus.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
-              Dùng lại
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => void reactivate()} disabled={setStatus.isPending}>
+                {setStatus.isPending ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
+                Dùng lại
+              </Button>
+              {/* 5 xe / thiết bị có sẵn gắn kịch bản trong bản mô phỏng: chỉ ngừng dùng, không xoá */}
+              {uploaded ? (
+                <Button
+                  variant="outline"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setConfirmTrash(true)}
+                >
+                  <Trash2 aria-hidden /> Xoá
+                </Button>
+              ) : null}
+            </>
           )}
         </div>
       </div>
@@ -378,6 +494,24 @@ function VehiclePanel({ id, tab, onTabChange, activeCount }: VehiclePanelProps) 
             toast.success(`Đã xoá ${v.name}.`);
           } catch (error) {
             toast.error(authoringErrors(error).join(' '));
+            throw error;
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={confirmTrash}
+        onOpenChange={setConfirmTrash}
+        title={`Xoá ${v.name}?`}
+        description={`${nounOf(v)} chuyển vào thùng rác, model, bộ phận và hoạt động vẫn giữ. Khôi phục được từ Thùng rác, khôi phục xong vẫn ở trạng thái ngừng dùng.`}
+        confirmLabel="Chuyển vào thùng rác"
+        destructive
+        onConfirm={async () => {
+          try {
+            await trashVehicle.mutateAsync(v.id);
+            toast.success(`Đã chuyển ${v.name} vào thùng rác.`);
+            onTrashed();
+          } catch (error) {
+            toast.error(describeApiError(error));
             throw error;
           }
         }}

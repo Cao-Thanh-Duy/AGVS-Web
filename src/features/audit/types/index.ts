@@ -28,6 +28,8 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   RELEASE_RESTORED: 'Khôi phục bản phát hành',
   RELEASE_PURGED: 'Xoá vĩnh viễn bản phát hành',
   VEHICLE_SAVED: 'Lưu xe',
+  VEHICLE_TRASHED: 'Chuyển xe / thiết bị vào thùng rác',
+  VEHICLE_RESTORED: 'Khôi phục xe / thiết bị',
   SCENARIO_SAVED: 'Lưu kịch bản',
   PRESET_SAVED: 'Lưu thời tiết',
   SCORING_RULE_CHANGED: 'Đổi quy tắc chấm điểm',

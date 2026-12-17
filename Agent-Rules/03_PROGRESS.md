@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-THUNG-RAC-XE · W-04 xoá xe / thiết bị ngừng dùng vào thùng rác (contract.59)
+
+**Đã làm** (nhánh `feature/WEB-THUNG-RAC-XE`; Backend #275; Duy 17/12: xe / thiết bị đã ngừng dùng thì xoá được, xoá vào thùng rác, khôi phục được và khôi phục ra vẫn ngừng dùng): `gen:api` theo contract.59. Xe / thiết bị tự thêm đang ngừng dùng có nút **Xoá** cạnh Dùng lại (hỏi xác nhận, nói rõ model / bộ phận / hoạt động vẫn giữ); 5 cái có sẵn không có nút này. Đầu trang có nút **Thùng rác** kèm số lượng (`?view=trash`): bảng tên, nhóm, lúc xoá, nút Khôi phục; khôi phục xong mở thẳng xe đó ở trạng thái Ngừng dùng. W-14 có tên 2 hành động mới.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend #275 (CSDL dev, moóc thử tạm đặt ngừng dùng rồi trả lại bản nháp): nút Xoá hiện cạnh Dùng lại, xác nhận → toast, moóc rời danh sách, nút Thùng rác có số 1; thùng rác có dòng moóc; Khôi phục → toast, mở moóc, nhãn Ngừng dùng; 390 px không cuộn ngang; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-CLIP-TRANG-THAI · Bộ dựng model Blender trong hộp Model
 
 **Đã làm** (cùng nhánh, plan `_handoff/Plan_ClipTrangThai_PhuongTien.md` giai đoạn 4): hộp Model có mục gập **Dựng model trong Blender: tải file mẫu và cách xuất** (`ModelKitGuide`): nút tải cả bộ (.zip), `Mooc_hang_mau.blend`, `kiem_tra.py`, `HUONG_DAN.md`; 5 bước dựng – kiểm – xuất; giới hạn file. Bộ nằm ở `public/kit`, chép từ `_handoff/bo-dung-model` (sửa bộ thì chép lại).

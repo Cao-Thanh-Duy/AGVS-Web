@@ -54,6 +54,17 @@ export function useRestoreVehicle() {
   });
 }
 
+/** Xoá vĩnh viễn từ thùng rác (contract.60): xoá hẳn model, bộ phận, hoạt động và file GLB trên máy chủ. */
+export function usePurgeVehicle() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.delete(`/vehicles/${id}/purge`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
+  });
+}
+
 export function useVehicles() {
   return useQuery({ queryKey: vehiclesKeys.list(), queryFn: listVehicles });
 }

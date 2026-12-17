@@ -12,9 +12,17 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { FormField } from '@/shared/components/FormField';
+import { RoundCheck } from '@/shared/components/RoundCheck';
 import { fieldErrors } from '@/shared/utils/apiErrors';
 
-import { authoringErrors, componentBody, useDeleteComponent, useUpdateComponent } from '../api/authoringApi';
+import {
+  authoringErrors,
+  componentBody,
+  useActions,
+  useDeleteComponent,
+  useSetActionStatus,
+  useUpdateComponent,
+} from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
 import { ZONE_LABELS, type ComponentZone, type VehicleComponent, type VehicleDetail } from '../types';
 
@@ -280,6 +288,7 @@ export function ComponentPanel({
               </FormField>
             </div>
           </details>
+          <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />
           <button
             type="button"
             onClick={onOpenActions}
@@ -338,5 +347,53 @@ export function ComponentPanel({
         }}
       />
     </div>
+  );
+}
+
+/**
+ * Bật / tắt "Xem hoạt động" của bộ phận cho học viên (Duy 17/12): tắt = mọi hoạt động của bộ phận ngừng dùng, máy chủ không gửi
+ * cho bản mô phỏng nên Unity chỉ còn thông tin, không có nút Xem hoạt động. Bật lại = dùng lại mọi hoạt động của bộ phận.
+ */
+function DemoSwitch({ vehicleId, componentId }: { vehicleId: string; componentId: string }) {
+  const actions = useActions(vehicleId);
+  const setStatus = useSetActionStatus(vehicleId);
+  const [busy, setBusy] = useState(false);
+  const own = (actions.data ?? []).filter((a) => a.componentId === componentId);
+  if (own.length === 0) return null;
+  const on = own.some((a) => a.status === 'ACTIVE');
+
+  async function toggle(next: boolean) {
+    setBusy(true);
+    try {
+      const target = next ? 'ACTIVE' : 'RETIRED';
+      for (const a of own.filter((x) => x.status !== target))
+        await setStatus.mutateAsync({ actionId: a.id, status: target });
+      toast.success(
+        next
+          ? 'Học viên xem được thao tác của bộ phận này.'
+          : 'Đã tắt thao tác: học viên chỉ xem thông tin của bộ phận này.',
+      );
+    } catch (error) {
+      toast.error(authoringErrors(error).join(' '));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3">
+      <RoundCheck checked={on} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
+      <span className="grid gap-0.5">
+        <span className="text-sm font-medium">
+          Cho học viên xem thao tác
+          {busy ? <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden /> : null}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {on
+            ? 'Bản mô phỏng có nút Xem hoạt động cho bộ phận này.'
+            : 'Đang tắt: học viên chỉ xem thông tin, không có Xem hoạt động.'}
+        </span>
+      </span>
+    </label>
   );
 }

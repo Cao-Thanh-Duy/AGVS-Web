@@ -831,6 +831,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles/{vehicleId}/structure/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lấy cấu trúc từ model (contract.58)
+         * @description Theo node P_ của model đang dùng: mã chưa có thì tạo bộ phận (khoá = mã), mã đã có thì cập nhật rig, mảnh, cha và giữ phần chữ; bộ phận chưa có hoạt động thì thêm hoạt động nháp (STATE Mở / Đóng, bánh xe SPIN, đèn LIGHT). Gọi lại không nhân đôi. Model không có node P_, mảnh đang thuộc bộ phận tự soạn khác, xe có sẵn → 422.
+         */
+        post: operations["extractVehicleStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles/{vehicleId}/models/{modelId}/activate": {
         parameters: {
             query?: never;
@@ -2866,6 +2888,28 @@ export interface components {
         };
         /** @description [x, y, z] theo hệ toạ độ của GLB: mét, Y hướng lên, +Z đầu xe. Unity đổi sang hệ của mình (đảo X) */
         Vector3: number[];
+        VehiclePart: {
+            code: string;
+            name: string;
+            parentCode?: string | null;
+            /** @enum {string} */
+            kind: "door" | "lever" | "pin" | "light" | "wheel" | "group" | "static";
+            /** @description Tên node P_ trong file */
+            node: string;
+            meshes: string[];
+            clip?: {
+                name: string;
+                durationSec: number;
+            } | null;
+            axis?: string | null;
+            color?: string | null;
+        };
+        ExtractStructureResult: {
+            created: number;
+            updated: number;
+            actionsCreated: number;
+            missingParts: string[];
+        };
         ModelBounds: {
             min: components["schemas"]["Vector3"];
             max: components["schemas"]["Vector3"];
@@ -2891,6 +2935,10 @@ export interface components {
                 durationSec: number;
             }[];
             bounds: components["schemas"]["ModelBounds"];
+            /** @description contract.58 — bộ phận đọc từ node P_<mã> (extras.agvs: kind, name, axis, color), xếp cha trước con; rỗng khi model không theo quy ước */
+            parts: components["schemas"]["VehiclePart"][];
+            /** @description contract.58 — mã bộ phận đã lấy từ model trước mà bản này không còn */
+            missingParts: string[];
             /** @description Không chặn (model một khối, kích thước lạ) */
             warnings: string[];
             hasThumbnail: boolean;
@@ -2927,8 +2975,11 @@ export interface components {
             key: string;
             /** @example Tới góc */
             label: string;
-            /** @enum {string} */
-            type: "NUMBER" | "VECTOR3" | "BOOLEAN" | "CHOICE" | "TEXT" | "COLOR" | "CLIP";
+            /**
+             * @description COMPONENT (contract.58) = khoá (highlightKey) của bộ phận có clip trạng thái trong model đang dùng
+             * @enum {string}
+             */
+            type: "NUMBER" | "VECTOR3" | "BOOLEAN" | "CHOICE" | "TEXT" | "COLOR" | "CLIP" | "COMPONENT";
             required: boolean;
             min?: number | null;
             /** @description NUMBER: giá trị lớn nhất; TEXT: số ký tự */
@@ -2945,10 +2996,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             /**
-             * @description ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB)
+             * @description ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB), STATE (contract.58: đưa bộ phận về trạng thái 0 – 100 % của clip trạng thái; máy chủ ghi kèm params.clip, thời lượng = cả clip)
              * @example ROTATE
              */
             code: string;
+            /** @description contract.58 — false = kiểu cũ chỉ để đọc / phát dữ liệu đã có (HIGHLIGHT, LABEL), không cho chọn khi soạn */
+            selectable: boolean;
             /** @example Xoay */
             name: string;
             requiresNodes: boolean;
@@ -4155,6 +4208,17 @@ export interface components {
                 safetyNote?: string | null;
                 nodes: string[];
                 actions: components["schemas"]["ClientComponentAction"][];
+                /** @description contract.58 — cách bộ phận chuyển động theo model (node P_); kind rỗng = bộ phận không lấy từ model. Chuỗi rỗng thay null (JsonUtility) */
+                rig?: {
+                    /** @description door, lever, pin, light, wheel, group, static hoặc rỗng */
+                    kind: string;
+                    /** @description Clip trạng thái (tên = mã bộ phận) */
+                    clip: string;
+                    /** @description Trục quay bánh xe: x, y, z */
+                    axis: string;
+                    /** @description Màu đèn #RRGGBB */
+                    color: string;
+                };
             }[];
         };
         ClientComponentAction: {
@@ -6189,6 +6253,32 @@ export interface operations {
                 };
                 content?: never;
             };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    extractVehicleStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractStructureResult"];
+                };
+            };
+            401: components["responses"]["AuthRequired"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
         };

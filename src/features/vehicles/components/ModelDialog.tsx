@@ -1,4 +1,4 @@
-import { ArrowRight, Check, LoaderCircle, Trash2 } from 'lucide-react';
+import { ArrowRight, Boxes, Check, LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -9,11 +9,18 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { formatBytes, formatDateTime } from '@/shared/utils/format';
 
-import { authoringErrors, useActivateModel, useDeleteModel, useUploadModel } from '../api/authoringApi';
+import {
+  authoringErrors,
+  useActivateModel,
+  useDeleteModel,
+  useExtractStructure,
+  useUploadModel,
+} from '../api/authoringApi';
 import type { VehicleDetail, VehicleModel } from '../types';
 import { checkModelFile } from '../utils/modelFile';
 
 import { ErrorList, FileDrop, UploadProgress } from './FileDrop';
+import { ModelKitGuide } from './ModelKitGuide';
 
 interface ModelDialogProps {
   vehicle: VehicleDetail;
@@ -68,6 +75,7 @@ export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialog
         />
         {progress !== null ? <UploadProgress ratio={progress} /> : null}
         <ErrorList messages={messages} />
+        <ModelKitGuide />
         <ul className="m-0 grid list-none gap-3 p-0">
           {models.map((m) => (
             <ModelRow key={m.id} vehicle={vehicle} model={m} />
@@ -81,6 +89,7 @@ export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialog
 function ModelRow({ vehicle, model: m }: { vehicle: VehicleDetail; model: VehicleModel }) {
   const activate = useActivateModel(vehicle.id);
   const remove = useDeleteModel(vehicle.id);
+  const extract = useExtractStructure(vehicle.id);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [messages, setMessages] = useState<string[]>([]);
   const [confirm, setConfirm] = useState(false);
@@ -103,6 +112,19 @@ function ModelRow({ vehicle, model: m }: { vehicle: VehicleDetail; model: Vehicl
     }
   }
 
+  // Model theo quy ước (node P_): Backend dựng bộ phận + hoạt động nháp, giữ phần chữ đã soạn
+  async function pullStructure() {
+    setMessages([]);
+    try {
+      const r = await extract.mutateAsync();
+      toast.success(
+        `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động nháp.`,
+      );
+    } catch (error) {
+      setMessages(authoringErrors(error));
+    }
+  }
+
   return (
     <li className="grid gap-3 rounded-2xl border border-border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -114,13 +136,31 @@ function ModelRow({ vehicle, model: m }: { vehicle: VehicleDetail; model: Vehicl
           <span className="font-mono text-xs break-all text-muted-foreground">{m.fileName}</span>
           <span className="text-xs text-muted-foreground">
             {formatBytes(m.sizeBytes)} · {m.triangleCount.toLocaleString('vi-VN')} tam giác ·{' '}
-            {m.nodes.filter((n) => n.hasMesh).length} mảnh · {m.clips.length} animation · {dimension(m)} m
+            {m.nodes.filter((n) => n.hasMesh).length} mảnh ·{' '}
+            {m.parts.length > 0 ? `${m.parts.length} bộ phận · ` : ''}
+            {m.clips.length} animation · {dimension(m)} m
           </span>
           <span className="text-xs text-muted-foreground">
             {m.uploadedBy}, {formatDateTime(m.uploadedAt)}
           </span>
         </div>
-        {m.current ? null : (
+        {m.current ? (
+          m.parts.length > 0 ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void pullStructure()}
+              disabled={extract.isPending}
+            >
+              {extract.isPending ? (
+                <LoaderCircle className="animate-spin" aria-hidden />
+              ) : (
+                <Boxes aria-hidden />
+              )}
+              Lấy cấu trúc từ model
+            </Button>
+          ) : null
+        ) : (
           <div className="flex gap-1">
             <Button size="sm" onClick={() => void use()} disabled={blocked || activate.isPending}>
               {activate.isPending ? (
@@ -148,6 +188,11 @@ function ModelRow({ vehicle, model: m }: { vehicle: VehicleDetail; model: Vehicl
           {w}
         </p>
       ))}
+      {m.missingParts.length > 0 ? (
+        <p className="rounded-xl bg-muted px-3 py-2 text-xs">
+          Bản này không còn bộ phận: {m.missingParts.join(', ')}. Hoạt động của các bộ phận này sẽ báo thiếu.
+        </p>
+      ) : null}
       {missing.length > 0 ? (
         <div className="grid gap-2 rounded-xl bg-muted/60 p-3">
           <p className="text-xs">

@@ -280,7 +280,9 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onDrag, onReady, 
     !onPoint &&
     Boolean(guide?.nodes?.length) &&
     (guide?.typeCode === 'TRANSLATE' || guide?.typeCode === 'ROTATE');
-  const poseKey = draggable ? JSON.stringify(guide) : null;
+  // Trạng thái: kéo thanh % thì bộ phận đứng ngay ở mức đó
+  const stateShown = !previewing && guide?.typeCode === 'STATE' && typeof guide.params?.clip === 'string';
+  const poseKey = draggable || stateShown ? JSON.stringify(guide) : null;
   useEffect(() => {
     if (poseKey === null) return;
     model.animator.pose(JSON.parse(poseKey) as StepMotion);

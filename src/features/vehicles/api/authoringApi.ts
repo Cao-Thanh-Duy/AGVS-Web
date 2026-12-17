@@ -11,6 +11,7 @@ import type {
   ComponentActionInput,
   ComponentTreeItem,
   CreateVehicleRequest,
+  ExtractStructureResult,
   VehicleComponent,
   VehicleComponentInput,
   VehicleDetail,
@@ -159,6 +160,19 @@ export function useDeleteModel(id: string) {
   return useMutation({
     mutationFn: async (modelId: string) => void (await http.delete(`/vehicles/${id}/models/${modelId}`)),
     onSuccess: () => refresh(qc, id),
+  });
+}
+
+/**
+ * Lấy cấu trúc từ model đang dùng (contract.58): tạo / cập nhật bộ phận theo node P_, thêm hoạt động nháp cho bộ phận chưa có. Gọi lại
+ * không nhân đôi.
+ */
+export function useExtractStructure(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () =>
+      (await http.post<ExtractStructureResult>(`/vehicles/${id}/structure/extract`)).data,
+    onSettled: () => refresh(qc, id),
   });
 }
 

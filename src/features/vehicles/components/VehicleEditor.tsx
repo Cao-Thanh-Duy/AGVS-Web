@@ -16,6 +16,7 @@ import {
   Play,
   Plus,
   Redo2,
+  SlidersHorizontal,
   SquareMousePointer,
   Undo2,
 } from 'lucide-react';
@@ -50,7 +51,14 @@ import { useActionDraft } from '../hooks/useActionDraft';
 import { usePanelSize } from '../hooks/usePanelSize';
 import { useShortcuts } from '../hooks/useShortcuts';
 import { useUndoStack } from '../hooks/useUndoStack';
-import type { ActionType, ComponentAction, ComponentTreeItem, VehicleDetail, VehicleModel } from '../types';
+import {
+  MAX_DEPTH,
+  type ActionType,
+  type ComponentAction,
+  type ComponentTreeItem,
+  type VehicleDetail,
+  type VehicleModel,
+} from '../types';
 import {
   clipDuration,
   emptyStep,
@@ -59,12 +67,13 @@ import {
   newDraft,
   newMotion,
   presetOf,
+  stateParts,
   toDraft,
   topPieces,
 } from '../utils/actionDraft';
 import { PlaybackClock } from '../utils/actionTimeline';
 import { ACTION_TEMPLATES, type ActionTemplate } from '../utils/actionTemplates';
-import { actionTool } from '../utils/actionTools';
+import { actionTool, byToolOrder } from '../utils/actionTools';
 import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
@@ -115,6 +124,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   /** Mẫu đang cầm: bấm mảnh kế tiếp là có cả hoạt động. */
   const [template, setTemplate] = useState<ActionTemplate | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const playing = useSyncExternalStore(clock.subscribe, () => clock.get().total > 0);
   const [showAssigned, setShowAssigned] = useState(true);
   const [hideAssigned, setHideAssigned] = useState(false);
@@ -136,6 +146,19 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const model = models.data?.find((m) => m.id === vehicle.currentModelId);
   const selected = components.find((c) => c.id === selectedId) ?? null;
   const owners = useMemo(() => pieceOwners(model?.nodes ?? [], components), [model, components]);
+  const states = useMemo(() => stateParts(components, model), [components, model]);
+
+  /** Bộ phận có clip trạng thái giữ mảnh vừa bấm; mảnh thuộc bộ phận con (tay nắm của cửa) thì lấy bộ phận cha gần nhất có clip. */
+  function stateOf(piece: string) {
+    let id = owners.get(piece)?.componentId ?? null;
+    for (let level = 0; id && level <= MAX_DEPTH; level++) {
+      const part = components.find((c) => c.id === id);
+      const found = states.find((st) => st.key === part?.highlightKey);
+      if (found) return { part, state: found };
+      id = part?.parentId ?? null;
+    }
+    return null;
+  }
   const unassigned = useMemo(
     () => (model?.nodes ?? []).filter((n) => n.hasMesh && !owners.has(n.name)).map((n) => n.name),
     [model, owners],
@@ -307,7 +330,15 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   function addMotion(type: ActionType, piece: string | null) {
     if (!model) return;
     setTool(null);
-    const componentId = action.draft?.componentId ?? (piece ? owners.get(piece)?.componentId : selectedId);
+    const held = type.code === 'STATE' && piece ? stateOf(piece) : null;
+    if (type.code === 'STATE' && !held)
+      return void toast.info(
+        states.length === 0
+          ? 'Model chưa có bộ phận nào có clip trạng thái. Bấm “Lấy cấu trúc từ model” ở hộp Model.'
+          : 'Mảnh này không thuộc bộ phận có clip trạng thái (cửa, chốt, cần gạt…).',
+      );
+    const componentId =
+      action.draft?.componentId ?? held?.part?.id ?? (piece ? owners.get(piece)?.componentId : selectedId);
     const part = components.find((c) => c.id === componentId);
     if (!part)
       return void toast.info(
@@ -315,7 +346,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           ? 'Mảnh này chưa thuộc bộ phận nào. Sang Bộ phận gán mảnh trước.'
           : 'Chọn bộ phận trong cây trước.',
       );
-    const pieces = piece ? [piece] : [];
+    const pieces = piece && type.requiresNodes ? [piece] : [];
     const added = newMotion(
       type,
       pieces,
@@ -323,9 +354,14 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
         box: viewer.current?.bounds(pieces) ?? null,
         name: part.name,
         clips: model.clips,
+        state: held?.state,
       }),
     );
-    const title = `${actionTool(type.code, type.name).short} ${part.name.toLowerCase()}`.slice(0, 100);
+    const title =
+      `${actionTool(type.code, type.name).short} ${(held?.state.name ?? part.name).toLowerCase()}`.slice(
+        0,
+        100,
+      );
     const motion = { ...added, durationSec: clipDuration(added, model.clips) ?? added.durationSec };
     if (action.draft) {
       const index = Math.min(Math.max(action.open.step, 0), action.draft.steps.length - 1);
@@ -514,6 +550,35 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       run: () => addPart(null),
     },
   ];
+  /** Kiểu chọn được khi soạn; Tô sáng, Nhãn chữ (selectable = false) chỉ còn để phát dữ liệu cũ. */
+  const motionTypes = (actionTypes.data ?? []).filter((type) => type.selectable !== false).sort(byToolOrder);
+  const advancedTypes = motionTypes.filter((type) => actionTool(type.code, type.name).advanced);
+  function typeTool(type: ActionType): Tool {
+    const { short, icon, keys } = actionTool(type.code, type.name);
+    const noClip = type.code === 'CLIP' && !model?.clips.length;
+    const noState = type.code === 'STATE' && states.length === 0;
+    return {
+      id: type.code,
+      label: noClip
+        ? 'Model này không có animation'
+        : noState
+          ? 'Model chưa có bộ phận có clip trạng thái: bấm “Lấy cấu trúc từ model” ở hộp Model'
+          : type.name,
+      short,
+      icon,
+      keys,
+      pressed: tool?.code === type.code,
+      disabled: !model || noClip || noState,
+      run: () => {
+        clock.stop();
+        action.setPick(null);
+        setTemplate(null);
+        // Trạng thái không lưu mảnh nhưng vẫn bấm trên model để chọn bộ phận
+        if (type.requiresNodes || type.code === 'STATE') setTool(tool?.code === type.code ? null : type);
+        else addMotion(type, null);
+      },
+    };
+  }
   const motionTools: Tool[] = [
     {
       id: 'select-motion',
@@ -528,25 +593,29 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
         setTemplate(null);
       },
     },
-    ...(actionTypes.data ?? []).map((type): Tool => {
-      const { short, icon, keys } = actionTool(type.code, type.name);
-      return {
-        id: type.code,
-        label: type.code === 'CLIP' && !model?.clips.length ? 'Model này không có animation' : type.name,
-        short,
-        icon,
-        keys,
-        pressed: tool?.code === type.code,
-        disabled: !model || (type.code === 'CLIP' && model.clips.length === 0),
-        run: () => {
-          clock.stop();
-          action.setPick(null);
-          setTemplate(null);
-          if (type.requiresNodes) setTool(tool?.code === type.code ? null : type);
-          else addMotion(type, null);
-        },
-      };
-    }),
+    ...motionTypes.filter((type) => !actionTool(type.code, type.name).advanced).map(typeTool),
+    ...(advancedTypes.length > 0
+      ? [
+          {
+            id: 'advanced-motions',
+            short: 'Nâng cao',
+            label: 'Chuyển động tự nhập số (xoay, trượt, rung, animation)',
+            icon: SlidersHorizontal,
+            pressed: advancedTypes.some((t) => t.code === tool?.code),
+            disabled: !model,
+            run: () => setAdvancedOpen(true),
+            menu: {
+              open: advancedOpen,
+              onOpenChange: setAdvancedOpen,
+              items: advancedTypes.map((type) => {
+                const t = typeTool(type);
+                // Trong menu ghi tên kiểu; lý do không dùng được đã nằm ở nút bị khoá
+                return { id: t.id, label: type.name, icon: t.icon, disabled: t.disabled, run: t.run };
+              }),
+            },
+          } satisfies Tool,
+        ]
+      : []),
   ];
   const actionTools: Tool[] = [
     {
@@ -561,7 +630,8 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
         open: templatesOpen,
         onOpenChange: setTemplatesOpen,
         items: [
-          ...ACTION_TEMPLATES.map((t) => ({
+          // Model theo quy ước: hoạt động nháp đã sinh khi lấy cấu trúc, mẫu nhập trục / góc chỉ còn cho model cũ
+          ...(model?.parts.length ? [] : ACTION_TEMPLATES).map((t) => ({
             id: t.id,
             label: t.label,
             icon: t.icon,

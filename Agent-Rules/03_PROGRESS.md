@@ -66,6 +66,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-CLIP-TRANG-THAI · Bộ dựng model Blender trong hộp Model
+
+**Đã làm** (cùng nhánh, plan `_handoff/Plan_ClipTrangThai_PhuongTien.md` giai đoạn 4): hộp Model có mục gập **Dựng model trong Blender: tải file mẫu và cách xuất** (`ModelKitGuide`): nút tải cả bộ (.zip), `Mooc_hang_mau.blend`, `kiem_tra.py`, `HUONG_DAN.md`; 5 bước dựng – kiểm – xuất; giới hạn file. Bộ nằm ở `public/kit`, chép từ `_handoff/bo-dung-model` (sửa bộ thì chép lại).
+**Kiểm tra**: typecheck, lint, build sạch. `kiem_tra.py` chạy trên file mẫu: ĐẠT (14 bộ phận, 7 clip, 15 648 tam giác); file hỏng: 6 lỗi, thoát mã 1; luật khớp `GlbReader` Backend.
+**Chưa kiểm**: người ngoài nhóm tự làm theo hướng dẫn trên Blender thật.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-17 · WEB-CLIP-TRANG-THAI · Trạng thái bộ phận từ clip của model (contract.58)
+
+**Đã làm** (nhánh `feature/WEB-CLIP-TRANG-THAI`; Backend #273; Duy 16/12: chuyển động làm sẵn trong Blender, Web chỉ ghép; plan `_handoff/Plan_ClipTrangThai_PhuongTien.md` giai đoạn 2): `gen:api` theo contract.58. Hộp Model ghi số bộ phận đọc được, bộ phận đã mất ở bản mới, nút **Lấy cấu trúc từ model** (tạo / cập nhật bộ phận, thêm hoạt động nháp; lỗi máy chủ hiện nguyên). Kiểu **Trạng thái**: bấm cửa / chốt / cần trên model (mảnh của bộ phận con thì lấy bộ phận cha có clip) hoặc chọn trong ô Bộ phận, kéo thanh 0 – 100 % thấy ngay trên model; thời lượng = cả clip; chạy thử đi từ mức trước đó của bộ phận, bộ phận đang chạy được tô sáng. Thanh công cụ: Trạng thái, Quay bánh, Đèn; Xoay, Trượt, Rung, Animation vào menu Nâng cao; Tô sáng, Nhãn chữ không còn chọn được (dữ liệu cũ vẫn phát). Model theo quy ước thì bỏ 5 mẫu nhập trục / góc.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh #273 (CSDL dev): tạo moóc từ `_handoff/thu-mooc-hang/Mooc_hang_quy_uoc.glb` → 14 bộ phận, 7 clip, 16 hoạt động nháp; soạn "Mở cửa trái, rút chốt" chỉ bằng bấm model + chọn bộ phận, không gõ trục / góc — lưu 2 chuyển động STATE (`cua_trai_truoc` 100 %, `chot_moc` 100 %, 1 giây, máy chủ ghi `clip`); thanh 0 → 100 % cửa trái trước trượt mở; chạy thử không lỗi; hộp Model 390 px không cuộn ngang.
+**Chưa kiểm**: Unity phát STATE (giai đoạn 3); model nhiều cấp bộ phận lồng nhau ngoài moóc mẫu.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-16 · WEB-NUT-THUNG-RAC · W-15 nút Thùng rác ở đầu trang
 
 **Đã làm** (nhánh `feature/WEB-NUT-THUNG-RAC`; Duy 16/12: thêm nút Thùng rác trong Bản phát hành cho dễ xem): đầu trang W-15 có nút Thùng rác (viền, kèm số bản trong thùng rác) cạnh Phát hành bản mới; trong thùng rác tiêu đề đổi thành "Thùng rác", nút đổi thành "Lịch sử phát hành" để quay về. Bỏ ô Xem ở bộ lọc. Vẫn dùng `?view=trash`.

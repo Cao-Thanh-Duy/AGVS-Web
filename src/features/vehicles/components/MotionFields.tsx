@@ -7,6 +7,7 @@ import { FormField } from '@/shared/components/FormField';
 import { RoundCheck } from '@/shared/components/RoundCheck';
 
 import type { ActionParam, StepMotion, Vector, VehicleModel } from '../types';
+import type { StatePart } from '../utils/actionDraft';
 
 import { NumberInput } from './NumberInput';
 
@@ -36,6 +37,7 @@ interface MotionFieldsProps {
   motion: StepMotion;
   params: readonly ActionParam[];
   clips: VehicleModel['clips'];
+  states: readonly StatePart[];
   errorOf: (key: string) => string | undefined;
   onChange: (key: string, value: unknown) => void;
   /** Hộp bao các mảnh của chuyển động này trên model; null khi chưa dựng xong. */
@@ -60,6 +62,7 @@ function ParamField({
   param: p,
   motion,
   clips,
+  states,
   errorOf,
   onChange,
   bounds,
@@ -79,9 +82,60 @@ function ParamField({
         </label>
       );
     case 'NUMBER':
+      // Phần trăm có hai đầu (Trạng thái): kéo thanh, model đứng ngay ở mức đó
+      if (p.unit === '%' && p.min != null && p.max != null)
+        return (
+          <div className="col-span-2 flex items-end gap-3">
+            {/* FormField gắn nhãn, lỗi vào đúng một ô: thanh trượt; ô số bên cạnh có tên riêng (như ô màu) */}
+            <FormField {...field} className="min-w-0 flex-1">
+              <input
+                type="range"
+                min={p.min}
+                max={p.max}
+                step={5}
+                value={typeof value === 'number' ? value : p.max}
+                aria-valuetext={`${typeof value === 'number' ? value : p.max} %`}
+                onChange={(e) => set(Number(e.target.value))}
+                className="h-10 w-full cursor-pointer accent-primary"
+              />
+            </FormField>
+            <div className="w-28 shrink-0">
+              <NumberInput
+                aria-label={`${p.label} (${p.unit})`}
+                value={typeof value === 'number' ? value : null}
+                unit={p.unit}
+                onChange={set}
+              />
+            </div>
+          </div>
+        );
       return (
         <FormField {...field}>
           <NumberInput value={typeof value === 'number' ? value : null} unit={p.unit} onChange={set} />
+        </FormField>
+      );
+    case 'COMPONENT':
+      return (
+        <FormField
+          {...field}
+          className="col-span-2"
+          hint={
+            states.length === 0
+              ? 'Chưa có bộ phận nào có clip trạng thái. Bấm “Lấy cấu trúc từ model” ở hộp Model.'
+              : 'Hoặc bấm bộ phận trên model khi đang cầm công cụ Trạng thái.'
+          }
+        >
+          <NativeSelect value={choice} onChange={(e) => set(e.target.value || undefined)}>
+            <option value="">Chưa chọn</option>
+            {choice && !states.some((s) => s.key === choice) ? (
+              <option value={choice}>{choice} (không có trong model)</option>
+            ) : null}
+            {states.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.name} · {s.durationSec.toLocaleString('vi-VN')} s
+              </option>
+            ))}
+          </NativeSelect>
         </FormField>
       );
     case 'CHOICE':

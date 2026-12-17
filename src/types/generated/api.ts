@@ -684,6 +684,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles/{vehicleId}/purge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Xoá vĩnh viễn xe / thiết bị trong thùng rác (contract.60)
+         * @description Xoá hẳn phương tiện kèm các bản model, bộ phận, hoạt động và file GLB trên máy chủ; không khôi phục được. Chưa ở thùng rác → 422 INVALID_STATE; phương tiện có sẵn → 422.
+         */
+        delete: operations["purgeVehicle"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles/{vehicleId}/components": {
         parameters: {
             query?: never;
@@ -2745,7 +2767,7 @@ export interface components {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "VEHICLE_TRASHED" | "VEHICLE_RESTORED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "VEHICLE_TRASHED" | "VEHICLE_RESTORED" | "VEHICLE_PURGED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -6049,6 +6071,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Vehicle"];
                 };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
+        };
+    };
+    purgeVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];

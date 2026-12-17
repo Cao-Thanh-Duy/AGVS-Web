@@ -30,6 +30,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   VEHICLE_SAVED: 'Lưu xe',
   VEHICLE_TRASHED: 'Chuyển xe / thiết bị vào thùng rác',
   VEHICLE_RESTORED: 'Khôi phục xe / thiết bị',
+  VEHICLE_PURGED: 'Xoá vĩnh viễn xe / thiết bị',
   SCENARIO_SAVED: 'Lưu kịch bản',
   PRESET_SAVED: 'Lưu thời tiết',
   SCORING_RULE_CHANGED: 'Đổi quy tắc chấm điểm',

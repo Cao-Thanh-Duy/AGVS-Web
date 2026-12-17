@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-XOA-VINH-VIEN-XE · W-04 xoá vĩnh viễn trong thùng rác xe (contract.60)
+
+**Đã làm** (nhánh `feature/WEB-XOA-VINH-VIEN-XE`; Backend `feature/BE-XOA-VINH-VIEN-XE`; Duy 17/12): `gen:api` theo contract.60. Mỗi dòng thùng rác W-04 có thêm nút **Xoá vĩnh viễn** (đỏ) cạnh Khôi phục; hộp xác nhận nói rõ xoá hẳn model, bộ phận, hoạt động, file 3D, không khôi phục được. W-14 có tên hành động `VEHICLE_PURGED`.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend #277 (CSDL dev): moóc thử có GLB → Xoá → Thùng rác → Xoá vĩnh viễn: hộp xác nhận ghi "Không khôi phục được", toast, dòng biến khỏi thùng rác, máy chủ xoá xe và thư mục GLB; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-THUNG-RAC-XE · W-04 xoá xe / thiết bị ngừng dùng vào thùng rác (contract.59)
 
 **Đã làm** (nhánh `feature/WEB-THUNG-RAC-XE`; Backend #275; Duy 17/12: xe / thiết bị đã ngừng dùng thì xoá được, xoá vào thùng rác, khôi phục được và khôi phục ra vẫn ngừng dùng): `gen:api` theo contract.59. Xe / thiết bị tự thêm đang ngừng dùng có nút **Xoá** cạnh Dùng lại (hỏi xác nhận, nói rõ model / bộ phận / hoạt động vẫn giữ); 5 cái có sẵn không có nút này. Đầu trang có nút **Thùng rác** kèm số lượng (`?view=trash`): bảng tên, nhóm, lúc xoá, nút Khôi phục; khôi phục xong mở thẳng xe đó ở trạng thái Ngừng dùng. W-14 có tên 2 hành động mới.

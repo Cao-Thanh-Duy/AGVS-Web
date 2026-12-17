@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-AN-SUA-ANIM · Model theo quy ước: không soạn chuyển động trên Web
+
+**Đã làm** (nhánh `feature/WEB-AN-SUA-ANIM`; Duy 17/12: không cho sửa anim, bỏ các nút liên quan — chọn chỉ áp cho model theo quy ước, giữ Chạy thử / Ngừng dùng / Xoá): model đang dùng có bộ phận theo quy ước (`parts`) thì chế độ Hoạt động chỉ còn Chạy thử và nút xem (bỏ Chọn, Trạng thái, Quay bánh, Đèn, Nâng cao, Hoàn tác / Làm lại, Hoạt động mới, Góc nhìn và phím tắt của chúng); danh sách hoạt động bỏ Sửa, đổi thứ tự, Thêm hoạt động, có dòng nhắc sửa clip trong Blender; bấm hoạt động trên cây thì chạy thử thay vì mở màn soạn; mục "Còn thiếu" của hoạt động mở danh sách của bộ phận. Model cũ không có clip vẫn soạn tay như trước. Không đổi Backend / Unity.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop (CSDL dev, xe thử tạo rồi xoá): moóc `Mooc_hang_mau.glb` — thanh công cụ chỉ Chạy thử + nút xem, danh sách không Sửa / Đưa lên / Thêm hoạt động, còn Chạy thử / Ngừng dùng / Xoá, bấm hoạt động trên cây → chạy thử, không mở màn soạn; moóc `Mooc_hang_thu.glb` (không `P_`) — đủ công cụ soạn như cũ; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-TU-GAN-TAT-THAO-TAC · Tải model tự lấy cấu trúc, công tắc tắt thao tác của bộ phận
 
 **Đã làm** (nhánh `feature/WEB-TU-GAN-TAT-THAO-TAC`; Duy 17/12: anim phải tự gán theo; Training Manager tắt được thao tác để bộ phận chỉ còn thông tin, học viên không có Xem thao tác):

@@ -66,6 +66,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-TU-GAN-TAT-THAO-TAC · Tải model tự lấy cấu trúc, công tắc tắt thao tác của bộ phận
+
+**Đã làm** (nhánh `feature/WEB-TU-GAN-TAT-THAO-TAC`; Duy 17/12: anim phải tự gán theo; Training Manager tắt được thao tác để bộ phận chỉ còn thông tin, học viên không có Xem thao tác):
+
+- Hộp Model: tải model theo quy ước (có node `P_`) thì tự dùng bản đó (xe bản nháp / ngừng dùng; còn thiếu tên đang dùng thì chỉ bản nháp) rồi tự lấy cấu trúc — một bước ra bộ phận + hoạt động. Xe đang dùng vẫn bấm Dùng bản này bằng tay; bấm xong cũng tự lấy cấu trúc. Nút Lấy cấu trúc từ model giữ để lấy lại.
+- Khung bộ phận có ô **Cho học viên xem thao tác** (chỉ hiện khi bộ phận có hoạt động): tắt = mọi hoạt động của bộ phận ngừng dùng (`PUT …/actions/{id}/status`), máy chủ không gửi hoạt động ngừng dùng cho Unity và Unity vốn ẩn nút Xem hoạt động khi bộ phận không có hoạt động → chỉ còn thông tin; bật lại = dùng lại cả. Không đổi Backend / Unity.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop (CSDL dev, moóc thử tạo rồi xoá): tải `Mooc_hang_mau.glb` → "Đã tải và dùng bản 1. Tạo 14 … thêm 16 hoạt động", 16 hoạt động đang dùng; tải lần 2 → tự dùng bản 2, cập nhật 14; Chốt móc tắt → 2 hoạt động RETIRED, bật lại → ACTIVE; không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-XOA-VINH-VIEN-XE · W-04 xoá vĩnh viễn trong thùng rác xe (contract.60)
 
 **Đã làm** (nhánh `feature/WEB-XOA-VINH-VIEN-XE`; Backend `feature/BE-XOA-VINH-VIEN-XE`; Duy 17/12): `gen:api` theo contract.60. Mỗi dòng thùng rác W-04 có thêm nút **Xoá vĩnh viễn** (đỏ) cạnh Khôi phục; hộp xác nhận nói rõ xoá hẳn model, bộ phận, hoạt động, file 3D, không khôi phục được. W-14 có tên hành động `VEHICLE_PURGED`.

@@ -36,8 +36,13 @@ const dimension = (m: VehicleModel) =>
     .join(' × ');
 
 /** Các bản model của phương tiện: tải bản mới, chuyển sang dùng (gán lại mảnh đã đổi tên), xoá bản cũ. */
+const structureNote = (r: { created: number; updated: number; actionsCreated: number }) =>
+  `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động.`;
+
 export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialogProps) {
   const upload = useUploadModel();
+  const activate = useActivateModel(vehicle.id);
+  const extract = useExtractStructure(vehicle.id);
   const [progress, setProgress] = useState<number | null>(null);
   const [messages, setMessages] = useState<string[]>([]);
 
@@ -48,9 +53,23 @@ export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialog
     setProgress(0);
     try {
       const saved = await upload.mutateAsync({ id: vehicle.id, file, onProgress: setProgress });
-      toast.success(
-        saved.current ? 'Đã tải model.' : `Đã tải bản ${saved.version}. Bấm Dùng bản này để chuyển sang.`,
-      );
+      // Model theo quy ước (node P_): tự chuyển sang bản mới và lấy cấu trúc + hoạt động (Duy 17/12). Xe học viên đang dùng
+      // thì vẫn để người soạn tự bấm Dùng bản này; bản còn thiếu tên đang dùng cũng phải gán lại trước (trừ bản nháp).
+      let current = saved.current;
+      const canSwitch =
+        vehicle.status !== 'ACTIVE' && (vehicle.status === 'DRAFT' || saved.missing.length === 0);
+      if (!current && saved.parts.length > 0 && canSwitch) {
+        await activate.mutateAsync({ modelId: saved.id, body: { renames: [] } });
+        current = true;
+      }
+      if (current && saved.parts.length > 0) {
+        const r = await extract.mutateAsync();
+        toast.success(`Đã tải và dùng bản ${saved.version}. ${structureNote(r)}`);
+      } else {
+        toast.success(
+          current ? 'Đã tải model.' : `Đã tải bản ${saved.version}. Bấm Dùng bản này để chuyển sang.`,
+        );
+      }
     } catch (error) {
       setMessages(authoringErrors(error));
     } finally {
@@ -59,7 +78,12 @@ export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialog
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !upload.isPending && onOpenChange(next)}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) =>
+        !upload.isPending && !activate.isPending && !extract.isPending && onOpenChange(next)
+      }
+    >
       <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl content-start overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Model 3D</DialogTitle>
@@ -106,20 +130,22 @@ function ModelRow({ vehicle, model: m }: { vehicle: VehicleDetail; model: Vehicl
     setMessages([]);
     try {
       await activate.mutateAsync({ modelId: m.id, body: { renames } });
-      toast.success(`Đang dùng bản ${m.version}.`);
+      if (m.parts.length > 0) {
+        // Bản theo quy ước: lấy luôn bộ phận và hoạt động, không bắt bấm thêm Lấy cấu trúc
+        const r = await extract.mutateAsync();
+        toast.success(`Đang dùng bản ${m.version}. ${structureNote(r)}`);
+      } else toast.success(`Đang dùng bản ${m.version}.`);
     } catch (error) {
       setMessages(authoringErrors(error));
     }
   }
 
-  // Model theo quy ước (node P_): Backend dựng bộ phận + hoạt động nháp, giữ phần chữ đã soạn
+  // Model theo quy ước (node P_): Backend dựng bộ phận + hoạt động, giữ phần chữ đã soạn. Tải / chuyển bản đã tự gọi; nút này để lấy lại.
   async function pullStructure() {
     setMessages([]);
     try {
       const r = await extract.mutateAsync();
-      toast.success(
-        `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động nháp.`,
-      );
+      toast.success(structureNote(r));
     } catch (error) {
       setMessages(authoringErrors(error));
     }

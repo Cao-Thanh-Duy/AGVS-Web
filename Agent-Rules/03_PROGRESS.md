@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-17 · WEB-CLIP-TRANG-THAI · Bộ dựng model Blender trong hộp Model
+
+**Đã làm** (cùng nhánh, plan `_handoff/Plan_ClipTrangThai_PhuongTien.md` giai đoạn 4): hộp Model có mục gập **Dựng model trong Blender: tải file mẫu và cách xuất** (`ModelKitGuide`): nút tải cả bộ (.zip), `Mooc_hang_mau.blend`, `kiem_tra.py`, `HUONG_DAN.md`; 5 bước dựng – kiểm – xuất; giới hạn file. Bộ nằm ở `public/kit`, chép từ `_handoff/bo-dung-model` (sửa bộ thì chép lại).
+**Kiểm tra**: typecheck, lint, build sạch. `kiem_tra.py` chạy trên file mẫu: ĐẠT (14 bộ phận, 7 clip, 15 648 tam giác); file hỏng: 6 lỗi, thoát mã 1; luật khớp `GlbReader` Backend.
+**Chưa kiểm**: người ngoài nhóm tự làm theo hướng dẫn trên Blender thật.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-CLIP-TRANG-THAI · Trạng thái bộ phận từ clip của model (contract.58)
 
 **Đã làm** (nhánh `feature/WEB-CLIP-TRANG-THAI`; Backend #273; Duy 16/12: chuyển động làm sẵn trong Blender, Web chỉ ghép; plan `_handoff/Plan_ClipTrangThai_PhuongTien.md` giai đoạn 2): `gen:api` theo contract.58. Hộp Model ghi số bộ phận đọc được, bộ phận đã mất ở bản mới, nút **Lấy cấu trúc từ model** (tạo / cập nhật bộ phận, thêm hoạt động nháp; lỗi máy chủ hiện nguyên). Kiểu **Trạng thái**: bấm cửa / chốt / cần trên model (mảnh của bộ phận con thì lấy bộ phận cha có clip) hoặc chọn trong ô Bộ phận, kéo thanh 0 – 100 % thấy ngay trên model; thời lượng = cả clip; chạy thử đi từ mức trước đó của bộ phận, bộ phận đang chạy được tô sáng. Thanh công cụ: Trạng thái, Quay bánh, Đèn; Xoay, Trượt, Rung, Animation vào menu Nâng cao; Tô sáng, Nhãn chữ không còn chọn được (dữ liệu cũ vẫn phát). Model theo quy ước thì bỏ 5 mẫu nhập trục / góc.

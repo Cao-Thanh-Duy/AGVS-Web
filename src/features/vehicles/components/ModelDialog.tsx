@@ -20,6 +20,7 @@ import type { VehicleDetail, VehicleModel } from '../types';
 import { checkModelFile } from '../utils/modelFile';
 
 import { ErrorList, FileDrop, UploadProgress } from './FileDrop';
+import { ModelKitGuide } from './ModelKitGuide';
 
 interface ModelDialogProps {
   vehicle: VehicleDetail;
@@ -74,6 +75,7 @@ export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialog
         />
         {progress !== null ? <UploadProgress ratio={progress} /> : null}
         <ErrorList messages={messages} />
+        <ModelKitGuide />
         <ul className="m-0 grid list-none gap-3 p-0">
           {models.map((m) => (
             <ModelRow key={m.id} vehicle={vehicle} model={m} />

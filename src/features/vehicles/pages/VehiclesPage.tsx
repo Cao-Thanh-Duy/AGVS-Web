@@ -33,6 +33,7 @@ import { formatDateTime } from '@/shared/utils/format';
 
 import { authoringErrors, useDeleteVehicle } from '../api/authoringApi';
 import {
+  usePurgeVehicle,
   useRestoreVehicle,
   useSetVehicleStatus,
   useTrashedVehicles,
@@ -127,7 +128,7 @@ export function VehiclesPage() {
         }
         description={
           trash
-            ? 'Xe và thiết bị đã xoá khi đang ngừng dùng. Model, bộ phận và hoạt động vẫn giữ; khôi phục thì về danh sách ở trạng thái ngừng dùng.'
+            ? 'Xe và thiết bị đã xoá khi đang ngừng dùng. Model, bộ phận và hoạt động vẫn giữ; khôi phục thì về danh sách ở trạng thái ngừng dùng, xoá vĩnh viễn thì mất hẳn.'
             : 'Thông tin, thông số và bộ phận học viên xem ở màn Tìm hiểu xe của bản mô phỏng.'
         }
         actions={
@@ -207,6 +208,8 @@ export function VehiclesPage() {
 function TrashList({ onRestored }: { onRestored: (id: string) => void }) {
   const trashed = useTrashedVehicles();
   const restore = useRestoreVehicle();
+  const purge = usePurgeVehicle();
+  const [purgeTarget, setPurgeTarget] = useState<Vehicle | null>(null);
 
   async function runRestore(v: Vehicle) {
     try {
@@ -244,22 +247,53 @@ function TrashList({ onRestored }: { onRestored: (id: string) => void }) {
       header: <span className="sr-only">Thao tác</span>,
       className: 'text-right',
       cell: (v) => (
-        <Button variant="ghost" size="sm" disabled={restore.isPending} onClick={() => void runRestore(v)}>
-          <RotateCcw aria-hidden /> Khôi phục
-        </Button>
+        <div className="flex justify-end gap-1">
+          <Button variant="ghost" size="sm" disabled={restore.isPending} onClick={() => void runRestore(v)}>
+            <RotateCcw aria-hidden /> Khôi phục
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            onClick={() => setPurgeTarget(v)}
+          >
+            <Trash2 aria-hidden /> Xoá vĩnh viễn
+          </Button>
+        </div>
       ),
     },
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      rows={trashed.data}
-      getRowId={(v) => v.id}
-      loading={trashed.isPending}
-      error={trashed.isError ? describeApiError(trashed.error) : null}
-      emptyMessage="Thùng rác trống."
-    />
+    <>
+      <DataTable
+        columns={columns}
+        rows={trashed.data}
+        getRowId={(v) => v.id}
+        loading={trashed.isPending}
+        error={trashed.isError ? describeApiError(trashed.error) : null}
+        emptyMessage="Thùng rác trống."
+      />
+      <ConfirmDialog
+        open={purgeTarget !== null}
+        onOpenChange={(o) => !o && setPurgeTarget(null)}
+        title={`Xoá vĩnh viễn ${purgeTarget?.name ?? ''}?`}
+        description="Xoá hẳn cùng mọi bản model, bộ phận, hoạt động và file 3D trên máy chủ. Không khôi phục được."
+        confirmLabel="Xoá vĩnh viễn"
+        destructive
+        onConfirm={async () => {
+          if (!purgeTarget) return;
+          try {
+            await purge.mutateAsync(purgeTarget.id);
+            toast.success(`Đã xoá vĩnh viễn ${purgeTarget.name}.`);
+            setPurgeTarget(null);
+          } catch (error) {
+            toast.error(describeApiError(error));
+            throw error;
+          }
+        }}
+      />
+    </>
   );
 }
 

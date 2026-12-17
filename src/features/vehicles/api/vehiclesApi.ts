@@ -14,6 +14,7 @@ import type {
 export const vehiclesKeys = {
   all: ['vehicles'] as const,
   list: () => ['vehicles', 'list'] as const,
+  trash: () => ['vehicles', 'trash'] as const,
   detail: (id: string) => ['vehicles', 'detail', id] as const,
 };
 
@@ -25,6 +26,32 @@ export async function listVehicles(): Promise<Vehicle[]> {
 export async function getVehicle(id: string): Promise<VehicleDetail> {
   const { data } = await http.get<VehicleDetail>(`/vehicles/${id}`);
   return data;
+}
+
+/** Thùng rác (contract.59): xe / thiết bị tự thêm đã xoá khi đang ngừng dùng. Chỉ Training Manager có dữ liệu. */
+export function useTrashedVehicles() {
+  return useQuery({
+    queryKey: vehiclesKeys.trash(),
+    queryFn: async () => (await http.get<Vehicle[]>('/vehicles', { params: { trash: true } })).data,
+  });
+}
+
+/** Chuyển xe / thiết bị tự thêm đang ngừng dùng vào thùng rác: giữ model, bộ phận, hoạt động. */
+export function useTrashVehicle() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => (await http.post<Vehicle>(`/vehicles/${id}/trash`)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
+  });
+}
+
+/** Khôi phục từ thùng rác: về danh sách, vẫn ngừng dùng. */
+export function useRestoreVehicle() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => (await http.post<Vehicle>(`/vehicles/${id}/restore`)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: vehiclesKeys.all }),
+  });
 }
 
 export function useVehicles() {

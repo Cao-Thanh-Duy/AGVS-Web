@@ -20,6 +20,7 @@ import {
   newMotion,
   toBody,
   toDraft,
+  stateParts,
 } from '../utils/actionDraft';
 import { actionTool } from '../utils/actionTools';
 
@@ -117,6 +118,7 @@ export function ActionEditor({
             editor={editor}
             model={model}
             getBounds={getBounds}
+            states={stateParts(components, model)}
             onBack={() => editor.focus({ step: at, motion: null })}
             onDelete={() =>
               setMotions(

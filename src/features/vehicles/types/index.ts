@@ -10,6 +10,9 @@ export type VehicleTypeInput = Schema<'VehicleTypeInput'>;
 export type VehicleGroup = Schema<'VehicleGroup'>;
 export type CreateVehicleRequest = Schema<'CreateVehicleRequest'>;
 export type VehicleModel = Schema<'VehicleModel'>;
+/** Bộ phận đọc từ node P_ của model theo quy ước (contract.58). */
+export type VehiclePart = Schema<'VehiclePart'>;
+export type ExtractStructureResult = Schema<'ExtractStructureResult'>;
 export type VehicleReadiness = Schema<'VehicleReadiness'>;
 export type ActivateModelRequest = Schema<'ActivateModelRequest'>;
 export type ComponentTreeItem = Schema<'ComponentTreeRequest'>['items'][number];

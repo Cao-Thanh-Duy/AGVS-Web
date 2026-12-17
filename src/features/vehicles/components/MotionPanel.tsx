@@ -9,6 +9,7 @@ import { cn } from '@/shared/utils/cn';
 
 import type { ActionDraftState } from '../hooks/useActionDraft';
 import type { ActionType, StepMotion, Vector, VehicleModel } from '../types';
+import type { StatePart } from '../utils/actionDraft';
 import { clipDuration, isAdvanced, isBroken, topPieces } from '../utils/actionDraft';
 
 import { MotionFields } from './MotionFields';
@@ -24,6 +25,8 @@ interface MotionPanelProps {
   editor: ActionDraftState;
   model: VehicleModel;
   getBounds: (pieces: readonly string[]) => { min: Vector; max: Vector } | null;
+  /** Bộ phận có clip trạng thái, cho ô Bộ phận của STATE. */
+  states: readonly StatePart[];
   /** Về thuộc tính của bước. */
   onBack: () => void;
   onDelete: () => void;
@@ -39,13 +42,14 @@ export function MotionPanel({
   editor,
   model,
   getBounds,
+  states,
   onBack,
   onDelete,
 }: MotionPanelProps) {
   const errorOf = (key: string) => editor.errors[`${path}.${key}`];
   const broken = isBroken(m, model);
   const pieces = m.nodes ?? [];
-  const fromClip = m.typeCode === 'CLIP';
+  const fromClip = m.typeCode === 'CLIP' || m.typeCode === 'STATE';
   const untilEnd = m.typeCode === 'HIGHLIGHT' || m.typeCode === 'LABEL';
   const usesPieces = type?.requiresNodes ?? pieces.length > 0;
   const advanced = type?.params.filter(isAdvanced) ?? [];
@@ -53,9 +57,12 @@ export function MotionPanel({
     id,
     motion: m,
     clips: model.clips,
+    states,
     errorOf: (key: string) => errorOf(`params.${key}`),
     onChange: (key: string, value: unknown) => {
-      const params = { ...m.params, [key]: value };
+      const params: Record<string, unknown> = { ...m.params, [key]: value };
+      // Đổi bộ phận thì đổi clip theo: thời lượng, chạy thử đọc clip; máy chủ cũng tự ghi lại khi lưu
+      if (key === 'component') params.clip = states.find((s) => s.key === value)?.clip;
       if (value === undefined || value === null) delete params[key];
       editor.editMotion(
         { params, durationSec: clipDuration({ ...m, params }, model.clips) ?? m.durationSec },
@@ -115,7 +122,15 @@ export function MotionPanel({
           id={`${id}-duration`}
           label="Kéo dài"
           error={errorOf('durationSec')}
-          hint={fromClip ? 'Theo animation và tốc độ' : untilEnd ? '0 là tới hết bước' : undefined}
+          hint={
+            fromClip
+              ? m.typeCode === 'STATE'
+                ? 'Theo thời lượng clip'
+                : 'Theo animation và tốc độ'
+              : untilEnd
+                ? '0 là tới hết bước'
+                : undefined
+          }
         >
           <NumberInput
             unit="giây"
@@ -132,12 +147,12 @@ export function MotionPanel({
           />
         </FormField>
       </div>
-      {fromClip && advanced.length === 0 ? null : (
+      {m.typeCode === 'CLIP' && advanced.length === 0 ? null : (
         <details open={advanced.some((p) => errorOf(`params.${p.key}`)) || undefined}>
           <summary className="cursor-pointer text-sm text-muted-foreground">Nâng cao</summary>
           <div className="mt-3 grid gap-3">
             {advanced.length > 0 ? <MotionFields {...fields} params={advanced} /> : null}
-            {fromClip ? null : (
+            {m.typeCode === 'CLIP' ? null : (
               <FormField id={`${id}-role`} label="Màu tô lúc chạy">
                 <NativeSelect
                   value={m.role ?? 'PRIMARY'}

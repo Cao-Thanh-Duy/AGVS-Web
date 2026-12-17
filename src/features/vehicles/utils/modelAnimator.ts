@@ -99,6 +99,7 @@ export class ModelAnimator {
   private readonly rest = new Map<Object3D, Rest>();
   private readonly meshBoxes = new Map<Object3D, Box3>();
   private readonly painted = new Map<string, Material>();
+  private readonly clipTargets = new Map<AnimationClip, Object3D[]>();
   private moved = new Set<Object3D>();
   private readonly scene: Object3D;
   private readonly pieces: ReadonlyMap<string, Object3D>;
@@ -217,8 +218,39 @@ export class ModelAnimator {
     });
   }
 
+  private clipOf(m: StepMotion) {
+    return this.clips.find((c) => c.name === m.params?.clip) ?? null;
+  }
+
+  /** Mảnh mà clip làm chuyển động: STATE không có danh sách mảnh, tô sáng theo đây. */
+  private targetsOf(clip: AnimationClip): Object3D[] {
+    let found = this.clipTargets.get(clip);
+    if (!found) {
+      found = [
+        ...new Set(
+          (clip.tracks as unknown as Track[]).flatMap((t) => {
+            const node = PropertyBinding.findNode(
+              this.scene,
+              PropertyBinding.parseTrackName(t.name).nodeName,
+            ) as Object3D | null;
+            return node ? [node] : [];
+          }),
+        ),
+      ];
+      this.clipTargets.set(clip, found);
+    }
+    return found;
+  }
+
   /** Đặt mảnh ở đích của một chuyển động để thấy ngay lúc đang kéo; null = về tư thế gốc. Không đụng màu. */
   pose(m: StepMotion | null) {
+    const clip = m?.typeCode === 'STATE' ? this.clipOf(m) : null;
+    if (m && clip)
+      return this.place(
+        new Map(),
+        [{ clip, seconds: stateSeconds(toNumber(m.params?.target, 100), clip) }],
+        1,
+      );
     const offsets = new Map<Object3D, Offset>();
     const axis = m && direction(m);
     if (m && axis)
@@ -257,9 +289,14 @@ export class ModelAnimator {
       return found;
     };
     const eachMesh = (m: StepMotion, run: (mesh: Mesh) => void) => {
-      for (const piece of m.nodes ?? [])
-        this.pieces.get(piece)?.traverse((o) => (o as Mesh).isMesh && run(o as Mesh));
+      const clip = m.typeCode === 'STATE' ? this.clipOf(m) : null;
+      const roots = clip
+        ? this.targetsOf(clip)
+        : (m.nodes ?? []).flatMap((piece) => this.pieces.get(piece) ?? []);
+      for (const root of roots) root.traverse((o) => (o as Mesh).isMesh && run(o as Mesh));
     };
+    /** Trạng thái mỗi bộ phận sau các bước đã qua: STATE đi từ mức trước đó, không về 0 rồi mới đi. */
+    const levels = new Map<string, number>();
 
     const starts = stepStarts(steps);
     const current = stepAt(steps, time);
@@ -324,6 +361,17 @@ export class ModelAnimator {
             if (!clip) break;
             const played = Math.min(elapsed * toNumber(p.speed, 1), clip.duration);
             poses.push({ clip, seconds: p.reverse === true ? clip.duration - played : played });
+            break;
+          }
+          case 'STATE': {
+            const clip = this.clipOf(m);
+            const key = String(p.component ?? p.clip);
+            const target = toNumber(p.target, 100);
+            // Đi đều theo thời gian: độ êm đã làm sẵn trong clip, làm mềm thêm ở đây thì Web lệch Unity
+            const from = levels.get(key) ?? 0;
+            const level = from + (target - from) * k;
+            levels.set(key, target);
+            if (clip) poses.push({ clip, seconds: stateSeconds(level, clip) });
             break;
           }
           case 'LIGHT':
@@ -424,6 +472,10 @@ export class ModelAnimator {
     this.painted.clear();
   }
 }
+
+/** Trạng thái 0 – 100 % là thời điểm trên clip: 0 = khung đầu (tư thế nghỉ), 100 = khung cuối. Unity tính cùng cách. */
+const stateSeconds = (level: number, clip: AnimationClip) =>
+  (Math.min(Math.max(level, 0), 100) / 100) * clip.duration;
 
 /** Bản sao vật liệu phát sáng: màu riêng, 'own' = màu của mảnh, 'off' = tắt hẳn, Color = viền sáng nhẹ để dễ thấy mảnh đang chạy. */
 function glowing(material: Material, light: string | Color): Material {

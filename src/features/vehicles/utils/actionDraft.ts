@@ -145,10 +145,15 @@ interface PresetContext {
   /** Tên bộ phận, làm chữ của nhãn. */
   name: string;
   clips: VehicleModel['clips'];
+  /** Bộ phận giữ mảnh vừa bấm, khi nó có clip trạng thái (STATE). */
+  state?: StatePart | null;
 }
 
 /** Giá trị điền sẵn khi thêm bằng công cụ, để chạy được ngay; Trượt, Xoay bắt đầu từ 0 rồi kéo trên model. */
-export function presetOf(typeCode: string, { box, name, clips }: PresetContext): Record<string, unknown> {
+export function presetOf(
+  typeCode: string,
+  { box, name, clips, state }: PresetContext,
+): Record<string, unknown> {
   switch (typeCode) {
     case 'TRANSLATE':
       return { axis: [0, 1, 0], toM: 0 };
@@ -166,6 +171,8 @@ export function presetOf(typeCode: string, { box, name, clips }: PresetContext):
       return { amplitudeM: 0.005 };
     case 'LABEL':
       return { text: name.slice(0, 60) };
+    case 'STATE':
+      return state ? { component: state.key, clip: state.clip, target: 100 } : {};
     case 'CLIP':
       return clips[0] ? { clip: clips[0].name } : {};
     default:
@@ -173,10 +180,16 @@ export function presetOf(typeCode: string, { box, name, clips }: PresetContext):
   }
 }
 
-/** Animation có sẵn: thời lượng theo file và tốc độ, máy chủ cũng tính lại như vậy. */
+/** Kiểu chạy theo animation trong model: thời lượng theo file. */
+const usesClip = (typeCode: string) => typeCode === 'CLIP' || typeCode === 'STATE';
+
+/**
+ * Animation có sẵn, trạng thái: thời lượng = cả clip chia tốc độ, máy chủ cũng tính lại như vậy. STATE luôn đủ thời lượng clip dù chỉ đi tới 50 % —
+ * chậm hơn một chút nhưng cùng một nhịp với Unity.
+ */
 export function clipDuration(m: StepMotion, clips: VehicleModel['clips']): number | null {
   const clip = clips.find((c) => c.name === m.params?.clip);
-  if (m.typeCode !== 'CLIP' || !clip) return null;
+  if (!usesClip(m.typeCode) || !clip) return null;
   const speed = Number(m.params?.speed ?? 1);
   return speed > 0 ? Math.round((clip.durationSec / speed) * 100) / 100 : null;
 }
@@ -187,8 +200,38 @@ export function isBroken(m: StepMotion, model: Pick<VehicleModel, 'nodes' | 'cli
   const clip = m.params?.clip;
   return (
     (m.nodes ?? []).some((n) => !known.has(n)) ||
-    (m.typeCode === 'CLIP' && typeof clip === 'string' && !model.clips.some((c) => c.name === clip))
+    (usesClip(m.typeCode) && typeof clip === 'string' && !model.clips.some((c) => c.name === clip))
   );
+}
+
+export interface StatePart {
+  /** Khoá bộ phận (highlightKey), giá trị của tham số `component`. */
+  key: string;
+  name: string;
+  clip: string;
+  durationSec: number;
+}
+
+/**
+ * Bộ phận đổi trạng thái được: lấy từ model theo quy ước (mã bộ phận = mã P_ trong file) và model có clip của nó. Cùng cách máy chủ chọn
+ * (`StateClips`), máy chủ còn tự ghi lại `clip` khi lưu.
+ */
+export function stateParts(
+  components: readonly VehicleComponent[],
+  model: Pick<VehicleModel, 'parts' | 'clips'> | null | undefined,
+): StatePart[] {
+  if (!model) return [];
+  const clipOf = new Map(
+    model.parts.flatMap((p) =>
+      p.clip && model.clips.some((c) => c.name === p.clip?.name) ? [[p.code, p.clip]] : [],
+    ),
+  );
+  return components.flatMap((c) => {
+    const clip = c.code ? clipOf.get(c.code) : undefined;
+    return clip && c.highlightKey && c.status !== 'RETIRED'
+      ? [{ key: c.highlightKey, name: c.name, clip: clip.name, durationSec: clip.durationSec }]
+      : [];
+  });
 }
 
 /** Chỗ hỏng đầu tiên, để mở sẵn khi đi từ danh sách "Còn thiếu". */

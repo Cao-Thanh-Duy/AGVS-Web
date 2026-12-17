@@ -177,6 +177,9 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   );
   const ownActions = ordered.filter((a) => a.componentId === selectedId);
   const canAct = Boolean(model) && Boolean(actionTypes.data);
+  // Model theo quy ước (node P_): hoạt động là clip làm sẵn trong Blender, Web không soạn chuyển động (Duy 17/12) — chỉ chạy thử,
+  // ngừng dùng / dùng lại, xoá. Model cũ không có clip vẫn soạn tay.
+  const clipModel = Boolean(model?.parts.length);
 
   /** Đang soạn hoạt động thì chỉ tô mảnh của chuyển động đang mở. */
   // So theo nội dung: mỗi lần sửa bản nháp là một mảng mới, tô lại cả model là chậm với F16D
@@ -243,6 +246,14 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     });
   }
 
+  /** Model theo quy ước: mở danh sách hoạt động của bộ phận thay vì màn soạn. */
+  function openActionList(componentId: string) {
+    leave(() => {
+      setMode('actions');
+      setSelectedId(componentId);
+    });
+  }
+
   function openIssue(field: string) {
     const [kind, id = ''] = field.split('.');
     if (kind === 'model') setModelOpen(true);
@@ -254,7 +265,8 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       });
     } else if (kind === 'actions') {
       const broken = ordered.find((a) => a.id === id);
-      if (broken) editAction(broken, broken.componentId, model && firstBroken(broken.steps, model));
+      if (broken && clipModel) openActionList(broken.componentId);
+      else if (broken) editAction(broken, broken.componentId, model && firstBroken(broken.steps, model));
     }
   }
 
@@ -728,7 +740,11 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     },
   ];
   const groups =
-    mode === 'parts' ? [partTools, undoTools, viewTools] : [motionTools, undoTools, actionTools, viewTools];
+    mode === 'parts'
+      ? [partTools, undoTools, viewTools]
+      : clipModel
+        ? [actionTools.filter((t) => t.id === 'play'), viewTools]
+        : [motionTools, undoTools, actionTools, viewTools];
   useShortcuts(modes, ...groups, [
     {
       keys: 'Escape',
@@ -830,7 +846,12 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               issues={partIssues}
               actions={mode === 'actions' ? ordered : null}
               openActionId={editing?.id ?? null}
-              onOpenAction={(a) => a.id !== editing?.id && editAction(a, a.componentId)}
+              onOpenAction={(a) => {
+                if (clipModel) {
+                  setSelectedId(a.componentId);
+                  clock.play(a.steps);
+                } else if (a.id !== editing?.id) editAction(a, a.componentId);
+              }}
               naming={naming}
               onNamed={(name) => {
                 const parentId = naming?.parentId ?? null;
@@ -997,6 +1018,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
                 vehicleId={vehicle.id}
                 actions={ownActions}
                 hasModel={canAct}
+                clipModel={clipModel}
                 onPlay={(a) => clock.play(a.steps)}
                 onEdit={(a) => editAction(a, a.componentId)}
                 onCreate={() => setTemplatesOpen(true)}

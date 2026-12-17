@@ -16,13 +16,23 @@ interface ActionListProps {
   /** Của bộ phận đang chọn, đã xếp thứ tự. */
   actions: ComponentAction[];
   hasModel: boolean;
+  /** Model theo quy ước: hoạt động lấy từ clip, không sửa / thêm / đổi thứ tự trên Web. */
+  clipModel?: boolean;
   onPlay: (action: ComponentAction) => void;
   onEdit: (action: ComponentAction) => void;
   onCreate: () => void;
 }
 
 /** Tab Hoạt động của một bộ phận: thứ tự ở đây là thứ tự phím 1 – 9 trong bản mô phỏng. */
-export function ActionList({ vehicleId, actions, hasModel, onPlay, onEdit, onCreate }: ActionListProps) {
+export function ActionList({
+  vehicleId,
+  actions,
+  hasModel,
+  clipModel = false,
+  onPlay,
+  onEdit,
+  onCreate,
+}: ActionListProps) {
   const save = useSaveAction(vehicleId);
   const setStatus = useSetActionStatus(vehicleId);
   const remove = useDeleteAction(vehicleId);
@@ -50,9 +60,11 @@ export function ActionList({ vehicleId, actions, hasModel, onPlay, onEdit, onCre
     <div className="grid gap-3">
       {actions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {hasModel
-            ? 'Chưa có hoạt động. Thêm để học viên xem bộ phận này chạy: mở cửa, xoay bánh, bật đèn.'
-            : 'Tải model 3D lên trước rồi mới soạn hoạt động được.'}
+          {!hasModel
+            ? 'Tải model 3D lên trước rồi mới soạn hoạt động được.'
+            : clipModel
+              ? 'Bộ phận này không có hoạt động. Hoạt động lấy từ clip trong model: thêm clip trong Blender rồi tải model lại, hoặc bấm Lấy cấu trúc từ model ở hộp Model.'
+              : 'Chưa có hoạt động. Thêm để học viên xem bộ phận này chạy: mở cửa, xoay bánh, bật đèn.'}
         </p>
       ) : (
         <ol className="m-0 grid list-none gap-2 p-0">
@@ -73,17 +85,21 @@ export function ActionList({ vehicleId, actions, hasModel, onPlay, onEdit, onCre
                 </Button>
               </div>
               <div className="flex gap-1">
-                <Button size="sm" variant="ghost" disabled={!hasModel} onClick={() => onEdit(a)}>
-                  <Pencil aria-hidden /> Sửa
-                </Button>
+                {clipModel ? null : (
+                  <Button size="sm" variant="ghost" disabled={!hasModel} onClick={() => onEdit(a)}>
+                    <Pencil aria-hidden /> Sửa
+                  </Button>
+                )}
                 <span className="flex-1" />
-                <Tool
-                  label={`Đưa ${a.title} lên`}
-                  disabled={i === 0 || busy || !hasModel}
-                  onClick={() => void moveUp(i)}
-                >
-                  <ArrowUp aria-hidden />
-                </Tool>
+                {clipModel ? null : (
+                  <Tool
+                    label={`Đưa ${a.title} lên`}
+                    disabled={i === 0 || busy || !hasModel}
+                    onClick={() => void moveUp(i)}
+                  >
+                    <ArrowUp aria-hidden />
+                  </Tool>
+                )}
                 <Tool
                   label={a.status === 'ACTIVE' ? `Ngừng dùng ${a.title}` : `Dùng lại ${a.title}`}
                   disabled={busy}
@@ -109,9 +125,16 @@ export function ActionList({ vehicleId, actions, hasModel, onPlay, onEdit, onCre
           Bản mô phỏng chỉ hiện {MAX_ACTIONS} hoạt động đầu của mỗi bộ phận.
         </p>
       ) : null}
-      <Button size="sm" className="w-fit" disabled={!hasModel} onClick={onCreate}>
-        <Plus aria-hidden /> Thêm hoạt động
-      </Button>
+      {clipModel ? (
+        <p className="text-xs text-muted-foreground">
+          Hoạt động chạy theo clip làm sẵn trong model. Muốn đổi chuyển động thì sửa clip trong Blender rồi
+          tải model lại.
+        </p>
+      ) : (
+        <Button size="sm" className="w-fit" disabled={!hasModel} onClick={onCreate}>
+          <Plus aria-hidden /> Thêm hoạt động
+        </Button>
+      )}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

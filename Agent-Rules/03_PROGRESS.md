@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-XEM-TRUOC-MODEL · Hộp Thêm xe / thiết bị hiện cấu trúc model ngay khi chọn file (contract.62)
+
+**Đã làm** (nhánh `feature/WEB-XEM-TRUOC-MODEL`; Backend `feature/BE-XEM-TRUOC-MODEL`; Duy 18/12: thêm thiết bị thì load cấu trúc model hiện luôn để xem, catch tất cả exception): `gen:api` theo contract.62. Chọn file GLB trong hộp Thêm → máy chủ đọc thử (không lưu) → `ModelInspectionView`: dung lượng, tam giác, số mảnh, số bộ phận / có chuyển động; cây bộ phận P_ kèm loại và thời lượng clip; model không theo quy ước thì ghi tự thêm bộ phận sau; lỗi (file hỏng, quá cỡ, sai quy ước) hiện ngay và chặn Tạo bản nháp; cảnh báo hiện dưới. Đọc thử hỏng (mạng, máy chủ) thì vẫn tạo được. Chọn lại file nhanh thì bỏ kết quả của file cũ. Tạo xong: tải model, model theo quy ước thì lấy cấu trúc luôn (hỏng bước này thì báo và vẫn mở màn soạn). `structureNote` chuyển sang `utils/modelFile` dùng chung với hộp Model.
+**Kiểm tra**: typecheck, lint, build sạch; rà các chỗ gọi API của feature vehicles đều có bắt lỗi. Edge headless + Backend nhánh BE (CSDL dev, thiết bị thử tạo rồi xoá): file cắt cụt → "File không phải GLB 2.0…", bấm Tạo bị chặn; `Mooc_hang_mau.glb` → "154,4 KB · 15.648 tam giác · 19 mảnh · 14 bộ phận · 7 có chuyển động", cây 14 dòng; Tạo → mở màn soạn, 14 bộ phận, 9 hoạt động; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-NHOM-MANH-MODEL · Bộ phận nhóm tô cả bộ phận con, mảnh của model quy ước không gán tay
 
 **Đã làm** (nhánh `feature/WEB-NHOM-MANH-MODEL`; Duy 18/12: Cửa hông là cha của 4 cánh cửa thì Chọn mảnh trên model làm sao): chọn bộ phận nhóm thì model tô và nút phóng tới cả mảnh của bộ phận con, cháu (`withDescendants`, utils/componentTree); bộ phận không mảnh riêng mà có con ghi "Bộ phận nhóm: hình là các bộ phận con, không cần mảnh riêng". Bộ phận lấy từ model theo quy ước (mã có trong `model.parts`): ẩn nút Chọn mảnh trên model, khoá công cụ Gán mảnh (G), ghi "Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại." — gán tay thì lần lấy cấu trúc sau ghi đè. Bộ phận thêm tay và model cũ vẫn gán mảnh như trước. Không đổi Backend.

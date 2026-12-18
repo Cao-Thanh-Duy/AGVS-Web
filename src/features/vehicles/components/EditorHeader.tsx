@@ -1,4 +1,5 @@
 import { ArrowLeft, Check, CircleAlert, LoaderCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { ROUTES } from '@/shared/constants/routes';
@@ -21,6 +22,8 @@ interface EditorHeaderProps {
   /** Tới một bước; `issue` là mục còn thiếu đầu tiên của bước đó. */
   onStage: (stage: EditorStage, issue: string | null) => void;
   onOpenIssue: (field: string) => void;
+  /** Chuyển giữa các phần của màn Quản lý. */
+  tabs?: ReactNode;
 }
 
 /** Đầu màn soạn: tên, bốn bước từ model tới đưa vào sử dụng, đã lưu hay chưa. */
@@ -33,6 +36,7 @@ export function EditorHeader({
   dirty,
   onStage,
   onOpenIssue,
+  tabs,
 }: EditorHeaderProps) {
   const issues = readiness?.issues ?? [];
   const firstOf = (prefix: string) => issues.find((i) => i.field.split('.')[0] === prefix)?.field ?? null;
@@ -67,6 +71,7 @@ export function EditorHeader({
         <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight">{vehicle.name}</h1>
         <VehicleStatusBadge status={vehicle.status} />
       </div>
+      {tabs}
       <ol className="m-0 flex list-none items-center gap-1 overflow-x-auto p-0" aria-label="Các bước">
         {steps.map((s, i) => (
           <li key={s.id} className="flex shrink-0 items-center gap-1">

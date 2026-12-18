@@ -28,6 +28,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type ReactNode,
 } from 'react';
 import { useBlocker } from 'react-router';
 import { toast } from 'sonner';
@@ -99,7 +100,7 @@ import { Notice, ViewerPane } from './ViewerPane';
 type Mode = 'parts' | 'actions';
 
 /** Màn soạn: thanh công cụ ở trên, cây bên trái, model ở giữa, thuộc tính bên phải. */
-export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
+export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?: ReactNode }) {
   const viewer = useRef<ModelViewerHandle>(null);
   const form = useRef<HTMLFormElement>(null);
   const models = useVehicleModels(vehicle.id);
@@ -809,6 +810,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     <div className="flex flex-col gap-2 lg:-mb-5 lg:h-[calc(100dvh-6.25rem)] lg:min-h-[34rem]">
       <EditorHeader
         vehicle={vehicle}
+        tabs={tabs}
         readiness={readiness.data}
         actionCount={ordered.length}
         stage={mode}

@@ -18,7 +18,7 @@ import { ComponentEditorDialog } from './ComponentEditorDialog';
  * W-04 tab Components (SRS 3.4.2): bộ phận / nút điều khiển client tô sáng khi tìm hiểu xe. Danh mục lấy từ Unity nên
  * Portal không thêm bộ phận; bộ phận không dùng nữa thì ngừng dùng (client không nhận) thay vì xoá.
  */
-export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
+export function ComponentsTab({ vehicle, readOnly = false }: { vehicle: VehicleDetail; readOnly?: boolean }) {
   const [editing, setEditing] = useState<VehicleComponent | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [retiring, setRetiring] = useState<VehicleComponent | null>(null);
@@ -49,7 +49,7 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
 
   const retired = (c: VehicleComponent) => c.status === 'RETIRED';
 
-  const columns: DataTableColumn<VehicleComponent>[] = [
+  const allColumns: DataTableColumn<VehicleComponent>[] = [
     {
       key: 'order',
       header: '#',
@@ -135,6 +135,9 @@ export function ComponentsTab({ vehicle }: { vehicle: VehicleDetail }) {
       },
     },
   ];
+
+  // W-04 chỉ xem (Duy 18/12): sửa, ngừng dùng ở màn Quản lý
+  const columns = readOnly ? allColumns.filter((c) => c.key !== 'actions' && c.key !== 'key') : allColumns;
 
   return (
     <div className="grid gap-4">

@@ -179,7 +179,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
                   className="sm:[&>label]:sr-only"
                   error={errors.specifications?.[i]?.label?.message}
                 >
-                  <Input {...register(`specifications.${i}.label`)} placeholder="Áp suất lốp" />
+                  <Input {...register(`specifications.${i}.label`)} placeholder="Nhập tên thông số…" />
                 </FormField>
                 <FormField
                   id={`spec-${i}-value`}
@@ -187,7 +187,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
                   className="sm:[&>label]:sr-only"
                   error={errors.specifications?.[i]?.value?.message}
                 >
-                  <Input {...register(`specifications.${i}.value`)} placeholder="8,27 bar (120 psi)" />
+                  <Input {...register(`specifications.${i}.value`)} placeholder="Nhập giá trị kèm đơn vị…" />
                 </FormField>
                 <FormField
                   id={`spec-${i}-section`}
@@ -197,7 +197,7 @@ export function VehicleInfoForm({ vehicle }: { vehicle: VehicleDetail }) {
                 >
                   <Input
                     {...register(`specifications.${i}.manualSection`)}
-                    placeholder="2.3.2.6"
+                    placeholder="Nhập mục…"
                     className="font-mono"
                   />
                 </FormField>

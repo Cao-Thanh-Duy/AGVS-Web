@@ -66,6 +66,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-THEM-XE-CAU-TRUC · Hộp Thêm xe: cây bộ phận đánh số, lỗi model theo nhóm, nút tạo loại mới
+
+**Đã làm** (nhánh `feature/WEB-THEM-XE-CAU-TRUC`; Hoàng 19/12, 3 ảnh hộp Thêm xe):
+
+- Cấu trúc model: số liệu dạng viên; cây bộ phận đánh số theo cấp (1, 1.1, 1.2…), biểu tượng theo loại (cửa, chốt, đèn, bánh xe, nhóm…), nhóm in đậm kèm số bộ phận con, bộ phận con thụt vào có vạch nối, viên thời lượng clip.
+- Lỗi model: dòng tóm tắt to ("Lỗi đặt tên bộ phận", hoặc "Model có 2 nhóm lỗi: tên bộ phận, clip chuyển động"), bên dưới từng nhóm (định dạng file, tên bộ phận, clip, cấu trúc, ảnh, dung lượng, khác) có số lỗi, từng lỗi tách đối tượng in đậm + lý do, dòng "Cách sửa". Nhóm nhận theo từ khoá trong câu lỗi của máy chủ (`ERROR_GROUPS`) — máy chủ đổi câu thì sửa ở đây.
+- Thêm loại mới: nút **Tạo loại** cạnh ô tên (Enter cũng tạo), tạo xong chọn sẵn loại đó, báo "Đã tạo loại …".
+  **Kiểm tra**: typecheck, lint sạch. Edge headless + Backend local với `F16E_dung_cau_truc.glb` / `F16E_loi_cau_truc.glb`: cây 11 bộ phận đánh số, lỗi hiện "Model có 2 nhóm lỗi: tên bộ phận, clip chuyển động"; tạo loại "Xe nâng hàng thử" → chọn sẵn, có thông báo.
+  **Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-19 · WEB-QUAN-LY-THONG-TIN-MODEL · Phần Thông tin có model bên trái, ô thông số gợi ý "Nhập…"
 
 **Đã làm** (nhánh `feature/WEB-QUAN-LY-THONG-TIN-MODEL`; Thái Minh Hoàng 19/12): màn Quản lý ▸ Thông tin chia hai cột trên màn ≥ 1024 px — trái là model 3D đang dùng (xem, xoay, phóng; xe có sẵn lấy model Unity xuất, xe / thiết bị tự thêm lấy bản đang dùng, chưa có model thì nhắc tải ở phần Bộ phận), dính khi cuộn; phải là form (rộng tối đa 46rem). Màn hẹp xếp dọc, model trên. Ô thông số gợi ý "Nhập tên thông số…", "Nhập giá trị kèm đơn vị…", "Nhập mục…" thay ví dụ áp suất lốp. `ViewerPane` nhận `emptyText` (khung chỉ xem, không nút Tải model).

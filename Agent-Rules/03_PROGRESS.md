@@ -66,6 +66,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-QUAN-LY-XE · Nút Quản lý: sửa ở trong, W-04 chỉ xem
+
+**Đã làm** (nhánh `feature/WEB-QUAN-LY-XE`; Duy 18/12: mỗi model có nút quản lý, vào đó điền thông tin xe và thông tin bộ phận, bật / ngừng dùng; ở ngoài là bản sau khi đã sửa):
+
+- W-04: mọi xe / thiết bị (có sẵn lẫn tự thêm) có tab Thông tin (`VehicleInfoView`: tên, mã, nhóm, giáo trình, thông số, chữ Tổng quan) và Bộ phận (`ComponentsTab readOnly`, không nút sửa / ngừng dùng) — chỉ xem. Nút **Quản lý** thay nút Chỉnh sửa. Ngừng dùng / dùng lại / xoá cả xe vẫn ở W-04.
+- Màn Quản lý `/portal/vehicles/:id` có hai phần (`ManageTabs` ở đầu trang): **Thông tin xe / thiết bị** (`?tab=info`, form tên, thông số, Tổng quan — chuyển từ W-04 vào) và **Bộ phận** (màn soạn xe tự thêm / màn chỉnh sửa xe có sẵn: chữ bộ phận, hiện cho học viên, chấm). Nút Quản lý mở phần Thông tin.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop: W-04 F4D không còn ô nhập, tab Bộ phận không còn nút sửa / ngừng dùng; Quản lý → `?tab=info` có form tên; Bộ phận → cây 35 bộ phận; xe tự thêm (moóc thử) có 2 phần; không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-NUT-CHINH-SUA · Một nút Chỉnh sửa cho mọi xe / thiết bị
 
 **Đã làm** (nhánh `feature/WEB-NUT-CHINH-SUA`; Duy 18/12: không gọi "Đặt chấm", phải là vào phần chỉnh sửa; vào chỉnh sửa thì bộ phận có thông tin đồng nhất như phần thêm):

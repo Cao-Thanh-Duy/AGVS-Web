@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
@@ -51,7 +51,7 @@ function useExploreParts() {
  * chấm trên mảnh của bộ phận rồi thả ra thì lưu, Unity hiện một chấm ở đó thay các chấm tự đặt. Bộ phận ngừng dùng không có ở màn Tìm hiểu nên
  * không liệt kê.
  */
-export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
+export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?: ReactNode }) {
   const data = useExploreParts();
   const setAnchor = useSetAnchor(vehicle.id);
   const [clock] = useState(() => new PlaybackClock());
@@ -145,6 +145,7 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
           <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight">{vehicle.name}</h1>
           <VehicleStatusBadge status={vehicle.status} />
         </div>
+        {tabs}
         <p className="ml-auto text-xs text-muted-foreground">
           Model, mảnh và hoạt động nằm sẵn trong bản mô phỏng; ở đây sửa thông tin bộ phận và chấm học viên
           bấm.

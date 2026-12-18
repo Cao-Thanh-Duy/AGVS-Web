@@ -66,6 +66,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-CHAM-BO-PHAN · Kéo chấm của bộ phận trên model, hộp Thêm rộng hai cột (contract.63)
+
+**Đã làm** (nhánh `feature/WEB-CHAM-BO-PHAN`; Backend `feature/BE-CHAM-BO-PHAN`; Unity `/main/develop/FEAT-cham-bo-phan`; Duy 18/12: phóng to chỗ tải file theo chiều ngang; bật hiện cho học viên thì có chấm như Unity, kéo được nhưng chỉ trong vùng cho phép):
+
+- Hộp Thêm xe / thiết bị rộng tới `max-w-5xl` trên màn ≥ 1024 px: trái tên / mã / loại, phải file + cấu trúc model (cây cao hơn).
+- `AnchorMarker` (drei `Html`): chế độ Bộ phận, bộ phận đang chọn đang hiện cho học viên, không gán mảnh / soạn hoạt động → chấm trắng. Chưa đặt: vị trí tính đúng công thức Unity (mảnh thuộc node gần nhất đi ngược lên cây, chỉ bộ phận đang hiện; bộ phận nhóm mỗi con một chấm nhích lên). Kéo: chỉ nhận điểm tia chuột chạm đầu tiên là mảnh của bộ phận / bộ phận con, ra ngoài thì giữ điểm hợp lệ cuối; thả ra lưu, hỏng thì chấm về chỗ cũ. Chấm ở mặt khuất (bị thân xe che) mờ và không kéo được. Khung bộ phận ghi chấm đang tự tính hay đặt tay, nút Về chỗ tự động.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless (SwiftShader) + Backend nhánh BE (CSDL dev, moóc thử tạo rồi xoá): hộp Thêm rộng 1024 px; Cửa hông (4 cửa đang hiện) ra 4 chấm, 2 cửa mặt khuất bị che; kéo chấm Cửa trái sau rồi thả ra ngoài model → lưu [1.051, 0.863, -2.949], ghi "đã đặt tay", Về chỗ tự động → null; không lỗi JS.
+  **Chưa kiểm**: so chấm Web với chấm trong bản mô phỏng trên cùng model (cần bản build Unity mới).
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-XEM-TRUOC-MODEL · Hộp Thêm xe / thiết bị hiện cấu trúc model ngay khi chọn file (contract.62)
 
 **Đã làm** (nhánh `feature/WEB-XEM-TRUOC-MODEL`; Backend `feature/BE-XEM-TRUOC-MODEL`; Duy 18/12: thêm thiết bị thì load cấu trúc model hiện luôn để xem, catch tất cả exception): `gen:api` theo contract.62. Chọn file GLB trong hộp Thêm → máy chủ đọc thử (không lưu) → `ModelInspectionView`: dung lượng, tam giác, số mảnh, số bộ phận / có chuyển động; cây bộ phận P_ kèm loại và thời lượng clip; model không theo quy ước thì ghi tự thêm bộ phận sau; lỗi (file hỏng, quá cỡ, sai quy ước) hiện ngay và chặn Tạo bản nháp; cảnh báo hiện dưới. Đọc thử hỏng (mạng, máy chủ) thì vẫn tạo được. Chọn lại file nhanh thì bỏ kết quả của file cũ. Tạo xong: tải model, model theo quy ước thì lấy cấu trúc luôn (hỏng bước này thì báo và vẫn mở màn soạn). `structureNote` chuyển sang `utils/modelFile` dùng chung với hộp Model.

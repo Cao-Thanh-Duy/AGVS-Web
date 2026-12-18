@@ -123,3 +123,20 @@ export function stepComponent(
       return at.parent ? moveComponent(components, id, at.parent.id, 'after') : null;
   }
 }
+
+/**
+ * Bộ phận làm `c` bị ẩn với học viên: chính nó hoặc cấp cha gần nhất đang RETIRED; null = học viên thấy. Cùng luật Backend
+ * `VehicleRules.ShownComponents` (contract.61, Duy 18/12).
+ */
+export function hiddenBy(
+  components: readonly VehicleComponent[],
+  c: VehicleComponent,
+): VehicleComponent | null {
+  const byId = new Map(components.map((x) => [x.id, x]));
+  let at: VehicleComponent | undefined = c;
+  for (let depth = 0; at && depth < MAX_DEPTH; depth++) {
+    if (at.status === 'RETIRED') return at;
+    at = at.parentId ? byId.get(at.parentId) : undefined;
+  }
+  return null;
+}

@@ -24,6 +24,13 @@ export interface AnchorTarget {
   anchor: Vector | null;
   /** Lưu chấm; hỏng thì chấm về chỗ cũ. */
   onMove: (point: Vector) => Promise<unknown>;
+  /**
+   * Chấm bản mô phỏng tự đặt khi chưa có chấm Portal. Xe có sẵn (contract.64) lấy đúng điểm neo Unity xuất; bỏ trống = tính theo công thức
+   * `CustomVehicleAssembler` như xe tự thêm.
+   */
+  defaults?: readonly Vector[];
+  /** Bộ phận trong cabin: không xét thân xe che (nhìn từ ngoài luôn bị vách cabin che), kéo theo mảnh gần nhất của bộ phận trên tia chuột. */
+  inside?: boolean;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -135,7 +142,10 @@ export function AnchorMarker({
     return { meshes: new Set(all), everything: every, defaults: points };
   }, [scene, nameOf, target.parts, target.partId]);
 
-  const saved = target.anchor ? [new Vector3().fromArray(target.anchor)] : defaults;
+  const given = target.defaults;
+  const fallback = useMemo(() => given?.map((v) => new Vector3().fromArray(v)), [given]);
+  const saved = target.anchor ? [new Vector3().fromArray(target.anchor)] : (fallback ?? defaults);
+  const inside = target.inside === true;
   const shown = dragging?.from === anchorKey ? [dragging.point] : saved;
 
   // Chấm là HTML nên luôn vẽ đè: bị thân xe che (bộ phận ở mặt khuất) thì làm mờ và không cho kéo
@@ -152,7 +162,8 @@ export function AnchorMarker({
         const first = ray
           .intersectObjects(everything, false)
           .find((h) => h.object.layers.test(camera.layers));
-        return first &&
+        return !inside &&
+          first &&
           first.distance < distance - Math.max(0.03, distance * 0.01) &&
           !meshes.has(first.object as Mesh)
           ? '1'
@@ -170,8 +181,11 @@ export function AnchorMarker({
     );
     const ray = new Raycaster();
     ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(everything, false).filter((h) => h.object.layers.test(camera.layers));
+    // Trong cabin: lấy mảnh của bộ phận gần nhất trên tia (vách cabin luôn che phía trước)
+    if (inside) return hits.find((h) => meshes.has(h.object as Mesh))?.point.clone() ?? null;
     // Chỉ nhận chỗ chuột chạm đầu tiên là mảnh của bộ phận: không bám xuyên qua thân xe ra mặt khuất
-    const first = ray.intersectObjects(everything, false).find((h) => h.object.layers.test(camera.layers));
+    const first = hits[0];
     return first && meshes.has(first.object as Mesh) ? first.point.clone() : null;
   }
 
@@ -197,7 +211,11 @@ export function AnchorMarker({
       window.removeEventListener('pointercancel', end);
       if (orbit) orbit.enabled = true;
       if (last.current && !last.current.equals(from))
-        target.onMove(roundVector(last.current)).catch(() => setDragging(null));
+        // Lưu xong (dữ liệu đã tải lại) hoặc hỏng thì bỏ điểm kéo: không thì "Về chỗ tự động" sau đó hiện lại điểm cũ
+        target.onMove(roundVector(last.current)).then(
+          () => setDragging(null),
+          () => setDragging(null),
+        );
       else setDragging(null);
     };
     window.addEventListener('pointermove', move);

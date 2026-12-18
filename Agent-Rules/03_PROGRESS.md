@@ -66,6 +66,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-CHAM-XE-CO-SAN · Kéo chấm bộ phận cho 5 xe / thiết bị có sẵn (contract.64)
+
+**Đã làm** (nhánh `feature/WEB-CHAM-XE-CO-SAN`; Backend #286; Unity `/main/develop/FEAT-cham-xe-co-san`; Duy 18/12: tiếp chấm cho các bộ phận và xe khác — chọn 5 xe có sẵn): W-04 xe / thiết bị có sẵn thêm tab **Chấm trên model** (`?tab=anchors`): danh sách bộ phận đang dùng theo Ngoài xe / Trong cabin, model 3D Unity xuất (F16D 11 MB, F4D 2,2 MB, 2 cần kéo, dolly; tải khi mở tab), bộ phận chọn tô cam và có chấm đúng chỗ bản mô phỏng đặt (bánh xe 4 chấm…), kéo chấm rồi thả ra thì lưu (còn một chấm), Về chỗ tự động, Nhìn bộ phận; bấm mảnh trên model chọn bộ phận. Bộ phận cabin: chấm không bị vách che, kéo theo mảnh gần nhất trên tia chuột. Sửa kèm (cũng có ở xe tự thêm): kéo chấm xong bấm Về chỗ tự động thì chấm vừa kéo hiện lại.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend #286 (CSDL dev): F16D bánh xe 4 chấm, kéo → lưu [1.131, 0.483, 0.139], còn 1 chấm, Về chỗ tự động → null, 4 chấm; vô-lăng (cabin) 1 chấm kéo được; dolly bánh xe 4 chấm; F4D gương 2 chấm; không lỗi JS.
+**Chưa kiểm**: so với chấm trong bản mô phỏng (cần bản build Unity mới).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-CHAM-BO-PHAN · Kéo chấm của bộ phận trên model, hộp Thêm rộng hai cột (contract.63)
 
 **Đã làm** (nhánh `feature/WEB-CHAM-BO-PHAN`; Backend `feature/BE-CHAM-BO-PHAN`; Unity `/main/develop/FEAT-cham-bo-phan`; Duy 18/12: phóng to chỗ tải file theo chiều ngang; bật hiện cho học viên thì có chấm như Unity, kéo được nhưng chỉ trong vùng cho phép):

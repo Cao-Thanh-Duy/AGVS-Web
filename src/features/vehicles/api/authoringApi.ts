@@ -205,6 +205,12 @@ export const modelFilePath = (vehicleId: string, modelId: string) =>
   `/vehicles/${vehicleId}/models/${modelId}/file`;
 
 export async function downloadModel(path: string): Promise<ArrayBuffer> {
+  // Model của xe có sẵn là file tĩnh của Web (/media/…), không qua API
+  if (path.startsWith('/media/')) {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`Không tải được ${path}`);
+    return res.arrayBuffer();
+  }
   return (await http.get<ArrayBuffer>(path, { responseType: 'arraybuffer', timeout: 0 })).data;
 }
 

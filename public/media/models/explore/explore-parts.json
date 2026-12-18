@@ -1,0 +1,1297 @@
+{
+  "F16D": {
+    "bounds": { "min": [-1.3277, -0.0095, -3.0088], "max": [1.5338, 2.1952, 2.9359] },
+    "parts": {
+      "ban_dap_ga": {
+        "zone": "CABIN",
+        "nodes": ["Bolt", "Bolt.028", "Bolt.029", "Cube.007", "pasted__pasted__Cube.004"],
+        "anchors": [[0.4434, 0.5829, 2.0847]]
+      },
+      "ban_dap_phanh": {
+        "zone": "CABIN",
+        "nodes": ["pedal.001", "pedal sup"],
+        "anchors": [[0.5294, 0.6037, 2.1033]]
+      },
+      "banh_xe": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Wheel F1",
+          "Wheel bolt F1",
+          "Wheel in F1",
+          "Wheel out F1",
+          "Wheel F2",
+          "Wheel bolt F2",
+          "Wheel in F2",
+          "Wheel out F2",
+          "Wheel B1",
+          "Wheel bolt B1",
+          "Wheel in B1",
+          "Wheel out B1",
+          "Wheel B2",
+          "Wheel bolt B2",
+          "Wheel in B2",
+          "Wheel out B2"
+        ],
+        "anchors": [
+          [1.1639, 0.4826, 0.5423],
+          [-1.1639, 0.4826, 0.5423],
+          [1.1639, 0.4826, -2.2901],
+          [-1.1639, 0.4826, -2.2901]
+        ]
+      },
+      "binh_cuu_hoa": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Equip_FireExtinguisher_Body",
+          "Equip_FireExtinguisher_Handle",
+          "Equip_FireExtinguisher_Hose",
+          "Equip_FireExtinguisher_Nozzle",
+          "Equip_FireExtinguisher_Pin",
+          "Fire Extinguisher Sup",
+          "Fire Extinguisher Sup Bolt"
+        ],
+        "anchors": [[1.0528, 0.9605, -2.9186]]
+      },
+      "bo_dam": {
+        "zone": "CABIN",
+        "nodes": [
+          "phone box",
+          "phone box link",
+          "phone button",
+          "phone button.001",
+          "phone button.002",
+          "phone button.003",
+          "phone button.004",
+          "phone button.005",
+          "phone sup",
+          "phone sup 6",
+          "phone sup1",
+          "phone sup2",
+          "phone sup4",
+          "phone sup5",
+          "phone sup7",
+          "phone wire",
+          "Phone base",
+          "motorola plane",
+          "motorola plane.001"
+        ],
+        "anchors": [[0.1528, 1.2232, 1.95]]
+      },
+      "cabin": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "cabin",
+          "cabin.001",
+          "cabin.002",
+          "cabin.003",
+          "Cabin Back Glass",
+          "glass",
+          "cabin Sup",
+          "Cabin Hinge L",
+          "Cabin Hinge R",
+          "Cabin Lock L",
+          "Cabin Lock R"
+        ],
+        "anchors": [[-0.2259, 1.4569, 2.4522]]
+      },
+      "camera_sau": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Rear Camera Back",
+          "Rear Camera Back Glass",
+          "Rear Camera Back Led",
+          "Rear Camera Back.001",
+          "Rear Camera Back.002",
+          "Rear Camera Back Box",
+          "Rear Camera Back Box Bolt",
+          "Rear Camera Back Link",
+          "Rear Camera Back Link.001",
+          "Rear Camera Red",
+          "Rear Camera Red Led",
+          "Rear Camera Red sup",
+          "Rear Camera Red Bolt",
+          "Rear Camera Red Bolt.001",
+          "Rear Camera Red Box",
+          "Rear Camera Red Box Bolt",
+          "Rear Camera Red Box Bolt.001",
+          "Rear Camera Red Box Bolt.002",
+          "Rear Camera Red Box Bolt.003",
+          "Rear Camera Red Box Link",
+          "Rear Camera Red Box Link.001",
+          "Rear Camera Red Box Sup",
+          "Rear Camera Red glass"
+        ],
+        "anchors": [[-0.0818, 1.2008, -2.7774]]
+      },
+      "can_so": {
+        "zone": "CABIN",
+        "nodes": ["Dash_GearSelector", "Dash_GearSelector_Plate", "gear shift base", "box"],
+        "anchors": [[0.1794, 1.0234, 1.6659]]
+      },
+      "cat_mat": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Body_BatteryIsolator_Base",
+          "Body_BatteryIsolator_Knob",
+          "Battery Isolatcor Bolt",
+          "Battery Isolatcor Sup",
+          "batery",
+          "warning"
+        ],
+        "anchors": [[-1.153, 1.2741, -0.0952]]
+      },
+      "che_do_lai": {
+        "zone": "CABIN",
+        "nodes": ["Dash_EDM_Btn_R1", "Dash_EDM_Btn_R2", "Dash_EDM_Btn_R3"],
+        "anchors": [[0.3476, 1.1058, 2.1557]]
+      },
+      "chen_banh": {
+        "zone": "EXTERIOR",
+        "nodes": ["box_of_wheel_blocker", "Wheel locker", "Wheel locker2"],
+        "anchors": [[0.8629, 1.6308, 0.9558]]
+      },
+      "cong_tac_den": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Switch_LowBeam",
+          "Dash_Switch_Hazard",
+          "Dash_Switch_WorkLight",
+          "Dash_Switch_Beacon",
+          "Dash_Switch_HitchLight",
+          "Dash_Switch_RearFog",
+          "Dash_SwitchRow_Lower",
+          "Dash_SwitchRow_Upper"
+        ],
+        "anchors": [[0.2733, 1.1089, 1.938]]
+      },
+      "cong_tac_truc_lai": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_ColumnLevers",
+          "Dash_ColumnLever_1",
+          "Dash_ColumnLever_2",
+          "Dash_ColumnLever_3",
+          "Dash_ColumnLever_3_Button"
+        ],
+        "anchors": [[0.8172, 1.2239, 1.9941]]
+      },
+      "cua_cabin": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "door R",
+          "Door handle in R",
+          "Door handle out base R",
+          "Door handle out Key R",
+          "Door handle out R",
+          "Door Hinge R",
+          "Door lock handle R",
+          "Door lock R",
+          "door R.001",
+          "glass door R",
+          "glass door R w Text",
+          "sup door R",
+          "sup door window R a 1",
+          "sup door window R a 2",
+          "sup door window R b 1",
+          "sup door window R b 2",
+          "sup door window R c 1",
+          "sup door window R c 2",
+          "door L",
+          "Door handle in L",
+          "Door handle out Base L",
+          "Door handle out Key L",
+          "Door handle out L",
+          "Door Hinge L",
+          "door L.001",
+          "Door lock handle L",
+          "Door lock L",
+          "glass door L",
+          "glass door L w text",
+          "sup door L",
+          "sup door window L a 1",
+          "sup door window L a 2",
+          "sup door window L b 1",
+          "sup door window L b 2",
+          "sup door window L c 1",
+          "sup door window l c 2"
+        ],
+        "anchors": [
+          [1.0765, 1.2626, 1.9825],
+          [-1.0765, 1.2626, 1.9825]
+        ]
+      },
+      "den_hau": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Back Light Base",
+          "Back Light Bolt",
+          "Light_Rear_Fog",
+          "Light_Rear_L_Reverse",
+          "Light_Rear_L_Tail",
+          "Light_Rear_L_Turn",
+          "Light_Rear_R_Reverse",
+          "Light_Rear_R_Tail",
+          "Light_Rear_R_Turn"
+        ],
+        "anchors": [[0, 0.5756, -2.8309]]
+      },
+      "den_lam_viec": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Small Circle Light Front",
+          "Small Circle Light Front.001",
+          "Small Circle Light Front.002",
+          "Small Circle Light Back",
+          "Small Circle Light Back.001",
+          "Small Circle Light Back.002",
+          "Small Circle Light Middle",
+          "Small Circle Light Middle.001",
+          "Small Circle Light Middle.002"
+        ],
+        "anchors": [
+          [-0.218, 0.6845, 2.7021],
+          [-0.3684, 0.9868, -2.8582],
+          [-0.3187, 1.4994, -2.3076]
+        ]
+      },
+      "den_nhan_biet": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "TopFront Light.003",
+          "Light_Beacon_Reflector",
+          "TopFront Light",
+          "TopFront Light.001",
+          "TopFront Light.002"
+        ],
+        "anchors": [[-0.0015, 2.1952, 1.5181]]
+      },
+      "den_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Front Cabin Light base",
+          "Front Cabin Orange Light.001",
+          "Front Cabin Orange Light.002",
+          "Front Cabin White Light.001",
+          "Front Cabin White Light.002",
+          "Front Cabin White Light.003",
+          "Light_Front_L",
+          "Light_Front_L_Turn",
+          "Light_Front_R",
+          "Light_Front_R_Turn",
+          "Front Cabin Light Botl",
+          "Front Cabin Light Botl.001",
+          "Front Cabin Light Botl.002",
+          "Front Cabin Light Botl.003",
+          "Front Cabin Light Botl.004",
+          "Front Cabin Light Botl.005"
+        ],
+        "anchors": [[0, 0.8146, 2.4626]]
+      },
+      "dieu_hoa": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Knob_AC_Air",
+          "Dash_Knob_AC_HeatCool",
+          "Dash_Knob_AC_Temp",
+          "Dash_Label_AC_Air",
+          "Dash_Label_AC_HeatCool",
+          "Dash_Label_AC_Temp"
+        ],
+        "anchors": [[0.2503, 1.1493, 1.9934]]
+      },
+      "dung_khan_cap": {
+        "zone": "CABIN",
+        "nodes": ["Dash_EmergencyStop", "emergency button.001", "emergency button.002", "emergency card"],
+        "anchors": [[0.1121, 1.2192, 2.0947]]
+      },
+      "dung_khan_cap_sau": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "emergency button.003",
+          "emergency button.004",
+          "emergency button.005",
+          "emergency card.001"
+        ],
+        "anchors": [[-0.3642, 1.2212, -2.576]]
+      },
+      "gat_mua": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Wiper L",
+          "Wiper R",
+          "Wiper_Rear_Arm",
+          "Wiper_Rear_Blade",
+          "Body_RearWiper_Motor",
+          "Body_Washer_Nozzle_L",
+          "Body_Washer_Nozzle_R"
+        ],
+        "anchors": [[0.0159, 1.4972, 2.4831]]
+      },
+      "ghe_lai": {
+        "zone": "CABIN",
+        "nodes": [
+          "chair base",
+          "chair base bolt",
+          "chair base bolt.001",
+          "chair base bolt.002",
+          "chair base bolt.003",
+          "chair base bolt.004",
+          "chair base bolt.005",
+          "chair base bolt.006",
+          "chair base bolt.007",
+          "chair base bolt.008",
+          "chair base bolt.009",
+          "chair base bolt.010",
+          "chair base bolt.011",
+          "chair base.001",
+          "chair base.002",
+          "chair base.003",
+          "chair base.004",
+          "chair base.005",
+          "chair base.006",
+          "chair base.007",
+          "chair base.008",
+          "chair handle L",
+          "chair handle R",
+          "chair link",
+          "chair link.001",
+          "chair main",
+          "chair sup",
+          "seatbelt",
+          "seatbelt bolt",
+          "seatbelt lock base",
+          "seatbelt lock link",
+          "seatbelt lock sup",
+          "seatbelt.001",
+          "seatbelt.002",
+          "seatbelt.003"
+        ],
+        "anchors": [[0.63, 1.4566, 1.5106]]
+      },
+      "guong_ngoai": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Mirror_L_Base",
+          "Mirror_R_Base",
+          "Mirror_L_Arm",
+          "Mirror_R_Arm",
+          "Mirror_L_Head",
+          "Mirror_R_Head",
+          "kinh chieu hau sup",
+          "Mirror Bolt",
+          "Mirror Back face",
+          "Mirror Back main",
+          "Mirror Back sup",
+          "Mirror Back sup 2"
+        ],
+        "anchors": [
+          [-1.4, 1.28, 2.76],
+          [1.4, 1.28, 2.76],
+          [-0.939, 1.5117, -2.5281]
+        ]
+      },
+      "guong_trong": {
+        "zone": "CABIN",
+        "nodes": [
+          "mirror face",
+          "base mirror",
+          "base mirror metal",
+          "mirror bae bolt",
+          "mirror bae bolt.001"
+        ],
+        "anchors": [[0.0449, 1.8215, 1.9288]]
+      },
+      "khoa_dien": {
+        "zone": "CABIN",
+        "nodes": ["Dash_KeySwitch_Key", "Dash_KeySwitch_Barrel", "key hole base"],
+        "anchors": [[0.2307, 1.024, 1.9066]]
+      },
+      "khoang_dong_co": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Side Door R",
+          "Logo R",
+          "Body_SideDoor_Lock_R",
+          "Side Door Lock.002_R",
+          "Side Hinge R_R",
+          "Side Hinge R.001_R",
+          "Side Door L",
+          "Logo L",
+          "Body_SideDoor_Lock_L",
+          "Side Door Lock.002",
+          "Side Hinge R",
+          "Side Hinge R.001",
+          "Middle Trapdoor Back",
+          "Middle Trapdoor Back.001",
+          "Middle Trapdoor Back.002",
+          "Middle Trapdoor Back.004",
+          "Middle Trapdoor Back.003",
+          "Middle Trapdoor Front",
+          "Middle Trapdoor Front.001",
+          "Middle Trapdoor Front.002",
+          "Middle Trapdoor Front.004",
+          "Middle Trapdoor Front.003",
+          "Side Door Lock",
+          "Side Hinge Cabin R",
+          "Side Hinge Cabin R.001",
+          "Body_Trapdoor_Prop",
+          "Engine_AirFilter",
+          "Engine_Battery_1",
+          "Engine_Battery_2",
+          "Engine_Belt",
+          "Engine_Block",
+          "Engine_CoolantReservoir",
+          "Engine_Dipstick",
+          "Engine_HydraulicTank",
+          "Engine_OilFillerCap",
+          "Engine_Radiator",
+          "Engine_TransmissionDipstick"
+        ],
+        "anchors": [
+          [-1.1711, 0.8537, -0.7533],
+          [1.1344, 0.8537, -0.7533],
+          [-1.1711, 1.3136, -0.5292]
+        ]
+      },
+      "khung_xe": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Main",
+          "Main.001",
+          "Front Base",
+          "back",
+          "back.001",
+          "midle",
+          "midle.003",
+          "Middle Front",
+          "Middle Sup",
+          "Middle Sup.001",
+          "Middle Bolt",
+          "Middle Bolt.001",
+          "Middle Bolt.002",
+          "Middle Bolt.003",
+          "Middle Bolt.004",
+          "Main Sup",
+          "Main Sup 2",
+          "Main Sup 2 Bolt",
+          "Main Sup 2 Bolt.001",
+          "Main Sup 2 Bolt.002",
+          "Main Sup 2 Bolt.003",
+          "Main Sup 2 Bolt.004",
+          "Main Sup 2 Bolt.005",
+          "Main Sup 2 Bolt.006",
+          "Main Sup 2 Bolt.007",
+          "Main Sup 2 Bolt.008",
+          "Main Sup 2 Bolt.009",
+          "Main Sup Bolt",
+          "Main Sup Bolt.001",
+          "Main Sup Bolt.002",
+          "Main Sup Bolt.003",
+          "Main Sup Bolt.004",
+          "Main Sup Bolt.005",
+          "Main Sup Bolt.006",
+          "Main Sup Bolt.007",
+          "Main Sup Ring Back",
+          "Main Sup Ring Base Back",
+          "Main Sup Ring Base Front",
+          "Main Sup Ring Base Middle",
+          "Main Sup Ring Front",
+          "Main Sup Ring Front.001",
+          "Mock",
+          "Mock sup",
+          "Mock sup.001",
+          "Mock sup.002",
+          "Mock sup.003",
+          "Mock sup.004",
+          "Mock sup.005",
+          "foot",
+          "foot B",
+          "foot F",
+          "Back Ladder 1",
+          "Back Ladder 2",
+          "Back Ladder 3",
+          "Back Ladder L",
+          "Back Ladder R"
+        ],
+        "anchors": [[-1.151, 1.0941, -0.1344]]
+      },
+      "man_hinh_edm": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_EDM_Bezel",
+          "Dash_EDM_Screen",
+          "Dash_EDM_BtnDivider_01",
+          "Dash_EDM_BtnDivider_02",
+          "Dash_EDM_BtnDivider_03",
+          "Dash_EDM_BtnDivider_04",
+          "Dash_EDM_BtnDivider_05",
+          "Dash_EDM_BtnDivider_06",
+          "Dash_EDM_BtnDivider_07",
+          "Dash_EDM_BtnDivider_08",
+          "Dash_EDM_BtnDivider_09",
+          "Dash_EDM_BtnDivider_10",
+          "Dash_EDM_BtnDivider_11",
+          "Dash_EDM_BtnDivider_12",
+          "Dash_EDM_Btn_L1",
+          "Dash_EDM_Btn_L2",
+          "Dash_EDM_Btn_L3",
+          "Dash_EDM_Btn_L4",
+          "Dash_EDM_Btn_L5",
+          "Dash_EDM_Btn_L6",
+          "Dash_EDM_Btn_L7",
+          "Dash_EDM_Btn_R4",
+          "Dash_EDM_Btn_R5",
+          "Dash_EDM_Btn_R6",
+          "Dash_EDM_Btn_R7"
+        ],
+        "anchors": [[0.4324, 1.1072, 2.1258]]
+      },
+      "man_hinh_spicer": {
+        "zone": "CABIN",
+        "nodes": ["Dash_Spicer_Display", "Dash_Spicer_Plate"],
+        "anchors": [[0.231, 1.148, 2.069]]
+      },
+      "moc_keo_sau": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Rear Tow Hook",
+          "Rear Tow Hook.001",
+          "Rear Tow Hook.003",
+          "Rear Tow Hook.004",
+          "Rear Tow Hook.005",
+          "Rear Tow Hook Lock",
+          "Lock Back",
+          "Plane.012"
+        ],
+        "anchors": [[-0.0201, 0.6543, -3.0088]]
+      },
+      "moc_keo_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Front Tow Hook",
+          "Front Tow Hook.001",
+          "Front Tow Hook.002",
+          "Front Tow Hook.003",
+          "Front Tow Hook.004",
+          "Front Tow Hook.005",
+          "pCube12",
+          "pCylinder36",
+          "Front Tow Hook Lock"
+        ],
+        "anchors": [[0.0073, 0.5613, 2.9359]]
+      },
+      "phanh_tay": {
+        "zone": "CABIN",
+        "nodes": ["Dash_Knob_ParkBrake", "Dash_Knob_ParkBrake_Base"],
+        "anchors": [[0.2886, 0.9899, 1.991]]
+      },
+      "thung_nhien_lieu": {
+        "zone": "EXTERIOR",
+        "nodes": ["Fuel Box", "Fuel Cap", "Fuel Base", "Diesel"],
+        "anchors": [[1.1512, 1.2653, -0.6187]]
+      },
+      "vo_lang": {
+        "zone": "CABIN",
+        "nodes": [
+          "Steering Wheel Base",
+          "Dash_SteeringWheel",
+          "Cube.009Steering Wheel sup",
+          "Plane.016Steering Wheel sup",
+          "Sphere.001Steering Wheel sup",
+          "Sphere.002Steering Wheel sup",
+          "SphereSteering Wheel sup",
+          "steering wheel link",
+          "steering wheel link 2",
+          "steering link sup",
+          "steering link sup.001"
+        ],
+        "anchors": [[0.6543, 1.3413, 1.8149]]
+      }
+    }
+  },
+  "F4D": {
+    "bounds": { "min": [-1.0383, -0.0001, -1.4099], "max": [1.0333, 2.0801, 1.4312] },
+    "parts": {
+      "ban_dap_ga": {
+        "zone": "CABIN",
+        "nodes": ["Interior_Pedal_02"],
+        "anchors": [[0.0886, 0.6947, -0.1966]]
+      },
+      "ban_dap_phanh": {
+        "zone": "CABIN",
+        "nodes": ["Interior_Pedal_01"],
+        "anchors": [[0.2633, 0.9485, -0.2319]]
+      },
+      "bang_dong_ho": {
+        "zone": "CABIN",
+        "nodes": ["Dash_Housing", "Dash_Housing_Inner", "Dash_Panel"],
+        "anchors": [[0.0411, 1.2133, -0.2592]]
+      },
+      "banh_sau": {
+        "zone": "EXTERIOR",
+        "nodes": ["Wheel_RL", "Wheel_RR"],
+        "anchors": [
+          [0.6422, 0.2806, -0.9733],
+          [-0.6732, 0.2829, -0.9622]
+        ]
+      },
+      "banh_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Wheel_FL", "Wheel_FR"],
+        "anchors": [
+          [0.5512, 0.2557, 0.9811],
+          [-0.6135, 0.2612, 0.9602]
+        ]
+      },
+      "binh_cuu_hoa": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Equip_FireExtinguisher_Body",
+          "Equip_FireExtinguisher_Gauge",
+          "Equip_FireExtinguisher_Handle",
+          "Equip_FireExtinguisher_Hose",
+          "Equip_FireExtinguisher_Nozzle",
+          "Equip_FireExtinguisher_Pin",
+          "Equip_FireExtinguisher_Bracket"
+        ],
+        "anchors": [[-0.4823, 1.077, -1.1716]]
+      },
+      "cabin": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Body_Cabin",
+          "Body_Cabin_Fixture_L_01",
+          "Body_Cabin_Fixture_L_02",
+          "Body_Cabin_Fixture_L_03",
+          "Body_Cabin_Fixture_R_01",
+          "Body_Cabin_Fixture_R_02",
+          "Body_Cabin_Fixture_R_03",
+          "Body_Cabin_Mount_L",
+          "Body_Cabin_Mount_R",
+          "Body_Cabin_VisorStrip",
+          "Body_Cabin_Floor",
+          "Body_Windshield_Frame",
+          "Body_RearWindow_Frame_Inner",
+          "Body_RearWindow_Frame_Outer",
+          "Body_Cowl",
+          "Body_Firewall",
+          "Body_FrontWiper_Cover",
+          "Body_RearWiper_Cover",
+          "Glass_Windshield",
+          "Glass_RearWindow",
+          "Decal_Plate_Rear",
+          "Decal_Plate_Rear_Backing"
+        ],
+        "anchors": [[-0.226, 1.324, 0.1407]]
+      },
+      "can_so": {
+        "zone": "CABIN",
+        "nodes": ["Interior_GearLever", "Interior_GearLever_Base", "Interior_GearLever_Plate"],
+        "anchors": [[0.0366, 1.0084, -0.5065]]
+      },
+      "can_xi_nhan": {
+        "zone": "CABIN",
+        "nodes": ["Interior_Stalk_01", "Interior_Stalk_02"],
+        "anchors": [[0.2506, 1.1859, -0.2917]]
+      },
+      "cong_tac_den": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Switch_AlarmLamp",
+          "Dash_Switch_AlarmLamp_Label",
+          "Dash_Switch_WorkingLamp",
+          "Dash_Switch_WorkingLamp_Label",
+          "Dash_Switch_EmergencyFlasher",
+          "Dash_Switch_EmergencyFlasher_Label",
+          "Dash_SwitchPanel_01",
+          "Dash_Decal_AlarmLamp"
+        ],
+        "anchors": [[0.4707, 1.158, -0.2191]]
+      },
+      "cong_tac_gat_mua": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Switch_FrontWiper",
+          "Dash_Switch_FrontWiper_Label",
+          "Dash_Switch_WasherSpray",
+          "Dash_Switch_WasherSpray_Label",
+          "Dash_Switch_CabinFan",
+          "Dash_Switch_CabinFan_Label",
+          "Dash_Switch_RearWiper",
+          "Dash_Switch_RearWiper_Label",
+          "Dash_SwitchPanel_02",
+          "Dash_Decal_Wiper"
+        ],
+        "anchors": [[0.2047, 1.1629, -0.2199]]
+      },
+      "cong_tac_nguon": {
+        "zone": "CABIN",
+        "nodes": ["Dash_MainSwitch", "Dash_Decal_01", "Dash_Decal_02"],
+        "anchors": [[-0.2147, 1.1914, -0.1735]]
+      },
+      "den_bao": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Lamp_HighBeam",
+          "Dash_Lamp_LowBeam",
+          "Dash_Lamp_Position",
+          "Dash_Turn_L",
+          "Dash_Turn_R",
+          "Dash_Gear_L",
+          "Dash_Gear_D",
+          "Dash_Gear_N",
+          "Dash_Gear_R"
+        ],
+        "anchors": [[0.0139, 1.2069, -0.2044]]
+      },
+      "den_canh_bao": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_Warn_AirFilter",
+          "Dash_Warn_Battery",
+          "Dash_Warn_CoolantTemp",
+          "Dash_Warn_FuelEmpty",
+          "Dash_Warn_OilPressure",
+          "Dash_Warn_ParkingBrake",
+          "Dash_Warn_SeatBelt",
+          "Dash_Warn_WaterInFuel",
+          "Dash_Icon_01",
+          "Dash_Icon_02",
+          "Dash_Icon_03"
+        ],
+        "anchors": [[0.0104, 1.2004, -0.2266]]
+      },
+      "den_hau": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Light_RearUpper_L_Housing",
+          "Light_RearUpper_L_Reverse",
+          "Light_RearUpper_L_Tail_01",
+          "Light_RearUpper_L_Tail_02",
+          "Light_RearUpper_L_Turn",
+          "Light_RearLower_L_Housing",
+          "Light_RearLower_L_Reverse",
+          "Light_RearLower_L_Tail_01",
+          "Light_RearLower_L_Tail_02",
+          "Light_RearLower_L_Turn",
+          "Light_RearBottom_L",
+          "Light_RearUpper_R_Housing",
+          "Light_RearUpper_R_Reverse",
+          "Light_RearUpper_R_Tail_01",
+          "Light_RearUpper_R_Tail_02",
+          "Light_RearUpper_R_Turn",
+          "Light_RearLower_R_Housing",
+          "Light_RearLower_R_Reverse",
+          "Light_RearLower_R_Tail_01",
+          "Light_RearLower_R_Tail_02",
+          "Light_RearLower_R_Turn",
+          "Light_RearBottom_R"
+        ],
+        "anchors": [
+          [0.4237, 1.1313, -1.3493],
+          [-0.4239, 1.1311, -1.3491]
+        ]
+      },
+      "den_lam_viec": {
+        "zone": "EXTERIOR",
+        "nodes": ["Light_RearTop_R_Housing", "Light_RearTop_R_Lens"],
+        "anchors": [[-0.6688, 2.0329, -1.1462]]
+      },
+      "den_nhan_biet": {
+        "zone": "EXTERIOR",
+        "nodes": ["Light_Beacon", "Light_Beacon_Base", "Light_Beacon_Reflector"],
+        "anchors": [[-0.017, 2.0801, -0.588]]
+      },
+      "den_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Light_Head_L",
+          "Light_FrontTurn_L_Housing_01",
+          "Light_FrontTurn_L_Housing_02",
+          "Light_FrontTurn_L_Lens_01",
+          "Light_FrontTurn_L_Lens_02",
+          "Light_FrontTurn_L_Lens_03",
+          "Light_FrontTurn_L_Mount",
+          "Light_Head_R",
+          "Light_FrontTurn_R_Housing_01",
+          "Light_FrontTurn_R_Housing_02",
+          "Light_FrontTurn_R_Lens_01",
+          "Light_FrontTurn_R_Lens_02",
+          "Light_FrontTurn_R_Lens_03",
+          "Light_FrontTurn_R_Mount"
+        ],
+        "anchors": [
+          [0.5237, 0.8629, 1.3102],
+          [-0.528, 0.859, 1.3185]
+        ]
+      },
+      "dong_ho_nhien_lieu": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_FuelGauge_Icon",
+          "Dash_FuelGauge_Mark_01",
+          "Dash_FuelGauge_Mark_02",
+          "Dash_FuelGauge_Mark_03",
+          "Dash_FuelGauge_Needle",
+          "Dash_FuelGauge_NeedleHub",
+          "Dash_FuelGauge_Num_020",
+          "Dash_FuelGauge_Num_040",
+          "Dash_FuelGauge_Num_060",
+          "Dash_FuelGauge_Num_080",
+          "Dash_FuelGauge_Num_100",
+          "Dash_FuelGauge_Tick_01",
+          "Dash_FuelGauge_Tick_02",
+          "Dash_FuelGauge_Tick_03",
+          "Dash_FuelGauge_Tick_04",
+          "Dash_FuelGauge_Tick_05",
+          "Dash_FuelGauge_Tick_06",
+          "Dash_FuelGauge_Tick_07",
+          "Dash_FuelGauge_Tick_08",
+          "Dash_FuelGauge_Tick_09",
+          "Dash_FuelGauge_Tick_10",
+          "Dash_FuelGauge_Tick_11",
+          "Dash_FuelGauge_Tick_12",
+          "Dash_FuelGauge_Tick_13",
+          "Dash_FuelGauge_Tick_14",
+          "Dash_FuelGauge_Tick_15",
+          "Dash_FuelGauge_Tick_16",
+          "Dash_FuelGauge_Tick_17",
+          "Dash_FuelGauge_Tick_18",
+          "Dash_FuelGauge_Tick_19",
+          "Dash_FuelGauge_Tick_20",
+          "Dash_FuelGauge_Tick_21",
+          "Dash_FuelGauge_Tick_22",
+          "Dash_FuelGauge_Tick_23",
+          "Dash_Screen_R"
+        ],
+        "anchors": [[-0.0504, 1.2028, -0.2368]]
+      },
+      "dong_ho_nhiet_dau": {
+        "zone": "CABIN",
+        "nodes": [
+          "Dash_TempGauge_Icon",
+          "Dash_TempGauge_Label_C",
+          "Dash_TempGauge_Mark_01",
+          "Dash_TempGauge_Needle",
+          "Dash_TempGauge_NeedleHub",
+          "Dash_TempGauge_Num_040",
+          "Dash_TempGauge_Num_060",
+          "Dash_TempGauge_Num_080",
+          "Dash_TempGauge_Num_100",
+          "Dash_TempGauge_Num_120",
+          "Dash_TempGauge_Tick_01",
+          "Dash_TempGauge_Tick_02",
+          "Dash_TempGauge_Tick_03",
+          "Dash_TempGauge_Tick_04",
+          "Dash_TempGauge_Tick_05",
+          "Dash_TempGauge_Tick_06",
+          "Dash_TempGauge_Tick_07",
+          "Dash_TempGauge_Tick_08",
+          "Dash_TempGauge_Tick_09",
+          "Dash_TempGauge_Tick_10",
+          "Dash_TempGauge_Tick_11",
+          "Dash_TempGauge_Tick_12",
+          "Dash_TempGauge_Tick_13",
+          "Dash_TempGauge_Tick_14",
+          "Dash_TempGauge_Tick_15",
+          "Dash_TempGauge_Tick_16",
+          "Dash_TempGauge_Tick_17",
+          "Dash_TempGauge_Tick_18",
+          "Dash_TempGauge_Tick_19",
+          "Dash_TempGauge_Tick_20",
+          "Dash_Screen_L"
+        ],
+        "anchors": [[0.0783, 1.1958, -0.229]]
+      },
+      "gat_mua": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Wiper_Front_Arm",
+          "Wiper_Front_Blade",
+          "Body_Washer_Nozzle_L",
+          "Body_Washer_Nozzle_R",
+          "Wiper_Rear_Motor",
+          "Wiper_Rear_Blade"
+        ],
+        "anchors": [
+          [-0.1273, 1.5321, 0.146],
+          [0.0963, 1.5368, -0.9826]
+        ]
+      },
+      "ghe_lai": {
+        "zone": "CABIN",
+        "nodes": ["Interior_Seat_L", "Interior_Seat_R", "Body_Cabin_SeatBase"],
+        "anchors": [
+          [0.3378, 1.3079, -0.712],
+          [0.1852, 1.3079, -0.7118]
+        ]
+      },
+      "guong_ngoai": {
+        "zone": "EXTERIOR",
+        "nodes": ["Mirror_L", "Mirror_L_Arm", "Mirror_L_Mount", "Mirror_R", "Mirror_R_Arm", "Mirror_R_Mount"],
+        "anchors": [
+          [0.8769, 1.3705, 0.1346],
+          [-0.8776, 1.3802, 0.1366]
+        ]
+      },
+      "guong_trong": {
+        "zone": "CABIN",
+        "nodes": ["Mirror_Interior", "Mirror_Interior_Glass", "Mirror_Interior_Mount"],
+        "anchors": [[-0.0525, 1.7403, -0.1314]]
+      },
+      "khoa_dien": {
+        "zone": "CABIN",
+        "nodes": ["Interior_Ignition", "Interior_Key"],
+        "anchors": [[0.1364, 1.0492, -0.2533]]
+      },
+      "khoang_dong_co": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Body_Hood",
+          "Body_Hood_Handle",
+          "Decal_Hood_AGVS",
+          "Body_FrontPanel",
+          "Body_FrontPanel_Lower",
+          "Decal_Side_AGVS_L",
+          "Decal_Side_AGVS_R",
+          "Decal_Plate_Front",
+          "Body_Hood_Hinge_L",
+          "Body_Hood_Hinge_R",
+          "Engine_AirFilter",
+          "Engine_Alternator",
+          "Engine_Battery",
+          "Engine_Belt",
+          "Engine_Block",
+          "Engine_BrakeBooster",
+          "Engine_BrakeFluidTank",
+          "Engine_CoolantReservoir",
+          "Engine_Dipstick",
+          "Engine_FuelFilter_1",
+          "Engine_FuelFilter_2",
+          "Engine_InjectorLines",
+          "Engine_IntakeHose",
+          "Engine_OilFillerCap",
+          "Engine_Radiator",
+          "Engine_RadiatorCap",
+          "Engine_SteeringOilTank",
+          "Engine_ValveCover",
+          "Body_Hood_Strut_L",
+          "Body_Hood_Strut_L_Rod",
+          "Body_Hood_Strut_R",
+          "Body_Hood_Strut_R_Rod",
+          "Body_Hood_StrutMount_L",
+          "Body_Hood_StrutMount_R"
+        ],
+        "anchors": [
+          [0.0007, 1.26, 1.2413],
+          [-0.01, 1.0016, 1.252]
+        ]
+      },
+      "khung_xe": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Body_Chassis",
+          "Trim_Underbody",
+          "Body_Side_Panel",
+          "Trim_Side_Yellow",
+          "Body_Rear",
+          "Body_Rear_Panel",
+          "Body_SideFitting_R_01",
+          "Body_SideFitting_R_02",
+          "Body_SideFitting_R_03",
+          "Body_SideFitting_R_04",
+          "Body_SideFitting_R_05",
+          "Bumper_Front",
+          "Bumper_Front_Strip",
+          "Trim_Front_Lower_01",
+          "Trim_Front_Lower_02",
+          "Body_Front_Corner_L",
+          "Body_Front_Corner_R",
+          "Decal_Rear_BlissFox"
+        ],
+        "anchors": [[-0.7463, 0.7823, 0.0151]]
+      },
+      "man_hinh": {
+        "zone": "CABIN",
+        "nodes": ["Dash_LCD_Screen", "Dash_Icon_Display_01", "Dash_Icon_Display_02"],
+        "anchors": [[0.0096, 1.1778, -0.237]]
+      },
+      "moc_keo_sau": {
+        "zone": "EXTERIOR",
+        "nodes": ["Hitch_Rear_Body", "Hitch_Rear_Handle", "Hitch_Rear_Jaw", "Hitch_Rear_Pin"],
+        "anchors": [[0.0015, 0.6281, -1.4099]]
+      },
+      "moc_keo_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Hitch_Front_Body",
+          "Hitch_Front_Bracket_L",
+          "Hitch_Front_Bracket_R",
+          "Hitch_Front_Jaw",
+          "Hitch_Front_Pin",
+          "Hitch_Front_Handle"
+        ],
+        "anchors": [[-0.003, 0.4381, 1.4312]]
+      },
+      "phanh_tay": {
+        "zone": "CABIN",
+        "nodes": ["Interior_HandBrake_Base", "Interior_HandBrake_Button", "Interior_HandBrake_Lever"],
+        "anchors": [[0.0573, 0.9844, -0.6885]]
+      },
+      "quat_cabin": {
+        "zone": "CABIN",
+        "nodes": [
+          "Equip_Fan_Blades",
+          "Equip_Fan_Spinner",
+          "Equip_Fan_Guard",
+          "Equip_Fan_Motor",
+          "Equip_Fan_Mount",
+          "Equip_Fan_Pole"
+        ],
+        "anchors": [[-0.4927, 1.7916, -0.8506]]
+      },
+      "tay_nam": {
+        "zone": "EXTERIOR",
+        "nodes": ["Body_Cabin_GrabHandle_L", "Body_Cabin_GrabHandle_R"],
+        "anchors": [
+          [0.6372, 1.6353, -0.0941],
+          [-0.682, 1.6352, -0.0941]
+        ]
+      },
+      "tem_nhan": {
+        "zone": "CABIN",
+        "nodes": [
+          "Decal_Windshield_01",
+          "Decal_Windshield_02",
+          "Decal_Windshield_03",
+          "Dash_Decal_03",
+          "Dash_Decal_04"
+        ],
+        "anchors": [
+          [-0.3245, 1.615, -0.0556],
+          [-0.358, 1.1797, -0.2113]
+        ]
+      },
+      "vo_lang": {
+        "zone": "CABIN",
+        "nodes": [
+          "Interior_SteeringWheel",
+          "Interior_SteeringColumn_Link",
+          "Interior_SteeringColumn_Housing"
+        ],
+        "anchors": [[0.3383, 1.3463, -0.5275]]
+      }
+    }
+  },
+  "TOWBAR_HYDRO": {
+    "bounds": { "min": [-0.452, -0.55, -5.1571], "max": [0.4605, 0.322, 0.1035] },
+    "parts": {
+      "banh_xe": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Wheel_L", "Towbar_Wheel_R"],
+        "anchors": [
+          [0.4605, -0.4129, -3.0647],
+          [-0.452, -0.4132, -3.0659]
+        ]
+      },
+      "bom_tay": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Lift_Pump", "Towbar_Lift_PumpHandle"],
+        "anchors": [[0.0006, 0.322, -2.3995]]
+      },
+      "can_khoa": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head_LockLever"],
+        "anchors": [[-0.0006, 0.0925, -4.8988]]
+      },
+      "chot_cat": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_ShearPin_01", "Towbar_ShearPin_02"],
+        "anchors": [
+          [0.0419, 0.0709, -4.4905],
+          [-0.039, 0.0709, -4.4905]
+        ]
+      },
+      "chot_du_phong": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_ShearPin_Holder", "Towbar_ShearPin_Spare_01", "Towbar_ShearPin_Spare_02"],
+        "anchors": [[-0.2099, 0.006, -3.606]]
+      },
+      "dau_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_Head"], "anchors": [[-0.0025, 0.1116, -5.0712]] },
+      "khung_banh": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Frame", "Towbar_Axle"],
+        "anchors": [[-0.3706, -0.109, -2.9935]]
+      },
+      "ngam_kep": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head_Jaw_L", "Towbar_Head_Jaw_R"],
+        "anchors": [
+          [0.0518, 0.0556, -5.1268],
+          [-0.0478, 0.0556, -5.1268]
+        ]
+      },
+      "tay_dat": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_GuideHandle"],
+        "anchors": [[0.0012, 0.1432, -2.4109]]
+      },
+      "than_can": { "zone": "EXTERIOR", "nodes": ["Towbar_Body"], "anchors": [[-0.1129, 0.0374, -2.3955]] },
+      "vong_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_TowingEye"], "anchors": [[0, 0.09, 0.1035]] },
+      "xy_lanh": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Lift_Cylinder", "Towbar_Lift_Hose"],
+        "anchors": [[-0.0192, 0.3, -2.6521]]
+      }
+    }
+  },
+  "TOWBAR_AERO": {
+    "bounds": { "min": [-0.385, -0.55, -4.228], "max": [0.385, 0.383, 0.076] },
+    "parts": {
+      "banh_xe": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Wheel_L", "Towbar_Wheel_R"],
+        "anchors": [
+          [0.374, -0.3611, -2.6662],
+          [-0.374, -0.3611, -2.6662]
+        ]
+      },
+      "bom_tay": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Lift_Pump", "Towbar_Lift_PumpHandle"],
+        "anchors": [[-0.019, 0.2677, -1.22]]
+      },
+      "can_khoa": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head_LockLever"],
+        "anchors": [[-0.063, 0.2296, -3.9998]]
+      },
+      "chot_cat": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_ShearPin_01", "Towbar_ShearPin_02"],
+        "anchors": [
+          [-0.052, 0.074, -3.828],
+          [0.052, 0.074, -3.828]
+        ]
+      },
+      "chot_du_phong": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_ShearPin_Holder", "Towbar_ShearPin_Spare_01", "Towbar_ShearPin_Spare_02"],
+        "anchors": [[-0.076, 0.0301, -3.22]]
+      },
+      "dau_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_Head"], "anchors": [[0, 0.079, -4.0312]] },
+      "khung_banh": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Frame", "Towbar_Axle"],
+        "anchors": [[-0.385, 0.002, -2.231]]
+      },
+      "ngam_kep": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head_Jaw_L", "Towbar_Head_Jaw_R"],
+        "anchors": [
+          [0.0884, 0.032, -4.1943],
+          [-0.0884, 0.032, -4.1943]
+        ]
+      },
+      "tay_dat": { "zone": "EXTERIOR", "nodes": ["Towbar_GuideHandle"], "anchors": [[0, 0.086, -1.9821]] },
+      "than_can": { "zone": "EXTERIOR", "nodes": ["Towbar_Body"], "anchors": [[-0.158, 0.0369, -1.96]] },
+      "vong_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_TowingEye"], "anchors": [[0, 0.036, -0.001]] },
+      "xy_lanh": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Lift_Cylinder", "Towbar_Lift_Cylinder_Rod", "Towbar_Lift_Hose"],
+        "anchors": [[-0.036, 0.2936, -1.9811]]
+      }
+    }
+  },
+  "DOLLY_5FT": {
+    "bounds": { "min": [-0.887, -0.29, -3.085], "max": [0.887, 0.35, 0.068] },
+    "parts": {
+      "banh_xe": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Wheel_FL", "Dolly_Wheel_FR", "Dolly_Wheel_RL", "Dolly_Wheel_RR"],
+        "anchors": [
+          [0.724, -0.1053, -1.29],
+          [-0.724, -0.1053, -1.29],
+          [0.724, -0.1053, -2.6482],
+          [-0.724, -0.1053, -2.6482]
+        ]
+      },
+      "cang_keo": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Drawbar", "Dolly_Drawbar_Eye"],
+        "anchors": [[0, 0.032, -0.4836]]
+      },
+      "cau_truoc": { "zone": "EXTERIOR", "nodes": ["Dolly_Axle_Front"], "anchors": [[0, -0.0885, -1.1]] },
+      "chot_an_toan": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Dolly_StopPin_Side_L",
+          "Dolly_StopPin_Side_L_Handle",
+          "Dolly_StopPin_Side_R",
+          "Dolly_StopPin_Side_R_Handle",
+          "Dolly_StopPin_Rear_L",
+          "Dolly_StopPin_Rear_L_Chain",
+          "Dolly_StopPin_Rear_R",
+          "Dolly_StopPin_Rear_R_Chain"
+        ],
+        "anchors": [
+          [0.835, 0.35, -1.95],
+          [-0.835, 0.35, -1.95],
+          [0.5, 0.35, -2.7704],
+          [-0.5, 0.35, -2.7704]
+        ]
+      },
+      "con_lan": {
+        "zone": "EXTERIOR",
+        "nodes": [
+          "Dolly_Roller_L_01",
+          "Dolly_Roller_L_02",
+          "Dolly_Roller_L_03",
+          "Dolly_Roller_L_04",
+          "Dolly_Roller_L_05",
+          "Dolly_Roller_L_06",
+          "Dolly_Roller_R_01",
+          "Dolly_Roller_R_02",
+          "Dolly_Roller_R_03",
+          "Dolly_Roller_R_04",
+          "Dolly_Roller_R_05",
+          "Dolly_Roller_R_06"
+        ],
+        "anchors": [
+          [0.5, 0.218, -1.95],
+          [-0.5, 0.218, -1.95]
+        ]
+      },
+      "khung": { "zone": "EXTERIOR", "nodes": ["Dolly_Frame"], "anchors": [[-0.397, -0.0359, -1.949]] },
+      "loi_di": { "zone": "EXTERIOR", "nodes": ["Dolly_Walkway"], "anchors": [[0, 0.1848, -1.95]] },
+      "moc_sau": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_RearHitch", "Dolly_RearHitch_Pin"],
+        "anchors": [[0, 0.0794, -3.085]]
+      },
+      "phanh": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Brake_Drum_RL", "Dolly_Brake_Drum_RR", "Dolly_Brake_Cable"],
+        "anchors": [
+          [0.467, -0.12, -2.57],
+          [-0.567, -0.12, -2.57],
+          [-0.0845, -0.0526, -1.8524]
+        ]
+      },
+      "san_xoay": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Deck_Turntable", "Dolly_TurntableLock"],
+        "anchors": [
+          [0, 0.244, -1.73],
+          [0.3, 0.1666, -0.8225]
+        ]
+      },
+      "tay_nam_cang": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Drawbar_Handle"],
+        "anchors": [[0, 0.1352, -0.2197]]
+      },
+      "truc_sau": { "zone": "EXTERIOR", "nodes": ["Dolly_Axle_Rear"], "anchors": [[0, -0.108, -2.625]] }
+    }
+  }
+}

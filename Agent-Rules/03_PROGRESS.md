@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-BO-PHAN-NHOM · Bộ phận nhóm không có chấm, không cần vị trí, chức năng
+
+**Đã làm** (nhánh `feature/WEB-BO-PHAN-NHOM`; Hoàng 19/12: Bánh xe gồm 4 bánh con thì chấm ở 4 bánh, nhóm cha không cần chấm / thông tin; Backend #290, Unity `/main/develop/FIX-bo-phan-nhom`): `isGroup` (utils/componentTree, cùng luật Backend `VehicleRules.IsGroup`). Khung bộ phận nhóm: ghi chú "Bộ phận nhóm…", không nhắc ô thiếu, không bắt vị trí / chức năng khi lưu, không chấm và nút Về chỗ tự động; màn soạn không vẽ chấm khi chọn nhóm.
+**Kiểm tra**: typecheck, lint, build sạch.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-19 · WEB-QUAN-LY-THONG-TIN-MODEL · Phần Thông tin có model bên trái, ô thông số gợi ý "Nhập…"
 
 **Đã làm** (nhánh `feature/WEB-QUAN-LY-THONG-TIN-MODEL`; Thái Minh Hoàng 19/12): màn Quản lý ▸ Thông tin chia hai cột trên màn ≥ 1024 px — trái là model 3D đang dùng (xem, xoay, phóng; xe có sẵn lấy model Unity xuất, xe / thiết bị tự thêm lấy bản đang dùng, chưa có model thì nhắc tải ở phần Bộ phận), dính khi cuộn; phải là form (rộng tối đa 46rem). Màn hẹp xếp dọc, model trên. Ô thông số gợi ý "Nhập tên thông số…", "Nhập giá trị kèm đơn vị…", "Nhập mục…" thay ví dụ áp suất lốp. `ViewerPane` nhận `emptyText` (khung chỉ xem, không nút Tải model).

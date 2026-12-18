@@ -79,7 +79,7 @@ import {
 import { PlaybackClock } from '../utils/actionTimeline';
 import { ACTION_TEMPLATES, type ActionTemplate } from '../utils/actionTemplates';
 import { actionTool, byToolOrder } from '../utils/actionTools';
-import { hiddenBy, withDescendants } from '../utils/componentTree';
+import { hiddenBy, isGroup, withDescendants } from '../utils/componentTree';
 import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
@@ -301,7 +301,12 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
   // Chấm ở Tìm hiểu xe (contract.63): chỉ khi bộ phận đang chọn hiện cho học viên và không đang gán mảnh / soạn hoạt động
   const anchorTarget = useMemo(
     () =>
-      mode === 'parts' && selected && !picking && !action.draft && !hiddenBy(components, selected)
+      mode === 'parts' &&
+      selected &&
+      !picking &&
+      !action.draft &&
+      !hiddenBy(components, selected) &&
+      !isGroup(components, selected) // nhóm không có chấm: chấm ở các bộ phận con
         ? {
             // Unity chỉ nhận bộ phận đang hiện: mảnh của bộ phận ẩn không thuộc ai, chấm tự tính cũng bỏ qua chúng
             parts: components.filter((c) => !hiddenBy(components, c)),

@@ -851,6 +851,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles/models/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đọc thử file GLB, không lưu (contract.62)
+         * @description Cùng giới hạn, cùng luật với tải model lên. Trả bộ phận P_, clip, số tam giác, lỗi và cảnh báo; file hỏng, rỗng, quá cỡ đều là 200 kèm errors (không 500). Hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file.
+         */
+        post: operations["inspectVehicleModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles/{vehicleId}/models": {
         parameters: {
             query?: never;
@@ -2974,6 +2994,22 @@ export interface components {
             } | null;
             axis?: string | null;
             color?: string | null;
+        };
+        ModelInspection: {
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            triangleCount: number;
+            /** @description Số mảnh (node có lưới) */
+            meshCount: number;
+            parts: components["schemas"]["VehiclePart"][];
+            clips: {
+                name: string;
+                durationSec: number;
+            }[];
+            /** @description Khác rỗng thì tải lên sẽ bị từ chối */
+            errors: string[];
+            warnings: string[];
         };
         ExtractStructureResult: {
             created: number;
@@ -6316,6 +6352,37 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
+        };
+    };
+    inspectVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description File .glb
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelInspection"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
         };
     };
     listVehicleModels: {

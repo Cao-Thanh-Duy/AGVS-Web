@@ -11,3 +11,10 @@ export function checkModelFile(file: File): string | null {
     return `File ${formatBytes(file.size)}, tối đa ${formatBytes(MAX_MODEL_BYTES)}. Bật nén Draco khi xuất để giảm dung lượng.`;
   return null;
 }
+
+/** Câu báo sau khi lấy cấu trúc từ model; bộ phận mới ẩn sẵn với học viên (contract.61). */
+export const structureNote = (r: { created: number; updated: number; actionsCreated: number }) =>
+  `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động.` +
+  (r.created > 0
+    ? ' Bộ phận mới đang ẩn với học viên: bật con mắt ở bộ phận muốn cho xem rồi điền vị trí, chức năng.'
+    : '');

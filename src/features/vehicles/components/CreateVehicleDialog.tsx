@@ -1,5 +1,6 @@
 import { LoaderCircle } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
 
 import { toApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
@@ -19,14 +20,23 @@ import {
   authoringErrors,
   useCreateVehicle,
   useCreateVehicleType,
+  useExtractStructureOf,
+  useInspectModel,
   useUploadModel,
   useVehicleTypes,
 } from '../api/authoringApi';
-import { GROUP_LABELS, GROUP_NOUNS, type VehicleDetail, type VehicleGroup } from '../types';
-import { checkModelFile } from '../utils/modelFile';
+import {
+  GROUP_LABELS,
+  GROUP_NOUNS,
+  type ModelInspection,
+  type VehicleDetail,
+  type VehicleGroup,
+} from '../types';
+import { checkModelFile, structureNote } from '../utils/modelFile';
 import { suggestCode } from '../utils/pieces';
 
 import { ErrorList, FileDrop, UploadProgress } from './FileDrop';
+import { ModelInspectionView } from './ModelInspectionView';
 
 const NEW_TYPE = 'new';
 const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/;
@@ -39,7 +49,10 @@ interface CreateVehicleDialogProps {
   onCreated: (vehicle: VehicleDetail) => void;
 }
 
-/** Tạo phương tiện mới (contract.54): tên, mã, loại và file GLB. Tạo xong mở màn soạn. */
+/**
+ * Tạo phương tiện mới (contract.54): tên, mã, loại và file GLB. Chọn file thì máy chủ đọc thử và hiện cấu trúc ngay (contract.62); tạo xong
+ * tải model, model theo quy ước thì lấy cấu trúc luôn, rồi mở màn soạn.
+ */
 export function CreateVehicleDialog({ open, onOpenChange, ...props }: CreateVehicleDialogProps) {
   const [busy, setBusy] = useState(false);
   return (
@@ -66,6 +79,12 @@ function CreateForm({
   const createType = useCreateVehicleType();
   const create = useCreateVehicle();
   const upload = useUploadModel();
+  const inspect = useInspectModel();
+  const extract = useExtractStructureOf();
+  const [inspection, setInspection] = useState<ModelInspection | null>(null);
+  const [inspectFailure, setInspectFailure] = useState<string | null>(null);
+  /** File mới nhất: chọn lại nhanh thì kết quả đọc thử của file cũ về sau bị bỏ. */
+  const latest = useRef<File | null>(null);
   const [name, setName] = useState('');
   const [code, setCode] = useState<string | null>(null); // null = theo tên
   const [picked, setPicked] = useState<string | null>(null);
@@ -82,7 +101,23 @@ function CreateForm({
   // Nhóm chưa có loại nào thì mở sẵn ô thêm loại
   const typeId = picked ?? list[0]?.id ?? (types.data ? NEW_TYPE : '');
   const shownCode = code ?? suggestCode(name);
-  const busy = create.isPending || createType.isPending || upload.isPending;
+  const busy = create.isPending || createType.isPending || upload.isPending || extract.isPending;
+
+  async function pickFile(f: File) {
+    latest.current = f;
+    setFile(f);
+    setInspection(null);
+    setInspectFailure(null);
+    const problem = checkModelFile(f);
+    setErrors((old) => ({ ...old, file: problem ?? undefined }));
+    if (problem) return;
+    try {
+      const result = await inspect.mutateAsync(f);
+      if (latest.current === f) setInspection(result);
+    } catch (error) {
+      if (latest.current === f) setInspectFailure(authoringErrors(error).join(' '));
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -93,7 +128,12 @@ function CreateForm({
       next.code = 'Mã từ 2 đến 32 ký tự: chữ không dấu, số, gạch dưới, gạch nối.';
     if (!created && typeId === NEW_TYPE && !typeName.trim()) next.type = 'Nhập tên loại mới.';
     else if (!created && !typeId) next.type = `Chọn loại ${noun}.`;
-    if (file) next.file = checkModelFile(file) ?? undefined;
+    if (file)
+      next.file =
+        checkModelFile(file) ??
+        (inspection?.errors.length
+          ? 'Model có lỗi ở trên: sửa rồi xuất lại, hoặc chọn file khác.'
+          : undefined);
     setErrors(next);
     setFormErrors([]);
     if (Object.values(next).some(Boolean)) return;
@@ -117,7 +157,16 @@ function CreateForm({
       }
       if (file) {
         setProgress(0);
-        await upload.mutateAsync({ id: vehicle.id, file, onProgress: setProgress });
+        const model = await upload.mutateAsync({ id: vehicle.id, file, onProgress: setProgress });
+        // Model theo quy ước: lấy cấu trúc luôn. Hỏng ở bước này thì xe và model đã có, chỉ báo rồi vẫn mở màn soạn
+        if (model.parts.length > 0)
+          try {
+            toast.success(structureNote(await extract.mutateAsync(vehicle.id)));
+          } catch (error) {
+            toast.error(
+              `Đã tạo và tải model, chưa lấy được cấu trúc: ${authoringErrors(error).join(' ')} Mở hộp Model, bấm Lấy cấu trúc từ model.`,
+            );
+          }
       }
       onBusyChange(false);
       onClose();
@@ -217,16 +266,11 @@ function CreateForm({
 
       <div className="grid gap-2">
         <span className="text-sm font-medium">Model 3D (có thể tải sau)</span>
-        <FileDrop
-          id="new-vehicle-file"
-          file={file}
-          disabled={busy}
-          onPick={(f) => {
-            setFile(f);
-            setErrors((old) => ({ ...old, file: checkModelFile(f) ?? undefined }));
-          }}
-        />
+        <FileDrop id="new-vehicle-file" file={file} disabled={busy} onPick={(f) => void pickFile(f)} />
         {errors.file ? <p className="text-xs font-medium text-destructive">{errors.file}</p> : null}
+        {file && !checkModelFile(file) ? (
+          <ModelInspectionView pending={inspect.isPending} result={inspection} failure={inspectFailure} />
+        ) : null}
       </div>
 
       {progress !== null ? <UploadProgress ratio={progress} /> : null}
@@ -250,7 +294,7 @@ function CreateForm({
         >
           {created ? 'Mở bản nháp' : 'Huỷ'}
         </Button>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || inspect.isPending}>
           {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
           {created ? 'Tải lại model' : 'Tạo bản nháp'}
         </Button>

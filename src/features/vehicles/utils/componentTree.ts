@@ -140,3 +140,17 @@ export function hiddenBy(
   }
   return null;
 }
+
+/** Id của bộ phận và mọi bộ phận con, cháu của nó (chọn bộ phận nhóm thì tô cả các bộ phận bên trong). */
+export function withDescendants(components: readonly VehicleComponent[], id: string | null): Set<string> {
+  const ids = new Set<string>(id ? [id] : []);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const c of components)
+      if (c.parentId && ids.has(c.parentId) && !ids.has(c.id)) {
+        ids.add(c.id);
+        grew = true;
+      }
+  }
+  return ids;
+}

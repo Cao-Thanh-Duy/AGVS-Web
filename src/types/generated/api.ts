@@ -1028,6 +1028,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles/{vehicleId}/components/{componentId}/anchor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63)
+         * @description Chỉ xe / thiết bị tự thêm. Điểm hệ GLB, phải nằm trong hộp bao model đang dùng (nới 0,5 m) → không thì 400 anchor. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).
+         */
+        put: operations["setVehicleComponentAnchor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles/{vehicleId}/actions": {
         parameters: {
             query?: never;
@@ -2919,6 +2942,8 @@ export interface components {
             parentId?: string | null;
             /** @description contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận */
             nodes?: string[] | null;
+            /** @description contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính */
+            anchor?: number[] | null;
         };
         VehicleDetail: components["schemas"]["Vehicle"] & {
             specifications: components["schemas"]["SpecificationItem"][];
@@ -4326,6 +4351,10 @@ export interface components {
                     /** @description Màu đèn #RRGGBB */
                     color: string;
                 };
+                /** @description contract.63 — có chấm đặt tay; false = tự tính như trước */
+                hasAnchor?: boolean;
+                /** @description contract.63 — [x, y, z] hệ GLB, Unity đảo X; [0, 0, 0] khi hasAnchor = false */
+                anchor?: number[];
             }[];
         };
         ClientComponentAction: {
@@ -6631,6 +6660,36 @@ export interface operations {
             400: components["responses"]["ValidationFailed"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    setVehicleComponentAnchor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: components["parameters"]["VehicleId"];
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    anchor?: number[] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Đã lưu */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["BusinessRule"];
         };
     };
     listVehicleActions: {

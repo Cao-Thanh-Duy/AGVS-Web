@@ -15,6 +15,7 @@ import type { ActionStep, StepMotion, Vector } from '../types';
 import type { PlaybackClock } from '../utils/actionTimeline';
 import { ModelAnimator, roundVector } from '../utils/modelAnimator';
 
+import { AnchorMarker, type AnchorTarget } from './AnchorMarker';
 import { ModelPlayback, MotionGuides, type Orbit } from './ModelPlayback';
 import { MotionGizmo, type MotionParams } from './MotionGizmo';
 
@@ -29,6 +30,8 @@ interface LoadedModel {
   scene: Object3D;
   /** Tên mảnh gốc trong GLB của mỗi lưới. */
   pieceOf: Map<Object3D, string>;
+  /** Tên gốc trong GLB của mọi node có tên (không chỉ lưới). */
+  nameOf: Map<Object3D, string>;
   materials: Map<Mesh, Material | Material[]>;
   animator: ModelAnimator;
 }
@@ -44,12 +47,14 @@ async function loadModel(path: string): Promise<LoadedModel> {
     const names = (gltf.parser.json as { nodes?: { name?: string }[] }).nodes ?? [];
     const pieceOf = new Map<Object3D, string>();
     const objectOf = new Map<string, Object3D>();
+    const nameOf = new Map<Object3D, string>();
     const materials = new Map<Mesh, Material | Material[]>();
     const walk = (object: Object3D, piece: string | undefined) => {
       const index = gltf.parser.associations.get(object)?.nodes;
       const own = index === undefined ? undefined : names[index]?.name;
       const name = own ?? piece;
       if (own && !objectOf.has(own)) objectOf.set(own, object);
+      if (own) nameOf.set(object, own);
       if ((object as Mesh).isMesh) {
         if (name) pieceOf.set(object, name);
         materials.set(object as Mesh, (object as Mesh).material);
@@ -58,7 +63,7 @@ async function loadModel(path: string): Promise<LoadedModel> {
     };
     walk(gltf.scene, undefined);
     const animator = new ModelAnimator(gltf.scene, objectOf, gltf.animations, materials);
-    return { scene: gltf.scene, pieceOf, materials, animator };
+    return { scene: gltf.scene, pieceOf, nameOf, materials, animator };
   } finally {
     draco.dispose();
   }
@@ -94,6 +99,8 @@ interface ModelViewerProps {
   onDrag?: (params: MotionParams) => void;
   /** Model đã dựng xong, camera ở góc mặc định. */
   onReady?: () => void;
+  /** Chấm của bộ phận ở màn Tìm hiểu (contract.63): hiện và kéo được khi không chạy thử, không soạn chuyển động. */
+  anchor?: AnchorTarget | null;
   ref?: Ref<ModelViewerHandle>;
 }
 
@@ -243,7 +250,18 @@ interface SceneProps extends Omit<ModelViewerProps, 'path' | 'ref'> {
   handle?: Ref<ModelViewerHandle>;
 }
 
-function Scene({ model, toneOf, onPick, onPoint, clock, guide, onDrag, onReady, handle }: SceneProps) {
+function Scene({
+  model,
+  toneOf,
+  onPick,
+  onPoint,
+  clock,
+  guide,
+  onDrag,
+  onReady,
+  anchor,
+  handle,
+}: SceneProps) {
   const get = useThree((s) => s.get);
   const controls = useThree((s) => s.controls);
   const whole = useMemo(() => new Box3().setFromObject(model.scene), [model]);
@@ -352,6 +370,8 @@ function Scene({ model, toneOf, onPick, onPoint, clock, guide, onDrag, onReady, 
             />
           ) : null}
         </>
+      ) : anchor && !onPoint ? (
+        <AnchorMarker scene={model.scene} nameOf={model.nameOf} target={anchor} />
       ) : null}
     </>
   );

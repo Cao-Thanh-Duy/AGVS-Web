@@ -66,6 +66,22 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-AN-BO-PHAN · Công tắc Hiện cho học viên, bộ phận mới ẩn sẵn (contract.61)
+
+**Đã làm** (nhánh `feature/WEB-AN-BO-PHAN` tách từ `feature/WEB-LOC-TRANG-THAI-KEYFRAME` — merge sau #216; Backend `feature/BE-AN-BO-PHAN-MOI`; Duy 18/12 chọn cách B: không muốn học viên xem bộ phận nào thì không phải điền chữ, bộ phận mới ẩn sẵn): `gen:api` theo contract.61. Khung bộ phận: ô **Hiện cho học viên** thay nút Ngừng dùng / Dùng lại ở đầu khung (bỏ hộp xác nhận vì bật lại được ngay); nhãn "Đang ẩn"; bộ phận đang ẩn (kể cả do cha ẩn — ghi "Đang ẩn theo …") không nhắc / không bắt vị trí, chức năng; ô Cho học viên xem thao tác chỉ hiện khi bộ phận đang hiện. Cây: con mắt cạnh tên (ẩn thì luôn hiện, đang hiện thì khi rê chuột), dòng ẩn mờ đi. Lấy cấu trúc xong, thông báo nói bộ phận mới đang ẩn. `hiddenBy` (utils/componentTree) cùng luật Backend.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh BE (CSDL dev, moóc thử tạo rồi xoá): lấy cấu trúc → 14 bộ phận RETIRED, "Còn thiếu 1" (chưa bật bộ phận nào), cây 14 con mắt gạch; bấm con mắt Cửa phải sau → Cửa phải sau và cha Cửa hông ACTIVE, "Còn thiếu 2" (chữ của hai bộ phận này); khung bộ phận ẩn: nhãn Đang ẩn, không nhắc ô thiếu; khung bộ phận hiện: có nhắc; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-18 · WEB-LOC-TRANG-THAI-KEYFRAME · W-04 lọc trạng thái, khung khoá trên thanh chạy thử
+
+**Đã làm** (nhánh `feature/WEB-LOC-TRANG-THAI-KEYFRAME`; Backend `feature/BE-MOT-HOAT-DONG-CLIP`; Duy 18/12):
+
+- W-04: bộ lọc dạng viên Tất cả / Đang dùng / Ngừng dùng / Bản nháp kèm số lượng của nhóm đang mở (`?status=`, giữ khi đổi xe / nhóm); xe trong URL không khớp bộ lọc thì mở xe đầu của danh sách đã lọc.
+- Thanh chạy thử có dấu thoi ở mỗi khung khoá của clip trong model (STATE, CLIP), tính cùng luật thời gian với lúc phát: STATE đi đều từ mức trước tới mức đích nên khung khoá ở giây t của clip rơi vào đúng chỗ trên dòng thời gian của hoạt động.
+- Backend đổi kèm: bộ phận có clip giờ chỉ một hoạt động nháp hai bước ("Nâng và hạ cần kéo"), Web không phải sửa.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh BE (CSDL dev, moóc thử tạo rồi xoá): `Mooc_hang_mau.glb` → 9 hoạt động, 7 cái hai bước; tab Thiết bị: "Tất cả (5) | Đang dùng (3) | Ngừng dùng (0) | Bản nháp (2)", lọc Bản nháp còn 2 thẻ, Đang dùng 3 thẻ, 390 px không cuộn ngang; Cần kéo → Chạy thử → thanh có 4 khung khoá, "Bước 1/2. Nâng cần kéo"; không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-AN-SUA-ANIM · Model theo quy ước: không soạn chuyển động trên Web
 
 **Đã làm** (nhánh `feature/WEB-AN-SUA-ANIM`; Duy 17/12: không cho sửa anim, bỏ các nút liên quan — chọn chỉ áp cho model theo quy ước, giữ Chạy thử / Ngừng dùng / Xoá): model đang dùng có bộ phận theo quy ước (`parts`) thì chế độ Hoạt động chỉ còn Chạy thử và nút xem (bỏ Chọn, Trạng thái, Quay bánh, Đèn, Nâng cao, Hoàn tác / Làm lại, Hoạt động mới, Góc nhìn và phím tắt của chúng); danh sách hoạt động bỏ Sửa, đổi thứ tự, Thêm hoạt động, có dòng nhắc sửa clip trong Blender; bấm hoạt động trên cây thì chạy thử thay vì mở màn soạn; mục "Còn thiếu" của hoạt động mở danh sách của bộ phận. Model cũ không có clip vẫn soạn tay như trước. Không đổi Backend / Unity.

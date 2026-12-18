@@ -765,7 +765,7 @@ export interface paths {
         get?: never;
         /**
          * Ngừng dùng / dùng lại bộ phận
-         * @description Bộ phận RETIRED vẫn hiện trên Portal (W-04) nhưng không có trong `/client/content` (contract.17).
+         * @description Bộ phận RETIRED vẫn hiện trên Portal (W-04) nhưng không có trong `/client/content` (contract.17). Xe / thiết bị tự thêm (contract.61) — RETIRED là "ẩn với học viên", không bắt vị trí / chức năng; đặt ACTIVE thì bật luôn các cấp cha đang ẩn; xe đang dùng mà bộ phận bật lên thiếu chữ → 422 `VEHICLE_INCOMPLETE`.
          */
         put: operations["setVehicleComponentStatus"];
         post?: never;
@@ -910,7 +910,7 @@ export interface paths {
         put?: never;
         /**
          * Lấy cấu trúc từ model (contract.58)
-         * @description Theo node P_ của model đang dùng: mã chưa có thì tạo bộ phận (khoá = mã), mã đã có thì cập nhật rig, mảnh, cha và giữ phần chữ; bộ phận chưa có hoạt động thì thêm hoạt động nháp (STATE Mở / Đóng, bánh xe SPIN, đèn LIGHT). Gọi lại không nhân đôi. Model không có node P_, mảnh đang thuộc bộ phận tự soạn khác, xe có sẵn → 422.
+         * @description Theo node P_ của model đang dùng: mã chưa có thì tạo bộ phận (khoá = mã, trạng thái RETIRED = ẩn với học viên, contract.61), mã đã có thì cập nhật rig, mảnh, cha và giữ phần chữ; bộ phận chưa có hoạt động thì thêm hoạt động nháp (bộ phận có clip: một hoạt động hai bước STATE 100 rồi 0; bánh xe SPIN; đèn LIGHT). Gọi lại không nhân đôi. Model không có node P_, mảnh đang thuộc bộ phận tự soạn khác, xe có sẵn → 422.
          */
         post: operations["extractVehicleStructure"];
         delete?: never;

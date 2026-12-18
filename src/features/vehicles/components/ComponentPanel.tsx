@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Ban, ChevronRight, LoaderCircle, MousePointerClick, RotateCcw, Trash2, X } from 'lucide-react';
+import { ChevronRight, LoaderCircle, MousePointerClick, Trash2, X } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -25,6 +25,7 @@ import {
 } from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
 import { ZONE_LABELS, type ComponentZone, type VehicleComponent, type VehicleDetail } from '../types';
+import { hiddenBy } from '../utils/componentTree';
 
 import { ErrorList } from './FileDrop';
 
@@ -42,7 +43,7 @@ const draftSchema = z.object({
   inspection: text(5000),
   safetyNote: text(1000),
 });
-/** Đang sử dụng thì học viên đọc ngay nên không để trống được. */
+/** Đang sử dụng và bộ phận đang hiện thì học viên đọc ngay nên không để trống được. */
 const liveSchema = draftSchema.extend({
   location: required('Vị trí', 500),
   function: required('Chức năng', 1000),
@@ -94,7 +95,9 @@ export function ComponentPanel({
   const setStatus = useSetComponentStatus(vehicle.id);
   const remove = useDeleteComponent(vehicle.id);
   const [messages, setMessages] = useState<string[]>([]);
-  const [confirm, setConfirm] = useState<'delete' | 'retire' | null>(null);
+  const [confirm, setConfirm] = useState<'delete' | null>(null);
+  // Bộ phận ẩn với học viên thì không bắt điền chữ (contract.61); react-hook-form nhận resolver mới mỗi lần vẽ
+  const hidden = hiddenBy(vehicle.components, c);
   const {
     register,
     handleSubmit,
@@ -102,14 +105,13 @@ export function ComponentPanel({
     setError,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
-    resolver: zodResolver(vehicle.status === 'ACTIVE' ? liveSchema : draftSchema),
+    resolver: zodResolver(vehicle.status === 'ACTIVE' && !hidden ? liveSchema : draftSchema),
     defaultValues: toForm(c),
   });
   const pieces = c.nodes ?? [];
   const children = vehicle.components.filter((x) => x.parentId === c.id).length;
-  const retired = c.status === 'RETIRED';
   const hiddenError = Boolean(errors.operation ?? errors.inspection ?? errors.safetyNote ?? errors.zone);
-  const missing = (value: string) => (value ? undefined : 'Cần có trước khi đưa vào sử dụng.');
+  const missing = (value: string) => (value || hidden ? undefined : 'Cần có trước khi đưa vào sử dụng.');
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -141,13 +143,16 @@ export function ComponentPanel({
     }
   });
 
-  async function changeStatus(status: 'ACTIVE' | 'RETIRED') {
+  async function changeShown(show: boolean) {
     try {
-      await setStatus.mutateAsync({ componentId: c.id, status });
-      toast.success(status === 'ACTIVE' ? 'Đã dùng lại bộ phận.' : 'Đã ngừng dùng bộ phận.');
+      await setStatus.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
+      toast.success(
+        show
+          ? `Học viên thấy ${c.name}${hidden && hidden.id !== c.id ? ` và ${hidden.name}` : ''}.`
+          : `Đã ẩn ${c.name}${children > 0 ? ' cùng các bộ phận con' : ''} với học viên.`,
+      );
     } catch (error) {
       toast.error(authoringErrors(error).join(' '));
-      throw error;
     }
   }
 
@@ -155,22 +160,9 @@ export function ComponentPanel({
     <div className="grid content-start gap-5 p-4">
       <div className="flex items-start justify-between gap-2">
         <h2 className="min-w-0 text-base font-semibold break-words">
-          {c.name} {retired ? <Badge variant="secondary">Ngừng dùng</Badge> : null}
+          {c.name} {hidden ? <Badge variant="secondary">Đang ẩn</Badge> : null}
         </h2>
         <div className="flex shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            title={retired ? 'Dùng lại' : 'Ngừng dùng'}
-            aria-label={retired ? `Dùng lại ${c.name}` : `Ngừng dùng ${c.name}`}
-            disabled={setStatus.isPending}
-            onClick={() =>
-              retired ? void changeStatus('ACTIVE').catch(() => undefined) : setConfirm('retire')
-            }
-          >
-            {retired ? <RotateCcw aria-hidden /> : <Ban aria-hidden />}
-          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -194,6 +186,29 @@ export function ComponentPanel({
           </Button>
         </div>
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3">
+        <RoundCheck
+          checked={!hidden}
+          disabled={setStatus.isPending}
+          onChange={(e) => void changeShown(e.target.checked)}
+        />
+        <span className="grid gap-0.5">
+          <span className="text-sm font-medium">
+            Hiện cho học viên
+            {setStatus.isPending ? (
+              <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden />
+            ) : null}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {!hidden
+              ? 'Học viên thấy bộ phận này ở Tìm hiểu xe, cần đủ vị trí và chức năng.'
+              : hidden.id === c.id
+                ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
+                : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
+          </span>
+        </span>
+      </label>
 
       <div className="grid gap-5">
         <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="grid gap-4">
@@ -288,7 +303,7 @@ export function ComponentPanel({
               </FormField>
             </div>
           </details>
-          <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />
+          {hidden ? null : <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />}
           <button
             type="button"
             onClick={onOpenActions}
@@ -319,15 +334,6 @@ export function ComponentPanel({
         </form>
       </div>
 
-      <ConfirmDialog
-        open={confirm === 'retire'}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        title="Ngừng dùng bộ phận"
-        description={`Học viên sẽ không thấy “${c.name}”${children > 0 ? ` và ${children} bộ phận con` : ''} nữa. Bạn có thể dùng lại bất cứ lúc nào.`}
-        confirmLabel="Ngừng dùng"
-        destructive
-        onConfirm={() => changeStatus('RETIRED')}
-      />
       <ConfirmDialog
         open={confirm === 'delete'}
         onOpenChange={(open) => !open && setConfirm(null)}

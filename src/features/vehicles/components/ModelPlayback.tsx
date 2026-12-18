@@ -67,6 +67,10 @@ export function ModelPlayback({ animator, clock, colors, size }: ModelPlaybackPr
   });
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  useEffect(() => {
+    clock.setKeyframes((steps) => animator.keyframes(steps));
+    return () => clock.setKeyframes(null);
+  }, [animator, clock]);
   useEffect(
     () => () => {
       animator.reset();

@@ -47,6 +47,7 @@ import {
   useTogglePiece,
   useVehicleModels,
 } from '../api/authoringApi';
+import { useSetComponentStatus } from '../api/vehiclesApi';
 import { useActionDraft } from '../hooks/useActionDraft';
 import { usePanelSize } from '../hooks/usePanelSize';
 import { useShortcuts } from '../hooks/useShortcuts';
@@ -56,6 +57,7 @@ import {
   type ActionType,
   type ComponentAction,
   type ComponentTreeItem,
+  type VehicleComponent,
   type VehicleDetail,
   type VehicleModel,
 } from '../types';
@@ -104,6 +106,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const create = useCreateComponent(vehicle.id);
   const thumbnail = useSetThumbnail(vehicle.id);
   const actions = useActions(vehicle.id);
+  const setShown = useSetComponentStatus(vehicle.id);
   const actionTypes = useActionTypes();
   const saving = useIsMutating() > 0;
   const [clock] = useState(() => new PlaybackClock());
@@ -284,6 +287,16 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     const holder = toggle();
     if (holder) toast.error(`Mảnh này đã thuộc “${holder}”. Bỏ ở bộ phận đó trước.`);
     else parts.push(toggle, toggle);
+  }
+
+  /** Hiện / ẩn bộ phận với học viên (contract.61): bật con thì máy chủ bật luôn các cấp cha. */
+  async function toggleShown(c: VehicleComponent, show: boolean) {
+    try {
+      await setShown.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
+      toast.success(show ? `Học viên thấy ${c.name}.` : `Đã ẩn ${c.name} với học viên.`);
+    } catch (error) {
+      showError(error);
+    }
   }
 
   function moveParts(items: ComponentTreeItem[]) {
@@ -861,6 +874,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               onAddInside={addPart}
               onSelect={select}
               onMove={moveParts}
+              onToggleShown={(c, show) => void toggleShown(c, show)}
             />
           ) : (
             <PieceList

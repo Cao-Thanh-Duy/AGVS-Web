@@ -37,7 +37,11 @@ const dimension = (m: VehicleModel) =>
 
 /** Các bản model của phương tiện: tải bản mới, chuyển sang dùng (gán lại mảnh đã đổi tên), xoá bản cũ. */
 const structureNote = (r: { created: number; updated: number; actionsCreated: number }) =>
-  `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động.`;
+  `Tạo ${r.created}, cập nhật ${r.updated} bộ phận, thêm ${r.actionsCreated} hoạt động.` +
+  // Bộ phận mới ẩn sẵn với học viên (contract.61)
+  (r.created > 0
+    ? ` Bộ phận mới đang ẩn với học viên: bật con mắt ở bộ phận muốn cho xem rồi điền vị trí, chức năng.`
+    : '');
 
 export function ModelDialog({ vehicle, models, open, onOpenChange }: ModelDialogProps) {
   const upload = useUploadModel();

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
@@ -10,12 +10,14 @@ import { ROUTES } from '@/shared/constants/routes';
 
 import { authoringErrors, useSetAnchor } from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
+import { usePanelSize } from '../hooks/usePanelSize';
 import { nounOf, type Vector, type VehicleComponent, type VehicleDetail } from '../types';
 import { PlaybackClock } from '../utils/actionTimeline';
 
 import type { AnchorTarget } from './AnchorMarker';
 import { ComponentPanel } from './ComponentPanel';
 import { ComponentTree } from './ComponentTree';
+import { ResizeHandle } from './ResizeHandle';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 import { ViewerPane } from './ViewerPane';
@@ -32,6 +34,7 @@ type ExploreParts = Record<string, { parts: Record<string, ExplorePart> }>;
 /** Bộ phận xe có sẵn khớp bộ phận Unity theo highlight key = Id trong danh mục Tìm hiểu. */
 const keyOf = (c: VehicleComponent) => c.highlightKey ?? '';
 const NO_ISSUES: ReadonlyMap<string, string> = new Map();
+const ZONE_RANK: Record<ExplorePart['zone'], number> = { EXTERIOR: 0, CABIN: 1 };
 
 function useExploreParts() {
   return useQuery({
@@ -58,6 +61,9 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
   const viewer = useRef<ModelViewerHandle>(null);
   const parts = data.data?.[vehicle.code]?.parts;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Cùng khoá với màn soạn xe tự thêm: kéo giãn một lần là hai màn giống nhau
+  const left = usePanelSize('left', 272, 200, 480);
+  const right = usePanelSize('right', 400, 288, 640);
 
   // Cây một cấp như danh mục Unity; số mảnh lấy từ model Unity xuất
   const components = useMemo(
@@ -65,8 +71,20 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
       parts
         ? vehicle.components
             .filter((c) => parts[keyOf(c)])
-            .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'vi'))
-            .map((c) => ({ ...c, parentId: null, nodes: parts[keyOf(c)]?.nodes ?? [] }))
+            // Thứ tự như danh sách ở Tìm hiểu xe (ExploreUI.SetParts): ngoài xe trước, cabin sau, mỗi nhóm theo danh mục
+            .sort(
+              (a, b) =>
+                ZONE_RANK[parts[keyOf(a)]?.zone ?? 'EXTERIOR'] -
+                  ZONE_RANK[parts[keyOf(b)]?.zone ?? 'EXTERIOR'] ||
+                a.displayOrder - b.displayOrder ||
+                a.name.localeCompare(b.name, 'vi'),
+            )
+            .map((c, i) => ({
+              ...c,
+              parentId: null,
+              displayOrder: i + 1, // cây tự xếp theo displayOrder
+              nodes: parts[keyOf(c)]?.nodes ?? [],
+            }))
         : [],
     [parts, vehicle.components],
   );
@@ -162,10 +180,13 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
           model từ bản mô phỏng.
         </StateBox>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row">
+        <div
+          className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row lg:gap-0"
+          style={{ '--left': `${left.size}px`, '--right': `${right.size}px` } as CSSProperties}
+        >
           <section
             aria-label="Cấu trúc"
-            className="flex max-h-96 min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:max-h-none lg:w-72 lg:shrink-0"
+            className="flex max-h-96 min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:max-h-none lg:w-(--left) lg:shrink-0"
           >
             <p className="flex h-10 items-center gap-1.5 px-4 text-xs font-semibold">
               Bộ phận <span className="font-mono text-muted-foreground">{components.length}</span>
@@ -184,8 +205,10 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               onMove={() => {}}
               onToggleShown={(c, show) => void toggleShown(c, show)}
               readOnly
+              numbered
             />
           </section>
+          <ResizeHandle panel={left} side="left" label="Bề rộng cột trái" />
 
           <ViewerPane
             ref={viewer}
@@ -203,10 +226,11 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
             clock={clock}
             anchor={anchorTarget}
           />
+          <ResizeHandle panel={right} side="right" label="Bề rộng cột phải" />
 
           <section
             aria-label="Thuộc tính"
-            className="flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-card lg:w-80 lg:shrink-0"
+            className="flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-card lg:w-(--right) lg:shrink-0"
           >
             {selected ? (
               <ComponentPanel
@@ -224,6 +248,7 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
                 actionCount={0}
                 onOpenActions={() => {}}
                 builtIn
+                onFocusPiece={(piece) => viewer.current?.focus([piece])}
               />
             ) : (
               <p className="p-4 text-sm text-muted-foreground">

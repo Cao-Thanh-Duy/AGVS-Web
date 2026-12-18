@@ -66,6 +66,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-QUAN-LY-CHI-TIET · Số thứ tự như Unity, khung bộ phận rộng, công tắc Hiện cho học viên, thông tin xe khi soạn bài
+
+**Đã làm** (nhánh `feature/WEB-QUAN-LY-CHI-TIET`; Duy 18/12):
+
+- Màn Quản lý ▸ Bộ phận (xe có sẵn): cây và bảng W-04 đánh số theo thứ tự danh sách Tìm hiểu xe của Unity (ngoài xe trước, cabin sau, rồi thứ tự hiện); hai cột trái / phải kéo giãn được (phải 288 – 640 px, nhớ trên máy); khung bộ phận có mục "Mảnh 3D N" liệt kê mảnh con, bấm để nhìn trên model.
+- "Hiện cho học viên" là công tắc gạt, chữ giải thích vào biểu tượng (i) khi rê chuột / đặt tiêu điểm; "Cho học viên xem thao tác" cũng vậy.
+- W-08: chọn xe thì hiện thông tin sơ bộ (model 3D, mã · loại, 4 thông số đầu, tóm tắt Tổng quan).
+- Chữ "Cách sử dụng" của 5 xe / thiết bị đổi thành cách dùng xe thật ở Backend (#288) và Unity; Web không phải sửa.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh BE-CACH-SU-DUNG-XE: F16D cây 35 dòng đánh số 1 – 35, Bánh xe & lốp: công tắc `role=switch` bật, rê (i) hiện chú thích, 16 mảnh 3D; W-08 chọn F16D hiện thông tin sơ bộ; không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-QUAN-LY-XE · Nút Quản lý: sửa ở trong, W-04 chỉ xem
 
 **Đã làm** (nhánh `feature/WEB-QUAN-LY-XE`; Duy 18/12: mỗi model có nút quản lý, vào đó điền thông tin xe và thông tin bộ phận, bật / ngừng dùng; ở ngoài là bản sau khi đã sửa):

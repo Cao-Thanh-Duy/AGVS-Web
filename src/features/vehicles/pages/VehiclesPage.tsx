@@ -3,7 +3,7 @@ import {
   CircleAlert,
   Info,
   LoaderCircle,
-  MapPin,
+  Pencil,
   Plus,
   Puzzle,
   RotateCcw,
@@ -469,15 +469,7 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`${ROUTES.vehicles}/${v.id}`} className={buttonVariants()}>
-            {uploaded ? (
-              <>
-                <Puzzle aria-hidden /> Soạn model và bộ phận
-              </>
-            ) : (
-              <>
-                <MapPin aria-hidden /> Đặt chấm trên model
-              </>
-            )}
+            <Pencil aria-hidden /> Chỉnh sửa
           </Link>
           {draft ? (
             <Button variant="outline" onClick={() => setConfirmDelete(true)}>

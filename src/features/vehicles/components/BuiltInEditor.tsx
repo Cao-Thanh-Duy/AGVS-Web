@@ -129,7 +129,7 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
           <VehicleStatusBadge status={vehicle.status} />
         </div>
         <span className="flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium">
-          <MapPin className="size-3.5" aria-hidden /> Chấm ở Tìm hiểu xe
+          <MapPin className="size-3.5" aria-hidden /> Chấm học viên bấm ở Tìm hiểu xe
         </span>
         <p className="ml-auto text-xs text-muted-foreground">
           Model và bộ phận nằm sẵn trong bản mô phỏng; ở đây chỉ đổi chỗ chấm học viên bấm.

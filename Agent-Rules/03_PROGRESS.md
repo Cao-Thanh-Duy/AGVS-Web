@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-NUT-CHINH-SUA · Một nút Chỉnh sửa cho mọi xe / thiết bị
+
+**Đã làm** (nhánh `feature/WEB-NUT-CHINH-SUA`; Duy 18/12: không gọi "Đặt chấm", phải là vào phần chỉnh sửa): W-04 thay "Soạn model và bộ phận" (xe tự thêm) và "Đặt chấm trên model" (xe có sẵn) bằng một nút **Chỉnh sửa**, cùng mở `/portal/vehicles/:id`.
+**Kiểm tra**: typecheck, lint, build sạch.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-CHAM-MAN-SOAN · Chấm của xe có sẵn chuyển về màn soạn
 
 **Đã làm** (nhánh `feature/WEB-CHAM-MAN-SOAN`; Duy 18/12: thống nhất giao diện chấm, để trong phần chỉnh sửa thôi): bỏ tab Chấm trên model ở W-04; xe / thiết bị có sẵn có nút **Đặt chấm trên model** mở `/portal/vehicles/:id` — trước chuyển về W-04, nay là `BuiltInEditor` cùng bố cục màn soạn xe tự thêm: cây bộ phận (chỉ chọn, không kéo thả / menu, số mảnh theo model Unity), model ở giữa (`ViewerPane` nhận `path` của model Unity xuất), khung thuộc tính bên phải (khu vực, số mảnh, chấm tự đặt / đặt tay, Nhìn bộ phận, Về chỗ tự động). Không đổi Backend / Unity.

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-CHAM-MAN-SOAN · Chấm của xe có sẵn chuyển về màn soạn
+
+**Đã làm** (nhánh `feature/WEB-CHAM-MAN-SOAN`; Duy 18/12: thống nhất giao diện chấm, để trong phần chỉnh sửa thôi): bỏ tab Chấm trên model ở W-04; xe / thiết bị có sẵn có nút **Đặt chấm trên model** mở `/portal/vehicles/:id` — trước chuyển về W-04, nay là `BuiltInEditor` cùng bố cục màn soạn xe tự thêm: cây bộ phận (chỉ chọn, không kéo thả / menu, số mảnh theo model Unity), model ở giữa (`ViewerPane` nhận `path` của model Unity xuất), khung thuộc tính bên phải (khu vực, số mảnh, chấm tự đặt / đặt tay, Nhìn bộ phận, Về chỗ tự động). Không đổi Backend / Unity.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop (CSDL dev): W-04 F16D bấm Đặt chấm trên model → màn soạn; Bánh xe & lốp 4 chấm, kéo → lưu [1.094, 0.448, 0.186], 1 chấm, Về chỗ tự động → null, 4 chấm; vô-lăng 1 chấm; dolly 4 chấm; F4D gương 2 chấm; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-CHAM-XE-CO-SAN · Kéo chấm bộ phận cho 5 xe / thiết bị có sẵn (contract.64)
 
 **Đã làm** (nhánh `feature/WEB-CHAM-XE-CO-SAN`; Backend #286; Unity `/main/develop/FEAT-cham-xe-co-san`; Duy 18/12: tiếp chấm cho các bộ phận và xe khác — chọn 5 xe có sẵn): W-04 xe / thiết bị có sẵn thêm tab **Chấm trên model** (`?tab=anchors`): danh sách bộ phận đang dùng theo Ngoài xe / Trong cabin, model 3D Unity xuất (F16D 11 MB, F4D 2,2 MB, 2 cần kéo, dolly; tải khi mở tab), bộ phận chọn tô cam và có chấm đúng chỗ bản mô phỏng đặt (bánh xe 4 chấm…), kéo chấm rồi thả ra thì lưu (còn một chấm), Về chỗ tự động, Nhìn bộ phận; bấm mảnh trên model chọn bộ phận. Bộ phận cabin: chấm không bị vách che, kéo theo mảnh gần nhất trên tia chuột. Sửa kèm (cũng có ở xe tự thêm): kéo chấm xong bấm Về chỗ tự động thì chấm vừa kéo hiện lại.

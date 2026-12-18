@@ -74,17 +74,28 @@ export function PlaybackBar({
           >
             <SkipForward aria-hidden />
           </Button>
-          <input
-            type="range"
-            min={0}
-            max={s.total}
-            step={0.01}
-            value={s.time}
-            aria-label="Thời gian"
-            aria-valuetext={`${seconds(s.time)} trên ${seconds(s.total)} giây`}
-            onChange={(e) => clock.seek(Number(e.target.value))}
-            className="mx-2 min-w-0 flex-1 cursor-pointer accent-primary"
-          />
+          <div className="relative mx-2 flex min-w-0 flex-1 items-center">
+            <input
+              type="range"
+              min={0}
+              max={s.total}
+              step={0.01}
+              value={s.time}
+              aria-label="Thời gian"
+              aria-valuetext={`${seconds(s.time)} trên ${seconds(s.total)} giây${s.keyframes.length ? `, ${s.keyframes.length} khung khoá` : ''}`}
+              onChange={(e) => clock.seek(Number(e.target.value))}
+              className="w-full min-w-0 cursor-pointer accent-primary"
+            />
+            {/* Khung khoá của clip trong model; lề 8 px = nửa nút kéo của thanh trượt */}
+            {s.keyframes.map((t) => (
+              <span
+                key={t}
+                aria-hidden
+                className="pointer-events-none absolute -top-1.5 size-1.5 -translate-x-1/2 rotate-45 bg-brand"
+                style={{ left: `calc(8px + (100% - 16px) * ${Math.min(t / s.total, 1)})` }}
+              />
+            ))}
+          </div>
           <span className="w-20 shrink-0 text-right font-mono text-xs text-muted-foreground max-sm:hidden">
             {seconds(s.time)}/{seconds(s.total)} s
           </span>

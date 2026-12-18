@@ -22,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/features/portal';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
+import { FilterPills } from '@/shared/components/FilterPills';
 import { MessageDialog } from '@/shared/components/MessageDialog';
 import { StateBox } from '@/shared/components/StateBox';
 import { VehicleModelView } from '@/shared/components/VehicleModelView';
@@ -54,6 +55,7 @@ import {
   nounOf,
   type Vehicle,
   type VehicleGroup,
+  type VehicleStatus,
 } from '../types';
 
 const LAST_ACTIVE = {
@@ -62,6 +64,17 @@ const LAST_ACTIVE = {
 };
 
 type Tab = 'info' | 'components';
+
+/** Lọc trạng thái (Duy 18/12), giá trị trong URL `?status=`. */
+type StatusFilter = 'all' | VehicleStatus;
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'ACTIVE', label: 'Đang dùng' },
+  { value: 'RETIRED', label: 'Ngừng dùng' },
+  { value: 'DRAFT', label: 'Bản nháp' },
+];
+const statusFilterOf = (value: string | null): StatusFilter =>
+  STATUS_FILTERS.find((f) => f.value === value)?.value ?? 'all';
 
 /** Giá trị trong URL (`?group=`), giữ như link cũ. */
 const GROUP_PARAM: Record<VehicleGroup, string> = { VEHICLE: 'vehicles', EQUIPMENT: 'equipment' };
@@ -87,13 +100,24 @@ export function VehiclesPage() {
     : params.get('group') === GROUP_PARAM.EQUIPMENT
       ? 'EQUIPMENT'
       : 'VEHICLE';
-  const list = all.filter((v) => groupOf(v) === group);
-  const selectedId = picked?.id ?? list[0]?.id;
+  const status = statusFilterOf(params.get('status'));
+  const inGroup = all.filter((v) => groupOf(v) === group);
+  const list = inGroup.filter((v) => status === 'all' || v.status === status);
+  // Xe trong URL không khớp bộ lọc thì mở xe đầu của danh sách đã lọc
+  const selectedId = list.some((v) => v.id === picked?.id) ? picked?.id : list[0]?.id;
   const tab: Tab = params.get('tab') === 'components' ? 'components' : 'info';
   const count = (g: VehicleGroup) => all.filter((v) => groupOf(v) === g).length;
 
+  /** Giữ bộ lọc trạng thái khi đổi xe / nhóm. */
+  const withStatus = (next: Record<string, string>) => (status === 'all' ? next : { ...next, status });
+
   function select(id: string, nextTab: Tab = tab) {
-    setParams({ vehicle: id, tab: nextTab }, { replace: true });
+    setParams(withStatus({ vehicle: id, tab: nextTab }), { replace: true });
+  }
+
+  function filterStatus(next: StatusFilter) {
+    const value = { group: GROUP_PARAM[group], tab };
+    setParams(next === 'all' ? value : { ...value, status: next }, { replace: true });
   }
 
   function openTrash(open: boolean) {
@@ -103,7 +127,9 @@ export function VehiclesPage() {
   function switchGroup(next: VehicleGroup) {
     const first = all.find((v) => groupOf(v) === next);
     const value = GROUP_PARAM[next];
-    setParams(first ? { group: value, vehicle: first.id, tab } : { group: value }, { replace: true });
+    setParams(withStatus(first ? { group: value, vehicle: first.id, tab } : { group: value }), {
+      replace: true,
+    });
   }
 
   return (
@@ -170,35 +196,50 @@ export function VehiclesPage() {
             <RotateCcw aria-hidden /> Thử lại
           </Button>
         </StateBox>
-      ) : list.length === 0 ? (
+      ) : inGroup.length === 0 ? (
         <StateBox>
           Chưa có {GROUP_LABELS[group].toLowerCase()} nào. Bấm Thêm {GROUP_NOUNS[group]} để tạo.
         </StateBox>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-          <nav
-            aria-label={group === 'VEHICLE' ? 'Chọn xe' : 'Chọn thiết bị'}
-            className="grid content-start gap-2"
-          >
-            {list.map((v) => (
-              <VehicleCard
-                key={v.id}
-                vehicle={v}
-                selected={v.id === selectedId}
-                onSelect={() => select(v.id)}
-              />
-            ))}
-          </nav>
-          {selectedId ? (
-            <VehiclePanel
-              key={selectedId}
-              id={selectedId}
-              tab={tab}
-              onTabChange={(t) => select(selectedId, t)}
-              activeCount={all.filter((v) => v.drivable && v.status === 'ACTIVE').length}
-              onTrashed={() => setParams({ group: GROUP_PARAM[group] }, { replace: true })}
-            />
-          ) : null}
+        <div className="grid gap-4">
+          <FilterPills
+            label="Lọc theo trạng thái"
+            options={STATUS_FILTERS.map((f) => ({
+              value: f.value,
+              label: `${f.label} (${f.value === 'all' ? inGroup.length : inGroup.filter((v) => v.status === f.value).length})`,
+            }))}
+            value={status}
+            onChange={filterStatus}
+          />
+          {list.length === 0 ? (
+            <StateBox>Không có {GROUP_NOUNS[group]} nào ở trạng thái này.</StateBox>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+              <nav
+                aria-label={group === 'VEHICLE' ? 'Chọn xe' : 'Chọn thiết bị'}
+                className="grid content-start gap-2"
+              >
+                {list.map((v) => (
+                  <VehicleCard
+                    key={v.id}
+                    vehicle={v}
+                    selected={v.id === selectedId}
+                    onSelect={() => select(v.id)}
+                  />
+                ))}
+              </nav>
+              {selectedId ? (
+                <VehiclePanel
+                  key={selectedId}
+                  id={selectedId}
+                  tab={tab}
+                  onTabChange={(t) => select(selectedId, t)}
+                  activeCount={all.filter((v) => v.drivable && v.status === 'ACTIVE').length}
+                  onTrashed={() => setParams(withStatus({ group: GROUP_PARAM[group] }), { replace: true })}
+                />
+              ) : null}
+            </div>
+          )}
         </div>
       )}
     </>

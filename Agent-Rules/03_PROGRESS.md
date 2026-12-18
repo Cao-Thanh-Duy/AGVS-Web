@@ -66,6 +66,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-LOC-TRANG-THAI-KEYFRAME · W-04 lọc trạng thái, khung khoá trên thanh chạy thử
+
+**Đã làm** (nhánh `feature/WEB-LOC-TRANG-THAI-KEYFRAME`; Backend `feature/BE-MOT-HOAT-DONG-CLIP`; Duy 18/12):
+
+- W-04: bộ lọc dạng viên Tất cả / Đang dùng / Ngừng dùng / Bản nháp kèm số lượng của nhóm đang mở (`?status=`, giữ khi đổi xe / nhóm); xe trong URL không khớp bộ lọc thì mở xe đầu của danh sách đã lọc.
+- Thanh chạy thử có dấu thoi ở mỗi khung khoá của clip trong model (STATE, CLIP), tính cùng luật thời gian với lúc phát: STATE đi đều từ mức trước tới mức đích nên khung khoá ở giây t của clip rơi vào đúng chỗ trên dòng thời gian của hoạt động.
+- Backend đổi kèm: bộ phận có clip giờ chỉ một hoạt động nháp hai bước ("Nâng và hạ cần kéo"), Web không phải sửa.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh BE (CSDL dev, moóc thử tạo rồi xoá): `Mooc_hang_mau.glb` → 9 hoạt động, 7 cái hai bước; tab Thiết bị: "Tất cả (5) | Đang dùng (3) | Ngừng dùng (0) | Bản nháp (2)", lọc Bản nháp còn 2 thẻ, Đang dùng 3 thẻ, 390 px không cuộn ngang; Cần kéo → Chạy thử → thanh có 4 khung khoá, "Bước 1/2. Nâng cần kéo"; không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-17 · WEB-AN-SUA-ANIM · Model theo quy ước: không soạn chuyển động trên Web
 
 **Đã làm** (nhánh `feature/WEB-AN-SUA-ANIM`; Duy 17/12: không cho sửa anim, bỏ các nút liên quan — chọn chỉ áp cho model theo quy ước, giữ Chạy thử / Ngừng dùng / Xoá): model đang dùng có bộ phận theo quy ước (`parts`) thì chế độ Hoạt động chỉ còn Chạy thử và nút xem (bỏ Chọn, Trạng thái, Quay bánh, Đèn, Nâng cao, Hoàn tác / Làm lại, Hoạt động mới, Góc nhìn và phím tắt của chúng); danh sách hoạt động bỏ Sửa, đổi thứ tự, Thêm hoạt động, có dòng nhắc sửa clip trong Blender; bấm hoạt động trên cây thì chạy thử thay vì mở màn soạn; mục "Còn thiếu" của hoạt động mở danh sách của bộ phận. Model cũ không có clip vẫn soạn tay như trước. Không đổi Backend / Unity.

@@ -269,6 +269,49 @@ export class ModelAnimator {
     this.place(offsets, [], 1);
   }
 
+  /**
+   * Giây trên dòng thời gian của hoạt động mà clip có khung khoá (keyframe), để thanh chạy thử đánh dấu. Tính cùng luật với `apply`:
+   * STATE đi đều từ mức trước đó tới mức đích, CLIP chạy theo tốc độ.
+   */
+  keyframes(steps: readonly ActionStep[]): number[] {
+    const times = (clip: AnimationClip) => [
+      ...new Set(
+        (clip.tracks as unknown as { times: ArrayLike<number> }[]).flatMap((t) => Array.from(t.times)),
+      ),
+    ];
+    const levels = new Map<string, number>();
+    const starts = stepStarts(steps);
+    const marks: number[] = [];
+    steps.forEach((step, index) => {
+      for (const m of step.motions ?? []) {
+        const p = m.params ?? {};
+        const begin = (starts[index] ?? 0) + m.delaySec;
+        if (m.typeCode === 'STATE') {
+          const clip = this.clipOf(m);
+          const key = String(p.component ?? p.clip);
+          const target = toNumber(p.target, 100);
+          const from = levels.get(key) ?? 0;
+          levels.set(key, target);
+          if (!clip || clip.duration <= 0 || from === target) continue;
+          for (const t of times(clip)) {
+            const k = ((t / clip.duration) * 100 - from) / (target - from);
+            if (k >= -1e-6 && k <= 1 + 1e-6) marks.push(begin + Math.min(Math.max(k, 0), 1) * m.durationSec);
+          }
+        } else if (m.typeCode === 'CLIP') {
+          const clip = this.clips.find((c) => c.name === p.clip);
+          const speed = toNumber(p.speed, 1);
+          if (!clip || speed <= 0) continue;
+          for (const t of times(clip)) {
+            const at = (p.reverse === true ? clip.duration - t : t) / speed;
+            if (at <= m.durationSec + 1e-6) marks.push(begin + at);
+          }
+        }
+      }
+    });
+    // Mốc trùng nhau (cùng khung ở nhiều đường, hai bước nối nhau) chỉ vẽ một lần
+    return [...new Set(marks.map((t) => Math.round(t * 100) / 100))].sort((a, b) => a - b);
+  }
+
   apply(steps: readonly ActionStep[], time: number, colors: { primary: Color; secondary: Color }) {
     const end = actionDuration(steps);
     /** 1 khi đang chạy, giảm về 0 trong lúc trả mảnh về chỗ cũ. */

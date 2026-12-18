@@ -62,9 +62,21 @@ export interface PlaybackState {
   step: number;
   playing: boolean;
   speed: number;
+  /** Giây có khung khoá của clip trong model (do khung 3D tính), thanh chạy thử đánh dấu. */
+  keyframes: readonly number[];
 }
 
-const IDLE: PlaybackState = { steps: [], time: 0, total: 0, step: -1, playing: false, speed: 1 };
+const IDLE: PlaybackState = {
+  steps: [],
+  time: 0,
+  total: 0,
+  step: -1,
+  playing: false,
+  speed: 1,
+  keyframes: [],
+};
+
+type KeyframesOf = (steps: readonly ActionStep[]) => number[];
 
 /**
  * Đồng hồ chạy thử. Nằm ngoài React vì đổi mỗi khung hình: khung 3D đọc để đặt tư thế, thanh điều khiển nghe bằng `useSyncExternalStore`.
@@ -72,6 +84,7 @@ const IDLE: PlaybackState = { steps: [], time: 0, total: 0, step: -1, playing: f
 export class PlaybackClock {
   private state = IDLE;
   private readonly listeners = new Set<() => void>();
+  private keyframesOf: KeyframesOf | null = null;
 
   readonly subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -81,6 +94,8 @@ export class PlaybackClock {
 
   private set(patch: Partial<PlaybackState>) {
     const next = { ...this.state, ...patch };
+    if (patch.steps && patch.steps !== this.state.steps)
+      next.keyframes = this.keyframesOf?.(patch.steps) ?? [];
     this.state = { ...next, step: stepAt(next.steps, next.time) };
     for (const listener of this.listeners) listener();
   }
@@ -106,6 +121,11 @@ export class PlaybackClock {
   show(steps: readonly ActionStep[], time: number) {
     const total = actionDuration(steps) + RESTORE_SEC;
     this.set({ steps, total, time: Math.min(Math.max(time, 0), total - RESTORE_SEC), playing: false });
+  }
+  /** Khung 3D nạp model xong thì báo cách tính khung khoá; gỡ model thì null. */
+  setKeyframes(keyframesOf: KeyframesOf | null) {
+    this.keyframesOf = keyframesOf;
+    this.set({ keyframes: keyframesOf?.(this.state.steps) ?? [] });
   }
   setSpeed(speed: number) {
     this.set({ speed });

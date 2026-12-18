@@ -62,6 +62,8 @@ interface ComponentTreeProps {
   onToggleShown?: (component: VehicleComponent, show: boolean) => void;
   /** Chỉ chọn, không kéo thả / menu (xe có sẵn: cây theo bản mô phỏng). */
   readOnly?: boolean;
+  /** Số thứ tự trước tên, theo thứ tự cây (xe có sẵn: đúng thứ tự danh sách ở Tìm hiểu xe của bản mô phỏng). */
+  numbered?: boolean;
 }
 
 /** Cây bộ phận: kéo thả để xếp, menu của dòng (nút ⋯, chuột phải) cho bàn phím; mũi tên trái / phải gập, mở nhánh. */
@@ -79,6 +81,7 @@ export function ComponentTree({
   onMove,
   onToggleShown,
   readOnly = false,
+  numbered = false,
 }: ComponentTreeProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [dragging, setDragging] = useState<string | null>(null);
@@ -87,6 +90,10 @@ export function ComponentTree({
   const [query, setQuery] = useState('');
   /** Menu đóng thì trả tiêu điểm về nút ⋯, làm ô gõ tên vừa mở mất tiêu điểm và tự đóng. */
   const keepFocus = useRef(false);
+  const numberOf = useMemo(
+    () => new Map(treeRows(components).map((r, i) => [r.component.id, i + 1])),
+    [components],
+  );
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return treeRows(components, collapsed);
@@ -232,6 +239,16 @@ export function ComponentTree({
                       selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                   >
+                    {numbered ? (
+                      <span
+                        className={cn(
+                          'w-5 shrink-0 text-right font-mono text-xs',
+                          selected ? 'text-on-ink-muted' : 'text-muted-foreground',
+                        )}
+                      >
+                        {numberOf.get(c.id)}
+                      </span>
+                    ) : null}
                     <span className={cn('min-w-0 flex-1 truncate', hidden && 'opacity-50')}>{c.name}</span>
                     {issue ? (
                       <span title={issue} className="shrink-0">

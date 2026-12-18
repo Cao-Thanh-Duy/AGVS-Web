@@ -3,7 +3,7 @@ import { BookOpen } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { useVehicles } from '@/features/vehicles';
+import { useVehicles, VehicleBrief } from '@/features/vehicles';
 import { FormField } from '@/shared/components/FormField';
 
 import type { Draft, Errors } from '../utils/draft';
@@ -70,6 +70,7 @@ export function InfoStep({
           ))}
         </NativeSelect>
       </FormField>
+      {vehicleId ? <VehicleBrief vehicleId={vehicleId} /> : null}
       <FormField id="ex-objective" label="Mục tiêu học tập" error={errors['learningObjective']}>
         <Textarea
           rows={3}

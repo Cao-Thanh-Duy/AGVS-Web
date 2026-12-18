@@ -18,19 +18,26 @@ import { ComponentEditorDialog } from './ComponentEditorDialog';
  * W-04 tab Components (SRS 3.4.2): bộ phận / nút điều khiển client tô sáng khi tìm hiểu xe. Danh mục lấy từ Unity nên
  * Portal không thêm bộ phận; bộ phận không dùng nữa thì ngừng dùng (client không nhận) thay vì xoá.
  */
+const ZONE_RANK: Record<VehicleComponent['zone'], number> = { EXTERIOR: 0, CABIN: 1, EXTERNAL_EQUIPMENT: 2 };
+
 export function ComponentsTab({ vehicle, readOnly = false }: { vehicle: VehicleDetail; readOnly?: boolean }) {
   const [editing, setEditing] = useState<VehicleComponent | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [retiring, setRetiring] = useState<VehicleComponent | null>(null);
   const setStatus = useSetComponentStatus(vehicle.id);
 
+  // Thứ tự và số như danh sách ở Tìm hiểu xe (Unity ExploreUI.SetParts): ngoài xe trước, cabin sau, mỗi nhóm theo danh mục
   const rows = useMemo(
     () =>
       [...vehicle.components].sort(
-        (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'vi'),
+        (a, b) =>
+          ZONE_RANK[a.zone] - ZONE_RANK[b.zone] ||
+          a.displayOrder - b.displayOrder ||
+          a.name.localeCompare(b.name, 'vi'),
       ),
     [vehicle.components],
   );
+  const numberOf = useMemo(() => new Map(rows.map((c, i) => [c.id, i + 1])), [rows]);
   const retiredCount = rows.filter((c) => c.status === 'RETIRED').length;
 
   function openEditor(component: VehicleComponent) {
@@ -53,7 +60,7 @@ export function ComponentsTab({ vehicle, readOnly = false }: { vehicle: VehicleD
     {
       key: 'order',
       header: '#',
-      cell: (c) => <span className="font-mono text-muted-foreground">{c.displayOrder}</span>,
+      cell: (c) => <span className="font-mono text-muted-foreground">{numberOf.get(c.id)}</span>,
       className: 'w-12',
     },
     {

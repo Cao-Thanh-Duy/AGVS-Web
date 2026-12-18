@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-BO-PHAN-NHOM · Bộ phận nhóm không có chấm, không cần vị trí, chức năng
+
+**Đã làm** (nhánh `feature/WEB-BO-PHAN-NHOM`; Hoàng 19/12: Bánh xe gồm 4 bánh con thì chấm ở 4 bánh, nhóm cha không cần chấm / thông tin; Backend #290, Unity `/main/develop/FIX-bo-phan-nhom`): `isGroup` (utils/componentTree, cùng luật Backend `VehicleRules.IsGroup`). Khung bộ phận nhóm: ghi chú "Bộ phận nhóm…", không nhắc ô thiếu, không bắt vị trí / chức năng khi lưu, không chấm và nút Về chỗ tự động; màn soạn không vẽ chấm khi chọn nhóm.
+**Kiểm tra**: typecheck, lint, build sạch.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-19 · WEB-THEM-XE-CAU-TRUC · Hộp Thêm xe: cây bộ phận đánh số, lỗi model theo nhóm, nút tạo loại mới
 
 **Đã làm** (nhánh `feature/WEB-THEM-XE-CAU-TRUC`; Hoàng 19/12, 3 ảnh hộp Thêm xe):

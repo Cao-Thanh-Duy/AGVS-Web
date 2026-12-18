@@ -27,7 +27,7 @@ import {
 } from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
 import { ZONE_LABELS, type ComponentZone, type VehicleComponent, type VehicleDetail } from '../types';
-import { hiddenBy } from '../utils/componentTree';
+import { hiddenBy, isGroup } from '../utils/componentTree';
 
 import { ErrorList } from './FileDrop';
 
@@ -113,6 +113,7 @@ export function ComponentPanel({
   const [confirm, setConfirm] = useState<'delete' | null>(null);
   // Bộ phận ẩn với học viên thì không bắt điền chữ (contract.61); react-hook-form nhận resolver mới mỗi lần vẽ
   const hidden = hiddenBy(vehicle.components, c);
+  const group = isGroup(vehicle.components, c);
   const {
     register,
     handleSubmit,
@@ -120,13 +121,14 @@ export function ComponentPanel({
     setError,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
-    resolver: zodResolver(vehicle.status === 'ACTIVE' && !hidden ? liveSchema : draftSchema),
+    resolver: zodResolver(vehicle.status === 'ACTIVE' && !hidden && !group ? liveSchema : draftSchema),
     defaultValues: toForm(c),
   });
   const pieces = c.nodes ?? [];
   const children = vehicle.components.filter((x) => x.parentId === c.id).length;
   const hiddenError = Boolean(errors.operation ?? errors.inspection ?? errors.safetyNote ?? errors.zone);
-  const missing = (value: string) => (value || hidden ? undefined : 'Cần có trước khi đưa vào sử dụng.');
+  const missing = (value: string) =>
+    value || hidden || group ? undefined : 'Cần có trước khi đưa vào sử dụng.';
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -217,12 +219,14 @@ export function ComponentPanel({
           ) : null}
         </span>
         <InfoTip label="Giải thích Hiện cho học viên">
-          {!hidden
-            ? 'Học viên thấy bộ phận này ở Tìm hiểu xe, cần đủ vị trí và chức năng.'
-            : hidden.id === c.id
-              ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
-              : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
-          {!hidden && (builtIn || vehicle.currentModelId) ? (
+          {group
+            ? 'Bộ phận nhóm: học viên bấm vào các bộ phận con, nhóm không có chấm riêng và không cần vị trí, chức năng.'
+            : !hidden
+              ? 'Học viên thấy bộ phận này ở Tìm hiểu xe, cần đủ vị trí và chức năng.'
+              : hidden.id === c.id
+                ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
+                : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
+          {!hidden && !group && (builtIn || vehicle.currentModelId) ? (
             <>
               <br />
               {c.anchor
@@ -239,7 +243,13 @@ export function ComponentPanel({
           onCheckedChange={(on) => void changeShown(on)}
         />
       </div>
-      {!hidden && c.anchor ? (
+      {group ? (
+        <p className="-mt-2 rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+          Bộ phận nhóm: không có mảnh riêng, học viên tương tác với {children} bộ phận con. Không có chấm
+          riêng, vị trí và chức năng để trống được.
+        </p>
+      ) : null}
+      {!hidden && !group && c.anchor ? (
         <Button
           type="button"
           variant="outline"

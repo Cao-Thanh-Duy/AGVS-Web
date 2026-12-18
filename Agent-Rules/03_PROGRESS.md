@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-QUAN-LY-THONG-TIN-MODEL · Phần Thông tin có model bên trái, ô thông số gợi ý "Nhập…"
+
+**Đã làm** (nhánh `feature/WEB-QUAN-LY-THONG-TIN-MODEL`; Thái Minh Hoàng 19/12): màn Quản lý ▸ Thông tin chia hai cột trên màn ≥ 1024 px — trái là model 3D đang dùng (xem, xoay, phóng; xe có sẵn lấy model Unity xuất, xe / thiết bị tự thêm lấy bản đang dùng, chưa có model thì nhắc tải ở phần Bộ phận), dính khi cuộn; phải là form (rộng tối đa 46rem). Màn hẹp xếp dọc, model trên. Ô thông số gợi ý "Nhập tên thông số…", "Nhập giá trị kèm đơn vị…", "Nhập mục…" thay ví dụ áp suất lốp. `ViewerPane` nhận `emptyText` (khung chỉ xem, không nút Tải model).
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend local: F16D ▸ Quản lý ▸ Thông tin có model bên trái (canvas vẽ), form bên phải, gợi ý mới; không lỗi JS. **Chưa kiểm**: xe / thiết bị tự thêm (CSDL dev không có).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-18 · WEB-QUAN-LY-CHI-TIET · Số thứ tự như Unity, khung bộ phận rộng, công tắc Hiện cho học viên, thông tin xe khi soạn bài
 
 **Đã làm** (nhánh `feature/WEB-QUAN-LY-CHI-TIET`; Duy 18/12):

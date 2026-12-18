@@ -30,6 +30,8 @@ interface ViewerPaneProps extends Omit<ComponentProps<typeof Viewer>, 'path' | '
   /** Lớp nổi trên model: lời nhắc, menu của mảnh. */
   children?: ReactNode;
   ref?: Ref<ModelViewerHandle>;
+  /** Chữ khi chưa có model; có thì không hiện nút Tải model (khung chỉ để xem). */
+  emptyText?: string;
 }
 
 /** Khung model ở giữa màn soạn, kèm trạng thái chưa có model / đang tải. */
@@ -45,6 +47,7 @@ export function ViewerPane({
   highlighted,
   children,
   ref,
+  emptyText,
   ...viewer
 }: ViewerPaneProps) {
   return (
@@ -70,9 +73,13 @@ export function ViewerPane({
           <div className="grid justify-items-center gap-3">
             <Box className="size-10 text-muted-foreground" aria-hidden />
             <p className="text-sm text-muted-foreground">
-              {error ? describeApiError(error) : 'Chưa có model 3D. Tải file .glb để bắt đầu gán bộ phận.'}
+              {error
+                ? describeApiError(error)
+                : (emptyText ?? 'Chưa có model 3D. Tải file .glb để bắt đầu gán bộ phận.')}
             </p>
-            <Button onClick={error ? onRetry : onUpload}>{error ? 'Thử lại' : 'Tải model'}</Button>
+            {emptyText && !error ? null : (
+              <Button onClick={error ? onRetry : onUpload}>{error ? 'Thử lại' : 'Tải model'}</Button>
+            )}
           </div>
         </div>
       )}

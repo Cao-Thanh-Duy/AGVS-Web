@@ -1,16 +1,20 @@
 import { ArrowLeft, LoaderCircle, RotateCcw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { StateBox } from '@/shared/components/StateBox';
+import { MEDIA } from '@/shared/constants/media';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 
+import { modelFilePath } from '../api/authoringApi';
 import { useVehicle } from '../api/vehiclesApi';
 import { BuiltInEditor } from '../components/BuiltInEditor';
 import { ManageTabs } from '../components/ManageTabs';
 import { VehicleEditor } from '../components/VehicleEditor';
+import { ViewerPane } from '../components/ViewerPane';
+import { PlaybackClock } from '../utils/actionTimeline';
 import { VehicleInfoForm } from '../components/VehicleInfoForm';
 import { VehicleStatusBadge } from '../components/VehicleStatusBadge';
 import { isUploaded, nounOf, type VehicleDetail } from '../types';
@@ -64,10 +68,44 @@ function InfoManager({ vehicle, tabs }: { vehicle: VehicleDetail; tabs: ReactNod
         </div>
         {tabs}
       </header>
-      <div className="max-w-5xl rounded-2xl border border-border bg-card p-5">
-        {/* key theo rowVersion: lưu xong hoặc có bản mới thì form nạp lại từ dữ liệu máy chủ */}
-        <VehicleInfoForm key={vehicle.rowVersion} vehicle={vehicle} />
+      {/* Hoàng 19/12: model bên trái, chỗ điền thông tin bên phải */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,46rem)] lg:items-start">
+        <InfoModel vehicle={vehicle} />
+        <div className="rounded-2xl border border-border bg-card p-5">
+          {/* key theo rowVersion: lưu xong hoặc có bản mới thì form nạp lại từ dữ liệu máy chủ */}
+          <VehicleInfoForm key={vehicle.rowVersion} vehicle={vehicle} />
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** Model 3D đang dùng của xe / thiết bị, chỉ để xem (xoay, phóng); dính khi cuộn form dài. */
+function InfoModel({ vehicle }: { vehicle: VehicleDetail }) {
+  const [clock] = useState(() => new PlaybackClock());
+  const uploaded = isUploaded(vehicle);
+  const path = uploaded
+    ? vehicle.currentModelId
+      ? modelFilePath(vehicle.id, vehicle.currentModelId)
+      : undefined
+    : MEDIA.explore.model(vehicle.code);
+  return (
+    <div className="flex h-[22rem] lg:sticky lg:top-4 lg:h-[calc(100dvh-10rem)]">
+      <ViewerPane
+        vehicleId={vehicle.id}
+        model={undefined}
+        path={path}
+        pending={false}
+        error={null}
+        onRetry={() => {}}
+        onUpload={() => {}}
+        captionOnly={false}
+        highlighted={false}
+        toneOf={() => 'plain'}
+        onPick={() => {}}
+        clock={clock}
+        emptyText={`Chưa có model 3D. Tải model ở phần Bộ phận.`}
+      />
     </div>
   );
 }

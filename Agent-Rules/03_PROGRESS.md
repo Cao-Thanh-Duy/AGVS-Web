@@ -66,6 +66,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-NUT-CHINH-SUA · Một nút Chỉnh sửa cho mọi xe / thiết bị
+
+**Đã làm** (nhánh `feature/WEB-NUT-CHINH-SUA`; Duy 18/12: không gọi "Đặt chấm", phải là vào phần chỉnh sửa; vào chỉnh sửa thì bộ phận có thông tin đồng nhất như phần thêm):
+
+- W-04 thay "Soạn model và bộ phận" (xe tự thêm) và "Đặt chấm trên model" (xe có sẵn) bằng một nút **Chỉnh sửa**, cùng mở `/portal/vehicles/:id`.
+- Màn chỉnh sửa xe có sẵn dùng chính khung bộ phận của xe tự thêm (`ComponentPanel builtIn`): Hiện cho học viên, chấm (Về chỗ tự động), Tên / Vị trí / Chức năng, Cách dùng / Kiểm tra / An toàn, Lưu / Huỷ thay đổi. Bỏ những gì nằm sẵn trong bản mô phỏng: xoá bộ phận, gán mảnh, khu vực, hoạt động. Cây có cả bộ phận đang ẩn, con mắt bật / tắt; đổi bộ phận khi chữ chưa lưu thì hỏi.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop (CSDL dev): F16D ▸ Chỉnh sửa ▸ Bánh xe & lốp: đủ ô chữ, 4 chấm, không có ô Khu vực / nút Xoá; sửa Vị trí → Lưu → máy chủ nhận (đã trả lại chữ gốc); không lỗi JS.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-CHAM-MAN-SOAN · Chấm của xe có sẵn chuyển về màn soạn
 
 **Đã làm** (nhánh `feature/WEB-CHAM-MAN-SOAN`; Duy 18/12: thống nhất giao diện chấm, để trong phần chỉnh sửa thôi): bỏ tab Chấm trên model ở W-04; xe / thiết bị có sẵn có nút **Đặt chấm trên model** mở `/portal/vehicles/:id` — trước chuyển về W-04, nay là `BuiltInEditor` cùng bố cục màn soạn xe tự thêm: cây bộ phận (chỉ chọn, không kéo thả / menu, số mảnh theo model Unity), model ở giữa (`ViewerPane` nhận `path` của model Unity xuất), khung thuộc tính bên phải (khu vực, số mảnh, chấm tự đặt / đặt tay, Nhìn bộ phận, Về chỗ tự động). Không đổi Backend / Unity.

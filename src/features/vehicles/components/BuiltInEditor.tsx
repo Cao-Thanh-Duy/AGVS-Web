@@ -1,19 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Focus, LoaderCircle, MapPin, RotateCcw } from 'lucide-react';
+import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
 import { StateBox } from '@/shared/components/StateBox';
 import { MEDIA } from '@/shared/constants/media';
 import { ROUTES } from '@/shared/constants/routes';
 
 import { authoringErrors, useSetAnchor } from '../api/authoringApi';
+import { useSetComponentStatus } from '../api/vehiclesApi';
 import { nounOf, type Vector, type VehicleComponent, type VehicleDetail } from '../types';
 import { PlaybackClock } from '../utils/actionTimeline';
 
 import type { AnchorTarget } from './AnchorMarker';
+import { ComponentPanel } from './ComponentPanel';
 import { ComponentTree } from './ComponentTree';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
@@ -45,8 +46,8 @@ function useExploreParts() {
 }
 
 /**
- * Màn soạn của 5 xe / thiết bị có sẵn (contract.64, Duy 18/12): cùng bố cục màn soạn xe tự thêm (cây bộ phận · model · thuộc tính) nhưng chỉ
- * đặt chấm ở màn Tìm hiểu — model, bộ phận và hoạt động nằm sẵn trong bản mô phỏng. Model và chấm mặc định do Unity xuất (`MEDIA.explore`); kéo
+ * Màn chỉnh sửa của 5 xe / thiết bị có sẵn (contract.64, Duy 18/12): cùng bố cục và cùng khung bộ phận (`ComponentPanel builtIn`) với xe tự
+ * thêm — sửa chữ, hiện / ẩn với học viên, chấm ở màn Tìm hiểu; model, mảnh và hoạt động nằm sẵn trong bản mô phỏng. Model và chấm mặc định do Unity xuất (`MEDIA.explore`); kéo
  * chấm trên mảnh của bộ phận rồi thả ra thì lưu, Unity hiện một chấm ở đó thay các chấm tự đặt. Bộ phận ngừng dùng không có ở màn Tìm hiểu nên
  * không liệt kê.
  */
@@ -63,7 +64,7 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
     () =>
       parts
         ? vehicle.components
-            .filter((c) => c.status === 'ACTIVE' && parts[keyOf(c)])
+            .filter((c) => parts[keyOf(c)])
             .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'vi'))
             .map((c) => ({ ...c, parentId: null, nodes: parts[keyOf(c)]?.nodes ?? [] }))
         : [],
@@ -71,6 +72,12 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
   );
   const selected = components.find((c) => c.id === selectedId) ?? null;
   const info = selected && parts ? parts[keyOf(selected)] : undefined;
+  const setStatus = useSetComponentStatus(vehicle.id);
+  const formRef = useRef<HTMLFormElement>(null);
+  const dirty = useRef(false);
+  const onDirtyChange = useCallback((d: boolean) => {
+    dirty.current = d;
+  }, []);
 
   const ownerOf = useMemo(() => {
     const map = new Map<string, string>();
@@ -84,13 +91,16 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
   );
 
   function select(id: string | null, focus = true) {
+    if (id === selectedId) return;
+    if (dirty.current && !window.confirm('Phần chữ của bộ phận đang mở chưa lưu. Bỏ thay đổi?')) return;
     setSelectedId(id);
     const nodes = components.find((c) => c.id === id)?.nodes;
     if (focus && nodes?.length) viewer.current?.focus(nodes);
   }
 
   const anchorTarget = useMemo<AnchorTarget | null>(() => {
-    if (!selected || !info) return null;
+    // Bộ phận đang ẩn không có ở màn Tìm hiểu nên không có chấm
+    if (!selected || !info || selected.status !== 'ACTIVE') return null;
     const component = selected;
     return {
       parts: components.map((c) => ({ id: c.id, nodes: c.nodes })),
@@ -111,7 +121,14 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setAnchor đổi mỗi lần vẽ, không làm đổi chấm
   }, [selected, info, components]);
 
-  const custom = selected?.anchor != null;
+  async function toggleShown(c: VehicleComponent, show: boolean) {
+    try {
+      await setStatus.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
+      toast.success(show ? `Học viên thấy ${c.name}.` : `Đã ẩn ${c.name} với học viên.`);
+    } catch (error) {
+      toast.error(authoringErrors(error).join(' '));
+    }
+  }
 
   return (
     <div className="flex flex-col gap-2 lg:-mb-5 lg:h-[calc(100dvh-6.25rem)] lg:min-h-[34rem]">
@@ -128,11 +145,9 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
           <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight">{vehicle.name}</h1>
           <VehicleStatusBadge status={vehicle.status} />
         </div>
-        <span className="flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium">
-          <MapPin className="size-3.5" aria-hidden /> Chấm ở Tìm hiểu xe
-        </span>
         <p className="ml-auto text-xs text-muted-foreground">
-          Model và bộ phận nằm sẵn trong bản mô phỏng; ở đây chỉ đổi chỗ chấm học viên bấm.
+          Model, mảnh và hoạt động nằm sẵn trong bản mô phỏng; ở đây sửa thông tin bộ phận và chấm học viên
+          bấm.
         </p>
       </header>
 
@@ -164,8 +179,9 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
               onNamed={() => {}}
               onAddInside={() => {}}
               onOpenAction={() => {}}
-              onSelect={(id) => select(id === selectedId ? null : id)}
+              onSelect={(id) => select(id)}
               onMove={() => {}}
+              onToggleShown={(c, show) => void toggleShown(c, show)}
               readOnly
             />
           </section>
@@ -189,53 +205,29 @@ export function BuiltInEditor({ vehicle }: { vehicle: VehicleDetail }) {
 
           <section
             aria-label="Thuộc tính"
-            className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-2xl border border-border bg-card p-4 lg:w-80 lg:shrink-0"
+            className="flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-card lg:w-80 lg:shrink-0"
           >
-            {selected && info ? (
-              <>
-                <div className="grid gap-1">
-                  <h2 className="text-base font-semibold">{selected.name}</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {info.zone === 'CABIN' ? 'Trong cabin' : 'Ngoài xe'} · {selected.nodes.length} mảnh
-                  </p>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {custom
-                    ? 'Chấm trắng trên model là chỗ học viên bấm, bạn đã đặt tay. '
-                    : `Chấm trắng trên model là chỗ học viên bấm, đang tự đặt như bản mô phỏng${
-                        info.anchors.length > 1 ? ` (${info.anchors.length} chấm, kéo thì còn một)` : ''
-                      }. `}
-                  Kéo chấm trên bộ phận để đổi chỗ.
-                  {info.zone === 'CABIN' ? ' Bộ phận trong cabin kéo xuyên vách được.' : ''}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" onClick={() => select(selected.id)}>
-                    <Focus aria-hidden /> Nhìn bộ phận
-                  </Button>
-                  {custom ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={setAnchor.isPending}
-                      onClick={() =>
-                        setAnchor.mutate(
-                          { componentId: selected.id, anchor: null },
-                          {
-                            onSuccess: () => toast.success('Chấm về chỗ tự tính.'),
-                            onError: (error) => toast.error(authoringErrors(error).join(' ')),
-                          },
-                        )
-                      }
-                    >
-                      <RotateCcw aria-hidden /> Về chỗ tự động
-                    </Button>
-                  ) : null}
-                </div>
-              </>
+            {selected ? (
+              <ComponentPanel
+                key={selected.id}
+                formRef={formRef}
+                vehicle={vehicle}
+                component={selected}
+                picking={false}
+                piecesFromModel
+                onPickingChange={() => {}}
+                onRemovePiece={() => {}}
+                onDirtyChange={onDirtyChange}
+                onClose={() => select(null)}
+                onDeleted={() => {}}
+                actionCount={0}
+                onOpenActions={() => {}}
+                builtIn
+              />
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Chọn một bộ phận trong cây hoặc trên model rồi kéo chấm trắng. Học viên bấm chấm này ở màn Tìm
-                hiểu xe.
+              <p className="p-4 text-sm text-muted-foreground">
+                Chọn một bộ phận trong cây hoặc trên model để sửa thông tin học viên đọc và kéo chấm học viên
+                bấm ở Tìm hiểu xe.
               </p>
             )}
           </section>

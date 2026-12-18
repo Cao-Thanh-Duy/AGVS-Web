@@ -78,6 +78,11 @@ interface ComponentPanelProps {
   onDeleted: () => void;
   actionCount: number;
   onOpenActions: () => void;
+  /**
+   * Xe / thiết bị có sẵn (contract.64): mảnh, khu vực, hoạt động nằm sẵn trong bản mô phỏng nên không xoá, không gán mảnh, không soạn hoạt
+   * động — chỉ chữ, hiện cho học viên và chấm.
+   */
+  builtIn?: boolean;
 }
 
 /** Cột phải của màn soạn: mảnh 3D (lưu ngay khi bấm) và phần chữ học viên đọc (bấm Lưu). */
@@ -94,6 +99,7 @@ export function ComponentPanel({
   onDeleted,
   actionCount,
   onOpenActions,
+  builtIn = false,
 }: ComponentPanelProps) {
   const update = useUpdateComponent(vehicle.id);
   const setStatus = useSetComponentStatus(vehicle.id);
@@ -168,17 +174,19 @@ export function ComponentPanel({
           {c.name} {hidden ? <Badge variant="secondary">Đang ẩn</Badge> : null}
         </h2>
         <div className="flex shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            title={children > 0 ? 'Chuyển hoặc xoá bộ phận con trước' : 'Xoá'}
-            aria-label={`Xoá ${c.name}`}
-            disabled={children > 0}
-            onClick={() => setConfirm('delete')}
-          >
-            <Trash2 aria-hidden />
-          </Button>
+          {builtIn ? null : (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              title={children > 0 ? 'Chuyển hoặc xoá bộ phận con trước' : 'Xoá'}
+              aria-label={`Xoá ${c.name}`}
+              disabled={children > 0}
+              onClick={() => setConfirm('delete')}
+            >
+              <Trash2 aria-hidden />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -212,7 +220,7 @@ export function ComponentPanel({
                 ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
                 : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
           </span>
-          {!hidden && vehicle.currentModelId ? (
+          {!hidden && (builtIn || vehicle.currentModelId) ? (
             <span className="text-xs text-muted-foreground">
               {c.anchor
                 ? 'Chấm trắng trên model là chỗ học viên bấm, bạn đã đặt tay. '
@@ -264,62 +272,69 @@ export function ComponentPanel({
           >
             <Textarea {...register('function')} rows={3} placeholder="Che hàng khi kéo, mở ra để bốc xếp" />
           </FormField>
-          <section aria-labelledby="pieces-title" className="grid gap-2">
-            <h3 id="pieces-title" className="text-sm font-medium">
-              Mảnh 3D
-            </h3>
-            {pieces.length > 0 ? (
-              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                {pieces.map((p) => (
-                  <li
-                    key={p}
-                    className="flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 font-mono text-xs"
-                  >
-                    <span className="truncate">{p}</span>
-                    <button
-                      type="button"
-                      onClick={() => onRemovePiece(p)}
-                      aria-label={`Bỏ mảnh ${p}`}
-                      className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-input"
+          {builtIn ? (
+            <p className="text-xs text-muted-foreground">
+              {pieces.length} mảnh 3D · {ZONE_LABELS[c.zone]}. Mảnh, khu vực và hoạt động nằm sẵn trong bản mô
+              phỏng.
+            </p>
+          ) : (
+            <section aria-labelledby="pieces-title" className="grid gap-2">
+              <h3 id="pieces-title" className="text-sm font-medium">
+                Mảnh 3D
+              </h3>
+              {pieces.length > 0 ? (
+                <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                  {pieces.map((p) => (
+                    <li
+                      key={p}
+                      className="flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 font-mono text-xs"
                     >
-                      <X className="size-3" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {children > 0
-                  ? 'Bộ phận nhóm: hình là các bộ phận con, không cần mảnh riêng.'
-                  : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
-              </p>
-            )}
-            {piecesFromModel ? (
-              <p className="text-xs text-muted-foreground">
-                Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại.
-              </p>
-            ) : (
-              <Button
-                type="button"
-                variant={picking ? 'default' : 'outline'}
-                size="sm"
-                className="w-fit"
-                aria-pressed={picking}
-                disabled={!vehicle.currentModelId}
-                onClick={() => onPickingChange(!picking)}
-              >
-                <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
-              </Button>
-            )}
-            {picking && !piecesFromModel ? (
-              <p className="text-xs text-muted-foreground">
-                Bấm mảnh để gán, bấm lại để bỏ. Mỗi lần bấm được lưu ngay.
-              </p>
-            ) : null}
-          </section>
+                      <span className="truncate">{p}</span>
+                      <button
+                        type="button"
+                        onClick={() => onRemovePiece(p)}
+                        aria-label={`Bỏ mảnh ${p}`}
+                        className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-input"
+                      >
+                        <X className="size-3" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {children > 0
+                    ? 'Bộ phận nhóm: hình là các bộ phận con, không cần mảnh riêng.'
+                    : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
+                </p>
+              )}
+              {piecesFromModel ? (
+                <p className="text-xs text-muted-foreground">
+                  Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại.
+                </p>
+              ) : (
+                <Button
+                  type="button"
+                  variant={picking ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-fit"
+                  aria-pressed={picking}
+                  disabled={!vehicle.currentModelId}
+                  onClick={() => onPickingChange(!picking)}
+                >
+                  <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
+                </Button>
+              )}
+              {picking && !piecesFromModel ? (
+                <p className="text-xs text-muted-foreground">
+                  Bấm mảnh để gán, bấm lại để bỏ. Mỗi lần bấm được lưu ngay.
+                </p>
+              ) : null}
+            </section>
+          )}
           <details open={hiddenError || undefined}>
             <summary className="cursor-pointer text-sm text-muted-foreground">
-              Cách dùng, kiểm tra, an toàn, khu vực
+              {builtIn ? 'Cách dùng, kiểm tra, an toàn' : 'Cách dùng, kiểm tra, an toàn, khu vực'}
             </summary>
             <div className="mt-3 grid gap-4">
               <FormField id="part-operation" label="Cách dùng" error={errors.operation?.message}>
@@ -331,26 +346,30 @@ export function ComponentPanel({
               <FormField id="part-safety" label="Lưu ý an toàn" error={errors.safetyNote?.message}>
                 <Textarea {...register('safetyNote')} rows={2} />
               </FormField>
-              <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
-                <NativeSelect {...register('zone')}>
-                  {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
-                    <option key={z} value={z}>
-                      {ZONE_LABELS[z]}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </FormField>
+              {builtIn ? null : (
+                <FormField id="part-zone" label="Khu vực" error={errors.zone?.message}>
+                  <NativeSelect {...register('zone')}>
+                    {(Object.keys(ZONE_LABELS) as ComponentZone[]).map((z) => (
+                      <option key={z} value={z}>
+                        {ZONE_LABELS[z]}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+              )}
             </div>
           </details>
-          {hidden ? null : <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />}
-          <button
-            type="button"
-            onClick={onOpenActions}
-            className="-mx-1 flex w-fit cursor-pointer items-center gap-1 rounded-xl px-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            Hoạt động <span className="font-mono">{actionCount}</span>{' '}
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
+          {hidden || builtIn ? null : <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />}
+          {builtIn ? null : (
+            <button
+              type="button"
+              onClick={onOpenActions}
+              className="-mx-1 flex w-fit cursor-pointer items-center gap-1 rounded-xl px-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              Hoạt động <span className="font-mono">{actionCount}</span>{' '}
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          )}
           <ErrorList messages={messages} />
           <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 border-t border-border bg-card px-4 py-3">
             <Button type="submit" size="sm" disabled={!isDirty || update.isPending}>

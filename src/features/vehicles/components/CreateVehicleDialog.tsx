@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, Plus } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
@@ -116,6 +116,28 @@ function CreateForm({
       if (latest.current === f) setInspection(result);
     } catch (error) {
       if (latest.current === f) setInspectFailure(authoringErrors(error).join(' '));
+    }
+  }
+
+  /** Hoàng 19/12: ô loại mới có nút tạo riêng; tạo xong chọn luôn loại đó. */
+  async function addType() {
+    const typeNameTrim = typeName.trim();
+    if (!typeNameTrim) {
+      setErrors((old) => ({ ...old, type: 'Nhập tên loại mới.' }));
+      return;
+    }
+    try {
+      const type = await createType.mutateAsync({
+        code: suggestCode(typeNameTrim).replace(/-/g, '_'),
+        name: typeNameTrim,
+        group,
+      });
+      setPicked(type.id);
+      setTypeName('');
+      setErrors((old) => ({ ...old, type: undefined }));
+      toast.success(`Đã tạo loại “${type.name}”.`);
+    } catch (error) {
+      setErrors((old) => ({ ...old, type: authoringErrors(error).join(' ') }));
     }
   }
 
@@ -259,16 +281,47 @@ function CreateForm({
 
           {typeId === NEW_TYPE ? (
             <div className="grid gap-4 rounded-2xl bg-muted/50 p-4">
-              <FormField id="new-type-name" label="Tên loại mới" error={errors.type}>
-                <Input
-                  value={typeName}
-                  disabled={busy}
-                  autoComplete="off"
-                  placeholder={group === 'VEHICLE' ? 'Xe nâng hàng' : 'Moóc chở nước'}
-                  onChange={(e) => setTypeName(e.target.value)}
-                />
-              </FormField>
-              <p className="text-xs text-muted-foreground">Loại mới nằm ở tab {GROUP_LABELS[group]}.</p>
+              {/* FormField gắn id vào đúng một control: nút Tạo loại đứng ngoài, thẳng hàng với ô nhập */}
+              <div className="flex items-start gap-2">
+                <FormField
+                  id="new-type-name"
+                  label="Tên loại mới"
+                  error={errors.type}
+                  className="min-w-0 flex-1"
+                >
+                  <Input
+                    value={typeName}
+                    disabled={busy}
+                    autoComplete="off"
+                    placeholder={group === 'VEHICLE' ? 'Xe nâng hàng' : 'Moóc chở nước'}
+                    onChange={(e) => setTypeName(e.target.value)}
+                    onKeyDown={(e) => {
+                      // Enter tạo loại, không gửi cả hộp
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void addType();
+                      }
+                    }}
+                  />
+                </FormField>
+                <Button
+                  type="button"
+                  className="mt-7 shrink-0"
+                  disabled={busy || !typeName.trim()}
+                  onClick={() => void addType()}
+                >
+                  {createType.isPending ? (
+                    <LoaderCircle className="animate-spin" aria-hidden />
+                  ) : (
+                    <Plus aria-hidden />
+                  )}
+                  Tạo loại
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Loại mới nằm ở tab {GROUP_LABELS[group]}. Bấm Tạo loại thì loại được lưu và chọn sẵn cho{' '}
+                {noun} này.
+              </p>
             </div>
           ) : null}
         </div>

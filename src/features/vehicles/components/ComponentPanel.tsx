@@ -9,10 +9,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { FormField } from '@/shared/components/FormField';
-import { RoundCheck } from '@/shared/components/RoundCheck';
+import { InfoTip } from '@/shared/components/InfoTip';
 import { fieldErrors } from '@/shared/utils/apiErrors';
 
 import {
@@ -83,6 +84,8 @@ interface ComponentPanelProps {
    * động — chỉ chữ, hiện cho học viên và chấm.
    */
   builtIn?: boolean;
+  /** Bấm một mảnh trong danh sách (xe có sẵn): đưa camera tới mảnh đó. */
+  onFocusPiece?: (piece: string) => void;
 }
 
 /** Cột phải của màn soạn: mảnh 3D (lưu ngay khi bấm) và phần chữ học viên đọc (bấm Lưu). */
@@ -100,6 +103,7 @@ export function ComponentPanel({
   actionCount,
   onOpenActions,
   builtIn = false,
+  onFocusPiece,
 }: ComponentPanelProps) {
   const update = useUpdateComponent(vehicle.id);
   const setStatus = useSetComponentStatus(vehicle.id);
@@ -200,42 +204,47 @@ export function ComponentPanel({
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3">
-        <RoundCheck
-          checked={!hidden}
-          disabled={setStatus.isPending}
-          onChange={(e) => void changeShown(e.target.checked)}
-        />
-        <span className="grid gap-0.5">
-          <span className="text-sm font-medium">
-            Hiện cho học viên
-            {setStatus.isPending ? (
-              <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden />
-            ) : null}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {!hidden
-              ? 'Học viên thấy bộ phận này ở Tìm hiểu xe, cần đủ vị trí và chức năng.'
-              : hidden.id === c.id
-                ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
-                : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
-          </span>
+      <div className="flex items-center gap-3 rounded-2xl border border-border px-3 py-2.5">
+        <span id={`shown-${c.id}`} className="min-w-0 flex-1 text-sm font-medium">
+          Hiện cho học viên
+          {setStatus.isPending ? (
+            <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden />
+          ) : null}
+          {hidden && hidden.id !== c.id ? (
+            <span className="block text-xs font-normal text-muted-foreground">
+              Đang ẩn theo {hidden.name}
+            </span>
+          ) : null}
+        </span>
+        <InfoTip label="Giải thích Hiện cho học viên">
+          {!hidden
+            ? 'Học viên thấy bộ phận này ở Tìm hiểu xe, cần đủ vị trí và chức năng.'
+            : hidden.id === c.id
+              ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
+              : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
           {!hidden && (builtIn || vehicle.currentModelId) ? (
-            <span className="text-xs text-muted-foreground">
+            <>
+              <br />
               {c.anchor
                 ? 'Chấm trắng trên model là chỗ học viên bấm, bạn đã đặt tay. '
                 : 'Chấm trắng trên model là chỗ học viên bấm, đang tự tính. '}
               Kéo chấm trên bộ phận để đổi chỗ.
-            </span>
+            </>
           ) : null}
-        </span>
-      </label>
+        </InfoTip>
+        <Switch
+          aria-labelledby={`shown-${c.id}`}
+          checked={!hidden}
+          disabled={setStatus.isPending}
+          onCheckedChange={(on) => void changeShown(on)}
+        />
+      </div>
       {!hidden && c.anchor ? (
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="-mt-3 w-fit"
+          className="-mt-2 w-fit"
           disabled={setAnchor.isPending}
           onClick={() =>
             setAnchor.mutate(
@@ -273,10 +282,28 @@ export function ComponentPanel({
             <Textarea {...register('function')} rows={3} placeholder="Che hàng khi kéo, mở ra để bốc xếp" />
           </FormField>
           {builtIn ? (
-            <p className="text-xs text-muted-foreground">
-              {pieces.length} mảnh 3D · {ZONE_LABELS[c.zone]}. Mảnh, khu vực và hoạt động nằm sẵn trong bản mô
-              phỏng.
-            </p>
+            <details>
+              <summary className="cursor-pointer text-sm text-muted-foreground">
+                Mảnh 3D <span className="font-mono">{pieces.length}</span> · {ZONE_LABELS[c.zone]}
+              </summary>
+              <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+                {pieces.map((p) => (
+                  <li key={p} className="max-w-full">
+                    <button
+                      type="button"
+                      title="Nhìn mảnh này trên model"
+                      onClick={() => onFocusPiece?.(p)}
+                      className="max-w-full cursor-pointer truncate rounded-full bg-muted px-3 py-1 font-mono text-xs hover:bg-input"
+                    >
+                      {p}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Mảnh, khu vực và hoạt động nằm sẵn trong bản mô phỏng.
+              </p>
+            </details>
           ) : (
             <section aria-labelledby="pieces-title" className="grid gap-2">
               <h3 id="pieces-title" className="text-sm font-medium">
@@ -445,19 +472,22 @@ function DemoSwitch({ vehicleId, componentId }: { vehicleId: string; componentId
   }
 
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3">
-      <RoundCheck checked={on} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-      <span className="grid gap-0.5">
-        <span className="text-sm font-medium">
-          Cho học viên xem thao tác
-          {busy ? <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden /> : null}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {on
-            ? 'Bản mô phỏng có nút Xem hoạt động cho bộ phận này.'
-            : 'Đang tắt: học viên chỉ xem thông tin, không có Xem hoạt động.'}
-        </span>
+    <div className="flex items-center gap-3 rounded-2xl border border-border px-3 py-2.5">
+      <span id={`demo-${componentId}`} className="min-w-0 flex-1 text-sm font-medium">
+        Cho học viên xem thao tác
+        {busy ? <LoaderCircle className="ml-1.5 inline size-3.5 animate-spin" aria-hidden /> : null}
       </span>
-    </label>
+      <InfoTip label="Giải thích Cho học viên xem thao tác">
+        {on
+          ? 'Bản mô phỏng có nút Xem hoạt động cho bộ phận này.'
+          : 'Đang tắt: học viên chỉ xem thông tin, không có Xem hoạt động.'}
+      </InfoTip>
+      <Switch
+        aria-labelledby={`demo-${componentId}`}
+        checked={on}
+        disabled={busy}
+        onCheckedChange={(next) => void toggle(next)}
+      />
+    </div>
   );
 }

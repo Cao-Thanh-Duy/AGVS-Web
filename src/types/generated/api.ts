@@ -1040,8 +1040,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63)
-         * @description Chỉ xe / thiết bị tự thêm. Điểm hệ GLB, phải nằm trong hộp bao model đang dùng (nới 0,5 m) → không thì 400 anchor. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).
+         * Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63, .64)
+         * @description Mọi xe / thiết bị (contract.64: cả 5 xe / thiết bị có sẵn). Điểm hệ GLB, phải nằm trong hộp bao model (nới 0,5 m) → không thì 400 anchor; xe có sẵn dùng hộp bao model Unity xuất, Web vẽ model đó ở /media/models/explore. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).
          */
         put: operations["setVehicleComponentAnchor"];
         post?: never;
@@ -2942,7 +2942,7 @@ export interface components {
             parentId?: string | null;
             /** @description contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận */
             nodes?: string[] | null;
-            /** @description contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính */
+            /** @description contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính. contract.64: có cả ở bộ phận của xe / thiết bị có sẵn trong /client/content (vehicles, equipment) */
             anchor?: number[] | null;
         };
         VehicleDetail: components["schemas"]["Vehicle"] & {

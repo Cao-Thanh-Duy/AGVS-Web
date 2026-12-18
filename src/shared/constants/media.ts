@@ -19,6 +19,12 @@ export const MEDIA = {
     f16d: media('/media/models/f16d.glb'),
     f4d: media('/media/models/f4d.glb'),
   },
+  // Model + chấm mặc định của 5 xe / thiết bị có sẵn ở màn Tìm hiểu, Unity xuất (AGVS ▸ Portal ▸ Xuất model 5 xe có sẵn cho Web), nén
+  // Draco + WebP bằng gltf-transform: W-04 tab Chấm trên model (contract.64). Theo mã xe của Backend.
+  explore: {
+    parts: media('/media/models/explore/explore-parts.json'),
+    model: (vehicleCode: string) => media(`/media/models/explore/${vehicleCode.toLowerCase()}.glb`),
+  },
   dracoDecoder: '/draco/',
   // Hoạt cảnh xem trước kịch bản (S-09) xuất từ Unity — tools/lesson-previews; hình nhìn từ trên xuống, id như LessonPreviewArt
   previews: {

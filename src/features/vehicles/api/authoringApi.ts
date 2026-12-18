@@ -20,6 +20,7 @@ import type {
   VehicleReadiness,
   VehicleType,
   VehicleTypeInput,
+  Vector,
 } from '../types';
 
 import { vehiclesKeys } from './vehiclesApi';
@@ -322,6 +323,17 @@ export function useDeleteComponent(vehicleId: string) {
     mutationFn: async (componentId: string) =>
       void (await http.delete(`/vehicles/${vehicleId}/components/${componentId}`)),
     onSuccess: () => refresh(qc, vehicleId),
+  });
+}
+
+/** Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63); null = bản mô phỏng tự tính. */
+export function useSetAnchor(vehicleId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ componentId, anchor }: { componentId: string; anchor: Vector | null }) => {
+      await http.put(`/vehicles/${vehicleId}/components/${componentId}/anchor`, { anchor });
+    },
+    onSettled: () => refresh(qc, vehicleId),
   });
 }
 

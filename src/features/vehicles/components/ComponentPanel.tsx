@@ -21,6 +21,7 @@ import {
   useActions,
   useDeleteComponent,
   useSetActionStatus,
+  useSetAnchor,
   useUpdateComponent,
 } from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
@@ -96,6 +97,7 @@ export function ComponentPanel({
 }: ComponentPanelProps) {
   const update = useUpdateComponent(vehicle.id);
   const setStatus = useSetComponentStatus(vehicle.id);
+  const setAnchor = useSetAnchor(vehicle.id);
   const remove = useDeleteComponent(vehicle.id);
   const [messages, setMessages] = useState<string[]>([]);
   const [confirm, setConfirm] = useState<'delete' | null>(null);
@@ -210,8 +212,36 @@ export function ComponentPanel({
                 ? 'Đang ẩn: học viên không thấy, không cần điền vị trí, chức năng.'
                 : `Đang ẩn theo ${hidden.name}. Bật lên thì ${hidden.name} cũng hiện.`}
           </span>
+          {!hidden && vehicle.currentModelId ? (
+            <span className="text-xs text-muted-foreground">
+              {c.anchor
+                ? 'Chấm trắng trên model là chỗ học viên bấm, bạn đã đặt tay. '
+                : 'Chấm trắng trên model là chỗ học viên bấm, đang tự tính. '}
+              Kéo chấm trên bộ phận để đổi chỗ.
+            </span>
+          ) : null}
         </span>
       </label>
+      {!hidden && c.anchor ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="-mt-3 w-fit"
+          disabled={setAnchor.isPending}
+          onClick={() =>
+            setAnchor.mutate(
+              { componentId: c.id, anchor: null },
+              {
+                onSuccess: () => toast.success('Chấm về chỗ tự tính.'),
+                onError: (error) => toast.error(authoringErrors(error).join(' ')),
+              },
+            )
+          }
+        >
+          Về chỗ tự động
+        </Button>
+      ) : null}
 
       <div className="grid gap-5">
         <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="grid gap-4">

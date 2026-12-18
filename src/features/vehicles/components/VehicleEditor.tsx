@@ -42,6 +42,7 @@ import {
   useActionTypes,
   useCreateComponent,
   useMoveComponents,
+  useSetAnchor,
   useReadiness,
   useSetThumbnail,
   useTogglePiece,
@@ -59,6 +60,7 @@ import {
   type ComponentTreeItem,
   type VehicleComponent,
   type VehicleDetail,
+  type Vector,
   type VehicleModel,
 } from '../types';
 import {
@@ -76,7 +78,7 @@ import {
 import { PlaybackClock } from '../utils/actionTimeline';
 import { ACTION_TEMPLATES, type ActionTemplate } from '../utils/actionTemplates';
 import { actionTool, byToolOrder } from '../utils/actionTools';
-import { withDescendants } from '../utils/componentTree';
+import { hiddenBy, withDescendants } from '../utils/componentTree';
 import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
@@ -108,6 +110,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
   const thumbnail = useSetThumbnail(vehicle.id);
   const actions = useActions(vehicle.id);
   const setShown = useSetComponentStatus(vehicle.id);
+  const setAnchor = useSetAnchor(vehicle.id);
   const actionTypes = useActionTypes();
   const saving = useIsMutating() > 0;
   const [clock] = useState(() => new PlaybackClock());
@@ -293,6 +296,30 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     if (holder) toast.error(`Mảnh này đã thuộc “${holder}”. Bỏ ở bộ phận đó trước.`);
     else parts.push(toggle, toggle);
   }
+
+  // Chấm ở Tìm hiểu xe (contract.63): chỉ khi bộ phận đang chọn hiện cho học viên và không đang gán mảnh / soạn hoạt động
+  const anchorTarget = useMemo(
+    () =>
+      mode === 'parts' && selected && !picking && !action.draft && !hiddenBy(components, selected)
+        ? {
+            // Unity chỉ nhận bộ phận đang hiện: mảnh của bộ phận ẩn không thuộc ai, chấm tự tính cũng bỏ qua chúng
+            parts: components.filter((c) => !hiddenBy(components, c)),
+            partId: selected.id,
+            anchor: selected.anchor ?? null,
+            onMove: async (point: Vector) => {
+              try {
+                await setAnchor.mutateAsync({ componentId: selected.id, anchor: point });
+                toast.success(`Đã đặt chấm của ${selected.name}.`);
+              } catch (error) {
+                showError(error);
+                throw error;
+              }
+            },
+          }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setAnchor, showError đổi mỗi lần vẽ, không làm đổi chấm
+    [mode, selected, picking, action.draft, components],
+  );
 
   /** Hiện / ẩn bộ phận với học viên (contract.61): bật con thì máy chủ bật luôn các cấp cha. */
   async function toggleShown(c: VehicleComponent, show: boolean) {
@@ -909,6 +936,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
           highlighted={picking || action.pick !== null || tool !== null || template !== null}
           captionOnly={Boolean(editing)}
           toneOf={toneOf}
+          anchor={anchorTarget}
           onPick={onPick}
           onPoint={
             action.pick === 'pivot'

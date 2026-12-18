@@ -83,7 +83,7 @@ export function ModelInspectionView({ pending, result, failure }: ModelInspectio
       ) : rows.length > 0 ? (
         <div className="grid gap-1.5">
           <p className="text-sm font-medium">Bộ phận lấy từ model</p>
-          <ul className="m-0 grid max-h-56 list-none gap-0.5 overflow-y-auto p-0 text-sm">
+          <ul className="m-0 grid max-h-56 list-none lg:max-h-80 gap-0.5 overflow-y-auto p-0 text-sm">
             {rows.map(({ part, depth }) => (
               <li
                 key={part.code}

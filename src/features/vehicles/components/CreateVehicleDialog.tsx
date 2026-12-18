@@ -57,7 +57,7 @@ export function CreateVehicleDialog({ open, onOpenChange, ...props }: CreateVehi
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto lg:max-w-5xl">
         {open ? <CreateForm {...props} onBusyChange={setBusy} onClose={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
@@ -189,88 +189,98 @@ function CreateForm({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="new-vehicle-name" label={`Tên ${noun}`} error={errors.name} className="sm:col-span-2">
-          <Input
-            value={name}
-            disabled={busy || Boolean(created)}
-            autoComplete="off"
-            placeholder={group === 'VEHICLE' ? 'Xe băng chuyền' : 'Moóc hàng có mái che'}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        {code !== null || errors.code ? (
-          <FormField
-            id="new-vehicle-code"
-            label="Mã"
-            error={errors.code}
-            hint="Không đổi được sau khi tạo."
-            className="sm:col-span-2"
-          >
-            <Input
-              value={shownCode}
-              disabled={busy || Boolean(created)}
-              autoComplete="off"
-              className="font-mono"
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-            />
-          </FormField>
-        ) : shownCode ? (
-          <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
-            Mã <span className="font-mono text-foreground">{shownCode}</span>, không đổi được sau khi tạo.{' '}
-            <button
-              type="button"
-              disabled={busy || Boolean(created)}
-              onClick={() => setCode(shownCode)}
-              className="cursor-pointer underline underline-offset-4"
+      {/* Màn rộng: thông tin bên trái, file + cấu trúc model bên phải cho đủ chỗ xem cây bộ phận (Duy 18/12) */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+        <div className="grid content-start gap-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              id="new-vehicle-name"
+              label={`Tên ${noun}`}
+              error={errors.name}
+              className="sm:col-span-2"
             >
-              Sửa
-            </button>
-          </p>
-        ) : null}
-        <FormField
-          id="new-vehicle-type"
-          label="Loại"
-          error={typeId === NEW_TYPE ? undefined : errors.type}
-          className="sm:col-span-2"
-        >
-          <NativeSelect
-            value={typeId}
-            disabled={busy || Boolean(created) || types.isPending}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {list.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-            <option value={NEW_TYPE}>Thêm loại mới…</option>
-          </NativeSelect>
-        </FormField>
-      </div>
+              <Input
+                value={name}
+                disabled={busy || Boolean(created)}
+                autoComplete="off"
+                placeholder={group === 'VEHICLE' ? 'Xe băng chuyền' : 'Moóc hàng có mái che'}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </FormField>
+            {code !== null || errors.code ? (
+              <FormField
+                id="new-vehicle-code"
+                label="Mã"
+                error={errors.code}
+                hint="Không đổi được sau khi tạo."
+                className="sm:col-span-2"
+              >
+                <Input
+                  value={shownCode}
+                  disabled={busy || Boolean(created)}
+                  autoComplete="off"
+                  className="font-mono"
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                />
+              </FormField>
+            ) : shownCode ? (
+              <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+                Mã <span className="font-mono text-foreground">{shownCode}</span>, không đổi được sau khi tạo.{' '}
+                <button
+                  type="button"
+                  disabled={busy || Boolean(created)}
+                  onClick={() => setCode(shownCode)}
+                  className="cursor-pointer underline underline-offset-4"
+                >
+                  Sửa
+                </button>
+              </p>
+            ) : null}
+            <FormField
+              id="new-vehicle-type"
+              label="Loại"
+              error={typeId === NEW_TYPE ? undefined : errors.type}
+              className="sm:col-span-2"
+            >
+              <NativeSelect
+                value={typeId}
+                disabled={busy || Boolean(created) || types.isPending}
+                onChange={(e) => setPicked(e.target.value)}
+              >
+                {list.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+                <option value={NEW_TYPE}>Thêm loại mới…</option>
+              </NativeSelect>
+            </FormField>
+          </div>
 
-      {typeId === NEW_TYPE ? (
-        <div className="grid gap-4 rounded-2xl bg-muted/50 p-4">
-          <FormField id="new-type-name" label="Tên loại mới" error={errors.type}>
-            <Input
-              value={typeName}
-              disabled={busy}
-              autoComplete="off"
-              placeholder={group === 'VEHICLE' ? 'Xe nâng hàng' : 'Moóc chở nước'}
-              onChange={(e) => setTypeName(e.target.value)}
-            />
-          </FormField>
-          <p className="text-xs text-muted-foreground">Loại mới nằm ở tab {GROUP_LABELS[group]}.</p>
+          {typeId === NEW_TYPE ? (
+            <div className="grid gap-4 rounded-2xl bg-muted/50 p-4">
+              <FormField id="new-type-name" label="Tên loại mới" error={errors.type}>
+                <Input
+                  value={typeName}
+                  disabled={busy}
+                  autoComplete="off"
+                  placeholder={group === 'VEHICLE' ? 'Xe nâng hàng' : 'Moóc chở nước'}
+                  onChange={(e) => setTypeName(e.target.value)}
+                />
+              </FormField>
+              <p className="text-xs text-muted-foreground">Loại mới nằm ở tab {GROUP_LABELS[group]}.</p>
+            </div>
+          ) : null}
         </div>
-      ) : null}
 
-      <div className="grid gap-2">
-        <span className="text-sm font-medium">Model 3D (có thể tải sau)</span>
-        <FileDrop id="new-vehicle-file" file={file} disabled={busy} onPick={(f) => void pickFile(f)} />
-        {errors.file ? <p className="text-xs font-medium text-destructive">{errors.file}</p> : null}
-        {file && !checkModelFile(file) ? (
-          <ModelInspectionView pending={inspect.isPending} result={inspection} failure={inspectFailure} />
-        ) : null}
+        <div className="grid gap-2">
+          <span className="text-sm font-medium">Model 3D (có thể tải sau)</span>
+          <FileDrop id="new-vehicle-file" file={file} disabled={busy} onPick={(f) => void pickFile(f)} />
+          {errors.file ? <p className="text-xs font-medium text-destructive">{errors.file}</p> : null}
+          {file && !checkModelFile(file) ? (
+            <ModelInspectionView pending={inspect.isPending} result={inspection} failure={inspectFailure} />
+          ) : null}
+        </div>
       </div>
 
       {progress !== null ? <UploadProgress ratio={progress} /> : null}

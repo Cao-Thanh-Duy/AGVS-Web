@@ -66,6 +66,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-HOAT-DONG-GON · Chế độ Hoạt động gọn, ô chữ tự giãn
+
+**Đã làm** (nhánh `feature/WEB-HOAT-DONG-GON`; Hoàng 19/12: phần hoạt động rối quá, thiết kế lại đơn giản; ô chữ nhiều thì tự giãn):
+
+- Màn soạn xe ▸ Hoạt động: cột trái thay cây bộ phận (con mắt, số mảnh, kéo thả, hoạt động lồng nhau) bằng `ActionOutline` — chỉ hoạt động, gom theo bộ phận (tên kèm đường dẫn cha), mỗi dòng có tên, số bước, thời lượng, "ngừng dùng"; ô tìm khi > 8 hoạt động; bộ phận chưa có hoạt động gập ở cuối (chỉ model soạn tay) để chọn rồi Thêm hoạt động. Tab ghi "Hoạt động N".
+- `components/ui/textarea`: tự giãn theo chữ (`field-sizing-content`), tối thiểu 5rem, tối đa 24rem rồi cuộn — mọi ô chữ nhiều dòng của Portal.
+  **Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend local với F16E: cột trái 9 hoạt động theo 7 bộ phận, bấm "Mở và đóng cửa cabin trái" chạy thử trên model.
+  **Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-19 · WEB-BO-PHAN-NHOM · Bộ phận nhóm không có chấm, không cần vị trí, chức năng
 
 **Đã làm** (nhánh `feature/WEB-BO-PHAN-NHOM`; Hoàng 19/12: Bánh xe gồm 4 bánh con thì chấm ở 4 bánh, nhóm cha không cần chấm / thông tin; Backend #290, Unity `/main/develop/FIX-bo-phan-nhom`): `isGroup` (utils/componentTree, cùng luật Backend `VehicleRules.IsGroup`). Khung bộ phận nhóm: ghi chú "Bộ phận nhóm…", không nhắc ô thiếu, không bắt vị trí / chức năng khi lưu, không chấm và nút Về chỗ tự động; màn soạn không vẽ chấm khi chọn nhóm.

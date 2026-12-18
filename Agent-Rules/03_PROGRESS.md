@@ -72,6 +72,12 @@
 **Kiểm tra**: typecheck, lint, build sạch; rà các chỗ gọi API của feature vehicles đều có bắt lỗi. Edge headless + Backend nhánh BE (CSDL dev, thiết bị thử tạo rồi xoá): file cắt cụt → "File không phải GLB 2.0…", bấm Tạo bị chặn; `Mooc_hang_mau.glb` → "154,4 KB · 15.648 tam giác · 19 mảnh · 14 bộ phận · 7 có chuyển động", cây 14 dòng; Tạo → mở màn soạn, 14 bộ phận, 9 hoạt động; không lỗi JS.
 **Ảnh hưởng Agent-Rules**: 01 §4; 03.
 
+### 2026-12-18 · WEB-NHOM-MANH-MODEL · Bộ phận nhóm tô cả bộ phận con, mảnh của model quy ước không gán tay
+
+**Đã làm** (nhánh `feature/WEB-NHOM-MANH-MODEL`; Duy 18/12: Cửa hông là cha của 4 cánh cửa thì Chọn mảnh trên model làm sao): chọn bộ phận nhóm thì model tô và nút phóng tới cả mảnh của bộ phận con, cháu (`withDescendants`, utils/componentTree); bộ phận không mảnh riêng mà có con ghi "Bộ phận nhóm: hình là các bộ phận con, không cần mảnh riêng". Bộ phận lấy từ model theo quy ước (mã có trong `model.parts`): ẩn nút Chọn mảnh trên model, khoá công cụ Gán mảnh (G), ghi "Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại." — gán tay thì lần lấy cấu trúc sau ghi đè. Bộ phận thêm tay và model cũ vẫn gán mảnh như trước. Không đổi Backend.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend develop (CSDL dev, moóc thử tạo rồi xoá): chọn Cửa hông → hai cánh cửa phải tô cam, có hai dòng ghi chú, không có nút Chọn mảnh, Gán mảnh bị khoá; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-AN-BO-PHAN · Công tắc Hiện cho học viên, bộ phận mới ẩn sẵn (contract.61)
 
 **Đã làm** (nhánh `feature/WEB-AN-BO-PHAN` tách từ `feature/WEB-LOC-TRANG-THAI-KEYFRAME` — merge sau #216; Backend `feature/BE-AN-BO-PHAN-MOI`; Duy 18/12 chọn cách B: không muốn học viên xem bộ phận nào thì không phải điền chữ, bộ phận mới ẩn sẵn): `gen:api` theo contract.61. Khung bộ phận: ô **Hiện cho học viên** thay nút Ngừng dùng / Dùng lại ở đầu khung (bỏ hộp xác nhận vì bật lại được ngay); nhãn "Đang ẩn"; bộ phận đang ẩn (kể cả do cha ẩn — ghi "Đang ẩn theo …") không nhắc / không bắt vị trí, chức năng; ô Cho học viên xem thao tác chỉ hiện khi bộ phận đang hiện. Cây: con mắt cạnh tên (ẩn thì luôn hiện, đang hiện thì khi rê chuột), dòng ẩn mờ đi. Lấy cấu trúc xong, thông báo nói bộ phận mới đang ẩn. `hiddenBy` (utils/componentTree) cùng luật Backend.

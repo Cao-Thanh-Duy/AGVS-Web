@@ -67,6 +67,8 @@ interface ComponentPanelProps {
   component: VehicleComponent;
   /** Đang bấm mảnh trên model để gán cho bộ phận này. */
   picking: boolean;
+  /** Bộ phận lấy từ model theo quy ước: mảnh đi theo file, không gán tay. */
+  piecesFromModel: boolean;
   onPickingChange: (picking: boolean) => void;
   onRemovePiece: (piece: string) => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -83,6 +85,7 @@ export function ComponentPanel({
   vehicle,
   component: c,
   picking,
+  piecesFromModel,
   onPickingChange,
   onRemovePiece,
   onDirtyChange,
@@ -257,22 +260,28 @@ export function ComponentPanel({
             ) : (
               <p className="text-xs text-muted-foreground">
                 {children > 0
-                  ? 'Chưa có mảnh riêng. Bộ phận này chỉ gom nhóm các bộ phận con.'
+                  ? 'Bộ phận nhóm: hình là các bộ phận con, không cần mảnh riêng.'
                   : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
               </p>
             )}
-            <Button
-              type="button"
-              variant={picking ? 'default' : 'outline'}
-              size="sm"
-              className="w-fit"
-              aria-pressed={picking}
-              disabled={!vehicle.currentModelId}
-              onClick={() => onPickingChange(!picking)}
-            >
-              <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
-            </Button>
-            {picking ? (
+            {piecesFromModel ? (
+              <p className="text-xs text-muted-foreground">
+                Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại.
+              </p>
+            ) : (
+              <Button
+                type="button"
+                variant={picking ? 'default' : 'outline'}
+                size="sm"
+                className="w-fit"
+                aria-pressed={picking}
+                disabled={!vehicle.currentModelId}
+                onClick={() => onPickingChange(!picking)}
+              >
+                <MousePointerClick aria-hidden /> {picking ? 'Xong' : 'Chọn mảnh trên model'}
+              </Button>
+            )}
+            {picking && !piecesFromModel ? (
               <p className="text-xs text-muted-foreground">
                 Bấm mảnh để gán, bấm lại để bỏ. Mỗi lần bấm được lưu ngay.
               </p>

@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · WEB-AN-BO-PHAN · Công tắc Hiện cho học viên, bộ phận mới ẩn sẵn (contract.61)
+
+**Đã làm** (nhánh `feature/WEB-AN-BO-PHAN` tách từ `feature/WEB-LOC-TRANG-THAI-KEYFRAME` — merge sau #216; Backend `feature/BE-AN-BO-PHAN-MOI`; Duy 18/12 chọn cách B: không muốn học viên xem bộ phận nào thì không phải điền chữ, bộ phận mới ẩn sẵn): `gen:api` theo contract.61. Khung bộ phận: ô **Hiện cho học viên** thay nút Ngừng dùng / Dùng lại ở đầu khung (bỏ hộp xác nhận vì bật lại được ngay); nhãn "Đang ẩn"; bộ phận đang ẩn (kể cả do cha ẩn — ghi "Đang ẩn theo …") không nhắc / không bắt vị trí, chức năng; ô Cho học viên xem thao tác chỉ hiện khi bộ phận đang hiện. Cây: con mắt cạnh tên (ẩn thì luôn hiện, đang hiện thì khi rê chuột), dòng ẩn mờ đi. Lấy cấu trúc xong, thông báo nói bộ phận mới đang ẩn. `hiddenBy` (utils/componentTree) cùng luật Backend.
+**Kiểm tra**: typecheck, lint, build sạch. Edge headless + Backend nhánh BE (CSDL dev, moóc thử tạo rồi xoá): lấy cấu trúc → 14 bộ phận RETIRED, "Còn thiếu 1" (chưa bật bộ phận nào), cây 14 con mắt gạch; bấm con mắt Cửa phải sau → Cửa phải sau và cha Cửa hông ACTIVE, "Còn thiếu 2" (chữ của hai bộ phận này); khung bộ phận ẩn: nhãn Đang ẩn, không nhắc ô thiếu; khung bộ phận hiện: có nhắc; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-18 · WEB-LOC-TRANG-THAI-KEYFRAME · W-04 lọc trạng thái, khung khoá trên thanh chạy thử
 
 **Đã làm** (nhánh `feature/WEB-LOC-TRANG-THAI-KEYFRAME`; Backend `feature/BE-MOT-HOAT-DONG-CLIP`; Duy 18/12):

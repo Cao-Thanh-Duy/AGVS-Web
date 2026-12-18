@@ -8,6 +8,8 @@ import {
   CircleAlert,
   CornerDownRight,
   Ellipsis,
+  Eye,
+  EyeOff,
   Play,
   Search,
 } from 'lucide-react';
@@ -25,6 +27,7 @@ import { cn } from '@/shared/utils/cn';
 
 import { MAX_DEPTH, type ComponentAction, type ComponentTreeItem, type VehicleComponent } from '../types';
 import {
+  hiddenBy,
   moveComponent,
   stepComponent,
   treeRows,
@@ -55,6 +58,8 @@ interface ComponentTreeProps {
   onOpenAction: (action: ComponentAction) => void;
   onSelect: (id: string) => void;
   onMove: (items: ComponentTreeItem[]) => void;
+  /** Bật / tắt hiện cho học viên (con mắt cạnh tên); không có thì không hiện nút. */
+  onToggleShown?: (component: VehicleComponent, show: boolean) => void;
 }
 
 /** Cây bộ phận: kéo thả để xếp, menu của dòng (nút ⋯, chuột phải) cho bàn phím; mũi tên trái / phải gập, mở nhánh. */
@@ -70,6 +75,7 @@ export function ComponentTree({
   onOpenAction,
   onSelect,
   onMove,
+  onToggleShown,
 }: ComponentTreeProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [dragging, setDragging] = useState<string | null>(null);
@@ -150,6 +156,7 @@ export function ComponentTree({
             const issue = issues.get(c.id);
             const target = drop?.id === c.id ? drop.position : null;
             const own = actions?.filter((a) => a.componentId === c.id) ?? [];
+            const hidden = hiddenBy(components, c);
             return (
               <Fragment key={c.id}>
                 <div
@@ -216,18 +223,12 @@ export function ComponentTree({
                     onClick={() => onSelect(c.id)}
                     onKeyDown={(e) => onKeyDown(e, index)}
                     className={cn(
-                      'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl py-1.5 pr-8 pl-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl py-1.5 pl-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      onToggleShown ? 'pr-14' : 'pr-8',
                       selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'min-w-0 flex-1 truncate',
-                        c.status === 'RETIRED' && 'line-through opacity-60',
-                      )}
-                    >
-                      {c.name}
-                    </span>
+                    <span className={cn('min-w-0 flex-1 truncate', hidden && 'opacity-50')}>{c.name}</span>
                     {issue ? (
                       <span title={issue} className="shrink-0">
                         <CircleAlert
@@ -246,6 +247,32 @@ export function ComponentTree({
                       {c.nodes?.length ?? 0}
                     </span>
                   </button>
+                  {onToggleShown ? (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={hidden ? `Hiện ${c.name} cho học viên` : `Ẩn ${c.name} với học viên`}
+                      title={
+                        hidden
+                          ? hidden.id === c.id
+                            ? 'Đang ẩn với học viên. Bấm để hiện'
+                            : `Đang ẩn theo ${hidden.name}. Bấm để hiện cả hai`
+                          : 'Học viên đang thấy. Bấm để ẩn'
+                      }
+                      onClick={() => onToggleShown(c, Boolean(hidden))}
+                      className={cn(
+                        'absolute right-7 grid size-6 cursor-pointer place-items-center rounded-full outline-none',
+                        selected ? 'text-primary-foreground' : 'text-muted-foreground hover:bg-muted',
+                        !hidden && !selected && 'opacity-0 group-hover:opacity-100',
+                      )}
+                    >
+                      {hidden ? (
+                        <EyeOff className="size-4" aria-hidden />
+                      ) : (
+                        <Eye className="size-4" aria-hidden />
+                      )}
+                    </button>
+                  ) : null}
                   <DropdownMenu open={menu === c.id} onOpenChange={(on) => setMenu(on ? c.id : null)}>
                     <DropdownMenuTrigger
                       aria-label={`Việc khác với ${c.name}`}

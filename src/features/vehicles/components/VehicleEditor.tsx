@@ -85,6 +85,7 @@ import { pieceOwners } from '../utils/pieces';
 import { ActionEditor } from './ActionEditor';
 import { ActionList } from './ActionList';
 import { ComponentPanel } from './ComponentPanel';
+import { ActionOutline } from './ActionOutline';
 import { ComponentTree } from './ComponentTree';
 import { EditorHeader, type EditorStage } from './EditorHeader';
 import { EditorToolbar, ToolButton, type Tool } from './EditorToolbar';
@@ -881,8 +882,8 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
         >
           <div role="tablist" aria-label="Cột trái" className="flex gap-1 p-2 pb-1">
             <SideTab
-              label="Bộ phận"
-              count={components.length}
+              label={mode === 'actions' ? 'Hoạt động' : 'Bộ phận'}
+              count={mode === 'actions' ? ordered.length : components.length}
               active={leftTab === 'tree'}
               onClick={() => setLeftTab('tree')}
             />
@@ -893,12 +894,28 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               onClick={() => setLeftTab('pieces')}
             />
           </div>
-          {leftTab === 'tree' ? (
+          {leftTab === 'tree' && mode === 'actions' ? (
+            // Hoàng 19/12: chế độ Hoạt động chỉ liệt kê hoạt động theo bộ phận, không lẫn con mắt / số mảnh / kéo thả
+            <ActionOutline
+              components={components}
+              actions={ordered}
+              openActionId={editing?.id ?? null}
+              selectedId={selectedId}
+              canAdd={!clipModel}
+              onOpenAction={(a) => {
+                if (clipModel) {
+                  setSelectedId(a.componentId);
+                  clock.play(a.steps);
+                } else if (a.id !== editing?.id) editAction(a, a.componentId);
+              }}
+              onSelect={select}
+            />
+          ) : leftTab === 'tree' ? (
             <ComponentTree
               components={components}
               selectedId={selectedId}
               issues={partIssues}
-              actions={mode === 'actions' ? ordered : null}
+              actions={null}
               openActionId={editing?.id ?? null}
               onOpenAction={(a) => {
                 if (clipModel) {

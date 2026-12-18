@@ -12,6 +12,7 @@ import type {
   ComponentTreeItem,
   CreateVehicleRequest,
   ExtractStructureResult,
+  ModelInspection,
   VehicleComponent,
   VehicleComponentInput,
   VehicleDetail,
@@ -146,6 +147,19 @@ export function useUploadModel() {
   });
 }
 
+/** Đọc thử file GLB, không lưu (contract.62): hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. */
+export function useInspectModel() {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return (
+        await http.post<ModelInspection>('/vehicles/models/inspect', form, { ...multipart, timeout: 0 })
+      ).data;
+    },
+  });
+}
+
 export function useActivateModel(id: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -167,6 +181,16 @@ export function useDeleteModel(id: string) {
  * Lấy cấu trúc từ model đang dùng (contract.58): tạo / cập nhật bộ phận theo node P_, thêm hoạt động nháp cho bộ phận chưa có. Gọi lại
  * không nhân đôi.
  */
+/** Như `useExtractStructure` nhưng biết id lúc gọi: hộp Thêm vừa tạo xe xong lấy cấu trúc luôn. */
+export function useExtractStructureOf() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (await http.post<ExtractStructureResult>(`/vehicles/${id}/structure/extract`)).data,
+    onSettled: (_, __, id) => refresh(qc, id),
+  });
+}
+
 export function useExtractStructure(id: string) {
   const qc = useQueryClient();
   return useMutation({

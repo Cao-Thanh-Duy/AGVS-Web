@@ -3,7 +3,7 @@ import {
   CircleAlert,
   Info,
   LoaderCircle,
-  Pencil,
+  Settings2,
   Plus,
   Puzzle,
   RotateCcw,
@@ -44,8 +44,9 @@ import {
   useVehicles,
 } from '../api/vehiclesApi';
 import { ComponentsTab } from '../components/ComponentsTab';
+import { VehicleInfoView } from '../components/VehicleInfoView';
+import { managePath } from '../utils/managePath';
 import { CreateVehicleDialog } from '../components/CreateVehicleDialog';
-import { VehicleInfoForm } from '../components/VehicleInfoForm';
 import { VehicleStatusBadge } from '../components/VehicleStatusBadge';
 import { VehicleThumbnail } from '../components/VehicleThumbnail';
 import {
@@ -468,8 +469,8 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
           <VehicleStatusBadge status={v.status} />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to={`${ROUTES.vehicles}/${v.id}`} className={buttonVariants()}>
-            <Pencil aria-hidden /> Chỉnh sửa
+          <Link to={managePath(v.id, 'info')} className={buttonVariants()}>
+            <Settings2 aria-hidden /> Quản lý
           </Link>
           {draft ? (
             <Button variant="outline" onClick={() => setConfirmDelete(true)}>
@@ -517,28 +518,24 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
         </p>
       ) : null}
 
-      {uploaded ? (
-        <VehicleInfoForm key={v.rowVersion} vehicle={v} />
-      ) : (
-        <Tabs value={tab} onValueChange={(t) => onTabChange(t as Tab)}>
-          <TabsList>
-            <TabsTrigger value="info">
-              <Info aria-hidden /> Thông tin
-            </TabsTrigger>
-            <TabsTrigger value="components">
-              <Puzzle aria-hidden /> Bộ phận
-              <Badge variant="secondary">{v.components.length}</Badge>
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="info">
-            {/* key theo rowVersion: lưu xong hoặc có bản mới thì form nạp lại từ dữ liệu máy chủ */}
-            <VehicleInfoForm key={v.rowVersion} vehicle={v} />
-          </TabsContent>
-          <TabsContent value="components">
-            <ComponentsTab vehicle={v} />
-          </TabsContent>
-        </Tabs>
-      )}
+      {/* Chỉ xem kết quả; sửa thông tin, bộ phận ở màn Quản lý (Duy 18/12) */}
+      <Tabs value={tab} onValueChange={(t) => onTabChange(t as Tab)}>
+        <TabsList>
+          <TabsTrigger value="info">
+            <Info aria-hidden /> Thông tin
+          </TabsTrigger>
+          <TabsTrigger value="components">
+            <Puzzle aria-hidden /> Bộ phận
+            <Badge variant="secondary">{v.components.length}</Badge>
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="info">
+          <VehicleInfoView vehicle={v} />
+        </TabsContent>
+        <TabsContent value="components">
+          <ComponentsTab vehicle={v} readOnly />
+        </TabsContent>
+      </Tabs>
 
       <ConfirmDialog
         open={confirmRetire}

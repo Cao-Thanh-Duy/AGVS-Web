@@ -141,6 +141,14 @@ export function hiddenBy(
   return null;
 }
 
+/**
+ * Bộ phận nhóm: không có mảnh riêng, chỉ gom bộ phận con (vd. Bánh xe gồm 4 bánh). Học viên bấm vào bộ phận con nên nhóm không có chấm,
+ * không cần vị trí, chức năng (Hoàng 19/12). Cùng luật Backend `VehicleRules.IsGroup`, Unity `VehiclePart.IsGroup`.
+ */
+export function isGroup(components: readonly VehicleComponent[], c: VehicleComponent): boolean {
+  return (c.nodes?.length ?? 0) === 0 && components.some((x) => x.parentId === c.id);
+}
+
 /** Id của bộ phận và mọi bộ phận con, cháu của nó (chọn bộ phận nhóm thì tô cả các bộ phận bên trong). */
 export function withDescendants(components: readonly VehicleComponent[], id: string | null): Set<string> {
   const ids = new Set<string>(id ? [id] : []);

@@ -17,6 +17,8 @@ const ModelViewer = lazy(() => import('./ModelViewer').then((m) => ({ default: m
 interface ViewerPaneProps extends Omit<ComponentProps<typeof Viewer>, 'path' | 'ref'> {
   vehicleId: string;
   model: VehicleModel | undefined;
+  /** File model khác bản của máy chủ (xe có sẵn: model Unity xuất, file tĩnh của Web). */
+  path?: string;
   pending: boolean;
   error: unknown;
   onRetry: () => void;
@@ -34,6 +36,7 @@ interface ViewerPaneProps extends Omit<ComponentProps<typeof Viewer>, 'path' | '
 export function ViewerPane({
   vehicleId,
   model,
+  path,
   pending,
   error,
   onRetry,
@@ -52,10 +55,10 @@ export function ViewerPane({
         highlighted ? 'border-brand' : 'border-border',
       )}
     >
-      {model ? (
+      {path || model ? (
         <>
           <Suspense fallback={<Centered />}>
-            <ModelViewer ref={ref} path={modelFilePath(vehicleId, model.id)} {...viewer} />
+            <ModelViewer ref={ref} path={path ?? modelFilePath(vehicleId, model?.id ?? '')} {...viewer} />
           </Suspense>
           <PlaybackBar clock={viewer.clock} captionOnly={captionOnly} />
           {children}

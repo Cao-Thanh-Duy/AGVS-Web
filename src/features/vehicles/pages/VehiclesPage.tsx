@@ -43,7 +43,6 @@ import {
   useVehicle,
   useVehicles,
 } from '../api/vehiclesApi';
-import { BuiltInAnchorTab } from '../components/BuiltInAnchorTab';
 import { ComponentsTab } from '../components/ComponentsTab';
 import { CreateVehicleDialog } from '../components/CreateVehicleDialog';
 import { VehicleInfoForm } from '../components/VehicleInfoForm';
@@ -65,7 +64,7 @@ const LAST_ACTIVE = {
   description: 'Phải còn ít nhất một xe đang dùng.', // MSG-27
 };
 
-type Tab = 'info' | 'components' | 'anchors';
+type Tab = 'info' | 'components';
 
 /** Lọc trạng thái (Duy 18/12), giá trị trong URL `?status=`. */
 type StatusFilter = 'all' | VehicleStatus;
@@ -107,8 +106,7 @@ export function VehiclesPage() {
   const list = inGroup.filter((v) => status === 'all' || v.status === status);
   // Xe trong URL không khớp bộ lọc thì mở xe đầu của danh sách đã lọc
   const selectedId = list.some((v) => v.id === picked?.id) ? picked?.id : list[0]?.id;
-  const tabParam = params.get('tab');
-  const tab: Tab = tabParam === 'components' || tabParam === 'anchors' ? tabParam : 'info';
+  const tab: Tab = params.get('tab') === 'components' ? 'components' : 'info';
   const count = (g: VehicleGroup) => all.filter((v) => groupOf(v) === g).length;
 
   /** Giữ bộ lọc trạng thái khi đổi xe / nhóm. */
@@ -470,11 +468,17 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
           <VehicleStatusBadge status={v.status} />
         </div>
         <div className="flex flex-wrap gap-2">
-          {uploaded ? (
-            <Link to={`${ROUTES.vehicles}/${v.id}`} className={buttonVariants()}>
-              <Puzzle aria-hidden /> Soạn model và bộ phận
-            </Link>
-          ) : null}
+          <Link to={`${ROUTES.vehicles}/${v.id}`} className={buttonVariants()}>
+            {uploaded ? (
+              <>
+                <Puzzle aria-hidden /> Soạn model và bộ phận
+              </>
+            ) : (
+              <>
+                <MapPin aria-hidden /> Đặt chấm trên model
+              </>
+            )}
+          </Link>
           {draft ? (
             <Button variant="outline" onClick={() => setConfirmDelete(true)}>
               <Trash2 aria-hidden /> Xoá bản nháp
@@ -533,9 +537,6 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
               <Puzzle aria-hidden /> Bộ phận
               <Badge variant="secondary">{v.components.length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="anchors">
-              <MapPin aria-hidden /> Chấm trên model
-            </TabsTrigger>
           </TabsList>
           <TabsContent value="info">
             {/* key theo rowVersion: lưu xong hoặc có bản mới thì form nạp lại từ dữ liệu máy chủ */}
@@ -543,9 +544,6 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
           </TabsContent>
           <TabsContent value="components">
             <ComponentsTab vehicle={v} />
-          </TabsContent>
-          <TabsContent value="anchors">
-            <BuiltInAnchorTab vehicle={v} />
           </TabsContent>
         </Tabs>
       )}

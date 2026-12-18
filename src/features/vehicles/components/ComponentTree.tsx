@@ -60,6 +60,8 @@ interface ComponentTreeProps {
   onMove: (items: ComponentTreeItem[]) => void;
   /** Bật / tắt hiện cho học viên (con mắt cạnh tên); không có thì không hiện nút. */
   onToggleShown?: (component: VehicleComponent, show: boolean) => void;
+  /** Chỉ chọn, không kéo thả / menu (xe có sẵn: cây theo bản mô phỏng). */
+  readOnly?: boolean;
 }
 
 /** Cây bộ phận: kéo thả để xếp, menu của dòng (nút ⋯, chuột phải) cho bàn phím; mũi tên trái / phải gập, mở nhánh. */
@@ -76,6 +78,7 @@ export function ComponentTree({
   onSelect,
   onMove,
   onToggleShown,
+  readOnly = false,
 }: ComponentTreeProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [dragging, setDragging] = useState<string | null>(null);
@@ -160,8 +163,9 @@ export function ComponentTree({
             return (
               <Fragment key={c.id}>
                 <div
-                  draggable
+                  draggable={!readOnly}
                   onContextMenu={(e) => {
+                    if (readOnly) return;
                     e.preventDefault();
                     setMenu(c.id);
                   }}
@@ -224,7 +228,7 @@ export function ComponentTree({
                     onKeyDown={(e) => onKeyDown(e, index)}
                     className={cn(
                       'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl py-1.5 pl-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      onToggleShown ? 'pr-14' : 'pr-8',
+                      onToggleShown ? 'pr-14' : readOnly ? 'pr-2.5' : 'pr-8',
                       selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                   >
@@ -273,50 +277,52 @@ export function ComponentTree({
                       )}
                     </button>
                   ) : null}
-                  <DropdownMenu open={menu === c.id} onOpenChange={(on) => setMenu(on ? c.id : null)}>
-                    <DropdownMenuTrigger
-                      aria-label={`Việc khác với ${c.name}`}
-                      className={cn(
-                        'absolute right-1 grid size-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:opacity-100',
-                        selected
-                          ? 'text-primary-foreground'
-                          : 'text-muted-foreground opacity-0 group-hover:opacity-100',
-                      )}
-                    >
-                      <Ellipsis className="size-4" aria-hidden />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      onCloseAutoFocus={(e) => {
-                        if (keepFocus.current) e.preventDefault();
-                        keepFocus.current = false;
-                      }}
-                    >
-                      <DropdownMenuItem
-                        disabled={depth >= MAX_DEPTH}
-                        onSelect={() => {
-                          keepFocus.current = true;
-                          toggle(c.id, true);
-                          onAddInside(c.id);
+                  {readOnly ? null : (
+                    <DropdownMenu open={menu === c.id} onOpenChange={(on) => setMenu(on ? c.id : null)}>
+                      <DropdownMenuTrigger
+                        aria-label={`Việc khác với ${c.name}`}
+                        className={cn(
+                          'absolute right-1 grid size-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:opacity-100',
+                          selected
+                            ? 'text-primary-foreground'
+                            : 'text-muted-foreground opacity-0 group-hover:opacity-100',
+                        )}
+                      >
+                        <Ellipsis className="size-4" aria-hidden />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="start"
+                        onCloseAutoFocus={(e) => {
+                          if (keepFocus.current) e.preventDefault();
+                          keepFocus.current = false;
                         }}
                       >
-                        <CornerDownRight aria-hidden /> Thêm bộ phận con
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      {STEPS.map(({ direction, label, icon: Icon }) => {
-                        const items = menu === c.id ? stepComponent(components, c.id, direction) : null;
-                        return (
-                          <DropdownMenuItem
-                            key={direction}
-                            disabled={!items}
-                            onSelect={() => items && onMove(items)}
-                          >
-                            <Icon aria-hidden /> {label}
-                          </DropdownMenuItem>
-                        );
-                      })}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                        <DropdownMenuItem
+                          disabled={depth >= MAX_DEPTH}
+                          onSelect={() => {
+                            keepFocus.current = true;
+                            toggle(c.id, true);
+                            onAddInside(c.id);
+                          }}
+                        >
+                          <CornerDownRight aria-hidden /> Thêm bộ phận con
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {STEPS.map(({ direction, label, icon: Icon }) => {
+                          const items = menu === c.id ? stepComponent(components, c.id, direction) : null;
+                          return (
+                            <DropdownMenuItem
+                              key={direction}
+                              disabled={!items}
+                              onSelect={() => items && onMove(items)}
+                            >
+                              <Icon aria-hidden /> {label}
+                            </DropdownMenuItem>
+                          );
+                        })}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
                 {own.map((a) => (
                   <button

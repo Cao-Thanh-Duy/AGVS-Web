@@ -76,6 +76,7 @@ import {
 import { PlaybackClock } from '../utils/actionTimeline';
 import { ACTION_TEMPLATES, type ActionTemplate } from '../utils/actionTemplates';
 import { actionTool, byToolOrder } from '../utils/actionTools';
+import { withDescendants } from '../utils/componentTree';
 import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
@@ -191,16 +192,20 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     () => (motionKey === null ? null : motionKey.split('\n').filter(Boolean)),
     [motionKey],
   );
+  // Chọn bộ phận nhóm (vd. Cửa hông) thì tô cả mảnh của các bộ phận con: nhóm không có mảnh riêng (Duy 18/12)
+  const family = useMemo(() => withDescendants(components, selectedId), [components, selectedId]);
+  // Mảnh của bộ phận lấy từ model theo quy ước đi theo file: gán tay thì lần lấy cấu trúc sau ghi đè
+  const piecesFromModel = Boolean(selected && model?.parts.some((p) => p.code === selected.code));
   const toneOf = useCallback(
     (piece: string): PieceTone => {
       if (motionPieces) return motionPieces.includes(piece) ? 'selected' : 'plain';
       const owner = owners.get(piece)?.componentId;
-      if (piece === focused || (owner && owner === selectedId)) return 'selected';
+      if (piece === focused || (owner && family.has(owner))) return 'selected';
       if (!owner) return 'plain';
       if (hideAssigned) return 'hidden';
       return showAssigned ? 'assigned' : 'plain';
     },
-    [owners, focused, selectedId, hideAssigned, showAssigned, motionPieces],
+    [owners, focused, family, hideAssigned, showAssigned, motionPieces],
   );
 
   const blocker = useBlocker(
@@ -515,7 +520,9 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
     ? `Hoạt động “${action.draft?.title || 'chưa đặt tên'}” có thay đổi chưa được lưu.`
     : `Chữ bạn vừa sửa ở “${selected?.name ?? ''}” chưa được lưu.`;
   const freePiece = focused && !owners.has(focused) ? focused : null;
-  const shownPieces = motionPieces ?? (focused ? [focused] : (selected?.nodes ?? []));
+  const shownPieces =
+    motionPieces ??
+    (focused ? [focused] : components.filter((c) => family.has(c.id)).flatMap((c) => c.nodes ?? []));
   const editing = action.draft && selected && model ? action.draft : null;
 
   const dragHint =
@@ -563,7 +570,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
       icon: SquareMousePointer,
       keys: 'G',
       pressed: picking,
-      disabled: !model || !selected,
+      disabled: !model || !selected || piecesFromModel,
       run: () => startPicking(!picking),
     },
     {
@@ -1013,6 +1020,7 @@ export function VehicleEditor({ vehicle }: { vehicle: VehicleDetail }) {
               vehicle={vehicle}
               component={selected}
               picking={picking}
+              piecesFromModel={piecesFromModel}
               onPickingChange={startPicking}
               onRemovePiece={togglePiece}
               onDirtyChange={setDirty}

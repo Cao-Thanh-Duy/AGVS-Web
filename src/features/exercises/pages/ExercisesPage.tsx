@@ -1,4 +1,18 @@
-import { Ban, Copy, Eye, Pencil, Plus, Search, Send, Trash2, Undo2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowDownAZ,
+  ArrowUp,
+  ArrowUpDown,
+  Ban,
+  Copy,
+  Eye,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -17,6 +31,7 @@ import { FilterPills, type FilterPillOption } from '@/shared/components/FilterPi
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate } from '@/shared/utils/format';
+import { cn } from '@/shared/utils/cn';
 import { scenarioDisplayCode } from '@/shared/utils/scenarioCode';
 
 import {
@@ -44,11 +59,18 @@ const STATUS_OPTIONS: FilterPillOption<ExerciseVersionStatus | ''>[] = [
   })),
 ];
 
+/** Mới nhất trước (Duy 19/12: bài vừa tạo / sửa lên đầu); `updatedAt` = cũ nhất trước; `code` = theo mã bài như Unity (Duy 01/12). */
+const SORTS = ['-updatedAt', 'updatedAt', 'code'] as const;
+type Sort = (typeof SORTS)[number];
+const DEFAULT_SORT: Sort = '-updatedAt';
+
 /** W-07 Exercise Management (SRS 3.6.1): danh sách, lọc, tạo mới, sửa, nhân bản (BR-39). */
 export function ExercisesPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
+  const sortParam = params.get('sort');
+  const sort: Sort = SORTS.find((s) => s === sortParam) ?? DEFAULT_SORT;
   const filters: ExerciseFilters = {
     page: Number(params.get('page') ?? 1) || 1,
     pageSize: PAGE_SIZE,
@@ -56,8 +78,7 @@ export function ExercisesPage() {
     vehicleId: params.get('vehicle') ?? undefined,
     status: (params.get('status') as ExerciseVersionStatus | null) ?? undefined,
     purpose: (params.get('purpose') as ExercisePurpose | null) ?? undefined,
-    // Duy 01/12: danh sách theo mã bài như Unity, không theo ngày sửa
-    sort: 'code',
+    sort,
   };
   const list = useExercises(filters);
   const vehicles = useVehicles();
@@ -168,7 +189,15 @@ export function ExercisesPage() {
   const columns: DataTableColumn<ExerciseSummary>[] = [
     {
       key: 'name',
-      header: 'Bài tập',
+      header: (
+        <SortButton
+          label="Bài tập"
+          active={sort === 'code'}
+          icon={sort === 'code' ? ArrowDownAZ : ArrowUpDown}
+          title={sort === 'code' ? 'Đang xếp theo mã bài, bấm để về mới nhất trước' : 'Xếp theo mã bài'}
+          onClick={() => setFilter('sort', sort === 'code' ? '' : 'code')}
+        />
+      ),
       cell: (e) => (
         <div className="grid gap-0.5">
           <span className="font-medium">{e.name}</span>
@@ -249,7 +278,17 @@ export function ExercisesPage() {
     },
     {
       key: 'updated',
-      header: 'Cập nhật',
+      header: (
+        <SortButton
+          label="Cập nhật"
+          active={sort !== 'code'}
+          icon={sort === 'updatedAt' ? ArrowUp : sort === '-updatedAt' ? ArrowDown : ArrowUpDown}
+          title={
+            sort === '-updatedAt' ? 'Mới nhất trước, bấm để xếp cũ nhất trước' : 'Bấm để xếp mới nhất trước'
+          }
+          onClick={() => setFilter('sort', sort === '-updatedAt' ? 'updatedAt' : '')}
+        />
+      ),
       cell: (e) => <span className="font-mono text-xs">{formatDate(e.updatedAt)}</span>,
       className: 'hidden w-28 lg:table-cell',
     },
@@ -441,4 +480,35 @@ export function ExercisesPage() {
 
 function ActionIcon({ icon: Icon }: { icon: typeof Send }) {
   return <Icon aria-hidden />;
+}
+
+/** Tiêu đề cột bấm được để đổi cách xếp; mũi tên cho biết đang xếp theo cột này và chiều nào. */
+function SortButton({
+  label,
+  active,
+  icon: Icon,
+  title,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  icon: typeof ArrowDown;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={`${label}: ${title}`}
+      className={cn(
+        '-mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+        active ? 'text-foreground' : 'text-muted-foreground',
+      )}
+    >
+      {label}
+      <Icon className={cn('size-3.5', !active && 'opacity-60')} aria-hidden />
+    </button>
+  );
 }

@@ -66,6 +66,11 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-BAI-TAP-SAP-THEO-NGAY · W-07 mới nhất trước, bấm cột để đổi cách xếp
+
+**Đã làm** (nhánh `feature/WEB-BAI-TAP-SAP-THEO-NGAY`; Duy 19/12: bài vừa tạo đang ở cuối, muốn lên đầu; cột ngày có nút xếp mới nhất / cũ nhất): W-07 mặc định `sort=-updatedAt` (bài vừa tạo / sửa lên đầu — thay cách xếp theo mã của Duy 01/12). Tiêu đề cột **Cập nhật** là nút: bấm đổi mới nhất ↔ cũ nhất trước (mũi tên xuống / lên). Tiêu đề **Bài tập** bấm để xếp theo mã bài như Unity (bấm lại về mới nhất). Cách xếp giữ trên URL (`?sort=updatedAt|code`, trống = mới nhất), đổi cách xếp về trang 1. Backend sẵn có `sort`, không đổi.
+**Kiểm tra**: typecheck, lint, build sạch. Chrome (mock): tải trang gửi `sort=-updatedAt`; bấm Cập nhật → `updatedAt`; bấm Bài tập → `code`; bấm Cập nhật → về `-updatedAt`, URL bỏ `sort`.
+
 ### 2026-12-19 · WEB-DEN-SANG-CHAY-THU · Đèn bật thấy được khi chạy thử; bật Hiện cho học viên lưu kèm chữ chưa lưu
 
 **Đã làm** (nhánh `fix/WEB-DEN-SANG-CHAY-THU`; Duy 19/12, xe F16E trên VPS):

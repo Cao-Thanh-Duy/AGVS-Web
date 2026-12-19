@@ -84,11 +84,12 @@ import { pieceOwners } from '../utils/pieces';
 
 import { ActionEditor } from './ActionEditor';
 import { ActionList } from './ActionList';
-import { ComponentPanel } from './ComponentPanel';
+import { ComponentPanel, type ComponentPanelHandle } from './ComponentPanel';
 import { ActionOutline } from './ActionOutline';
 import { ComponentTree } from './ComponentTree';
 import { EditorHeader, type EditorStage } from './EditorHeader';
 import { EditorToolbar, ToolButton, type Tool } from './EditorToolbar';
+import { SideTab } from './SideTab';
 import { ModelDialog } from './ModelDialog';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
 import { NewComponentDialog } from './NewComponentDialog';
@@ -112,6 +113,7 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
   const thumbnail = useSetThumbnail(vehicle.id);
   const actions = useActions(vehicle.id);
   const setShown = useSetComponentStatus(vehicle.id);
+  const panel = useRef<ComponentPanelHandle>(null);
   const setAnchor = useSetAnchor(vehicle.id);
   const actionTypes = useActionTypes();
   const saving = useIsMutating() > 0;
@@ -330,6 +332,8 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
 
   /** Hiện / ẩn bộ phận với học viên (contract.61): bật con thì máy chủ bật luôn các cấp cha. */
   async function toggleShown(c: VehicleComponent, show: boolean) {
+    // Bộ phận đang mở ở cột phải: đi qua cột phải để chữ đang soạn được kiểm và lưu trước khi hiện
+    if (panel.current && c.id === selectedId) return panel.current.setShown(show);
     try {
       await setShown.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
       toast.success(show ? `Học viên thấy ${c.name}.` : `Đã ẩn ${c.name} với học viên.`);
@@ -1069,6 +1073,7 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
             <ComponentPanel
               key={selected.id}
               formRef={form}
+              handle={panel}
               vehicle={vehicle}
               component={selected}
               picking={picking}
@@ -1159,32 +1164,5 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
         onConfirm={() => blocker.proceed?.()}
       />
     </div>
-  );
-}
-
-function SideTab({
-  label,
-  count,
-  active,
-  onClick,
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={cn(
-        'h-8 min-w-0 flex-1 cursor-pointer truncate rounded-xl px-2 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'bg-muted' : 'text-muted-foreground hover:bg-muted/60',
-      )}
-    >
-      {label} <span className="font-mono font-normal text-muted-foreground">{count}</span>
-    </button>
   );
 }

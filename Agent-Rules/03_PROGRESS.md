@@ -66,6 +66,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-DEN-SANG-CHAY-THU · Đèn bật thấy được khi chạy thử; bật Hiện cho học viên lưu kèm chữ chưa lưu
+
+**Đã làm** (nhánh `fix/WEB-DEN-SANG-CHAY-THU`; Duy 19/12, xe F16E trên VPS):
+
+- Hoạt động đèn (LIGHT, kể cả hoạt động nháp "Bật …" lấy từ model) chạy thử không thấy gì: chỉ đổi màu phát sáng, kính đèn trắng trên thân trắng không có bloom nên không khác. `ModelAnimator` thêm quầng sáng (Sprite cộng sáng, gradient tròn) ở tâm mảnh đèn đang bật, cỡ 2,2 lần mảnh; màu theo tham số `color`, không có thì màu kính nếu đậm (đèn hậu, xi nhan) hoặc vàng ấm. Quầng kéo về phía camera nửa cỡ để mặt thân xe không cắt nửa quầng, không nhận bấm chọn; tắt / hết hoạt động / `reset` thì gỡ.
+- Điền vị trí, chức năng xong chưa bấm Lưu mà bật Hiện cho học viên thì Backend từ chối ("chưa có vị trí, chức năng" — máy chủ xét chữ đã lưu). `ComponentPanel`: bật hiện thì kiểm chữ đang soạn theo luật đang hiện (thiếu thì đánh dấu ô, báo một câu), chữ đổi thì lưu trước rồi mới bật. Nút con mắt ở cây bộ phận (màn soạn xe mới và xe có sẵn) với bộ phận đang mở ở cột phải đi qua cùng đường (`ComponentPanelHandle`).
+- Màn Quản lý ▸ Bộ phận của xe có sẵn (`BuiltInEditor`) cùng bố cục màn soạn xe tự thêm (Duy 19/12, ảnh F16E): thanh công cụ (`EditorToolbar`: chế độ Bộ phận, Về góc mở đầu, Phóng tới phần đang chọn — phím F, gập cột trái / phải), đầu cột trái là tab "Bộ phận N" (`SideTab` tách ra file riêng, dùng chung), cây không còn đánh số; cột gập được như màn soạn.
+  **Kiểm tra**: typecheck, lint sạch. Trang thử tạm (Vite + Chrome GPU thật): hộp trắng có đèn trắng và đèn đỏ, chạy LIGHT → quầng vàng ấm / đỏ quanh đèn, tắt thì hết. Bật hiện khi chưa lưu: chưa chạy được trên trình duyệt (mock không có bộ phận khớp model ở màn soạn) — Duy kiểm trên VPS.
+
 ### 2026-12-19 · WEB-NEN-MODEL-3D · Nén ảnh bề mặt model 3D về 1024 px
 
 **Đã làm** (nhánh `feature/WEB-NEN-MODEL-3D` từ develop; Duy 19/12 sau WEB-KHUNG-3D-DUNG-CHUNG): 23 ảnh 2048 px của F16D khiến lúc đẩy model lên GPU

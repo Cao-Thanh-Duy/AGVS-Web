@@ -1869,6 +1869,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses/{courseId}/report/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Bản tổng kết khoá học PDF / CSV (contract.65)
+         * @description Cùng số liệu và phạm vi với GET /courses/{courseId}/report: giảng viên chỉ các lớp của mình trong khoá, Training Manager mọi lớp.
+         *     PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp. CSV: mỗi dòng một học viên × một lớp
+         *     (courseCode, className, instructor, classStatus, username, fullName, attempted, passed, assigned, averageScore, timePct, level).
+         */
+        get: operations["exportCourseReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classes/{classId}": {
         parameters: {
             query?: never;
@@ -7965,6 +7989,34 @@ export interface operations {
                     "application/json": components["schemas"]["CourseReport"];
                 };
             };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    exportCourseReport: {
+        parameters: {
+            query?: {
+                format?: "PDF" | "CSV";
+            };
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };

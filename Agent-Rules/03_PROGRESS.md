@@ -66,6 +66,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-XUAT-BAO-CAO-KHOA · Xuất bản tổng kết khoá PDF / CSV (contract.65)
+
+**Đã làm** (nhánh `feature/WEB-XUAT-BAO-CAO-KHOA`; Backend #292; Hoàng 19/12: làm thêm xuất báo cáo cấp độ khoá học): `gen:api` theo contract.65. Trang khoá học ▸ Báo cáo tổng kết khoá có nút **Xuất PDF** / **Xuất CSV** (`useCourseReportFile`, tên file do máy chủ đặt). PDF: ô tổng cả khoá, bảng các lớp, xếp loại theo lớp, học viên từng lớp; CSV mỗi dòng một học viên × một lớp. Giảng viên chỉ nhận lớp của mình.
+**Kiểm tra**: typecheck, lint sạch. Backend #292 local: API trả PDF, CSV Khoá chung cho Training Manager và giảng viên. **Chưa kiểm**: bấm nút trên trình duyệt.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-19 · WEB-HOAT-DONG-GON · Chế độ Hoạt động gọn, ô chữ tự giãn
 
 **Đã làm** (nhánh `feature/WEB-HOAT-DONG-GON`; Hoàng 19/12: phần hoạt động rối quá, thiết kế lại đơn giản; ô chữ nhiều thì tự giãn):

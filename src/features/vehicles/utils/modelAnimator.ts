@@ -1,9 +1,13 @@
 import {
+  AdditiveBlending,
   Box3,
+  CanvasTexture,
   Color,
   Matrix4,
   PropertyBinding,
   Quaternion,
+  Sprite,
+  SpriteMaterial,
   Vector3,
   type AnimationClip,
   type Material,
@@ -99,6 +103,8 @@ export class ModelAnimator {
   private readonly rest = new Map<Object3D, Rest>();
   private readonly meshBoxes = new Map<Object3D, Box3>();
   private readonly painted = new Map<string, Material>();
+  /** Quầng sáng của đèn đang bật: chỉ đổi màu phát sáng thì đèn trắng trên thân trắng không thấy khác. */
+  private readonly halos = new Map<Mesh, Sprite>();
   private readonly clipTargets = new Map<AnimationClip, Object3D[]>();
   private moved = new Set<Object3D>();
   private readonly scene: Object3D;
@@ -503,10 +509,43 @@ export class ModelAnimator {
       };
       mesh.material = Array.isArray(original) ? original.map(shade) : shade(original);
     }
+    this.light(lamps);
+  }
+
+  private light(lamps: Map<Mesh, { on: boolean; color: string | null }>) {
+    for (const [mesh, halo] of this.halos)
+      if (!lamps.get(mesh)?.on) {
+        halo.removeFromParent();
+        this.halos.delete(mesh);
+      }
+    for (const [mesh, lamp] of lamps) {
+      const box = this.meshBoxes.get(mesh);
+      if (!lamp.on || !box || this.halos.has(mesh)) continue;
+      const halo = new Sprite(haloMaterial(lamp.color ?? lampColor(this.materials.get(mesh))));
+      const size = box.getSize(new Vector3());
+      halo.scale.setScalar(Math.max(size.x, size.y, size.z, 0.12) * 2.2);
+      const center = box.getCenter(new Vector3());
+      const reach = halo.scale.x * 0.5;
+      // Kéo quầng về phía camera nửa cỡ quầng: đặt đúng tâm thì mặt thân xe cắt mất nửa quầng; vật khác che phía trước vẫn che
+      halo.onBeforeRender = (_renderer, _scene, camera) => {
+        const toward = camera.getWorldPosition(new Vector3()).sub(center).normalize().multiplyScalar(reach);
+        halo.position.copy(
+          halo.parent ? halo.parent.worldToLocal(center.clone().add(toward)) : center.clone().add(toward),
+        );
+        halo.updateMatrixWorld();
+      };
+      halo.renderOrder = 10;
+      // Không chặn bấm chọn mảnh phía sau quầng
+      halo.raycast = () => undefined;
+      this.scene.add(halo);
+      this.halos.set(mesh, halo);
+    }
   }
 
   /** Về tư thế và vật liệu gốc, bỏ các bản sao vật liệu. */
   reset() {
+    for (const halo of this.halos.values()) halo.removeFromParent();
+    this.halos.clear();
     for (const object of this.moved) this.toRest(object);
     this.moved.clear();
     this.scene.updateMatrixWorld();
@@ -533,6 +572,49 @@ function glowing(material: Material, light: string | Color): Material {
     copy.emissive.multiplyScalar(1.6);
   }
   return copy;
+}
+
+let haloTexture: CanvasTexture | null = null;
+const haloMaterials = new Map<string, SpriteMaterial>();
+
+/** Quầng tròn mờ dần ra mép, cộng sáng lên nền; dùng chung theo màu. */
+function haloMaterial(color: string): SpriteMaterial {
+  const cached = haloMaterials.get(color);
+  if (cached) return cached;
+  if (!haloTexture) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const context = canvas.getContext('2d');
+    const gradient = context?.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient?.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient?.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+    gradient?.addColorStop(1, 'rgba(255,255,255,0)');
+    if (context && gradient) {
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 64, 64);
+    }
+    haloTexture = new CanvasTexture(canvas);
+  }
+  const material = new SpriteMaterial({
+    map: haloTexture,
+    color,
+    blending: AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  haloMaterials.set(color, material);
+  return material;
+}
+
+/** Màu quầng khi hoạt động không đặt màu: màu kính đèn nếu đậm (đèn hậu đỏ, xi nhan cam), còn kính trắng / xám thì vàng ấm. */
+function lampColor(material: Material | Material[] | undefined): string {
+  const first = Array.isArray(material) ? material[0] : material;
+  const color = (first as (Material & { color?: Color }) | undefined)?.color;
+  if (!color) return '#ffe9a8';
+  const hsl = { h: 0, s: 0, l: 0 };
+  color.getHSL(hsl);
+  return hsl.s > 0.35 ? `#${color.clone().offsetHSL(0, 0, 0.15).getHexString()}` : '#ffe9a8';
 }
 
 export const roundVector = (v: Vector3): Vector => v.toArray().map((x) => Math.round(x * 1000) / 1000);

@@ -3766,18 +3766,22 @@ export interface components {
             };
             /** @description contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20) */
             groups?: components["schemas"]["MistakeGroupWeight"][] | null;
-            /** @description contract.56 — mốc xếp loại: Giỏi = điểm ≥ excellentScore và thời gian ≤ excellentTimePct %; Khá tương tự; Trung bình = đạt và thời gian ≤ averageTimePct %; còn lại Cần luyện thêm. Bỏ trống khi lưu = giữ nguyên */
+            /** @description contract.66 (Hoàng 19/12) — mốc xếp loại, thời gian xếp riêng không ảnh hưởng điểm. Từng bài / lượt: không đạt = Cần luyện thêm, đạt thì điểm ≥ excellentScore Giỏi, ≥ goodScore Khá, còn lại Trung bình. Tổng kết học viên (lớp, khoá): điểm TB theo trọng số bài giao (bài quá hạn / đã đóng chưa làm tính 0) ≥ summaryExcellentScore Giỏi, ≥ summaryGoodScore Khá, ≥ summaryAverageScore Trung bình, còn lại Cần luyện thêm (0 ≤ TB ≤ Khá ≤ Giỏi ≤ 100). Thời gian: % thời gian ước tính ≤ fastTimePct Nhanh, ≤ onTimePct Đúng giờ, còn lại Chậm (10 ≤ fast ≤ onTime ≤ 300). Bỏ trống khi lưu = giữ nguyên */
             levels?: {
                 /** @example 90 */
                 excellentScore: number;
                 /** @example 80 */
-                excellentTimePct: number;
-                /** @example 80 */
                 goodScore: number;
+                /** @example 80 */
+                summaryExcellentScore: number;
+                /** @example 65 */
+                summaryGoodScore: number;
+                /** @example 50 */
+                summaryAverageScore: number;
+                /** @example 80 */
+                fastTimePct: number;
                 /** @example 100 */
-                goodTimePct: number;
-                /** @example 120 */
-                averageTimePct: number;
+                onTimePct: number;
             } | null;
             /** @description contract.52 — trọng số giai đoạn: default = mặc định khi người soạn không chọn, [min, max] = khoảng người soạn được chọn (số nguyên, 1 ≤ min ≤ default ≤ max ≤ 10). Bỏ trống khi lưu = giữ nguyên */
             stageWeight?: {
@@ -4054,10 +4058,15 @@ export interface components {
          */
         ClassStatus: "ACTIVE" | "ARCHIVED" | "PLANNED";
         /**
-         * @description contract.56 — xếp loại theo điểm và % thời gian ước tính (mốc ở ScoringSettings.levels); null = chưa xếp loại
+         * @description contract.56 / .66 — xếp loại theo điểm (mốc ở ScoringSettings.levels); null = chưa xếp loại
          * @enum {string|null}
          */
         ProficiencyLevel: "EXCELLENT" | "GOOD" | "AVERAGE" | "NEEDS_PRACTICE" | null;
+        /**
+         * @description contract.66 — xếp loại thời gian so với thời gian ước tính (Nhanh / Đúng giờ / Chậm), riêng với xếp loại điểm; null = không có thời gian
+         * @enum {string|null}
+         */
+        TimeRating: "FAST" | "ON_TIME" | "SLOW" | null;
         /** @description contract.56 — số học viên theo xếp loại; unrated = chưa có bài nào xếp loại được */
         LevelCounts: {
             excellent: number;
@@ -4698,6 +4707,7 @@ export interface components {
             level?: components["schemas"]["ProficiencyLevel"];
             /** @description contract.56 — thời gian làm so với ước tính (%) */
             timePct?: number | null;
+            timeRating?: components["schemas"]["TimeRating"];
             /** @description contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên */
             canComment?: boolean;
             /** @description contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt */
@@ -4842,6 +4852,7 @@ export interface components {
             level?: components["schemas"]["ProficiencyLevel"];
             /** @description contract.56 — thời gian làm so với thời gian ước tính của bài (%) */
             timePct?: number | null;
+            timeRating?: components["schemas"]["TimeRating"];
         };
         TraineeResultPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["TraineeResult"][];
@@ -4888,6 +4899,7 @@ export interface components {
             /** @description Số bài giao đã làm ít nhất một lượt */
             attemptedCount: number;
             passedCount: number;
+            /** @description contract.66 — điểm trung bình theo trọng số bài giao; bài quá hạn không cho làm trễ hoặc đã đóng mà chưa làm tính 0 */
             averageScore: number | null;
             /** Format: date-time */
             lastAttemptAt: string | null;
@@ -4896,9 +4908,11 @@ export interface components {
             /** @description Số bài luyện tập đã tự làm ngoài lớp */
             selfPracticeCount: number;
             cells: components["schemas"]["ProgressCell"][];
-            /** @description contract.56 — trung bình có trọng số xếp loại các bài (Giỏi 3, Khá 2, Trung bình 1, Cần luyện thêm 0; ≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình); bài đã đóng hoặc quá hạn không cho làm trễ mà chưa làm tính Cần luyện thêm; null = chưa bài nào xếp loại được */
+            /** @description contract.66 — xếp loại tổng kết theo averageScore (mốc summary* ở ScoringSettings.levels); null = chưa có điểm */
             level?: components["schemas"]["ProficiencyLevel"];
+            /** @description trung bình theo trọng số bài giao của % thời gian ước tính */
             timePct?: number | null;
+            timeRating?: components["schemas"]["TimeRating"];
         };
         ProgressCell: {
             /** Format: uuid */
@@ -4920,6 +4934,7 @@ export interface components {
             level?: components["schemas"]["ProficiencyLevel"];
             /** @description contract.56 — thời gian làm so với thời gian ước tính của bài (%) */
             timePct?: number | null;
+            timeRating?: components["schemas"]["TimeRating"];
         };
         ResultSummary: {
             /** @example 32 */

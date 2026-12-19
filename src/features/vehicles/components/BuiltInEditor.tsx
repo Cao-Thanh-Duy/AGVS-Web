@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, Crosshair, Home, Layers, LoaderCircle, PanelLeft, PanelRight } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -7,17 +7,21 @@ import { toast } from 'sonner';
 import { StateBox } from '@/shared/components/StateBox';
 import { MEDIA } from '@/shared/constants/media';
 import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/utils/cn';
 
 import { authoringErrors, useSetAnchor } from '../api/authoringApi';
 import { useSetComponentStatus } from '../api/vehiclesApi';
 import { usePanelSize } from '../hooks/usePanelSize';
+import { useShortcuts } from '../hooks/useShortcuts';
 import { nounOf, type Vector, type VehicleComponent, type VehicleDetail } from '../types';
 import { PlaybackClock } from '../utils/actionTimeline';
 
 import type { AnchorTarget } from './AnchorMarker';
 import { ComponentPanel, type ComponentPanelHandle } from './ComponentPanel';
 import { ComponentTree } from './ComponentTree';
+import { EditorToolbar, ToolButton, type Tool } from './EditorToolbar';
 import { ResizeHandle } from './ResizeHandle';
+import { SideTab } from './SideTab';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 import { ViewerPane } from './ViewerPane';
@@ -151,6 +155,30 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
     }
   }
 
+  // Cùng thanh công cụ với màn soạn xe tự thêm; xe có sẵn chỉ có chế độ Bộ phận và các nút xem
+  const modes: Tool[] = [
+    { id: 'mode-parts', short: 'Bộ phận', label: 'Bộ phận', icon: Layers, pressed: true, run: () => {} },
+  ];
+  const selectedPieces = selected?.nodes ?? [];
+  const viewTools: Tool[] = [
+    {
+      id: 'home',
+      label: 'Về góc mở đầu',
+      icon: Home,
+      disabled: !parts,
+      run: () => viewer.current?.focus([]),
+    },
+    {
+      id: 'focus',
+      label: 'Phóng tới phần đang chọn',
+      icon: Crosshair,
+      keys: 'F',
+      disabled: selectedPieces.length === 0,
+      run: () => viewer.current?.focus(selectedPieces),
+    },
+  ];
+  useShortcuts(viewTools);
+
   return (
     <div className="flex flex-col gap-2 lg:-mb-5 lg:h-[calc(100dvh-6.25rem)] lg:min-h-[34rem]">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -172,6 +200,36 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
           bấm.
         </p>
       </header>
+      <EditorToolbar
+        start={
+          <div className="flex shrink-0 gap-0.5 rounded-xl bg-muted/60">
+            {modes.map((t) => (
+              <ToolButton key={t.id} tool={t} />
+            ))}
+          </div>
+        }
+        groups={[viewTools]}
+        end={
+          <span className="hidden lg:flex">
+            <ToolButton
+              tool={{
+                id: 'left',
+                label: left.open ? 'Gập cột trái' : 'Mở cột trái',
+                icon: PanelLeft,
+                run: left.toggle,
+              }}
+            />
+            <ToolButton
+              tool={{
+                id: 'right',
+                label: right.open ? 'Gập cột phải' : 'Mở cột phải',
+                icon: PanelRight,
+                run: right.toggle,
+              }}
+            />
+          </span>
+        }
+      />
 
       {data.isPending ? (
         <StateBox>
@@ -189,11 +247,14 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
         >
           <section
             aria-label="Cấu trúc"
-            className="flex max-h-96 min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:max-h-none lg:w-(--left) lg:shrink-0"
+            className={cn(
+              'flex max-h-96 min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:max-h-none lg:w-(--left) lg:shrink-0',
+              !left.open && 'lg:hidden',
+            )}
           >
-            <p className="flex h-10 items-center gap-1.5 px-4 text-xs font-semibold">
-              Bộ phận <span className="font-mono text-muted-foreground">{components.length}</span>
-            </p>
+            <div role="tablist" aria-label="Cột trái" className="flex gap-1 p-2 pb-1">
+              <SideTab label="Bộ phận" count={components.length} active onClick={() => {}} />
+            </div>
             <ComponentTree
               components={components}
               selectedId={selectedId}
@@ -208,10 +269,9 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               onMove={() => {}}
               onToggleShown={(c, show) => void toggleShown(c, show)}
               readOnly
-              numbered
             />
           </section>
-          <ResizeHandle panel={left} side="left" label="Bề rộng cột trái" />
+          {left.open ? <ResizeHandle panel={left} side="left" label="Bề rộng cột trái" /> : null}
 
           <ViewerPane
             ref={viewer}
@@ -229,11 +289,14 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
             clock={clock}
             anchor={anchorTarget}
           />
-          <ResizeHandle panel={right} side="right" label="Bề rộng cột phải" />
+          {right.open ? <ResizeHandle panel={right} side="right" label="Bề rộng cột phải" /> : null}
 
           <section
             aria-label="Thuộc tính"
-            className="flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-card lg:w-(--right) lg:shrink-0"
+            className={cn(
+              'flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-card lg:w-(--right) lg:shrink-0',
+              !right.open && 'lg:hidden',
+            )}
           >
             {selected ? (
               <ComponentPanel

@@ -1,6 +1,13 @@
-import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import {
+  ContactShadows,
+  Environment,
+  Lightformer,
+  OrbitControls,
+  PerspectiveCamera,
+  useGLTF,
+} from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box3,
   type Group,
@@ -11,6 +18,7 @@ import {
 } from 'three';
 
 import { MEDIA } from '@/shared/constants/media';
+import { GLView } from '@/shared/three/GLView';
 
 import type { VehicleId } from '../vehicles';
 
@@ -97,15 +105,16 @@ function GroundRing({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-/** Khung 3D: xe xoay chậm, kéo chuột / vuốt để xoay; không phóng to để trang vẫn cuộn được bằng con lăn. */
+/**
+ * Khung 3D: xe xoay chậm, kéo chuột / vuốt để xoay; không phóng to để trang vẫn cuộn được bằng con lăn.
+ * Vẽ bằng bộ vẽ WebGL dùng chung (shared/three), không tạo WebGL riêng.
+ */
 export function VehicleStage({ vehicle, active, reducedMotion, onReady }: VehicleStageProps) {
+  // Kéo xoay nghe chuột trên chính canvas của khung
+  const [surface, setSurface] = useState<HTMLCanvasElement | null>(null);
   return (
-    <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [6.2, 2.5, 6.6], fov: 30, near: 0.1, far: 60 }}
-      frameloop={active ? 'always' : 'never'}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-    >
+    <GLView ref={setSurface} visible={active}>
+      <PerspectiveCamera makeDefault position={[6.2, 2.5, 6.6]} fov={30} near={0.1} far={60} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[5, 8, 4]} intensity={1.6} />
       <directionalLight position={[-6, 3, -4]} intensity={0.5} color="#9fb4ff" />
@@ -141,17 +150,20 @@ export function VehicleStage({ vehicle, active, reducedMotion, onReady }: Vehicl
       <GroundRing reducedMotion={reducedMotion} />
       <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.6} far={4} resolution={1024} />
 
-      <OrbitControls
-        target={[0, 0.9, 0]}
-        enableZoom={false}
-        enablePan={false}
-        enableDamping
-        autoRotate={!reducedMotion}
-        autoRotateSpeed={0.9}
-        minPolarAngle={0.95}
-        maxPolarAngle={1.42}
-      />
-    </Canvas>
+      {surface ? (
+        <OrbitControls
+          domElement={surface}
+          target={[0, 0.9, 0]}
+          enableZoom={false}
+          enablePan={false}
+          enableDamping
+          autoRotate={!reducedMotion}
+          autoRotateSpeed={0.9}
+          minPolarAngle={0.95}
+          maxPolarAngle={1.42}
+        />
+      ) : null}
+    </GLView>
   );
 }
 

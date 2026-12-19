@@ -14,13 +14,14 @@ export const MEDIA = {
   brand: {
     launcher: media('/media/images/brand/launcher-logo.png'),
   },
-  // Model 3D xuất từ project Unity (tools/vehicles-3d), nén Draco — giải nén bằng /draco/ (tự host, chạy offline)
+  // Model 3D xuất từ project Unity (tools/vehicles-3d), nén Draco, ảnh bề mặt tối đa 1024 px (gltf-transform resize + draco, giữ
+  // nguyên node) — giải nén bằng /draco/ (tự host, chạy offline)
   models: {
     f16d: media('/media/models/f16d.glb'),
     f4d: media('/media/models/f4d.glb'),
   },
   // Model + chấm mặc định của 5 xe / thiết bị có sẵn ở màn Tìm hiểu, Unity xuất (AGVS ▸ Portal ▸ Xuất model 5 xe có sẵn cho Web), nén
-  // Draco + WebP bằng gltf-transform: W-04 tab Chấm trên model (contract.64). Theo mã xe của Backend.
+  // Draco + WebP 1024 px bằng gltf-transform: W-04 tab Chấm trên model (contract.64). Theo mã xe của Backend.
   explore: {
     parts: media('/media/models/explore/explore-parts.json'),
     model: (vehicleCode: string) => media(`/media/models/explore/${vehicleCode.toLowerCase()}.glb`),

@@ -66,6 +66,32 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-NEN-MODEL-3D · Nén ảnh bề mặt model 3D về 1024 px
+
+**Đã làm** (nhánh `feature/WEB-NEN-MODEL-3D` từ develop; Duy 19/12 sau WEB-KHUNG-3D-DUNG-CHUNG): 23 ảnh 2048 px của F16D khiến lúc đẩy model lên GPU
+tốn ~470 MB bộ nhớ đồ hoạ, nên lần đầu mở khung 3D khựng. Thu ảnh bề mặt về tối đa 1024 px (WebP), nén lại Draco, **giữ nguyên node, tên node,
+thứ tự** (màn soạn tra tên theo chỉ số node; khung bao, dáng xe không đổi): `npx @gltf-transform/cli resize <in> <tmp> --width 1024 --height 1024`
+rồi `npx @gltf-transform/cli draco <tmp> <out>`. Áp cho `models/f16d.glb` 6,42 → 2,97 MB, `f4d.glb` 2,41 → 1,41 MB, `explore/f16d.glb`
+10,62 → 4,58 MB, `explore/f4d.glb` 2,09 → 1,83 MB (dolly, cần kéo không có ảnh > 1024 nên giữ). Bộ nhớ GPU ước tính F16D 468 → 159 MB, F16D
+Tìm hiểu 652 → 216 MB. Đã thử `optimize` (gộp lưới 519 → 42) nhưng gộp giữ phép xoay của node làm hộp bao đổi, xe F16D to hơn bản đã duyệt — bỏ.
+**Kiểm tra**: build sạch; so tên node từng file trước / sau giống hệt. Chrome headless GPU thật: landing tải lần đầu 3,0 → 2,1 s, long task
+1,9 → 0,9 s (localhost, trên VPS còn đỡ thêm phần tải 6,4 → 3,0 MB). Ảnh F16D / F4D ở hero giống bản cũ; màn Thông tin xe (mock) hiện model F16D Tìm hiểu.
+**Lưu ý**: xuất lại model từ Unity thì chạy lại 2 lệnh trên.
+
+### 2026-12-19 · WEB-KHUNG-3D-DUNG-CHUNG · Một bộ vẽ WebGL dùng chung cho các khung 3D
+
+**Đã làm** (nhánh `feature/WEB-KHUNG-3D-DUNG-CHUNG` từ develop; Duy 19/12: chuyển tab có model bị giật, chọn cách gộp một khung vẽ cho cả Portal và landing):
+`shared/three/` — `sharedRoot.ts` dựng một root r3f trên canvas ngoài DOM ở lần đầu có khung 3D và giữ suốt phiên; `GLView` là `<canvas>` 2D thường
+nằm đúng chỗ trong trang, cảnh của nó gửi sang root chung (`slotStore`); `SharedScene` mỗi khung hình vẽ từng khung vào góc bộ đệm WebGL rồi
+`drawImage` sang canvas 2D (nên lớp chồng, bo góc, độ mờ, cuộn khuất dưới thanh trên cùng giữ như cũ — không dùng drei `View` vì canvas phủ cả cửa sổ
+vẽ đè header landing). Không còn khung nào thì `frameloop` = `never`. `VehicleModelStage` (đăng nhập, Tổng quan, thẻ xe W-04, `VehicleBrief`) và
+`VehicleStage` (hero landing, `OrbitControls` nghe trên canvas của khung) chuyển sang `GLView`; `VehicleModelView` giữ ảnh tĩnh tới khi model dựng xong,
+lỗi cảnh một khung thì khung đó về ảnh. Khung soạn `ModelViewer` (W-04 soạn xe) vẫn `<Canvas>` riêng: chọn mảnh, tay cầm, `Html`, chụp ảnh đại diện.
+**Kiểm tra**: typecheck, lint, build sạch. Chrome headless GPU thật (Intel UHD), so bản develop: chuyển landing ↔ đăng nhập trước khựng 1,0–1,8 s mỗi lần,
+nay khung chậm nhất 56–132 ms, long task 0 (lần đầu vào đăng nhập 0,76 s do dựng cảnh mới); Portal mock (vai TM) Kịch bản → Xe và thiết bị trước khựng
+0,66 s, nay 35 ms. Ảnh: landing kéo xoay được, cuộn xuống header che đúng; đăng nhập, thẻ xe W-04 bo góc đúng.
+**Còn lại**: model vẫn nặng (f16d.glb 6,7 MB) — nén texture (gltf-transform, WebP 1024) sẽ giảm thời gian lần đầu.
+
 ### 2026-12-19 · WEB-XEP-LOAI-TACH-THOI-GIAN · Xếp loại theo điểm, thời gian xếp riêng (contract.66)
 
 **Đã làm** (nhánh `feature/WEB-XEP-LOAI-TACH-THOI-GIAN` tách từ #241 — merge sau #241; Backend `feature/BE-XEP-LOAI-TACH-THOI-GIAN`; Hoàng 19/12: điểm TB ≥ 80 thì phải Giỏi, thời gian xếp khác, tổng kết xếp khác): `gen:api` theo contract.66. W-06 nhóm Xếp loại trình độ chia 3 phần: Từng bài (Giỏi / Khá theo điểm bài), Tổng kết học viên (Giỏi / Khá / Trung bình theo điểm TB, mặc định 80 / 65 / 50), Thời gian (Nhanh / Đúng giờ, % ước tính). `LevelBadge` chỉ còn xếp loại điểm; `TimeBadge` mới ("Nhanh · 49%", `TIME_LABELS`) ở tab Tiến độ lớp, W-12 (cột Thời gian), W-13 (ô So với thời gian ước tính). Chữ giải thích ở Tiến độ lớp và báo cáo khoá theo luật mới.

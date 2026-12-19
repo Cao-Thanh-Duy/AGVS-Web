@@ -1,10 +1,11 @@
-import { ContactShadows, Environment, Lightformer, useGLTF } from '@react-three/drei';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { ContactShadows, Environment, Lightformer, PerspectiveCamera, useGLTF } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Box3, type Group, type Mesh, type MeshStandardMaterial, Vector3 } from 'three';
 
 import { MEDIA } from '@/shared/constants/media';
 import { LAP_MS, type VehicleModelId } from '@/shared/constants/vehicleModels';
+import { GLView } from '@/shared/three/GLView';
 
 // Co xe vào khung như ở landing: F4D cao gần bằng dài nên trông nhỏ hơn F16D như xe thật
 const FIT_LENGTH = 5.4;
@@ -14,11 +15,23 @@ export interface VehicleModelStageProps {
   vehicle: VehicleModelId;
   /** Gọi một lần khi xe xoay đủ một vòng (màn đăng nhập dùng để đổi xe). */
   onLap?: () => void;
+  /** Model đã dựng xong (bỏ ảnh tĩnh đang che chỗ). */
+  onReady?: () => void;
+  /** Không dựng được cảnh (vd. không tải được model). */
+  onError?: () => void;
   /** false = dừng vẽ (khung khuất / thẻ không được chọn) cho nhẹ máy. */
   active?: boolean;
 }
 
-function VehicleModel({ vehicle, onLap }: { vehicle: VehicleModelId; onLap?: () => void }) {
+function VehicleModel({
+  vehicle,
+  onLap,
+  onReady,
+}: {
+  vehicle: VehicleModelId;
+  onLap?: () => void;
+  onReady?: () => void;
+}) {
   const { scene: source } = useGLTF(MEDIA.models[vehicle], MEDIA.dracoDecoder);
   // bản sao riêng cho mỗi khung: cùng một model có thể hiện ở hai khung 3D một lúc
   const scene = useMemo(() => source.clone(true), [source]);
@@ -49,6 +62,8 @@ function VehicleModel({ vehicle, onLap }: { vehicle: VehicleModelId; onLap?: () 
     });
   }, [scene, maxAnisotropy]);
 
+  useEffect(() => onReady?.(), [scene, onReady]);
+
   // Xoay đều một vòng mỗi LAP_MS (theo thời gian, không theo số khung hình), nở ra lúc mới hiện, hết vòng đầu thì báo
   useFrame(({ clock }) => {
     const g = spin.current;
@@ -72,16 +87,27 @@ function VehicleModel({ vehicle, onLap }: { vehicle: VehicleModelId; onLap?: () 
   );
 }
 
-/** Khung 3D một xe xoay tròn, không kéo / phóng (để khỏi lẫn với thao tác trang). Tải lười qua VehicleModelView. */
-export function VehicleModelStage({ vehicle, onLap, active = true }: VehicleModelStageProps) {
+/**
+ * Khung 3D một xe xoay tròn, không kéo / phóng (để khỏi lẫn với thao tác trang). Tải lười qua VehicleModelView.
+ * Vẽ bằng bộ vẽ WebGL dùng chung (shared/three), không tạo WebGL riêng.
+ */
+export function VehicleModelStage({
+  vehicle,
+  onLap,
+  onReady,
+  onError,
+  active = true,
+}: VehicleModelStageProps) {
   return (
-    <Canvas
-      dpr={[1, 2]}
-      frameloop={active ? 'always' : 'never'}
-      camera={{ position: [6.4, 2.3, 6.8], fov: 30, near: 0.1, far: 60 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}
-    >
+    <GLView visible={active} onError={onError}>
+      <PerspectiveCamera
+        makeDefault
+        position={[6.4, 2.3, 6.8]}
+        fov={30}
+        near={0.1}
+        far={60}
+        onUpdate={(camera) => camera.lookAt(0, 0.9, 0)}
+      />
       <ambientLight intensity={0.4} />
       <directionalLight position={[5, 8, 4]} intensity={1.7} />
       <directionalLight position={[-6, 3, -4]} intensity={0.6} color="#9fb4ff" />
@@ -110,10 +136,10 @@ export function VehicleModelStage({ vehicle, onLap, active = true }: VehicleMode
         />
       </Environment>
       <Suspense fallback={null}>
-        <VehicleModel key={vehicle} vehicle={vehicle} onLap={onLap} />
+        <VehicleModel key={vehicle} vehicle={vehicle} onLap={onLap} onReady={onReady} />
       </Suspense>
       <ContactShadows position={[0, 0, 0]} opacity={0.7} scale={12} blur={2.4} far={4} resolution={512} />
-    </Canvas>
+    </GLView>
   );
 }
 

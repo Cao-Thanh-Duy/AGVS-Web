@@ -11,7 +11,7 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
@@ -219,7 +219,8 @@ export function VehiclesPage() {
             <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
               <nav
                 aria-label={group === 'VEHICLE' ? 'Chọn xe' : 'Chọn thiết bị'}
-                className="grid content-start gap-2"
+                // Danh sách dài thì cuộn riêng và đứng yên khi cuộn trang: chọn xe cuối danh sách vẫn thấy ngay chi tiết, nút Quản lý
+                className="relative grid content-start gap-2 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1"
               >
                 {list.map((v) => (
                   <VehicleCard
@@ -352,8 +353,19 @@ function VehicleCard({
   const uploaded = isUploaded(vehicle);
   const model = uploaded ? undefined : vehicleModelId(vehicle.code);
   const still = model ? undefined : equipmentStill(vehicle.code);
+  const ref = useRef<HTMLButtonElement>(null);
+  // Xe đang chọn nằm ngoài vùng nhìn của danh sách (mở từ đường dẫn) thì cuộn danh sách tới, không cuộn cả trang
+  useEffect(() => {
+    const card = ref.current;
+    const list = card?.parentElement;
+    if (!selected || !card || !list || list.scrollHeight <= list.clientHeight) return;
+    if (card.offsetTop < list.scrollTop) list.scrollTop = card.offsetTop;
+    else if (card.offsetTop + card.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = card.offsetTop + card.offsetHeight - list.clientHeight;
+  }, [selected]);
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onSelect}
       aria-current={selected ? 'true' : undefined}

@@ -1,4 +1,4 @@
-import { ArrowLeft, Flag, Pencil, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Download, Flag, Pencil, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -15,7 +15,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { LevelCountsLine } from '@/shared/components/LevelBadge';
 import { CLASS_STATUS_LABELS } from '@/features/classes';
 
-import { useCourse, useCourseAction, useCourseReport } from '../api/coursesApi';
+import { useCourse, useCourseAction, useCourseReport, useCourseReportFile } from '../api/coursesApi';
 import { CourseDialog } from '../components/CourseDialog';
 import { COURSE_STATUS_LABELS, courseSpan, type CourseReportClass } from '../types';
 
@@ -125,9 +125,12 @@ export function CourseDetailPage() {
       </div>
 
       <section aria-labelledby="course-report-h" className="grid gap-4">
-        <h2 id="course-report-h" className="text-base font-semibold">
-          Báo cáo tổng kết khoá
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="course-report-h" className="text-base font-semibold">
+            Báo cáo tổng kết khoá
+          </h2>
+          <ReportExport courseId={c.id} disabled={!report.data} />
+        </div>
         {report.isError ? (
           <StateBox tone="error">{describeApiError(report.error)}</StateBox>
         ) : (
@@ -185,8 +188,8 @@ export function CourseDetailPage() {
         {r ? (
           <p className="text-xs text-muted-foreground">
             Mỗi lượt giao là một học viên với một bài giao của lớp. Đã làm, đạt tính theo cách lấy điểm của
-            bài giao; điểm trung bình theo trọng số bài giao. Xếp loại học viên là trung bình theo trọng số
-            xếp loại các bài đã làm. Bấm tên lớp để xem tiến độ từng học viên.
+            bài giao; điểm trung bình theo trọng số bài giao. Xếp loại học viên theo điểm trung bình (bài quá
+            hạn chưa làm tính 0); thời gian xếp riêng. Bấm tên lớp để xem tiến độ từng học viên.
           </p>
         ) : null}
       </section>
@@ -214,5 +217,39 @@ export function CourseDetailPage() {
         }}
       />
     </>
+  );
+}
+
+/** Xuất bản tổng kết khoá: PDF (từng lớp, xếp loại, học viên từng lớp) hoặc CSV (mỗi dòng một học viên × một lớp). */
+function ReportExport({ courseId, disabled }: { courseId: string; disabled: boolean }) {
+  const file = useCourseReportFile();
+  const [busy, setBusy] = useState<'PDF' | 'CSV' | null>(null);
+
+  async function run(format: 'PDF' | 'CSV') {
+    setBusy(format);
+    try {
+      await file.mutateAsync({ id: courseId, format });
+      toast.success('Đã xuất file.');
+    } catch (err) {
+      toast.error(describeApiError(err));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="flex gap-2">
+      <Button size="sm" disabled={disabled || busy !== null} onClick={() => void run('PDF')}>
+        <Download aria-hidden /> {busy === 'PDF' ? 'Đang xuất…' : 'Xuất PDF'}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={disabled || busy !== null}
+        onClick={() => void run('CSV')}
+      >
+        <Download aria-hidden /> {busy === 'CSV' ? 'Đang xuất…' : 'Xuất CSV'}
+      </Button>
+    </div>
   );
 }

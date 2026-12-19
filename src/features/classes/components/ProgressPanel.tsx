@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Stat } from '@/features/portal';
 
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
-import { LevelBadge, LevelCountsLine } from '@/shared/components/LevelBadge';
+import { LevelBadge, LevelCountsLine, TimeBadge } from '@/shared/components/LevelBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
@@ -35,7 +35,7 @@ function ScoreCell({ cell }: { cell: ProgressCell }) {
         {cell.score ?? '—'}
       </span>
       {cell.level && cell.level !== 'NEEDS_PRACTICE' ? (
-        <LevelBadge level={cell.level} timePct={cell.timePct} className="px-1.5 text-[10px]" />
+        <LevelBadge level={cell.level} className="px-1.5 text-[10px]" />
       ) : null}
       <span className="text-xs text-muted-foreground">
         ×{cell.attemptCount}
@@ -108,10 +108,8 @@ export function ProgressPanel({ classId }: { classId: string }) {
       className: 'w-32 whitespace-nowrap',
       cell: (t) => (
         <div className="grid justify-items-start gap-0.5">
-          <LevelBadge level={t.level} timePct={t.timePct} />
-          {t.timePct != null ? (
-            <span className="text-xs text-muted-foreground">{Math.round(t.timePct)}% thời gian</span>
-          ) : null}
+          <LevelBadge level={t.level} />
+          <TimeBadge rating={t.timeRating} timePct={t.timePct} />
         </div>
       ),
     },
@@ -219,9 +217,9 @@ export function ProgressPanel({ classId }: { classId: string }) {
       {data ? (
         <p className="text-xs text-muted-foreground">
           Điểm xanh là đạt, đỏ là chưa đạt, — là chưa làm; ×N là số lượt. Bấm điểm để mở lượt tính điểm. Tự
-          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Xếp loại từng bài theo điểm và
-          thời gian làm so với thời gian ước tính; xếp loại học viên là trung bình theo trọng số các bài đã
-          làm (bài lỡ hạn tính Cần luyện thêm).
+          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Xếp loại từng bài theo điểm
+          bài; xếp loại học viên theo điểm trung bình (bài lỡ hạn chưa làm tính 0). Thời gian so với thời gian
+          ước tính xếp riêng: Nhanh, Đúng giờ, Chậm.
         </p>
       ) : null}
     </section>

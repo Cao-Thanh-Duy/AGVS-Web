@@ -104,14 +104,17 @@ const groupSchema = z
       });
   });
 
-// hội đồng 12/12 (contract.56): mốc xếp loại — điểm 0 – 100 (Giỏi ≥ Khá), thời gian 10 – 300 % (Giỏi ≤ Khá ≤ Trung bình)
+// contract.66 (Hoàng 19/12): xếp loại theo điểm — từng bài (Giỏi ≥ Khá) và tổng kết học viên theo điểm TB (Giỏi ≥ Khá ≥ Trung bình);
+// thời gian xếp riêng: Nhanh ≤ Đúng giờ (% thời gian ước tính, 10 – 300)
 const levelSchema = z
   .object({
     excellentScore: intField('Điểm Giỏi', 0, 100),
     goodScore: intField('Điểm Khá', 0, 100),
-    excellentTimePct: intField('Thời gian Giỏi', 10, 300),
-    goodTimePct: intField('Thời gian Khá', 10, 300),
-    averageTimePct: intField('Thời gian Trung bình', 10, 300),
+    summaryExcellentScore: intField('Điểm TB Giỏi', 0, 100),
+    summaryGoodScore: intField('Điểm TB Khá', 0, 100),
+    summaryAverageScore: intField('Điểm TB Trung bình', 0, 100),
+    fastTimePct: intField('Thời gian Nhanh', 10, 300),
+    onTimePct: intField('Thời gian Đúng giờ', 10, 300),
   })
   .superRefine((v, ctx) => {
     const n = (s: string) => Number(s);
@@ -121,31 +124,59 @@ const levelSchema = z
         path: ['excellentScore'],
         message: 'Điểm Giỏi không được thấp hơn điểm Khá.',
       });
-    const times = [v.excellentTimePct, v.goodTimePct, v.averageTimePct];
+    const summary = [v.summaryExcellentScore, v.summaryGoodScore, v.summaryAverageScore];
     if (
-      times.every((s) => isInt(s, 10, 300)) &&
-      !(n(times[0]!) <= n(times[1]!) && n(times[1]!) <= n(times[2]!))
+      summary.every((s) => isInt(s, 0, 100)) &&
+      !(n(summary[0]!) >= n(summary[1]!) && n(summary[1]!) >= n(summary[2]!))
     )
       ctx.addIssue({
         code: 'custom',
-        path: ['goodTimePct'],
-        message: 'Thời gian phải tăng dần: Giỏi ≤ Khá ≤ Trung bình.',
+        path: ['summaryGoodScore'],
+        message: 'Điểm TB phải giảm dần: Giỏi ≥ Khá ≥ Trung bình.',
+      });
+    if (isInt(v.fastTimePct, 10, 300) && isInt(v.onTimePct, 10, 300) && n(v.fastTimePct) > n(v.onTimePct))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['onTimePct'],
+        message: 'Mốc Đúng giờ không được nhỏ hơn mốc Nhanh.',
       });
   });
 type LevelKey = keyof z.infer<typeof levelSchema>;
-const LEVEL_FIELDS: [LevelKey, string, string][] = [
-  ['excellentScore', 'Giỏi — điểm từ', 'điểm'],
-  ['excellentTimePct', 'Giỏi — thời gian tối đa', '% ước tính'],
-  ['goodScore', 'Khá — điểm từ', 'điểm'],
-  ['goodTimePct', 'Khá — thời gian tối đa', '% ước tính'],
-  ['averageTimePct', 'Trung bình — thời gian tối đa', '% ước tính, cần đạt bài'],
+const LEVEL_GROUPS: { title: string; note: string; fields: [LevelKey, string, string][] }[] = [
+  {
+    title: 'Từng bài',
+    note: 'Bài không đạt là Cần luyện thêm; đạt mà dưới mốc Khá là Trung bình.',
+    fields: [
+      ['excellentScore', 'Giỏi — điểm từ', 'điểm bài'],
+      ['goodScore', 'Khá — điểm từ', 'điểm bài'],
+    ],
+  },
+  {
+    title: 'Tổng kết học viên (lớp, khoá)',
+    note: 'Theo điểm TB theo trọng số bài giao; bài quá hạn chưa làm tính 0. Dưới mốc Trung bình là Cần luyện thêm.',
+    fields: [
+      ['summaryExcellentScore', 'Giỏi — điểm TB từ', 'điểm'],
+      ['summaryGoodScore', 'Khá — điểm TB từ', 'điểm'],
+      ['summaryAverageScore', 'Trung bình — điểm TB từ', 'điểm'],
+    ],
+  },
+  {
+    title: 'Thời gian (xếp riêng, không ảnh hưởng xếp loại điểm)',
+    note: 'So với thời gian ước tính của bài; quá mốc Đúng giờ là Chậm.',
+    fields: [
+      ['fastTimePct', 'Nhanh — tối đa', '% ước tính'],
+      ['onTimePct', 'Đúng giờ — tối đa', '% ước tính'],
+    ],
+  },
 ];
 const DEFAULT_LEVELS = {
   excellentScore: 90,
-  excellentTimePct: 80,
   goodScore: 80,
-  goodTimePct: 100,
-  averageTimePct: 120,
+  summaryExcellentScore: 80,
+  summaryGoodScore: 65,
+  summaryAverageScore: 50,
+  fastTimePct: 80,
+  onTimePct: 100,
 };
 
 const schema = z.object({
@@ -355,23 +386,26 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
       {settings.levels ? (
         <fieldset className="grid gap-3 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-medium">Xếp loại trình độ</legend>
-          <p className="text-xs text-muted-foreground">
-            Xếp loại học viên theo điểm và thời gian làm so với thời gian ước tính của bài. Không đủ mức Trung
-            bình (hoặc chưa đạt bài) là Cần luyện thêm. Đổi mốc thì kết quả cũ xếp loại lại theo mốc mới.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {LEVEL_FIELDS.map(([key, label, hint]) => (
-              <FormField
-                key={key}
-                id={`levels-${key}`}
-                label={label}
-                hint={hint}
-                error={errors.levels?.[key]?.message}
-              >
-                <Input {...register(`levels.${key}`)} inputMode="numeric" className="font-mono" />
-              </FormField>
-            ))}
-          </div>
+          {LEVEL_GROUPS.map((group) => (
+            <div key={group.title} className="grid gap-2">
+              <p className="text-sm font-medium">{group.title}</p>
+              <p className="text-xs text-muted-foreground">{group.note}</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.fields.map(([key, label, hint]) => (
+                  <FormField
+                    key={key}
+                    id={`levels-${key}`}
+                    label={label}
+                    hint={hint}
+                    error={errors.levels?.[key]?.message}
+                  >
+                    <Input {...register(`levels.${key}`)} inputMode="numeric" className="font-mono" />
+                  </FormField>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-muted-foreground">Đổi mốc thì kết quả cũ xếp loại lại theo mốc mới.</p>
         </fieldset>
       ) : null}
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { http } from '@/api/client';
+import { saveBlob } from '@/shared/utils/files';
 
 import type { Course, CourseInput, CourseReport, CourseStatus } from '../types';
 
@@ -62,5 +63,19 @@ export function useCourseAction() {
     mutationFn: async ({ id, action }: { id: string; action: 'end' | 'reopen' }) =>
       (await http.post<Course>(`/courses/${id}/${action}`, {})).data,
     onSuccess: invalidate,
+  });
+}
+
+/** Bản tổng kết khoá PDF / CSV (contract.65): cùng phạm vi với báo cáo — giảng viên chỉ lớp của mình. */
+export function useCourseReportFile() {
+  return useMutation({
+    mutationFn: async ({ id, format }: { id: string; format: 'PDF' | 'CSV' }) => {
+      const res = await http.get<Blob>(`/courses/${id}/report/file`, {
+        params: { format },
+        responseType: 'blob',
+      });
+      const name = /filename="?([^";]+)/.exec(String(res.headers['content-disposition'] ?? ''))?.[1];
+      saveBlob(res.data, name ?? `tong-ket-khoa.${format.toLowerCase()}`);
+    },
   });
 }

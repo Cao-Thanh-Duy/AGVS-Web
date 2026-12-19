@@ -66,6 +66,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · WEB-XEP-LOAI-TACH-THOI-GIAN · Xếp loại theo điểm, thời gian xếp riêng (contract.66)
+
+**Đã làm** (nhánh `feature/WEB-XEP-LOAI-TACH-THOI-GIAN` tách từ #241 — merge sau #241; Backend `feature/BE-XEP-LOAI-TACH-THOI-GIAN`; Hoàng 19/12: điểm TB ≥ 80 thì phải Giỏi, thời gian xếp khác, tổng kết xếp khác): `gen:api` theo contract.66. W-06 nhóm Xếp loại trình độ chia 3 phần: Từng bài (Giỏi / Khá theo điểm bài), Tổng kết học viên (Giỏi / Khá / Trung bình theo điểm TB, mặc định 80 / 65 / 50), Thời gian (Nhanh / Đúng giờ, % ước tính). `LevelBadge` chỉ còn xếp loại điểm; `TimeBadge` mới ("Nhanh · 49%", `TIME_LABELS`) ở tab Tiến độ lớp, W-12 (cột Thời gian), W-13 (ô So với thời gian ước tính). Chữ giải thích ở Tiến độ lớp và báo cáo khoá theo luật mới.
+**Kiểm tra**: typecheck, lint sạch. Edge headless + Backend nhánh BE (CSDL dev): K19-A tab Tiến độ — Bùi Anh An 82,7 Giỏi · Nhanh 49%; W-06 hiện 7 mốc 90 / 80 · 80 / 65 / 50 · 80 / 100; trang khoá học bấm Xuất PDF tải được file; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-19 · WEB-XUAT-BAO-CAO-KHOA · Xuất bản tổng kết khoá PDF / CSV (contract.65)
+
+**Đã làm** (nhánh `feature/WEB-XUAT-BAO-CAO-KHOA`; Backend #292; Hoàng 19/12: làm thêm xuất báo cáo cấp độ khoá học): `gen:api` theo contract.65. Trang khoá học ▸ Báo cáo tổng kết khoá có nút **Xuất PDF** / **Xuất CSV** (`useCourseReportFile`, tên file do máy chủ đặt). PDF: ô tổng cả khoá, bảng các lớp, xếp loại theo lớp, học viên từng lớp; CSV mỗi dòng một học viên × một lớp. Giảng viên chỉ nhận lớp của mình.
+**Kiểm tra**: typecheck, lint sạch. Backend #292 local: API trả PDF, CSV Khoá chung cho Training Manager và giảng viên. (nút Xuất PDF bấm thử trên Edge ở mục WEB-XEP-LOAI-TACH-THOI-GIAN)
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-19 · WEB-HOAT-DONG-GON · Chế độ Hoạt động gọn, ô chữ tự giãn
 
 **Đã làm** (nhánh `feature/WEB-HOAT-DONG-GON`; Hoàng 19/12: phần hoạt động rối quá, thiết kế lại đơn giản; ô chữ nhiều thì tự giãn):

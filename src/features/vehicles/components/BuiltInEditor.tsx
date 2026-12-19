@@ -15,7 +15,7 @@ import { nounOf, type Vector, type VehicleComponent, type VehicleDetail } from '
 import { PlaybackClock } from '../utils/actionTimeline';
 
 import type { AnchorTarget } from './AnchorMarker';
-import { ComponentPanel } from './ComponentPanel';
+import { ComponentPanel, type ComponentPanelHandle } from './ComponentPanel';
 import { ComponentTree } from './ComponentTree';
 import { ResizeHandle } from './ResizeHandle';
 import type { ModelViewerHandle, PieceTone } from './ModelViewer';
@@ -59,6 +59,7 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
   const setAnchor = useSetAnchor(vehicle.id);
   const [clock] = useState(() => new PlaybackClock());
   const viewer = useRef<ModelViewerHandle>(null);
+  const panel = useRef<ComponentPanelHandle>(null);
   const parts = data.data?.[vehicle.code]?.parts;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Cùng khoá với màn soạn xe tự thêm: kéo giãn một lần là hai màn giống nhau
@@ -140,6 +141,8 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
   }, [selected, info, components]);
 
   async function toggleShown(c: VehicleComponent, show: boolean) {
+    // Bộ phận đang mở ở cột phải: đi qua cột phải để chữ đang soạn được kiểm và lưu trước khi hiện
+    if (panel.current && c.id === selectedId) return panel.current.setShown(show);
     try {
       await setStatus.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
       toast.success(show ? `Học viên thấy ${c.name}.` : `Đã ẩn ${c.name} với học viên.`);
@@ -236,6 +239,7 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               <ComponentPanel
                 key={selected.id}
                 formRef={formRef}
+                handle={panel}
                 vehicle={vehicle}
                 component={selected}
                 picking={false}

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronRight, LoaderCircle, MousePointerClick, Trash2, X } from 'lucide-react';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useImperativeHandle, useState, type Ref, type RefObject } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -63,8 +63,14 @@ const toForm = (c: VehicleComponent): FormValues => ({
 });
 const emptyToNull = (s: string) => s.trim() || null;
 
+/** Cho cây bộ phận bật / ẩn qua cột phải, để chữ chưa lưu được lưu kèm. */
+export interface ComponentPanelHandle {
+  setShown: (show: boolean) => Promise<void>;
+}
+
 interface ComponentPanelProps {
   formRef: RefObject<HTMLFormElement | null>;
+  handle?: Ref<ComponentPanelHandle>;
   vehicle: VehicleDetail;
   component: VehicleComponent;
   /** Đang bấm mảnh trên model để gán cho bộ phận này. */
@@ -91,6 +97,7 @@ interface ComponentPanelProps {
 /** Cột phải của màn soạn: mảnh 3D (lưu ngay khi bấm) và phần chữ học viên đọc (bấm Lưu). */
 export function ComponentPanel({
   formRef,
+  handle,
   vehicle,
   component: c,
   picking,
@@ -117,6 +124,7 @@ export function ComponentPanel({
   const {
     register,
     handleSubmit,
+    getValues,
     reset,
     setError,
     formState: { errors, isDirty },
@@ -135,7 +143,8 @@ export function ComponentPanel({
     return () => onDirtyChange(false);
   }, [isDirty, onDirtyChange]);
 
-  const onSubmit = handleSubmit(async (v) => {
+  /** Lưu phần chữ; `quiet` = không báo "Đã lưu" (lưu kèm khi bật Hiện cho học viên). */
+  async function save(v: FormValues, quiet = false): Promise<boolean> {
     setMessages([]);
     try {
       const saved = await update.mutateAsync({
@@ -152,15 +161,39 @@ export function ComponentPanel({
         },
       });
       reset(toForm(saved));
-      toast.success('Đã lưu bộ phận.');
+      if (!quiet) toast.success('Đã lưu bộ phận.');
+      return true;
     } catch (error) {
       for (const [field, message] of Object.entries(fieldErrors(error)))
         setError(field as FieldPath<FormValues>, { message });
       setMessages(authoringErrors(error));
+      return false;
     }
+  }
+
+  const onSubmit = handleSubmit(async (v) => {
+    await save(v);
   });
 
+  /**
+   * Bật hiện mà phần chữ chưa lưu: kiểm như lúc đang hiện (cần vị trí, chức năng) rồi lưu luôn, không bắt bấm Lưu trước — Backend chỉ
+   * xét chữ đã lưu nên bật thẳng sẽ bị từ chối.
+   */
+  async function saveBeforeShow(): Promise<boolean> {
+    const values = getValues();
+    const checked = (group ? draftSchema : liveSchema).safeParse(values);
+    if (!checked.success) {
+      for (const issue of checked.error.issues)
+        setError(issue.path[0] as FieldPath<FormValues>, { message: issue.message });
+      toast.error(`Điền đủ vị trí, chức năng của ${c.name} rồi bật lại.`);
+      return false;
+    }
+    if (!isDirty) return true;
+    return save(checked.data, true);
+  }
+
   async function changeShown(show: boolean) {
+    if (show && !(await saveBeforeShow())) return;
     try {
       await setStatus.mutateAsync({ componentId: c.id, status: show ? 'ACTIVE' : 'RETIRED' });
       toast.success(
@@ -172,6 +205,8 @@ export function ComponentPanel({
       toast.error(authoringErrors(error).join(' '));
     }
   }
+
+  useImperativeHandle(handle, () => ({ setShown: changeShown }));
 
   return (
     <div className="grid content-start gap-5 p-4">
@@ -239,7 +274,7 @@ export function ComponentPanel({
         <Switch
           aria-labelledby={`shown-${c.id}`}
           checked={!hidden}
-          disabled={setStatus.isPending}
+          disabled={setStatus.isPending || update.isPending}
           onCheckedChange={(on) => void changeShown(on)}
         />
       </div>

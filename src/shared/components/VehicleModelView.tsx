@@ -1,23 +1,13 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 
 import { VEHICLE_STILL, type VehicleModelId } from '@/shared/constants/vehicleModels';
+import { threeHost, useThreeHost } from '@/shared/three/threeHostStore';
 import { cn } from '@/shared/utils/cn';
 
 // three.js nặng: tách chunk riêng, chỉ nạp khi trang thật sự vẽ khung 3D
 const VehicleModelStage = lazy(() =>
   import('./VehicleModelStage').then((m) => ({ default: m.VehicleModelStage })),
 );
-
-/** WebGL lỗi (máy cũ, driver) thì hiện ảnh tách nền thay vì khung trống. Error boundary bắt buộc là class. */
-class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,18 +20,33 @@ interface VehicleModelViewProps {
   stillClassName?: string;
 }
 
-/** Model 3D xe xoay tròn, tự rơi về ảnh tách nền khi đang tải, WebGL lỗi hoặc người dùng giảm chuyển động. */
+/**
+ * Model 3D xe xoay tròn. Ảnh tách nền che chỗ tới khi model dựng xong; WebGL lỗi hoặc người dùng giảm chuyển động thì
+ * chỉ hiện ảnh.
+ */
 export function VehicleModelView({ vehicle, onLap, active, stillClassName }: VehicleModelViewProps) {
   const [still] = useState(prefersReducedMotion);
+  const failed = useThreeHost(threeHost.failed);
+  const [readyFor, setReadyFor] = useState<VehicleModelId | null>(null);
+  const onReady = useCallback(() => setReadyFor(vehicle), [vehicle]);
+  const [broken, setBroken] = useState(false);
+  const onError = useCallback(() => setBroken(true), []);
   const image = (
     <img src={VEHICLE_STILL[vehicle]} alt="" className={cn('size-full object-contain p-6', stillClassName)} />
   );
-  if (still) return image;
+  if (still || failed || broken) return image;
   return (
-    <StageBoundary fallback={image}>
-      <Suspense fallback={image}>
-        <VehicleModelStage vehicle={vehicle} onLap={onLap} active={active} />
+    <div className="relative size-full">
+      {readyFor === vehicle ? null : <div className="absolute inset-0">{image}</div>}
+      <Suspense fallback={null}>
+        <VehicleModelStage
+          vehicle={vehicle}
+          onLap={onLap}
+          onReady={onReady}
+          onError={onError}
+          active={active}
+        />
       </Suspense>
-    </StageBoundary>
+    </div>
   );
 }

@@ -1,4 +1,10 @@
-import { LEVEL_LABELS, type LevelCounts, type ProficiencyLevel } from '@/shared/constants/levels';
+import {
+  LEVEL_LABELS,
+  TIME_LABELS,
+  type LevelCounts,
+  type ProficiencyLevel,
+  type TimeRating,
+} from '@/shared/constants/levels';
 import { cn } from '@/shared/utils/cn';
 
 const TONES: Record<ProficiencyLevel, string> = {
@@ -8,28 +14,25 @@ const TONES: Record<ProficiencyLevel, string> = {
   NEEDS_PRACTICE: 'bg-destructive/10 text-destructive',
 };
 
+const TIME_TONES: Record<TimeRating, string> = {
+  FAST: 'text-success',
+  ON_TIME: 'text-foreground',
+  SLOW: 'text-destructive',
+};
+
 const pct = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
 
-/** Nhãn xếp loại; null = chưa xếp loại (chưa làm đủ bài, hoặc phiên không có thời gian). */
+/** Nhãn xếp loại theo điểm (contract.66: thời gian xếp riêng ở TimeBadge); null = chưa có điểm. */
 export function LevelBadge({
   level,
-  timePct,
   className,
 }: {
   level: ProficiencyLevel | null | undefined;
-  timePct?: number | null;
   className?: string;
 }) {
-  const time = timePct == null ? '' : `${pct(timePct)}% thời gian ước tính`;
-  if (!level)
-    return (
-      <span className={cn('text-xs text-muted-foreground', className)} title={time || undefined}>
-        Chưa xếp loại
-      </span>
-    );
+  if (!level) return <span className={cn('text-xs text-muted-foreground', className)}>Chưa xếp loại</span>;
   return (
     <span
-      title={time || undefined}
       className={cn(
         'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
         TONES[level],
@@ -37,7 +40,31 @@ export function LevelBadge({
       )}
     >
       {LEVEL_LABELS[level]}
-      {time ? <span className="sr-only"> · {time}</span> : null}
+    </span>
+  );
+}
+
+/** Xếp loại thời gian so với thời gian ước tính: "Nhanh · 49%"; không có thời gian thì "—". */
+export function TimeBadge({
+  rating,
+  timePct,
+  className,
+}: {
+  rating: TimeRating | null | undefined;
+  timePct: number | null | undefined;
+  className?: string;
+}) {
+  if (timePct == null) return <span className={cn('text-xs text-muted-foreground', className)}>—</span>;
+  return (
+    <span
+      className={cn('text-xs whitespace-nowrap', className)}
+      title={`${pct(timePct)}% thời gian ước tính`}
+    >
+      {rating ? <span className={cn('font-semibold', TIME_TONES[rating])}>{TIME_LABELS[rating]}</span> : null}
+      <span className="text-muted-foreground">
+        {rating ? ' · ' : ''}
+        {pct(timePct)}%
+      </span>
     </span>
   );
 }

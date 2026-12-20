@@ -92,6 +92,7 @@ const FIELD_LABELS: Record<string, string> = {
   quotes: 'Số câu trích',
   newEdition: 'Bản giáo trình mới',
   replaced: 'Thay file đã có',
+  vehicles: 'Số xe / thiết bị dùng',
   componentAdded: 'Thêm bộ phận',
   componentUpdated: 'Sửa bộ phận',
   componentDeleted: 'Xoá bộ phận',

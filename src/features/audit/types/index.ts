@@ -27,6 +27,8 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   RELEASE_TRASHED: 'Chuyển bản phát hành vào thùng rác',
   RELEASE_RESTORED: 'Khôi phục bản phát hành',
   RELEASE_PURGED: 'Xoá vĩnh viễn bản phát hành',
+  MANUAL_UPLOADED: 'Tải lên giáo trình',
+  MANUAL_VEHICLES_SAVED: 'Gán giáo trình cho xe',
   VEHICLE_SAVED: 'Lưu xe',
   VEHICLE_TRASHED: 'Chuyển xe / thiết bị vào thùng rác',
   VEHICLE_RESTORED: 'Khôi phục xe / thiết bị',
@@ -50,7 +52,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
 };
 
 /** Hành động Backend đã ghi nhưng enum AuditAction của hợp đồng chưa có (xem 03 "Cần chốt với Backend"). */
-const EXTRA_ACTION_LABELS: Record<string, string> = { MANUAL_UPLOADED: 'Tải lên giáo trình' };
+const EXTRA_ACTION_LABELS: Record<string, string> = {};
 
 /** Mọi hành động lọc được ở W-14 (Backend nhận cả hành động hợp đồng chưa khai báo). */
 export const FILTER_ACTIONS: readonly string[] = [

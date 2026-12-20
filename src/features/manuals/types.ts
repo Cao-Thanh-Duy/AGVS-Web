@@ -11,6 +11,7 @@ export type Manual = Schema<'Manual'>;
 export type ManualSummary = Schema<'ManualSummary'>;
 export type ManualUploadPreview = Schema<'ManualUploadPreview'>;
 export type ConfirmManualUploadRequest = Schema<'ConfirmManualUploadRequest'>;
+export type ManualVehicle = Schema<'ManualVehicle'>;
 
 export const USE_KIND_LABELS: Record<ReferenceUseKind, string> = {
   EXERCISE: 'Bài tập',

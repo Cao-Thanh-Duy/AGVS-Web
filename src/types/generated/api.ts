@@ -1215,6 +1215,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/syllabi/{syllabusId}/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                syllabusId: components["parameters"]["SyllabusId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đặt lại xe / thiết bị dùng bản giáo trình
+         * @description contract.67 (Duy 20/12) — danh sách đầy đủ, ít nhất một; xe lạ / trong thùng rác → 400 `vehicleIds`. Audit `MANUAL_VEHICLES_SAVED`.
+         */
+        put: operations["setManualVehicles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/syllabi/{syllabusId}/manual": {
         parameters: {
             query?: never;
@@ -2834,7 +2856,7 @@ export interface components {
             items: components["schemas"]["ClientRelease"][];
         };
         /** @enum {string} */
-        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "VEHICLE_TRASHED" | "VEHICLE_RESTORED" | "VEHICLE_PURGED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
+        AuditAction: "LOGIN" | "LOGOUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "USER_CREATED" | "USER_UPDATED" | "USER_DEACTIVATED" | "ROLE_ASSIGNED" | "USERS_IMPORTED" | "MANUAL_UPLOADED" | "MANUAL_VEHICLES_SAVED" | "RELEASE_PUBLISHED" | "RELEASE_ROLLED_BACK" | "RELEASE_TRASHED" | "RELEASE_RESTORED" | "RELEASE_PURGED" | "VEHICLE_SAVED" | "VEHICLE_TRASHED" | "VEHICLE_RESTORED" | "VEHICLE_PURGED" | "SCENARIO_SAVED" | "PRESET_SAVED" | "SCORING_RULE_CHANGED" | "SPEED_LIMIT_CHANGED" | "EXERCISE_SAVED" | "EXERCISE_DELETED" | "EXERCISE_SUBMITTED" | "EXERCISE_REVIEWED" | "EXERCISE_PUBLISHED" | "EXERCISE_WITHDRAWN" | "EXERCISE_RETIRED" | "CLASS_SAVED" | "CLASS_JOINED" | "EXERCISE_ASSIGNED" | "ASSIGNMENT_CANCELLED" | "RESULTS_EXPORTED";
         AuditLogEntry: {
             id: string;
             /** Format: date-time */
@@ -3323,6 +3345,15 @@ export interface components {
             /** Format: date-time */
             uploadedAt: string | null;
             uploadedBy: string | null;
+            /** @description contract.67 — xe / thiết bị dùng bản giáo trình này */
+            vehicles: components["schemas"]["ManualVehicle"][];
+        };
+        ManualVehicle: {
+            /** Format: uuid */
+            id: string;
+            /** @example F16D */
+            code: string;
+            name: string;
         };
         ManualUploadPreview: {
             /**
@@ -3354,6 +3385,8 @@ export interface components {
             /** @example 03/00 · 13/03/2026 */
             latestEdition: string | null;
             warnings: string[];
+            /** @description contract.67 — xe gợi ý chọn sẵn: xe đang gán cho bản này, bản mới thì theo bản mới nhất cùng mã */
+            suggestedVehicleIds: string[];
         };
         ConfirmManualUploadRequest: {
             title: string;
@@ -3362,6 +3395,11 @@ export interface components {
              * @description Bỏ trống thì dùng ngày đọc được từ PDF
              */
             issueDate?: string | null;
+            /** @description contract.67 (Duy 20/12) — xe / thiết bị dùng bản giáo trình này, ít nhất một; lạ / trong thùng rác → 400 `vehicleIds` */
+            vehicleIds: string[];
+        };
+        SetManualVehiclesRequest: {
+            vehicleIds: string[];
         };
         /** @enum {string} */
         ReferenceUseKind: "EXERCISE" | "STAGE" | "STEP" | "RULE";
@@ -6958,6 +6996,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Manual"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setManualVehicles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                syllabusId: components["parameters"]["SyllabusId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetManualVehiclesRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã lưu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualSummary"];
                 };
             };
             400: components["responses"]["ValidationFailed"];

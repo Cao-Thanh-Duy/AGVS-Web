@@ -123,6 +123,19 @@ export function usePreviewManual() {
 }
 
 /** Bước 2: xác nhận lưu bản giáo trình (thay file cũ nếu cùng bản). */
+/** Đặt lại xe / thiết bị dùng một bản giáo trình (contract.67); ô Giáo trình của xe đổi theo. */
+export function useSetManualVehicles() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ syllabusId, vehicleIds }: { syllabusId: string; vehicleIds: string[] }) =>
+      (await http.put<ManualSummary>(`/syllabi/${syllabusId}/vehicles`, { vehicleIds })).data,
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['manuals'] });
+      await qc.invalidateQueries({ queryKey: ['vehicles'] });
+    },
+  });
+}
+
 export function useConfirmManual() {
   const qc = useQueryClient();
   return useMutation({
@@ -132,6 +145,7 @@ export function useConfirmManual() {
       // tham chiếu, mục lục, file PDF đều theo bản giáo trình
       await qc.invalidateQueries({ queryKey: ['manuals'] });
       await qc.invalidateQueries({ queryKey: ['exercises', 'references'] });
+      await qc.invalidateQueries({ queryKey: ['vehicles'] });
     },
   });
 }

@@ -65,6 +65,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-20 · WEB-BO-XEP-LOAI · Bỏ xếp loại Giỏi / Khá / Trung bình
+
+**Đã làm** (nhánh `feature/WEB-BO-XEP-LOAI`; Backend #297; Duy 20/12: bỏ xếp loại Giỏi - Khá - Trung bình, xuất báo cáo cũng bỏ): Tiến độ lớp bỏ nhãn xếp loại ở ô, cột Xếp loại thành **Thời gian** (Nhanh / Đúng giờ / Chậm), bỏ ô đếm xếp loại; báo cáo khoá bỏ cột và dòng xếp loại; W-12 bỏ cột Xếp loại; W-13 bỏ ô Xếp loại; W-06 nhóm "Xếp loại trình độ" chỉ còn mốc thời gian (mốc điểm vẫn gửi lại giá trị đang có). `LevelBadge` → `shared/components/TimeBadge`, bỏ `LEVEL_LABELS`, `LevelCountsLine`. API không đổi.
+**Kiểm tra**: typecheck, lint, build sạch. Chrome (mock, vai TM): W-12 và W-06 không còn chữ Giỏi, W-06 còn nhóm Xếp loại thời gian; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · WEB-BAI-TAP-COT-THOI-GIAN · W-07 cột Thời gian không xô lệch, một nút Soạn bài mới
 
 **Đã làm** (nhánh `fix/WEB-BAI-TAP-COT-THOI-GIAN`; Duy 20/12): đổi cách xếp thì dòng có nhiều nút (Sửa, Rút bài, Ngừng dùng) xuất hiện / biến mất làm các cột xô lệch, nút xếp chạy chỗ khác — cột thao tác cố định `lg:w-[28rem]`, cột Người soạn `w-48`, Trạng thái `w-64`, Thời gian `w-32`. Tiêu đề cột Cập nhật đổi thành **Thời gian**. Bỏ nút Soạn bài mới ở đầu trang Bài tập — thanh trên cùng đã có.

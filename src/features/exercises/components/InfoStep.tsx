@@ -51,10 +51,13 @@ export function InfoStep({
         id="ex-vehicle"
         label="Xe"
         error={errors['vehicleId']}
+        // UI issue #05: chỉ xem (duyệt bài, bài người khác) thì không hướng dẫn cách đổi xe
         hint={
-          vehicleLocked
-            ? 'Mọi giai đoạn phải cùng xe. Xoá hết giai đoạn ở bước 2 nếu muốn đổi xe.'
-            : 'Chỉ dùng để lọc kịch bản ở bước 2; xe của bài là xe của các kịch bản đã chọn.'
+          readOnly
+            ? undefined
+            : vehicleLocked
+              ? 'Mọi giai đoạn phải cùng xe. Xoá hết giai đoạn ở bước 2 nếu muốn đổi xe.'
+              : 'Chỉ dùng để lọc kịch bản ở bước 2; xe của bài là xe của các kịch bản đã chọn.'
         }
       >
         <NativeSelect

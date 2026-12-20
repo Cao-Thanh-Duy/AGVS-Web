@@ -293,7 +293,7 @@ export function StageRules({
                   id={`${at}-source`}
                   label="Nguồn"
                   error={errors[`${at}.source`]}
-                  hint="Mục giáo trình hoặc “prototype value”."
+                  hint="Mục giáo trình hoặc “Đề xuất của nhóm”."
                 >
                   <Input value={r.source} onChange={(e) => setRule(j, { source: e.target.value })} />
                 </FormField>

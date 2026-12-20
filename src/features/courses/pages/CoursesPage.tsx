@@ -103,8 +103,8 @@ export function CoursesPage() {
                       {c.code}
                     </span>
                     <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate text-sm font-semibold">{c.name}</span>
-                      <span className="truncate text-xs text-muted-foreground">
+                      <span className="line-clamp-2 text-sm font-semibold">{c.name}</span>
+                      <span className="text-xs text-muted-foreground">
                         {c.classCount} lớp · {c.traineeCount} học viên
                         {span ? ` · ${span}` : ''}
                         {active ? '' : ` · ${COURSE_STATUS_LABELS[c.status]}`}

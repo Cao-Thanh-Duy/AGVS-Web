@@ -40,7 +40,10 @@ export function AttemptStrip({ attempts, currentId }: { attempts: SessionAttempt
               >
                 <span className="flex items-center gap-1.5 font-medium">
                   Lượt {a.number}
-                  {a.isBest ? <Trophy className="size-3.5 text-brand" aria-label="Lượt tính điểm" /> : null}
+                  {/* UI issue #02: lượt bị ngắt không gắn cúp dù là lượt tính điểm */}
+                  {a.isBest && a.outcome !== 'ABORTED' ? (
+                    <Trophy className="size-3.5 text-brand" aria-label="Lượt tính điểm" />
+                  ) : null}
                   {a.hasComment ? <MessageSquareText className="size-3.5" aria-label="Có nhận xét" /> : null}
                   {a.isLatest ? (
                     <span className={cn('text-xs', current ? 'opacity-80' : 'text-muted-foreground')}>

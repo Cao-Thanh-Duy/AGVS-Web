@@ -339,7 +339,8 @@ function VehiclePanel() {
           </span>
         </div>
 
-        <div className="mt-auto grid gap-5 max-lg:hidden">
+        {/* UI issue #08: display none → hiện lại làm chạy lại hiệu ứng mờ dần; ẩn bằng sr-only để hiệu ứng không lặp khi đổi cỡ cửa sổ */}
+        <div className="mt-auto grid gap-5 max-lg:sr-only">
           <h2
             className="login-rise max-w-xl text-3xl leading-[1.1] font-semibold tracking-tight xl:text-4xl"
             style={delay(120)}
@@ -371,15 +372,18 @@ function VehiclePanel() {
                 onClick={() => setIndex(i)}
                 aria-label={v.name}
                 aria-pressed={i === index}
-                className="relative h-1.5 w-12 cursor-pointer overflow-hidden rounded-full bg-white/25 outline-none focus-visible:ring-2 focus-visible:ring-white"
+                // UI issue #07: vùng bấm cao 24px (vạch vẫn 6px) để dễ bấm
+                className="grid h-6 w-12 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                {i === index ? (
-                  <span
-                    key={`${v.id}-${index}`}
-                    className={cn('absolute inset-0 rounded-full bg-white', !still && 'login-progress')}
-                    style={{ '--t': `${LAP_MS}ms` } as CSSProperties}
-                  />
-                ) : null}
+                <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+                  {i === index ? (
+                    <span
+                      key={`${v.id}-${index}`}
+                      className={cn('absolute inset-0 rounded-full bg-white', !still && 'login-progress')}
+                      style={{ '--t': `${LAP_MS}ms` } as CSSProperties}
+                    />
+                  ) : null}
+                </span>
               </button>
             ))}
           </div>

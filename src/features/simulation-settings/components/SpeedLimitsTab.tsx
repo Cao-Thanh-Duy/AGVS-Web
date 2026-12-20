@@ -28,7 +28,7 @@ const schema = z.object({
           const n = Number(s.replace(',', '.'));
           return s === '' || (Number.isFinite(n) && n >= 1 && n <= 40);
         }, 'Giới hạn phải từ 1 đến 40 km/h.'), // MSG-07
-      source: z.string().trim().min(1, 'Nhập mục giáo trình hoặc "prototype value".'), // MSG-06
+      source: z.string().trim().min(1, 'Nhập mục giáo trình hoặc “Đề xuất của nhóm”.'), // MSG-06
     }),
   ),
   overspeedToleranceSec: z
@@ -111,8 +111,8 @@ function SpeedForm({ settings }: { settings: SpeedLimitSettings }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <p className="max-w-prose text-sm text-muted-foreground">
         Giới hạn hệ thống theo xe và vùng, hiện trên HUD của client. Hạ giới hạn thì vùng tốc độ riêng của
-        kịch bản vượt mức mới cũng bị hạ theo. Giá trị lấy từ giáo trình ghi rõ mục; giá trị nhóm đề xuất ghi
-        “prototype value”.
+        kịch bản vượt mức mới cũng bị hạ theo. Cột Nguồn ghi mục giáo trình; giá trị không có trong giáo trình
+        thì ghi “Đề xuất của nhóm”.
       </p>
 
       <div className="overflow-x-auto rounded-lg border border-border">
@@ -171,7 +171,7 @@ function SpeedForm({ settings }: { settings: SpeedLimitSettings }) {
       <FormField
         id="overspeed-tolerance"
         label="Dung sai quá tốc (giây)"
-        hint="Quá giới hạn liên tục lâu hơn số giây này mới tính lỗi. 1 – 5."
+        hint="Quá giới hạn liên tục lâu hơn số giây này mới tính lỗi (từ 1 đến 5 giây)."
         error={errors.overspeedToleranceSec?.message}
         className="max-w-xs"
       >

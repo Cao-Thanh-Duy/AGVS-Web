@@ -215,7 +215,8 @@ export function ExercisesPage() {
       key: 'vehicle',
       header: 'Xe',
       cell: (e) => <span className="font-mono">{e.vehicleCode}</span>,
-      className: 'w-20',
+      // UI issue #04: màn hẹp bỏ cột Xe để cột Trạng thái không bị cắt
+      className: 'hidden w-20 sm:table-cell',
     },
     {
       // Duy 28/11: biết ai soạn bài; bài của chính người xem thêm "(tôi)"
@@ -241,7 +242,7 @@ export function ExercisesPage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      className: 'w-64',
+      className: 'lg:w-64',
       cell: (e) => (
         <div className="flex flex-wrap gap-1">
           <Badge variant={e.status === 'PUBLISHED' || e.status === 'READY' ? 'default' : 'secondary'}>
@@ -373,7 +374,7 @@ export function ExercisesPage() {
                 setFilter('q', q.trim());
               }}
             >
-              <label className="relative min-w-0 flex-1 sm:max-w-80">
+              <label className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:max-w-80">
                 <span className="sr-only">Tìm theo tên hoặc mã</span>
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"

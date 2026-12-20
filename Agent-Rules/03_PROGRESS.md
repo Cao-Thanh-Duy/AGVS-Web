@@ -71,6 +71,11 @@
 **Kiểm tra**: typecheck, lint, build sạch. Chrome (mock, vai TM): W-12 và W-06 không còn chữ Giỏi, W-06 còn nhóm Xếp loại thời gian; không lỗi JS.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-12-20 · WEB-BAI-TAP-COT-THOI-GIAN · W-07 cột Thời gian không xô lệch, một nút Soạn bài mới
+
+**Đã làm** (nhánh `fix/WEB-BAI-TAP-COT-THOI-GIAN`; Duy 20/12): đổi cách xếp thì dòng có nhiều nút (Sửa, Rút bài, Ngừng dùng) xuất hiện / biến mất làm các cột xô lệch, nút xếp chạy chỗ khác — cột thao tác cố định `lg:w-[28rem]`, cột Người soạn `w-48`, Trạng thái `w-64`, Thời gian `w-32`. Tiêu đề cột Cập nhật đổi thành **Thời gian**. Bỏ nút Soạn bài mới ở đầu trang Bài tập — thanh trên cùng đã có.
+**Kiểm tra**: typecheck, lint, build sạch. Chrome (mock, hai bộ dữ liệu khác nhau theo cách xếp): tiêu đề Thời gian x = 1003 → 1002 px sau khi bấm; trang còn một nút Soạn bài mới.
+
 ### 2026-12-20 · WEB-GIAO-TRINH-GAN-XE · Gán giáo trình cho một hoặc nhiều xe / thiết bị (contract.67)
 
 **Đã làm** (nhánh `feature/WEB-GIAO-TRINH-GAN-XE`; Backend #295; Duy 20/12: tải giáo trình lên thì gán cho 1 hoặc nhiều loại xe): `gen:api` theo contract.67. Hộp **Tải lên bản giáo trình**: sau khi đọc PDF có ô **Dùng cho xe / thiết bị** (`VehiclePicker`: nhóm Xe · Thiết bị kéo đẩy, chọn nhiều, chọn sẵn xe máy chủ gợi ý — bản đã gán thì giữ, bản mới theo bản mới nhất cùng mã), bỏ trống thì không lưu được. Trang Giáo trình thêm cột **Dùng cho** (tên các xe) và nút **Gán xe** mở `ManualVehiclesDialog` sửa danh sách (`PUT /syllabi/{id}/vehicles`). Ô Giáo trình ở Thông tin xe hiện cả với xe / thiết bị tự thêm. Vehicles export thêm `useAllVehicles`, `groupOf`, `GROUP_LABELS`. W-14: `MANUAL_UPLOADED` vào `ACTION_LABELS`, thêm `MANUAL_VEHICLES_SAVED` "Gán giáo trình cho xe".

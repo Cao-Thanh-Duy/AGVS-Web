@@ -1,4 +1,4 @@
-import { BookOpen, LoaderCircle, Upload } from 'lucide-react';
+import { BookOpen, LoaderCircle, Truck, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -10,6 +10,7 @@ import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
 
 import { useManuals, useOpenManualPdf } from '../api/manualsApi';
+import { ManualVehiclesDialog } from '../components/ManualVehiclesDialog';
 import { UploadManualDialog } from '../components/UploadManualDialog';
 import type { ManualSummary } from '../types';
 
@@ -22,6 +23,7 @@ export function ManualsPage() {
   const manuals = useManuals();
   const openPdf = useOpenManualPdf();
   const [open, setOpen] = useState(false);
+  const [assigning, setAssigning] = useState<ManualSummary | null>(null);
 
   const columns: DataTableColumn<ManualSummary>[] = [
     {
@@ -58,6 +60,33 @@ export function ManualsPage() {
           ) : (
             <Badge variant="destructive">Chưa có PDF</Badge>
           )}
+        </div>
+      ),
+    },
+    {
+      // Duy 20/12: giáo trình gán cho một hoặc nhiều xe (contract.67)
+      key: 'vehicles',
+      header: 'Dùng cho',
+      cell: (m) => (
+        <div className="flex flex-wrap items-center gap-1">
+          {m.vehicles.length > 0 ? (
+            m.vehicles.map((v) => (
+              <Badge key={v.id} variant="secondary" title={v.name}>
+                {v.name}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">Chưa gán xe</span>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => setAssigning(m)}
+            aria-label={`Gán xe cho ${m.syllabusCode} lần ${m.issue}/${m.revision}`}
+          >
+            <Truck aria-hidden /> Gán xe
+          </Button>
         </div>
       ),
     },
@@ -139,6 +168,7 @@ export function ManualsPage() {
         emptyMessage="Chưa có giáo trình nào."
       />
       <UploadManualDialog open={open} onOpenChange={setOpen} />
+      <ManualVehiclesDialog manual={assigning} onClose={() => setAssigning(null)} />
     </>
   );
 }

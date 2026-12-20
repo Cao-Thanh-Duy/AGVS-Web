@@ -41,8 +41,7 @@
 
 ### Cần chốt với Backend (FIX-nhat-ky-chi-tiet)
 
-- [ ] Backend ghi hành động `MANUAL_UPLOADED` (đối tượng `SYLLABUS`) nhưng enum `AuditAction` trong openapi chưa có, Web tạm
-      khai báo ở `EXTRA_ACTION_LABELS` (audit/types). Thêm vào hợp đồng rồi `gen:api` thì chuyển sang `ACTION_LABELS`.
+- [x] `MANUAL_UPLOADED` đã vào enum `AuditAction` (contract.67), nhãn chuyển sang `ACTION_LABELS`.
 
 ### Cần chốt với Backend (WEB-04)
 
@@ -65,6 +64,12 @@
 - [ ] `npm audit` báo lỗ hổng ở dependency của Prism (chỉ devDependency, không vào bundle) — theo dõi, chưa xử lý.
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-20 · WEB-GIAO-TRINH-GAN-XE · Gán giáo trình cho một hoặc nhiều xe / thiết bị (contract.67)
+
+**Đã làm** (nhánh `feature/WEB-GIAO-TRINH-GAN-XE`; Backend #295; Duy 20/12: tải giáo trình lên thì gán cho 1 hoặc nhiều loại xe): `gen:api` theo contract.67. Hộp **Tải lên bản giáo trình**: sau khi đọc PDF có ô **Dùng cho xe / thiết bị** (`VehiclePicker`: nhóm Xe · Thiết bị kéo đẩy, chọn nhiều, chọn sẵn xe máy chủ gợi ý — bản đã gán thì giữ, bản mới theo bản mới nhất cùng mã), bỏ trống thì không lưu được. Trang Giáo trình thêm cột **Dùng cho** (tên các xe) và nút **Gán xe** mở `ManualVehiclesDialog` sửa danh sách (`PUT /syllabi/{id}/vehicles`). Ô Giáo trình ở Thông tin xe hiện cả với xe / thiết bị tự thêm. Vehicles export thêm `useAllVehicles`, `groupOf`, `GROUP_LABELS`. W-14: `MANUAL_UPLOADED` vào `ACTION_LABELS`, thêm `MANUAL_VEHICLES_SAVED` "Gán giáo trình cho xe".
+**Kiểm tra**: typecheck, lint sạch. Chrome + Backend #295 (Postgres dev, `AGVS.CT-Duy`): cột Dùng cho M-095 → Dolly, F4D; M-096 → F16D, 2 cần kéo; Gán xe thêm F16E → toast, F16E ở W-04 hiện VJC-VJAA-M-096, bỏ ra như cũ; tải PDF M-096 đang có → 3 xe chọn sẵn, bỏ hết bấm Lưu → "Chọn ít nhất một xe / thiết bị dùng giáo trình này." (không bấm lưu thật).
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
 
 ### 2026-12-19 · WEB-BAI-TAP-SAP-THEO-NGAY · W-07 mới nhất trước, bấm cột để đổi cách xếp
 

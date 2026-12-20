@@ -20,12 +20,14 @@ import { formatBytes } from '@/shared/utils/format';
 import { useConfirmManual, usePreviewManual } from '../api/manualsApi';
 import type { ManualUploadPreview } from '../types';
 
+import { VehiclePicker } from './VehiclePicker';
+
 interface UploadManualDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/** Tải PDF giáo trình: chọn file → máy chủ đọc mã, lần ban hành, mục lục → xem lại, sửa tên / ngày → xác nhận lưu. */
+/** Tải PDF giáo trình: chọn file → máy chủ đọc mã, lần ban hành, mục lục → xem lại, sửa tên / ngày, chọn xe dùng giáo trình → xác nhận lưu. */
 export function UploadManualDialog({ open, onOpenChange }: UploadManualDialogProps) {
   const preview = usePreviewManual();
   const confirm = useConfirmManual();
@@ -53,6 +55,7 @@ function UploadForm({
   const [data, setData] = useState<ManualUploadPreview | null>(null);
   const [title, setTitle] = useState('');
   const [issueDate, setIssueDate] = useState('');
+  const [vehicleIds, setVehicleIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -65,6 +68,8 @@ function UploadForm({
       setData(result);
       setTitle(result.title ?? '');
       setIssueDate(result.issueDate ?? '');
+      // Bản đã gán thì giữ, bản mới thì theo bản mới nhất cùng mã (máy chủ gợi ý)
+      setVehicleIds(result.suggestedVehicleIds);
     } catch (err) {
       setErrors(fieldErrors(err));
       setFormError(describeApiError(err));
@@ -75,10 +80,15 @@ function UploadForm({
     if (!data) return;
     if (title.trim().length < 3) return setErrors({ title: 'Nhập tên giáo trình (3–200 ký tự).' });
     if (!issueDate) return setErrors({ issueDate: 'Nhập ngày ban hành.' });
+    if (vehicleIds.length === 0)
+      return setErrors({ vehicleIds: 'Chọn ít nhất một xe / thiết bị dùng giáo trình này.' });
     setErrors({});
     setFormError(null);
     try {
-      await confirm.mutateAsync({ uploadId: data.uploadId, body: { title: title.trim(), issueDate } });
+      await confirm.mutateAsync({
+        uploadId: data.uploadId,
+        body: { title: title.trim(), issueDate, vehicleIds },
+      });
       toast.success(`Đã lưu ${data.syllabusCode} lần ${data.issue}/${data.revision}.`);
       onDone();
     } catch (err) {
@@ -167,6 +177,15 @@ function UploadForm({
           >
             <DateInput value={issueDate} onValueChange={setIssueDate} />
           </FormField>
+          <VehiclePicker
+            value={vehicleIds}
+            onChange={(ids) => {
+              setVehicleIds(ids);
+              setErrors((e) => ({ ...e, vehicleIds: '' }));
+            }}
+            error={errors['vehicleIds'] || undefined}
+            disabled={confirm.isPending}
+          />
         </div>
       )}
 

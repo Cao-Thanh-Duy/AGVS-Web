@@ -1,3 +1,5 @@
+import { cn } from '@/shared/utils/cn';
+
 import { groupOf, isUploaded, type VehicleDetail } from '../types';
 
 /** 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe (cùng thứ tự với form). */
@@ -22,15 +24,18 @@ export function VehicleInfoView({ vehicle }: { vehicle: VehicleDetail }) {
   );
   return (
     <div className="grid gap-6">
-      <dl className="grid gap-4 rounded-lg border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <dl
+        className={cn(
+          'grid gap-4 rounded-lg border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2',
+          uploaded ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+        )}
+      >
         <Item label={`Tên ${noun}`} value={vehicle.name} />
         <Item label={`Mã ${noun}`} value={vehicle.code} mono />
         <Item label={`Nhóm ${noun}`} value={vehicle.type?.name ?? '—'} />
-        {uploaded ? (
-          <Item label="Bộ phận" value={String(vehicle.components.length)} mono />
-        ) : (
-          <Item label="Giáo trình" value={vehicle.syllabusCode ?? '—'} mono />
-        )}
+        {/* Giáo trình gán ở trang Giáo trình (contract.67), cả xe / thiết bị tự thêm */}
+        <Item label="Giáo trình" value={vehicle.syllabusCode ?? '—'} mono />
+        {uploaded ? <Item label="Bộ phận" value={String(vehicle.components.length)} mono /> : null}
       </dl>
 
       <section aria-labelledby="specs-title" className="grid gap-2">

@@ -420,15 +420,12 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
                 <TableRow key={f.id} className="align-top">
                   <TableCell>
                     <span className="font-medium">{name}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">
-                      {f.mistakeType}
-                      {groupOf.get(f.mistakeType as MistakeType) ? (
-                        <span className="font-sans">
-                          {' '}
-                          · {GROUP_LABELS[groupOf.get(f.mistakeType as MistakeType) as MistakeGroup]}
-                        </span>
-                      ) : null}
-                    </span>
+                    {/* UI issue #12: không hiện mã kỹ thuật của loại lỗi, chỉ nhóm lỗi */}
+                    {groupOf.get(f.mistakeType as MistakeType) ? (
+                      <span className="block text-xs text-muted-foreground">
+                        {GROUP_LABELS[groupOf.get(f.mistakeType as MistakeType) as MistakeGroup]}
+                      </span>
+                    ) : null}
                   </TableCell>
                   {(
                     [

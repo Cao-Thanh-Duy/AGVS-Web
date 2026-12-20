@@ -307,12 +307,17 @@ function VehiclesCard() {
           ) : null}
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1 rounded-2xl border border-border p-4">
-              <span className="text-[0.8125rem] text-muted-foreground">Kịch bản đang dùng</span>
+              <span className="text-[0.8125rem] text-muted-foreground">Kịch bản</span>
               <span className="text-2xl font-bold">{scenarios.data?.length ?? '—'}</span>
             </div>
             <div className="grid gap-1 rounded-2xl border border-border p-4">
               <span className="text-[0.8125rem] text-muted-foreground">Giáo trình</span>
-              <span className="truncate font-mono text-sm font-semibold">{vehicle.syllabusCode ?? '—'}</span>
+              <span
+                className="font-mono text-sm font-semibold break-all"
+                title={vehicle.syllabusCode ?? undefined}
+              >
+                {vehicle.syllabusCode ?? '—'}
+              </span>
             </div>
           </div>
         </>
@@ -327,35 +332,35 @@ function LiveCard() {
   return (
     <section
       aria-labelledby="live-title"
-      className="grid content-start gap-3 rounded-3xl bg-primary p-5 text-primary-foreground"
+      className="grid content-start gap-3 rounded-3xl border border-border bg-card p-5"
     >
       <div className="flex items-center gap-2.5">
-        <span className="size-2.5 rounded-full bg-primary-foreground shadow-[0_0_0_4px_color-mix(in_oklab,var(--p-on-ink)_20%,transparent)]" />
+        <span className="size-2.5 rounded-full bg-success shadow-[0_0_0_4px_color-mix(in_oklab,var(--p-ok)_20%,transparent)]" />
         <h2 id="live-title" className="flex-1 text-base font-semibold">
           Đang tập ngay
         </h2>
-        <span className="text-xs text-on-ink-muted">làm mới 30 giây</span>
+        <span className="text-xs text-muted-foreground">làm mới 30 giây</span>
       </div>
       {live.isError ? (
         <p className="text-sm">{describeApiError(live.error)}</p>
       ) : rows.length === 0 ? (
-        <p className="py-4 text-sm text-on-ink-muted">
+        <p className="py-4 text-sm text-muted-foreground">
           {live.isPending ? 'Đang tải…' : 'Hiện không có học viên nào đang tập.'}
         </p>
       ) : (
         <ul className="grid gap-2">
           {rows.slice(0, 4).map((r) => (
-            <li key={r.sessionId} className="flex items-center gap-3 rounded-2xl bg-primary-foreground/8 p-3">
-              <span className="grid size-9 flex-none place-items-center rounded-full bg-card text-[11px] font-extrabold text-foreground">
+            <li key={r.sessionId} className="flex items-center gap-3 rounded-2xl bg-muted p-3">
+              <span className="grid size-9 flex-none place-items-center rounded-full bg-primary text-[11px] font-extrabold text-primary-foreground">
                 {initials(r.traineeName ?? r.traineeUsername)}
               </span>
               <span className="grid min-w-0 flex-1">
                 <span className="truncate text-sm font-semibold">{r.traineeName ?? r.traineeUsername}</span>
-                <span className="truncate text-xs text-on-ink-muted">
+                <span className="truncate text-xs text-muted-foreground">
                   {r.exerciseName ?? scenarioDisplayCode(r.scenarioCode) ?? MODE_LABELS[r.mode]}
                 </span>
               </span>
-              <span className="text-xs text-on-ink-muted">Giai đoạn {r.currentStage}</span>
+              <span className="text-xs text-muted-foreground">Giai đoạn {r.currentStage}</span>
             </li>
           ))}
         </ul>

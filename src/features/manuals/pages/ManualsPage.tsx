@@ -92,7 +92,7 @@ export function ManualsPage() {
     },
     {
       key: 'scenarios',
-      header: 'Kịch bản theo bản này',
+      header: 'Kịch bản',
       cell: (m) =>
         m.scenarioCount > 0 ? (
           <span>{m.scenarioCount} kịch bản</span>
@@ -109,11 +109,13 @@ export function ManualsPage() {
       cell: (m) =>
         m.hasImages ? (
           <div className="grid gap-0.5">
-            <span>
+            <span className="whitespace-nowrap">
               {m.pageCount} trang · {m.sectionCount} mục
             </span>
             <span className="text-xs text-muted-foreground">
-              {m.uploadedAt ? formatDateTime(m.uploadedAt) : ''} {m.uploadedBy ? `· ${m.uploadedBy}` : ''}
+              {m.uploadedAt ? formatDateTime(m.uploadedAt) : ''}
+              {/* UI issue #11: tên tài khoản không bị gãy đôi */}
+              {m.uploadedBy ? <span className="block whitespace-nowrap">{m.uploadedBy}</span> : null}
             </span>
           </div>
         ) : (

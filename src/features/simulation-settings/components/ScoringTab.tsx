@@ -142,26 +142,10 @@ const levelSchema = z
       });
   });
 type LevelKey = keyof z.infer<typeof levelSchema>;
+// Duy 20/12: bỏ xếp loại Giỏi / Khá / Trung bình — chỉ còn mốc thời gian; mốc điểm vẫn gửi lại giá trị đang có
 const LEVEL_GROUPS: { title: string; note: string; fields: [LevelKey, string, string][] }[] = [
   {
-    title: 'Từng bài',
-    note: 'Bài không đạt là Cần luyện thêm; đạt mà dưới mốc Khá là Trung bình.',
-    fields: [
-      ['excellentScore', 'Giỏi — điểm từ', 'điểm bài'],
-      ['goodScore', 'Khá — điểm từ', 'điểm bài'],
-    ],
-  },
-  {
-    title: 'Tổng kết học viên (lớp, khoá)',
-    note: 'Theo điểm TB theo trọng số bài giao; bài quá hạn chưa làm tính 0. Dưới mốc Trung bình là Cần luyện thêm.',
-    fields: [
-      ['summaryExcellentScore', 'Giỏi — điểm TB từ', 'điểm'],
-      ['summaryGoodScore', 'Khá — điểm TB từ', 'điểm'],
-      ['summaryAverageScore', 'Trung bình — điểm TB từ', 'điểm'],
-    ],
-  },
-  {
-    title: 'Thời gian (xếp riêng, không ảnh hưởng xếp loại điểm)',
+    title: 'Thời gian',
     note: 'So với thời gian ước tính của bài; quá mốc Đúng giờ là Chậm.',
     fields: [
       ['fastTimePct', 'Nhanh — tối đa', '% ước tính'],
@@ -385,7 +369,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
 
       {settings.levels ? (
         <fieldset className="grid gap-3 rounded-lg border border-border p-4">
-          <legend className="px-1 text-sm font-medium">Xếp loại trình độ</legend>
+          <legend className="px-1 text-sm font-medium">Xếp loại thời gian</legend>
           {LEVEL_GROUPS.map((group) => (
             <div key={group.title} className="grid gap-2">
               <p className="text-sm font-medium">{group.title}</p>
@@ -405,7 +389,7 @@ function ScoringForm({ settings }: { settings: ScoringSettings }) {
               </div>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">Đổi mốc thì kết quả cũ xếp loại lại theo mốc mới.</p>
+          <p className="text-xs text-muted-foreground">Đổi mốc thì kết quả cũ xếp lại theo mốc mới.</p>
         </fieldset>
       ) : null}
 

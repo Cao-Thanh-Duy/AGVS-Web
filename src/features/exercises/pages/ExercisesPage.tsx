@@ -7,7 +7,6 @@ import {
   Copy,
   Eye,
   Pencil,
-  Plus,
   Search,
   Send,
   Trash2,
@@ -231,7 +230,7 @@ export function ExercisesPage() {
           <span className="font-mono text-xs text-muted-foreground">{e.ownerUsername}</span>
         </div>
       ),
-      className: 'hidden sm:table-cell',
+      className: 'hidden w-48 sm:table-cell',
     },
     {
       key: 'stages',
@@ -242,6 +241,7 @@ export function ExercisesPage() {
     {
       key: 'status',
       header: 'Trạng thái',
+      className: 'w-64',
       cell: (e) => (
         <div className="flex flex-wrap gap-1">
           <Badge variant={e.status === 'PUBLISHED' || e.status === 'READY' ? 'default' : 'secondary'}>
@@ -280,7 +280,7 @@ export function ExercisesPage() {
       key: 'updated',
       header: (
         <SortButton
-          label="Cập nhật"
+          label="Thời gian"
           active={sort !== 'code'}
           icon={sort === 'updatedAt' ? ArrowUp : sort === '-updatedAt' ? ArrowDown : ArrowUpDown}
           title={
@@ -290,12 +290,13 @@ export function ExercisesPage() {
         />
       ),
       cell: (e) => <span className="font-mono text-xs">{formatDate(e.updatedAt)}</span>,
-      className: 'hidden w-28 lg:table-cell',
+      className: 'hidden w-32 whitespace-nowrap lg:table-cell',
     },
     {
       key: 'actions',
       header: <span className="sr-only">Thao tác</span>,
-      className: 'text-right',
+      // Bề rộng cố định đủ cho dòng nhiều nút nhất (Sửa, Rút bài, Ngừng dùng, Nhân bản): đổi cách xếp thì cột không xô lệch (Duy 20/12)
+      className: 'text-right lg:w-[28rem]',
       cell: (e) => (
         // bấm cả dòng mở bài; nút thao tác không mở theo
         <div className="flex flex-wrap justify-end gap-1" onClick={(ev) => ev.stopPropagation()}>
@@ -360,11 +361,6 @@ export function ExercisesPage() {
       <PageHeader
         title="Bài tập"
         description="Soạn bài nhiều giai đoạn từ kịch bản định sẵn. Bài định sẵn chỉ xem và nhân bản."
-        actions={
-          <Button onClick={() => void navigate(`${ROUTES.exercises}/new`)}>
-            <Plus aria-hidden /> Soạn bài mới
-          </Button>
-        }
       />
       <DataTable
         toolbar={

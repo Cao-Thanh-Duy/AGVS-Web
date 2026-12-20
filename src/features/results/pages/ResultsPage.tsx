@@ -14,7 +14,7 @@ import { PageHeader } from '@/features/portal';
 import { MISTAKE_LABELS } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
-import { LevelBadge, TimeBadge } from '@/shared/components/LevelBadge';
+import { TimeBadge } from '@/shared/components/TimeBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { saveBlob } from '@/shared/utils/files';
@@ -169,13 +169,7 @@ export function ResultsPage() {
       ),
     },
     { key: 'best', header: 'Điểm cao nhất', cell: (r) => r.bestScore ?? '—', className: 'w-28' },
-    // hội đồng 12/12 (contract.56) + Hoàng 19/12 (contract.66): xếp loại theo điểm, thời gian xếp riêng
-    {
-      key: 'level',
-      header: 'Xếp loại',
-      cell: (r) => (r.status === 'NOT_STARTED' ? '—' : <LevelBadge level={r.level} />),
-      className: 'hidden w-32 sm:table-cell',
-    },
+    // Duy 20/12: bỏ xếp loại Giỏi / Khá / Trung bình, giữ thời gian so với ước tính
     {
       key: 'time',
       header: 'Thời gian',

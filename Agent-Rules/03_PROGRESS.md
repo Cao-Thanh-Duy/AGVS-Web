@@ -65,6 +65,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-20 · WEB-BO-XEP-LOAI · Bỏ xếp loại Giỏi / Khá / Trung bình
+
+**Đã làm** (nhánh `feature/WEB-BO-XEP-LOAI`; Backend #297; Duy 20/12: bỏ xếp loại Giỏi - Khá - Trung bình, xuất báo cáo cũng bỏ): Tiến độ lớp bỏ nhãn xếp loại ở ô, cột Xếp loại thành **Thời gian** (Nhanh / Đúng giờ / Chậm), bỏ ô đếm xếp loại; báo cáo khoá bỏ cột và dòng xếp loại; W-12 bỏ cột Xếp loại; W-13 bỏ ô Xếp loại; W-06 nhóm "Xếp loại trình độ" chỉ còn mốc thời gian (mốc điểm vẫn gửi lại giá trị đang có). `LevelBadge` → `shared/components/TimeBadge`, bỏ `LEVEL_LABELS`, `LevelCountsLine`. API không đổi.
+**Kiểm tra**: typecheck, lint, build sạch. Chrome (mock, vai TM): W-12 và W-06 không còn chữ Giỏi, W-06 còn nhóm Xếp loại thời gian; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · WEB-GIAO-TRINH-GAN-XE · Gán giáo trình cho một hoặc nhiều xe / thiết bị (contract.67)
 
 **Đã làm** (nhánh `feature/WEB-GIAO-TRINH-GAN-XE`; Backend #295; Duy 20/12: tải giáo trình lên thì gán cho 1 hoặc nhiều loại xe): `gen:api` theo contract.67. Hộp **Tải lên bản giáo trình**: sau khi đọc PDF có ô **Dùng cho xe / thiết bị** (`VehiclePicker`: nhóm Xe · Thiết bị kéo đẩy, chọn nhiều, chọn sẵn xe máy chủ gợi ý — bản đã gán thì giữ, bản mới theo bản mới nhất cùng mã), bỏ trống thì không lưu được. Trang Giáo trình thêm cột **Dùng cho** (tên các xe) và nút **Gán xe** mở `ManualVehiclesDialog` sửa danh sách (`PUT /syllabi/{id}/vehicles`). Ô Giáo trình ở Thông tin xe hiện cả với xe / thiết bị tự thêm. Vehicles export thêm `useAllVehicles`, `groupOf`, `GROUP_LABELS`. W-14: `MANUAL_UPLOADED` vào `ACTION_LABELS`, thêm `MANUAL_VEHICLES_SAVED` "Gán giáo trình cho xe".

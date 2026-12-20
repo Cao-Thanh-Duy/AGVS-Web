@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { PageHeader } from '@/features/portal';
-import { LEVEL_LABELS, TIME_LABELS } from '@/shared/constants/levels';
+import { TIME_LABELS } from '@/shared/constants/levels';
 import { GROUP_LABELS, MISTAKE_LABELS, type MistakeGroup } from '@/features/simulation-settings';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { LessonPreview } from '@/shared/components/LessonPreview';
@@ -132,8 +132,7 @@ export function SessionDetailPage() {
           note={d.timeLimitMin ? `Tối đa ${d.timeLimitMin} phút` : undefined}
           warn={totalSec !== null && !!d.timeLimitMin && totalSec > d.timeLimitMin * 60}
         />
-        {/* contract.66 (Hoàng 19/12): xếp loại theo điểm, thời gian so với ước tính xếp riêng */}
-        <Fact label="Xếp loại" value={d.level ? LEVEL_LABELS[d.level] : 'Chưa xếp loại'} />
+        {/* contract.66 (Hoàng 19/12): thời gian so với ước tính; Duy 20/12 bỏ xếp loại theo điểm */}
         <Fact
           label="So với thời gian ước tính"
           value={d.timeRating ? TIME_LABELS[d.timeRating] : '—'}

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Stat } from '@/features/portal';
 
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
-import { LevelBadge, LevelCountsLine, TimeBadge } from '@/shared/components/LevelBadge';
+import { TimeBadge } from '@/shared/components/TimeBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { cn } from '@/shared/utils/cn';
@@ -34,9 +34,6 @@ function ScoreCell({ cell }: { cell: ProgressCell }) {
       <span className={cn('font-mono font-semibold', passed ? 'text-success' : 'text-destructive')}>
         {cell.score ?? '—'}
       </span>
-      {cell.level && cell.level !== 'NEEDS_PRACTICE' ? (
-        <LevelBadge level={cell.level} className="px-1.5 text-[10px]" />
-      ) : null}
       <span className="text-xs text-muted-foreground">
         ×{cell.attemptCount}
         {cell.late ? ' · trễ' : ''}
@@ -103,15 +100,10 @@ export function ProgressPanel({ classId }: { classId: string }) {
       cell: (t) => t.averageScore ?? '—',
     },
     {
-      key: 'level',
-      header: 'Xếp loại',
+      key: 'time',
+      header: 'Thời gian',
       className: 'w-32 whitespace-nowrap',
-      cell: (t) => (
-        <div className="grid justify-items-start gap-0.5">
-          <LevelBadge level={t.level} />
-          <TimeBadge rating={t.timeRating} timePct={t.timePct} />
-        </div>
-      ),
+      cell: (t) => <TimeBadge rating={t.timeRating} timePct={t.timePct} />,
     },
     {
       key: 'self',
@@ -187,7 +179,7 @@ export function ProgressPanel({ classId }: { classId: string }) {
         </div>
       </div>
       {s ? (
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-3 sm:grid-cols-3">
           <Stat
             ink
             label="Làm hết bài giao"
@@ -197,12 +189,6 @@ export function ProgressPanel({ classId }: { classId: string }) {
           />
           <Stat label="Đạt hết bài giao" value={`${s.passedTrainees}/${s.traineeCount}`} mono />
           <Stat label="Điểm trung bình" value={s.averageScore ?? '—'} sub="theo trọng số bài giao" mono />
-          <div className="grid content-start gap-1.5 rounded-3xl border border-border bg-card p-5">
-            <dt className="text-[0.8125rem] text-muted-foreground">Xếp loại</dt>
-            <dd>
-              <LevelCountsLine counts={s.levels} />
-            </dd>
-          </div>
         </dl>
       ) : null}
       <DataTable
@@ -217,9 +203,8 @@ export function ProgressPanel({ classId }: { classId: string }) {
       {data ? (
         <p className="text-xs text-muted-foreground">
           Điểm xanh là đạt, đỏ là chưa đạt, — là chưa làm; ×N là số lượt. Bấm điểm để mở lượt tính điểm. Tự
-          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Xếp loại từng bài theo điểm
-          bài; xếp loại học viên theo điểm trung bình (bài lỡ hạn chưa làm tính 0). Thời gian so với thời gian
-          ước tính xếp riêng: Nhanh, Đúng giờ, Chậm.
+          luyện là số bài học quy trình / luyện tập học viên tự làm ngoài lớp. Điểm trung bình theo trọng số
+          bài giao (bài lỡ hạn chưa làm tính 0). Thời gian so với thời gian ước tính: Nhanh, Đúng giờ, Chậm.
         </p>
       ) : null}
     </section>

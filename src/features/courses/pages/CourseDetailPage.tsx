@@ -12,7 +12,6 @@ import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { StateBox } from '@/shared/components/StateBox';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
-import { LevelCountsLine } from '@/shared/components/LevelBadge';
 import { CLASS_STATUS_LABELS } from '@/features/classes';
 
 import { useCourse, useCourseAction, useCourseReport, useCourseReportFile } from '../api/coursesApi';
@@ -83,12 +82,6 @@ export function CourseDetailPage() {
       header: 'Đạt hết bài',
       className: 'w-28 font-mono',
       cell: (k) => `${k.traineesAllPassed}/${k.traineeCount}`,
-    },
-    {
-      key: 'levels',
-      header: 'Xếp loại',
-      className: 'min-w-56',
-      cell: (k) => <LevelCountsLine counts={k.levels} />,
     },
   ];
 
@@ -170,12 +163,6 @@ export function CourseDetailPage() {
             />
           </dl>
         )}
-        {r ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl border border-border bg-card px-4 py-3">
-            <span className="text-sm font-medium">Xếp loại học viên</span>
-            <LevelCountsLine counts={r.levels} />
-          </div>
-        ) : null}
         <DataTable
           columns={columns}
           rows={r?.classes}
@@ -188,8 +175,8 @@ export function CourseDetailPage() {
         {r ? (
           <p className="text-xs text-muted-foreground">
             Mỗi lượt giao là một học viên với một bài giao của lớp. Đã làm, đạt tính theo cách lấy điểm của
-            bài giao; điểm trung bình theo trọng số bài giao. Xếp loại học viên theo điểm trung bình (bài quá
-            hạn chưa làm tính 0); thời gian xếp riêng. Bấm tên lớp để xem tiến độ từng học viên.
+            bài giao; điểm trung bình theo trọng số bài giao. Bài quá hạn chưa làm tính 0. Bấm tên lớp để xem
+            tiến độ từng học viên.
           </p>
         ) : null}
       </section>

@@ -65,6 +65,23 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-20 · WEB-UI-ISSUE-2012 · Sửa lỗi giao diện theo "UI issue.pdf", P-10 bài đã duyệt
+
+**Đã làm** (nhánh `fix/WEB-UI-ISSUE-2012`; Duy 20/12: test luồng demo hội đồng + tài liệu 15 lỗi UI/UX, hợp lí thì sửa; Backend `fix/BE-UI-ISSUE-2012`):
+
+- P-10: mở lại trang duyệt bài đã duyệt / trả lại (Back, tải lại) không còn nút Duyệt / Trả lại, Chạy thử; ghi "vN đã xử lý … bởi … lúc …, chỉ xem".
+- #01 Tổng quan: thẻ Đang tập ngay là thẻ thường (không còn nền sáng chói ở giao diện tối); ô Giáo trình ở thẻ Xe không cắt mã.
+- #02 W-13: lượt bị ngắt không gắn cúp (Backend bỏ % thời gian của lượt bị ngắt nên không còn "Nhanh"). #06 W-12: đã có lượt mà chưa xong ghi "Chưa hoàn thành" thay "Chưa làm".
+- #03 / #14: dải tab trên thanh trên cùng chỉ hiện từ 1440 px (màn nhỏ hơn bị cắt, thanh bên đã có đủ mục); thanh bên thu gọn ẩn thanh cuộn.
+- #04 W-07 ở 390 px: ô tìm chiếm cả dòng, ẩn cột Xe để nhãn trạng thái không bị cắt. #05 duyệt bài: ô Xe chỉ xem không còn hướng dẫn "Xoá hết giai đoạn… để đổi xe".
+- #07 / #08 đăng nhập: nút chọn xe vùng bấm 24 px; khối tiêu đề không chạy lại hiệu ứng mờ khi đổi cỡ cửa sổ.
+- #09 / #10 thẻ lớp, thẻ khoá: chữ phụ xuống dòng thay vì bị cắt. #11 Giáo trình: cột PDF không gãy tên tài khoản, cột "Kịch bản" gọn.
+- #12 W-06: bỏ mã kỹ thuật (COLLISION_CRITICAL…) dưới tên loại lỗi. #13: "prototype value" → "Đề xuất của nhóm", gợi ý "(từ 1 đến 5 giây)" không gãy dòng.
+- Không sửa: #15 (xe nháp chưa có model — dữ liệu thử), lẫn dữ liệu test ("test", "Class 2", "aaa") là dữ liệu trên VPS.
+
+**Kiểm tra**: typecheck, lint, build sạch. Chrome + Backend nhánh sửa (CSDL dev, `AGVS.CT-Duy`): Tổng quan tối, Lớp học, Khoá học, Giáo trình, Điểm trừ, Giới hạn tốc độ, P-10 bài đã duyệt; 1280 px dải tab ẩn, 1440 px hiện; 390 px W-07 không cuộn ngang; nút chọn xe đăng nhập cao 24 px; không lỗi JS.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · WEB-BO-XEP-LOAI · Bỏ xếp loại Giỏi / Khá / Trung bình
 
 **Đã làm** (nhánh `feature/WEB-BO-XEP-LOAI`; Backend #297; Duy 20/12: bỏ xếp loại Giỏi - Khá - Trung bình, xuất báo cáo cũng bỏ): Tiến độ lớp bỏ nhãn xếp loại ở ô, cột Xếp loại thành **Thời gian** (Nhanh / Đúng giờ / Chậm), bỏ ô đếm xếp loại; báo cáo khoá bỏ cột và dòng xếp loại; W-12 bỏ cột Xếp loại; W-13 bỏ ô Xếp loại; W-06 nhóm "Xếp loại trình độ" chỉ còn mốc thời gian (mốc điểm vẫn gửi lại giá trị đang có). `LevelBadge` → `shared/components/TimeBadge`, bỏ `LEVEL_LABELS`, `LevelCountsLine`. API không đổi.

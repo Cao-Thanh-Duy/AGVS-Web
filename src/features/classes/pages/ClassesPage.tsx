@@ -137,8 +137,8 @@ export function ClassesPage() {
                       {c.classCode}
                     </span>
                     <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate text-sm font-semibold">{c.name}</span>
-                      <span className="truncate text-xs text-muted-foreground">
+                      <span className="line-clamp-2 text-sm font-semibold">{c.name}</span>
+                      <span className="text-xs text-muted-foreground">
                         {c.courseCode} · {isOwner ? '' : `${c.instructorName} · `}
                         {c.memberCount} học viên · {c.openAssignmentCount} bài giao mở
                         {active ? '' : ` · ${CLASS_STATUS_LABELS[c.status]}`}

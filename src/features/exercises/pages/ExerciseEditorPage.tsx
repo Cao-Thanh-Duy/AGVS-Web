@@ -682,6 +682,11 @@ function EditorForm({
 
   // phiên bản đang hiện trên màn: bản chờ duyệt, bản cũ đang xem, hoặc bản mới nhất
   const shown = review ?? viewing ?? detail?.latestVersion;
+  // Duy 20/12: mở lại trang duyệt sau khi đã duyệt / trả lại (Back, tải lại) thì không còn nút Duyệt / Trả lại
+  const reviewDone = review !== undefined && review.status !== 'PENDING';
+  const reviewOutcome = reviewDone
+    ? `v${review.versionNumber} ${review.status === 'RETURNED' ? 'đã bị trả lại' : `đã xử lý · ${STATUS_LABELS[review.status]}`}${review.reviewedBy ? ` bởi ${review.reviewedBy}` : ''}${review.reviewedAt ? ` lúc ${formatDateTime(review.reviewedAt)}` : ''}.`
+    : null;
   const authorName = shown?.authorName;
   const duplicate = useDuplicateExercise();
   // Duy 06/12: xem bài của người khác thì thay Nộp duyệt bằng Nhân bản (bản sao là bài nháp của mình)
@@ -776,7 +781,9 @@ function EditorForm({
             <div className="grid justify-items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <ContinuityChip gaps={gaps} onPick={openStage} />
-                {ownReview ? (
+                {reviewDone ? (
+                  <span className="text-sm text-muted-foreground">Không còn chờ duyệt</span>
+                ) : ownReview ? (
                   <span className="text-sm text-muted-foreground">
                     Bài của bạn — cần Training Manager khác duyệt
                   </span>
@@ -785,10 +792,14 @@ function EditorForm({
                 )}
               </div>
               {/* Duy 04/12: Training Manager chạy thử bài chờ duyệt trước khi quyết định (mô phỏng ▸ Bài chờ duyệt) */}
-              <TestRunButton
-                onClick={() => openLauncherTestRun(review.id, 'Vào mô phỏng ▸ Bài chờ duyệt để mở bài này.')}
-                title="Mở AGVS Launcher để chạy thử bài đang chờ duyệt trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
-              />
+              {reviewDone ? null : (
+                <TestRunButton
+                  onClick={() =>
+                    openLauncherTestRun(review.id, 'Vào mô phỏng ▸ Bài chờ duyệt để mở bài này.')
+                  }
+                  title="Mở AGVS Launcher để chạy thử bài đang chờ duyệt trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
+                />
+              )}
             </div>
           ) : readOnly ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -916,7 +927,11 @@ function EditorForm({
             </div>
           </div>
 
-          {review ? (
+          {reviewOutcome ? (
+            <p className="text-sm text-muted-foreground">
+              {reviewOutcome} Phiên bản này không còn chờ duyệt, chỉ xem.
+            </p>
+          ) : review ? (
             <p className="text-sm text-muted-foreground">
               Đang xem xét v{review.versionNumber} của {review.authorUsername ?? '—'}
               {review.submittedAt ? `, nộp lúc ${formatDateTime(review.submittedAt)}` : ''}. Xem thông tin, sơ

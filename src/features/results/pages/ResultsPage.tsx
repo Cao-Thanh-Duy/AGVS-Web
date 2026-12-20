@@ -162,7 +162,10 @@ export function ResultsPage() {
       cell: (r) => (
         <div className="flex flex-wrap items-center gap-1">
           <Badge variant={r.status === 'PASSED' ? 'default' : 'secondary'}>
-            {ENROLLMENT_LABELS[r.status]}
+            {/* UI issue #06: đã có lượt (bị ngắt) mà chưa xong thì không ghi Chưa làm */}
+            {r.status === 'NOT_STARTED' && r.attemptCount > 0
+              ? 'Chưa hoàn thành'
+              : ENROLLMENT_LABELS[r.status]}
           </Badge>
           {r.late ? <Badge variant="outline">Nộp trễ</Badge> : null}
         </div>

@@ -229,7 +229,6 @@ function PenaltyForm({ scenario, scoring }: { scenario: Scenario; scoring: Scori
                 <TableRow key={fields[i]?.id ?? o.ruleKey} className="align-top">
                   <TableCell>
                     <span className="font-medium">{name}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">{o.ruleKey}</span>
                   </TableCell>
                   <TableCell className="pt-3.5 text-sm">{appliesWhen(o)}</TableCell>
                   <TableCell className="pt-3.5 text-sm">

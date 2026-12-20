@@ -42,7 +42,7 @@ export function PortalTopBar({ onOpenMenu, onLogout }: PortalTopBarProps) {
       {tabs.length > 0 ? (
         <nav
           aria-label={group?.label ?? undefined}
-          className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] md:flex"
+          className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] min-[1440px]:flex"
         >
           {tabs.map((t) => (
             <NavLink

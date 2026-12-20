@@ -57,8 +57,8 @@ export function PortalLayout() {
 
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh overflow-x-hidden overflow-y-auto border-r border-border bg-sidebar py-5 lg:block',
-          collapsed ? 'px-5' : 'px-4',
+          'sticky top-0 hidden h-dvh overflow-x-hidden overflow-y-auto [scrollbar-width:thin] border-r border-border bg-sidebar py-5 lg:block',
+          collapsed ? 'px-5 [scrollbar-width:none]' : 'px-4',
         )}
       >
         <PortalSidebar collapsed={collapsed} onToggle={toggleCollapsed} onLogout={askLogout} />

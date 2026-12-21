@@ -1,5 +1,5 @@
-import { Eye, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Eye, Plus, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
@@ -17,13 +17,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useCurrentUser } from '@/features/auth';
-import { EXERCISE_STATUS_LABELS, useAssignableExercises, useVersionList } from '@/features/exercises';
+import {
+  EXERCISE_PURPOSE_LABELS,
+  EXERCISE_STATUS_LABELS,
+  useAssignableExercises,
+  useVersionList,
+} from '@/features/exercises';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { FilterPills } from '@/shared/components/FilterPills';
 import { RoundCheck } from '@/shared/components/RoundCheck';
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { FormField } from '@/shared/components/FormField';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
+import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format';
 
 import {
@@ -231,7 +238,12 @@ export function AssignmentsPanel({
         open={dialog?.kind === 'assign' || dialog?.kind === 'due'}
         onOpenChange={(o) => !o && setDialog(null)}
       >
-        <DialogContent className="max-w-lg">
+        {/* Duy 21/12: hộp giao bài rộng, có danh sách bài để tìm / lọc khi có nhiều bài */}
+        <DialogContent
+          className={
+            dialog?.kind === 'assign' ? 'max-h-[calc(100dvh-2rem)] max-w-5xl overflow-y-auto' : 'max-w-lg'
+          }
+        >
           {dialog?.kind === 'assign' ? (
             <AssignForm classId={classId} onClose={() => setDialog(null)} />
           ) : null}
@@ -342,58 +354,65 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
           điểm đổi được sau khi giao.
         </DialogDescription>
       </DialogHeader>
-      <FormField id="assign-ex" label="Bài tập" error={errors.exercise}>
-        <NativeSelect
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <ExercisePicker
+          exercises={exercises}
+          loading={isPending}
           value={exerciseId}
-          onChange={(e) => {
-            setExerciseId(e.target.value);
+          error={errors.exercise}
+          onChange={(id) => {
+            setExerciseId(id);
             setVersionPick('');
           }}
-          disabled={isPending}
-        >
-          <option value="">{isPending ? 'Đang tải…' : 'Chọn bài tập'}</option>
-          {exercises.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      {exerciseId ? (
-        <FormField id="assign-ver" label="Phiên bản" error={errors.version}>
-          <NativeSelect
-            value={versionId}
-            onChange={(e) => setVersionPick(e.target.value)}
-            disabled={versionList.isPending}
-          >
-            {versionList.isPending ? <option value="">Đang tải…</option> : null}
-            {!versionList.isPending && versions.length === 0 ? (
-              <option value="">Không có phiên bản giao được</option>
-            ) : null}
-            {versions.map((v) => {
-              const taken = openVersionIds.has(v.id);
-              const current = v.id === exercise?.currentApprovedVersionId ? ' (hiện hành)' : '';
-              return (
-                <option key={v.id} value={v.id} disabled={taken}>
-                  {`v${v.versionNumber} · ${EXERCISE_STATUS_LABELS[v.status]}${current}${taken ? ' — đã giao' : ''}`}
-                </option>
-              );
-            })}
-          </NativeSelect>
-        </FormField>
-      ) : null}
-      <FormField id="assign-due" label="Hạn nộp (tuỳ chọn)" error={errors.due}>
-        <Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-      </FormField>
-      <OptionsFields
-        idPrefix="assign"
-        attempts={attempts}
-        onAttempts={setAttempts}
-        attemptsError={errors.attempts}
-        options={options}
-        onOptions={setOptions}
-        hasDue={Boolean(due)}
-      />
+        />
+        <div className="grid content-start gap-4">
+          {exercise ? (
+            <div className="grid gap-0.5 rounded-2xl bg-muted px-4 py-3">
+              <span className="text-xs text-muted-foreground">Bài đã chọn</span>
+              <span className="font-semibold">{exercise.name}</span>
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+              Chọn một bài ở danh sách bên trái.
+            </p>
+          )}
+          {exerciseId ? (
+            <FormField id="assign-ver" label="Phiên bản" error={errors.version}>
+              <NativeSelect
+                value={versionId}
+                onChange={(e) => setVersionPick(e.target.value)}
+                disabled={versionList.isPending}
+              >
+                {versionList.isPending ? <option value="">Đang tải…</option> : null}
+                {!versionList.isPending && versions.length === 0 ? (
+                  <option value="">Không có phiên bản giao được</option>
+                ) : null}
+                {versions.map((v) => {
+                  const taken = openVersionIds.has(v.id);
+                  const current = v.id === exercise?.currentApprovedVersionId ? ' (hiện hành)' : '';
+                  return (
+                    <option key={v.id} value={v.id} disabled={taken}>
+                      {`v${v.versionNumber} · ${EXERCISE_STATUS_LABELS[v.status]}${current}${taken ? ' — đã giao' : ''}`}
+                    </option>
+                  );
+                })}
+              </NativeSelect>
+            </FormField>
+          ) : null}
+          <FormField id="assign-due" label="Hạn nộp (tuỳ chọn)" error={errors.due}>
+            <Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+          </FormField>
+          <OptionsFields
+            idPrefix="assign"
+            attempts={attempts}
+            onAttempts={setAttempts}
+            attemptsError={errors.attempts}
+            options={options}
+            onOptions={setOptions}
+            hasDue={Boolean(due)}
+          />
+        </div>
+      </div>
       {loadError || errors.form ? (
         <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {errors.form ?? describeApiError(loadError)}
@@ -408,6 +427,146 @@ function AssignForm({ classId, onClose }: { classId: string; onClose: () => void
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+type Exercise = ReturnType<typeof useAssignableExercises>['exercises'][number];
+type SourceFilter = 'ALL' | 'MINE' | 'PRACTICE' | 'CUSTOM';
+
+const SOURCE_OPTIONS = [
+  { value: 'ALL', label: 'Tất cả' },
+  { value: 'MINE', label: 'Của tôi' },
+  { value: 'PRACTICE', label: 'Luyện tập' },
+  { value: 'CUSTOM', label: 'Tự soạn' },
+] as const;
+
+/** Duy 21/12: danh sách bài giao được — tìm theo tên / mã / người soạn, lọc theo xe và nguồn bài, mới cập nhật lên đầu. */
+function ExercisePicker({
+  exercises,
+  loading,
+  value,
+  error,
+  onChange,
+}: {
+  exercises: Exercise[];
+  loading: boolean;
+  value: string;
+  error?: string;
+  onChange: (id: string) => void;
+}) {
+  const me = useCurrentUser();
+  const [q, setQ] = useState('');
+  const [vehicle, setVehicle] = useState('ALL');
+  const [source, setSource] = useState<SourceFilter>('ALL');
+  const vehicles = useMemo(() => [...new Set(exercises.map((e) => e.vehicleCode))].sort(), [exercises]);
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return exercises
+      .filter((e) => vehicle === 'ALL' || e.vehicleCode === vehicle)
+      .filter((e) =>
+        source === 'ALL'
+          ? true
+          : source === 'MINE'
+            ? e.ownerUsername.toLowerCase() === me.username.toLowerCase()
+            : e.purpose === source,
+      )
+      .filter(
+        (e) =>
+          !needle ||
+          [e.name, e.code, e.ownerName ?? '', e.ownerUsername].some((s) => s.toLowerCase().includes(needle)),
+      )
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }, [exercises, vehicle, source, q, me.username]);
+
+  return (
+    <div className="grid content-start gap-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-sm font-medium">Bài tập</span>
+        <span className="text-xs text-muted-foreground">
+          {loading ? 'Đang tải…' : `${shown.length} / ${exercises.length} bài`}
+        </span>
+      </div>
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Tìm theo tên, mã bài hoặc người soạn"
+          aria-label="Tìm bài tập"
+          className="pl-10"
+        />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <FilterPills label="Nguồn bài" options={SOURCE_OPTIONS} value={source} onChange={setSource} />
+        {vehicles.length > 1 ? (
+          <FilterPills
+            label="Xe"
+            options={[{ value: 'ALL', label: 'Mọi xe' }, ...vehicles.map((v) => ({ value: v, label: v }))]}
+            value={vehicle}
+            onChange={setVehicle}
+          />
+        ) : null}
+      </div>
+      <div
+        role="listbox"
+        aria-label="Bài tập giao được"
+        aria-invalid={Boolean(error)}
+        className="grid max-h-[22rem] content-start gap-1.5 overflow-y-auto rounded-2xl border border-border p-1.5"
+      >
+        {loading ? (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">Đang tải bài tập…</p>
+        ) : shown.length === 0 ? (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            {exercises.length === 0 ? 'Chưa có bài tập nào đã duyệt.' : 'Không có bài nào khớp bộ lọc.'}
+          </p>
+        ) : (
+          shown.map((e) => {
+            const selected = e.id === value;
+            return (
+              <button
+                key={e.id}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onClick={() => onChange(e.id)}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                  selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+                )}
+              >
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="truncate text-sm font-semibold">{e.name}</span>
+                  <span
+                    className={cn(
+                      'truncate text-xs',
+                      selected ? 'text-primary-foreground/75' : 'text-muted-foreground',
+                    )}
+                  >
+                    {[
+                      e.code,
+                      e.vehicleCode,
+                      EXERCISE_PURPOSE_LABELS[e.purpose],
+                      e.ownerName ?? e.ownerUsername,
+                      `cập nhật ${formatDateTime(e.updatedAt)}`,
+                    ].join(' · ')}
+                  </span>
+                </span>
+                {selected ? <Check className="size-4 flex-none" aria-hidden /> : null}
+              </button>
+            );
+          })
+        )}
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

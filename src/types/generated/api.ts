@@ -7822,6 +7822,8 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
+                /** @description contract.68 (Duy 21/12) — `-submittedAt` bài mới nộp lên đầu; mặc định cũ nhất trước */
+                sort?: "submittedAt" | "-submittedAt";
             };
             header?: never;
             path?: never;

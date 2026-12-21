@@ -65,6 +65,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-21 · WEB-DUYET-GIAO-BAI-LOC · W-09 xếp mới nhất / cũ nhất, hộp Giao bài có tìm và lọc, viên thông tin lớp ngang hàng
+
+**Đã làm** (nhánh `feature/WEB-DUYET-GIAO-BAI-LOC`; Backend `feature/BE-DUYET-SAP-XEP` contract.68; Duy 21/12):
+
+- W-09 Chờ duyệt: nút **Cũ nhất trước / Mới nhất trước** (`FilterPills`) cạnh tiêu đề, đổi thì về trang 1; mặc định cũ nhất trước. `useReviewQueue(page, newestFirst)` gửi `sort=-submittedAt`. `gen:api` theo contract.68.
+- Hộp **Giao bài cho lớp** rộng `max-w-5xl`, hai cột: trái `ExercisePicker` (ô tìm theo tên / mã / người soạn, lọc Tất cả · Của tôi · Luyện tập · Tự soạn, lọc xe khi có hơn một xe, danh sách cuộn, mới cập nhật lên đầu, mỗi dòng mã · xe · loại · người soạn · ngày); phải bài đã chọn, phiên bản, hạn nộp, tuỳ chọn. Màn hẹp xếp một cột.
+- W-11 đầu trang lớp: bốn viên Khoá / Giảng viên / trạng thái / nhận học viên cùng cao (`h-8`), thẳng hàng (biểu tượng `size-4`, viên Khoá trong link `inline-flex`).
+
+**Kiểm tra**: typecheck, lint, build sạch. Chrome + Backend nhánh trên (Postgres dev): W-09 `AGVS.CT-Duy` đổi thứ tự đúng; `AGVS.TM-Hoang` hộp giao bài tìm "F16D" còn 15 / 23 bài, chọn bài hiện phiên bản; bốn viên cao 32 px cùng hàng; 390 px không cuộn ngang.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · WEB-UI-ISSUE-2012 · Sửa lỗi giao diện theo "UI issue.pdf", P-10 bài đã duyệt
 
 **Đã làm** (nhánh `fix/WEB-UI-ISSUE-2012`; Duy 20/12: test luồng demo hội đồng + tài liệu 15 lỗi UI/UX, hợp lí thì sửa; Backend `fix/BE-UI-ISSUE-2012`):

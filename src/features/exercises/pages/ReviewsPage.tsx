@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/features/portal';
+import { FilterPills } from '@/shared/components/FilterPills';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
 import { formatDateTime } from '@/shared/utils/format';
@@ -11,12 +12,19 @@ import { formatDateTime } from '@/shared/utils/format';
 import { useReviewQueue } from '../api/exercisesApi';
 
 /**
- * W-09 Review Queue (SRS 3.6.4): hàng chờ, bài chờ lâu nhất ở trên. Bấm Xem xét mở P-10 ở màn riêng cùng bố cục xem bài tập
+ * W-09 Review Queue (SRS 3.6.4): hàng chờ, mặc định bài chờ lâu nhất ở trên, chọn được mới nhất trước. Bấm Xem xét mở P-10 ở màn riêng cùng bố cục xem bài tập
  * (sơ đồ giai đoạn, xem trước, tham chiếu giáo trình) — Duy 27/11.
  */
+const ORDER_OPTIONS = [
+  { value: 'oldest', label: 'Cũ nhất trước' },
+  { value: 'newest', label: 'Mới nhất trước' },
+] as const;
+
 export function ReviewsPage() {
   const [page, setPage] = useState(1);
-  const queue = useReviewQueue(page);
+  // Duy 21/12: chọn được bài mới nộp lên đầu; mặc định vẫn cũ nhất trước (bài chờ lâu được xem trước)
+  const [order, setOrder] = useState<(typeof ORDER_OPTIONS)[number]['value']>('oldest');
+  const queue = useReviewQueue(page, order === 'newest');
   const items = queue.data?.items ?? [];
   const pageCount = queue.data ? Math.max(1, Math.ceil(queue.data.total / queue.data.pageSize)) : 1;
 
@@ -24,19 +32,28 @@ export function ReviewsPage() {
     <>
       <PageHeader
         title="Duyệt bài tập"
-        description="Các bài giảng viên đã nộp, bài chờ lâu nhất ở trên cùng. Mở từng bài để xem sơ đồ giai đoạn rồi duyệt hoặc trả lại."
+        description="Các bài giảng viên đã nộp. Mở từng bài để xem sơ đồ giai đoạn rồi duyệt hoặc trả lại."
       />
       <section
         aria-labelledby="queue-title"
         className="grid content-start gap-3 rounded-3xl border border-border bg-card p-4 sm:p-5"
       >
-        <div className="flex items-baseline justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 id="queue-title" className="text-lg font-semibold">
             Chờ duyệt
+            {queue.data ? (
+              <span className="ml-2 text-sm font-normal text-muted-foreground">{queue.data.total} bài</span>
+            ) : null}
           </h2>
-          <span className="text-xs text-muted-foreground">
-            {queue.data ? `${queue.data.total} bài · cũ nhất ở trên` : ''}
-          </span>
+          <FilterPills
+            label="Thứ tự"
+            options={ORDER_OPTIONS}
+            value={order}
+            onChange={(v) => {
+              setOrder(v);
+              setPage(1);
+            }}
+          />
         </div>
         {queue.isPending ? (
           <p className="flex items-center gap-2 px-1 py-6 text-sm text-muted-foreground">

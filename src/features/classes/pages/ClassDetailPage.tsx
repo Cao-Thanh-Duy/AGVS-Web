@@ -201,23 +201,24 @@ export function ClassDetailPage() {
             </button>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2">
+        {/* Duy 21/12: các viên cùng cao h-8 — viên có biểu tượng không còn kéo cao hàng, viên Khoá trong link không lệch */}
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`${ROUTES.courses}/${c.courseId}`}
             title="Xem báo cáo khoá học"
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Badge variant="secondary" className="hover:bg-muted">
+            <Badge variant="secondary" className="h-8 px-3 hover:bg-muted">
               Khoá: {c.courseCode} · {c.courseName}
             </Badge>
           </Link>
-          <Badge variant="secondary" className="gap-1.5">
-            <GraduationCap aria-hidden /> Giảng viên: {c.instructorName}
+          <Badge variant="secondary" className="h-8 gap-1.5 px-3">
+            <GraduationCap className="size-4" aria-hidden /> Giảng viên: {c.instructorName}
           </Badge>
-          <Badge variant={c.status === 'ACTIVE' ? 'default' : 'secondary'}>
+          <Badge variant={c.status === 'ACTIVE' ? 'default' : 'secondary'} className="h-8 px-3">
             {CLASS_STATUS_LABELS[c.status]}
           </Badge>
-          <Badge variant="secondary">
+          <Badge variant="secondary" className="h-8 px-3">
             {c.joiningOpen ? 'Đang nhận học viên' : 'Đã đóng · không nhận học viên mới'}
           </Badge>
         </div>

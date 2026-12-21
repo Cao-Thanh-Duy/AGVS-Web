@@ -65,6 +65,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-21 · WEB-DUYET-TIM-LOC-XE · W-09 mới nhất trước, tìm và lọc theo xe; "Thùng rác" thành "Lưu trữ"
+
+**Đã làm** (nhánh `feature/WEB-DUYET-TIM-LOC-XE`; Backend `feature/BE-DUYET-TIM-LOC-XE` contract.69; Duy 21/12):
+
+- W-09 Chờ duyệt: bỏ nút Cũ nhất / Mới nhất, luôn mới nhất trước (`sort=-submittedAt`); ô tìm theo tên, mã bài, người soạn (chờ 300 ms rồi gửi `q`), lọc xe bằng `FilterPills` (`useVehicles`, gửi `vehicleId`); đổi tìm / lọc về trang 1; không có kết quả thì báo khác với hàng chờ trống. `gen:api` theo contract.69.
+- W-04 Xe và thiết bị, W-15 Bản phát hành: chữ "Thùng rác" thành **Lưu trữ** (nút, tiêu đề, hộp xác nhận, thông báo, nhãn nhật ký hệ thống), biểu tượng `Archive` thay `Trash2` ở nút mở Lưu trữ. Nút Xoá / Xoá vĩnh viễn giữ nguyên.
+
+**Kiểm tra**: typecheck, lint, build sạch. Chrome + Backend nhánh trên (Postgres dev): W-09 gửi `sort=-submittedAt`, lọc F4D và tìm "dolly" ra đúng bài; W-04 (`AGVS.CT-Duy`) và W-15 (`AGVS.Admin`) có nút Lưu trữ, không còn chữ Thùng rác.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-21 · WEB-DUYET-GIAO-BAI-LOC · W-09 xếp mới nhất / cũ nhất, hộp Giao bài có tìm và lọc, viên thông tin lớp ngang hàng
 
 **Đã làm** (nhánh `feature/WEB-DUYET-GIAO-BAI-LOC`; Backend `feature/BE-DUYET-SAP-XEP` contract.68; Duy 21/12):

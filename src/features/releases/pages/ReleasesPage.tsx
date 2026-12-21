@@ -1,4 +1,4 @@
-import { ArrowLeft, Copy, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { Archive, ArrowLeft, Copy, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -104,9 +104,9 @@ export function ReleasesPage() {
     if (!trashTarget) return;
     try {
       await trashRelease.mutateAsync(trashTarget.id);
-      toast.success(`Đã chuyển ${APP_LABELS[trashTarget.app]} ${trashTarget.version} vào thùng rác.`);
+      toast.success(`Đã chuyển ${APP_LABELS[trashTarget.app]} ${trashTarget.version} vào Lưu trữ.`);
     } catch (err) {
-      toast.error(describeStateError(err, 'Bản này đang phát hành hoặc đã ở thùng rác. Tải lại danh sách.'));
+      toast.error(describeStateError(err, 'Bản này đang phát hành hoặc đã ở Lưu trữ. Tải lại danh sách.'));
       throw err;
     }
   }
@@ -116,7 +116,7 @@ export function ReleasesPage() {
       await restore.mutateAsync(r.id);
       toast.success(`Đã khôi phục ${APP_LABELS[r.app]} ${r.version} về lịch sử.`);
     } catch (err) {
-      toast.error(describeStateError(err, 'Bản này không còn ở thùng rác. Tải lại danh sách.'));
+      toast.error(describeStateError(err, 'Bản này không còn ở Lưu trữ. Tải lại danh sách.'));
     }
   }
 
@@ -126,7 +126,7 @@ export function ReleasesPage() {
       await purge.mutateAsync(purgeTarget.id);
       toast.success(`Đã xoá vĩnh viễn ${APP_LABELS[purgeTarget.app]} ${purgeTarget.version}.`);
     } catch (err) {
-      toast.error(describeStateError(err, 'Bản này không còn ở thùng rác. Tải lại danh sách.'));
+      toast.error(describeStateError(err, 'Bản này không còn ở Lưu trữ. Tải lại danh sách.'));
       throw err;
     }
   }
@@ -243,7 +243,7 @@ export function ReleasesPage() {
   return (
     <>
       <PageHeader
-        title={trash ? 'Thùng rác' : 'Bản phát hành'}
+        title={trash ? 'Lưu trữ' : 'Bản phát hành'}
         description={
           trash
             ? 'Bản đã xoá, file gói vẫn còn trên máy chủ. Khôi phục về lịch sử, hoặc xoá vĩnh viễn để giải phóng dung lượng.'
@@ -257,7 +257,7 @@ export function ReleasesPage() {
               </Button>
             ) : (
               <Button variant="outline" onClick={() => setParam('view', 'trash')}>
-                <Trash2 aria-hidden /> Thùng rác
+                <Archive aria-hidden /> Lưu trữ
                 {trashCount ? (
                   <span className="font-mono text-xs text-muted-foreground">{trashCount}</span>
                 ) : null}
@@ -290,7 +290,7 @@ export function ReleasesPage() {
         getRowId={(r) => r.id}
         loading={releases.isPending}
         error={releases.isError ? describeApiError(releases.error) : null}
-        emptyMessage={trash ? 'Thùng rác trống.' : 'Chưa có bản phát hành nào.'}
+        emptyMessage={trash ? 'Lưu trữ trống.' : 'Chưa có bản phát hành nào.'}
         pagination={
           releases.data
             ? {
@@ -316,8 +316,8 @@ export function ReleasesPage() {
         open={trashTarget !== null}
         onOpenChange={(o) => !o && setTrashTarget(null)}
         title={`Xoá ${trashTarget ? `${APP_LABELS[trashTarget.app]} ${trashTarget.version}` : ''}?`}
-        description="Bản này chuyển vào thùng rác, file gói vẫn còn trên máy chủ. Khôi phục được từ Thùng rác."
-        confirmLabel="Chuyển vào thùng rác"
+        description="Bản này chuyển vào Lưu trữ, file gói vẫn còn trên máy chủ. Khôi phục được từ Lưu trữ."
+        confirmLabel="Chuyển vào Lưu trữ"
         destructive
         onConfirm={runTrash}
       />

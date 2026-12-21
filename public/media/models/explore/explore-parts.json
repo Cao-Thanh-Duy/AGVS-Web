@@ -5,12 +5,14 @@
       "ban_dap_ga": {
         "zone": "CABIN",
         "nodes": ["Bolt", "Bolt.028", "Bolt.029", "Cube.007", "pasted__pasted__Cube.004"],
-        "anchors": [[0.4434, 0.5829, 2.0847]]
+        "anchors": [[0.4434, 0.5829, 2.0847]],
+        "demos": []
       },
       "ban_dap_phanh": {
         "zone": "CABIN",
         "nodes": ["pedal.001", "pedal sup"],
-        "anchors": [[0.5294, 0.6037, 2.1033]]
+        "anchors": [[0.5294, 0.6037, 2.1033]],
+        "demos": []
       },
       "banh_xe": {
         "zone": "EXTERIOR",
@@ -37,6 +39,24 @@
           [-1.1639, 0.4826, 0.5423],
           [1.1639, 0.4826, -2.2901],
           [-1.1639, 0.4826, -2.2901]
+        ],
+        "demos": [
+          {
+            "title": "Chèn bánh khi đỗ xe / khi đấu nối",
+            "steps": ["Lấy 2 chèn bánh trên giá sau cabin.", "Đặt chèn sát lốp — một trước, một sau bánh."]
+          },
+          {
+            "title": "Chế độ lái: 2 bánh · 4 bánh · cua bò",
+            "steps": [
+              "Chọn chế độ lái bằng 3 phím trên cùng bên phải màn EDM: 2WS, 4WS, CRAB (chỉ đổi khi xe đứng yên).",
+              "LÁI 2 BÁNH: chỉ hai bánh trước quay, hai bánh sau đứng thẳng — chạy đường dài, tốc độ cao.",
+              "Trả lái về giữa.",
+              "LÁI 4 BÁNH: trục sau quay NGƯỢC chiều trục trước — bán kính quay nhỏ, xoay trở trong chỗ hẹp.",
+              "Trả lái về giữa.",
+              "CUA BÒ: hai trục quay CÙNG chiều — xe đi chéo, thân giữ nguyên hướng; dùng khi căn ngang sát vật.",
+              "Trả lái về giữa."
+            ]
+          }
         ]
       },
       "binh_cuu_hoa": {
@@ -50,7 +70,19 @@
           "Fire Extinguisher Sup",
           "Fire Extinguisher Sup Bolt"
         ],
-        "anchors": [[1.0528, 0.9605, -2.9186]]
+        "anchors": [[1.0528, 0.9605, -2.9186]],
+        "demos": [
+          {
+            "title": "Dùng bình cứu hoả",
+            "steps": [
+              "Mở đai giữ, nhấc bình ra khỏi giá.",
+              "Rút chốt an toàn.",
+              "Hướng loa phun vào gốc lửa, đứng đầu hướng gió.",
+              "Bóp cò — bột chữa cháy phun ra, quét qua lại gốc lửa.",
+              "Kiểm tra trước ca: bình còn chốt, còn niêm phong, kim đồng hồ ở vùng xanh, giá giữ chắc."
+            ]
+          }
+        ]
       },
       "bo_dam": {
         "zone": "CABIN",
@@ -75,7 +107,8 @@
           "motorola plane",
           "motorola plane.001"
         ],
-        "anchors": [[0.1528, 1.2232, 1.95]]
+        "anchors": [[0.1528, 1.2232, 1.95]],
+        "demos": []
       },
       "cabin": {
         "zone": "EXTERIOR",
@@ -92,7 +125,8 @@
           "Cabin Lock L",
           "Cabin Lock R"
         ],
-        "anchors": [[-0.2259, 1.4569, 2.4522]]
+        "anchors": [[-0.2259, 1.4569, 2.4522]],
+        "demos": []
       },
       "camera_sau": {
         "zone": "EXTERIOR",
@@ -121,12 +155,66 @@
           "Rear Camera Red Box Sup",
           "Rear Camera Red glass"
         ],
-        "anchors": [[-0.0818, 1.2008, -2.7774]]
+        "anchors": [[-0.0818, 1.2008, -2.7774]],
+        "demos": []
       },
       "can_so": {
         "zone": "CABIN",
         "nodes": ["Dash_GearSelector", "Dash_GearSelector_Plate", "gear shift base", "box"],
-        "anchors": [[0.1794, 1.0234, 1.6659]]
+        "anchors": [[0.1794, 1.0234, 1.6659]],
+        "demos": [
+          {
+            "title": "Chuyển số — 4 tiến, 3 lùi",
+            "steps": [
+              "Cần số ở N: SPICER hiện N — chỉ nổ máy được khi ở N. Sơ đồ chữ Z in trên đế CLARK.",
+              "Số tiến: kéo cần xuống (về phía người lái), gạt sang PHẢI, rồi đẩy lên lần lượt số 1 → 2 → 3 → 4. SPICER hiện F1…F4.",
+              "Về N: kéo cần xuống, trả về giữa rồi đẩy lên N.",
+              "Số lùi: kéo cần xuống, gạt sang TRÁI, rồi đẩy lên lần lượt số 1 → 2 → 3. SPICER hiện r1…r3.",
+              "Về N, rồi mới đổi chiều."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc trước",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe tiến tới rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe lùi rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "cat_mat": {
         "zone": "EXTERIOR",
@@ -138,17 +226,58 @@
           "batery",
           "warning"
         ],
-        "anchors": [[-1.153, 1.2741, -0.0952]]
+        "anchors": [[-1.153, 1.2741, -0.0952]],
+        "demos": [
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "che_do_lai": {
         "zone": "CABIN",
         "nodes": ["Dash_EDM_Btn_R1", "Dash_EDM_Btn_R2", "Dash_EDM_Btn_R3"],
-        "anchors": [[0.3476, 1.1058, 2.1557]]
+        "anchors": [[0.3476, 1.1058, 2.1557]],
+        "demos": [
+          {
+            "title": "Chế độ lái: 2 bánh · 4 bánh · cua bò",
+            "steps": [
+              "Chọn chế độ lái bằng 3 phím trên cùng bên phải màn EDM: 2WS, 4WS, CRAB (chỉ đổi khi xe đứng yên).",
+              "LÁI 2 BÁNH: chỉ hai bánh trước quay, hai bánh sau đứng thẳng — chạy đường dài, tốc độ cao.",
+              "Trả lái về giữa.",
+              "LÁI 4 BÁNH: trục sau quay NGƯỢC chiều trục trước — bán kính quay nhỏ, xoay trở trong chỗ hẹp.",
+              "Trả lái về giữa.",
+              "CUA BÒ: hai trục quay CÙNG chiều — xe đi chéo, thân giữ nguyên hướng; dùng khi căn ngang sát vật.",
+              "Trả lái về giữa."
+            ]
+          }
+        ]
       },
       "chen_banh": {
         "zone": "EXTERIOR",
         "nodes": ["box_of_wheel_blocker", "Wheel locker", "Wheel locker2"],
-        "anchors": [[0.8629, 1.6308, 0.9558]]
+        "anchors": [[0.8629, 1.6308, 0.9558]],
+        "demos": [
+          {
+            "title": "Chèn bánh khi đỗ xe / khi đấu nối",
+            "steps": ["Lấy 2 chèn bánh trên giá sau cabin.", "Đặt chèn sát lốp — một trước, một sau bánh."]
+          }
+        ]
       },
       "cong_tac_den": {
         "zone": "CABIN",
@@ -162,7 +291,75 @@
           "Dash_SwitchRow_Lower",
           "Dash_SwitchRow_Upper"
         ],
-        "anchors": [[0.2733, 1.1089, 1.938]]
+        "anchors": [[0.2733, 1.1089, 1.938]],
+        "demos": [
+          {
+            "title": "Đèn dừng đỗ & đèn cốt",
+            "steps": [
+              "Bật công tắc đèn cốt / dừng đỗ sang nấc 1 — đèn dừng đỗ.",
+              "Đèn trước sáng yếu (dừng đỗ), đèn hậu đỏ sáng; màn EDM báo đèn đang bật.",
+              "Gạt tiếp công tắc sang nấc 2 — đèn cốt.",
+              "Đèn cốt trắng chiếu xuống mặt sân gần trước xe.",
+              "Trả công tắc về OFF — tắt đèn."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan trước, sau nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          },
+          {
+            "title": "Đèn nhận biết",
+            "steps": [
+              "Bấm công tắc đèn nhận biết.",
+              "Đèn trên nóc quay, sáng cam, ánh sáng quét quanh xe.",
+              "Tắt đèn nhận biết."
+            ]
+          },
+          {
+            "title": "Đèn làm việc & đèn chiếu sáng chốt kéo",
+            "steps": [
+              "Bấm công tắc đèn làm việc.",
+              "Đèn làm việc trên nóc đuôi xe sáng, chiếu khu vực phía sau.",
+              "Bấm công tắc đèn chiếu sáng chốt kéo.",
+              "Đèn cạnh móc kéo sau rồi móc kéo trước sáng, chiếu vào chốt kéo.",
+              "Tắt công tắc đèn làm việc và đèn chiếu sáng chốt kéo."
+            ]
+          },
+          {
+            "title": "Đèn chống mù sau",
+            "steps": [
+              "Bấm công tắc đèn chống mù sau.",
+              "Đèn đỏ chống mù sau sáng mạnh.",
+              "Tắt công tắc đèn chống mù sau."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc trước",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe tiến tới rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe lùi rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          }
+        ]
       },
       "cong_tac_truc_lai": {
         "zone": "CABIN",
@@ -173,7 +370,49 @@
           "Dash_ColumnLever_3",
           "Dash_ColumnLever_3_Button"
         ],
-        "anchors": [[0.8172, 1.2239, 1.9941]]
+        "anchors": [[0.8172, 1.2239, 1.9941]],
+        "demos": [
+          {
+            "title": "Xi-nhan trái / phải (cần trên trụ lái)",
+            "steps": [
+              "Gạt cần xuống — xi-nhan TRÁI trước + sau nháy, EDM báo rẽ trái.",
+              "Xi-nhan trái nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan; gạt cần lên — xi-nhan PHẢI nháy.",
+              "Xi-nhan phải nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Đèn pha & nháy pha",
+            "steps": [
+              "Bật đèn pha bằng cần trên trụ lái.",
+              "Đèn pha sáng xa; màn EDM báo đèn pha.",
+              "Tắt đèn pha bằng cần trên trụ lái.",
+              "Kéo cần trên trụ lái về phía người lái — đèn pha nháy 2 lần, thả tay cần tự về."
+            ]
+          },
+          {
+            "title": "Gạt mưa kính trước (cần trái trụ lái)",
+            "steps": [
+              "Xoay núm cần trái trụ lái sang nấc gạt chậm.",
+              "Hai cần gạt quét kính trước — chậm, ~1,4 giây một nhịp.",
+              "Xoay tiếp sang nấc nhanh.",
+              "Cần gạt quét nhanh hơn — ~0,8 giây một nhịp.",
+              "Xoay núm về OFF — cần gạt dừng ở vị trí nghỉ sát mép dưới kính."
+            ]
+          },
+          {
+            "title": "Rửa kính trước (cần trái trụ lái)",
+            "steps": [
+              "Đẩy cần trái trụ lái về phía trụ lái và giữ ~1 giây.",
+              "Hai vòi dưới chân kính phun nước lên kính; cần gạt tự quét 2 nhịp."
+            ]
+          },
+          {
+            "title": "Còi (nút đầu cần trái trụ lái)",
+            "steps": ["Ấn nút còi ở đầu cần trái trụ lái.", "Còi kêu ở đầu xe."]
+          }
+        ]
       },
       "cua_cabin": {
         "zone": "EXTERIOR",
@@ -218,7 +457,8 @@
         "anchors": [
           [1.0765, 1.2626, 1.9825],
           [-1.0765, 1.2626, 1.9825]
-        ]
+        ],
+        "demos": []
       },
       "den_hau": {
         "zone": "EXTERIOR",
@@ -233,7 +473,45 @@
           "Light_Rear_R_Tail",
           "Light_Rear_R_Turn"
         ],
-        "anchors": [[0, 0.5756, -2.8309]]
+        "anchors": [[0, 0.5756, -2.8309]],
+        "demos": [
+          {
+            "title": "Đèn chống mù sau",
+            "steps": [
+              "Bấm công tắc đèn chống mù sau.",
+              "Đèn đỏ chống mù sau sáng mạnh.",
+              "Tắt công tắc đèn chống mù sau."
+            ]
+          },
+          {
+            "title": "Xi-nhan trái / phải (cần trên trụ lái)",
+            "steps": [
+              "Gạt cần xuống — xi-nhan TRÁI trước + sau nháy, EDM báo rẽ trái.",
+              "Xi-nhan trái nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan; gạt cần lên — xi-nhan PHẢI nháy.",
+              "Xi-nhan phải nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Đèn dừng đỗ & đèn cốt",
+            "steps": [
+              "Bật công tắc đèn cốt / dừng đỗ sang nấc 1 — đèn dừng đỗ.",
+              "Đèn trước sáng yếu (dừng đỗ), đèn hậu đỏ sáng; màn EDM báo đèn đang bật.",
+              "Gạt tiếp công tắc sang nấc 2 — đèn cốt.",
+              "Đèn cốt trắng chiếu xuống mặt sân gần trước xe.",
+              "Trả công tắc về OFF — tắt đèn."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan trước, sau nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          }
+        ]
       },
       "den_lam_viec": {
         "zone": "EXTERIOR",
@@ -252,6 +530,40 @@
           [-0.218, 0.6845, 2.7021],
           [-0.3684, 0.9868, -2.8582],
           [-0.3187, 1.4994, -2.3076]
+        ],
+        "demos": [
+          {
+            "title": "Đèn làm việc & đèn chiếu sáng chốt kéo",
+            "steps": [
+              "Bấm công tắc đèn làm việc.",
+              "Đèn làm việc trên nóc đuôi xe sáng, chiếu khu vực phía sau.",
+              "Bấm công tắc đèn chiếu sáng chốt kéo.",
+              "Đèn cạnh móc kéo sau rồi móc kéo trước sáng, chiếu vào chốt kéo.",
+              "Tắt công tắc đèn làm việc và đèn chiếu sáng chốt kéo."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc trước",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe tiến tới rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe lùi rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          }
         ]
       },
       "den_nhan_biet": {
@@ -263,7 +575,17 @@
           "TopFront Light.001",
           "TopFront Light.002"
         ],
-        "anchors": [[-0.0015, 2.1952, 1.5181]]
+        "anchors": [[-0.0015, 2.1952, 1.5181]],
+        "demos": [
+          {
+            "title": "Đèn nhận biết",
+            "steps": [
+              "Bấm công tắc đèn nhận biết.",
+              "Đèn trên nóc quay, sáng cam, ánh sáng quét quanh xe.",
+              "Tắt đèn nhận biết."
+            ]
+          }
+        ]
       },
       "den_truoc": {
         "zone": "EXTERIOR",
@@ -285,7 +607,46 @@
           "Front Cabin Light Botl.004",
           "Front Cabin Light Botl.005"
         ],
-        "anchors": [[0, 0.8146, 2.4626]]
+        "anchors": [[0, 0.8146, 2.4626]],
+        "demos": [
+          {
+            "title": "Đèn dừng đỗ & đèn cốt",
+            "steps": [
+              "Bật công tắc đèn cốt / dừng đỗ sang nấc 1 — đèn dừng đỗ.",
+              "Đèn trước sáng yếu (dừng đỗ), đèn hậu đỏ sáng; màn EDM báo đèn đang bật.",
+              "Gạt tiếp công tắc sang nấc 2 — đèn cốt.",
+              "Đèn cốt trắng chiếu xuống mặt sân gần trước xe.",
+              "Trả công tắc về OFF — tắt đèn."
+            ]
+          },
+          {
+            "title": "Đèn pha & nháy pha",
+            "steps": [
+              "Bật đèn pha bằng cần trên trụ lái.",
+              "Đèn pha sáng xa; màn EDM báo đèn pha.",
+              "Tắt đèn pha bằng cần trên trụ lái.",
+              "Kéo cần trên trụ lái về phía người lái — đèn pha nháy 2 lần, thả tay cần tự về."
+            ]
+          },
+          {
+            "title": "Xi-nhan trái / phải (cần trên trụ lái)",
+            "steps": [
+              "Gạt cần xuống — xi-nhan TRÁI trước + sau nháy, EDM báo rẽ trái.",
+              "Xi-nhan trái nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan; gạt cần lên — xi-nhan PHẢI nháy.",
+              "Xi-nhan phải nháy ở đầu và đuôi xe.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan trước, sau nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          }
+        ]
       },
       "dieu_hoa": {
         "zone": "CABIN",
@@ -297,12 +658,14 @@
           "Dash_Label_AC_HeatCool",
           "Dash_Label_AC_Temp"
         ],
-        "anchors": [[0.2503, 1.1493, 1.9934]]
+        "anchors": [[0.2503, 1.1493, 1.9934]],
+        "demos": []
       },
       "dung_khan_cap": {
         "zone": "CABIN",
         "nodes": ["Dash_EmergencyStop", "emergency button.001", "emergency button.002", "emergency card"],
-        "anchors": [[0.1121, 1.2192, 2.0947]]
+        "anchors": [[0.1121, 1.2192, 2.0947]],
+        "demos": []
       },
       "dung_khan_cap_sau": {
         "zone": "EXTERIOR",
@@ -312,7 +675,8 @@
           "emergency button.005",
           "emergency card.001"
         ],
-        "anchors": [[-0.3642, 1.2212, -2.576]]
+        "anchors": [[-0.3642, 1.2212, -2.576]],
+        "demos": []
       },
       "gat_mua": {
         "zone": "EXTERIOR",
@@ -325,7 +689,34 @@
           "Body_Washer_Nozzle_L",
           "Body_Washer_Nozzle_R"
         ],
-        "anchors": [[0.0159, 1.4972, 2.4831]]
+        "anchors": [[0.0159, 1.4972, 2.4831]],
+        "demos": [
+          {
+            "title": "Gạt mưa kính trước (cần trái trụ lái)",
+            "steps": [
+              "Xoay núm cần trái trụ lái sang nấc gạt chậm.",
+              "Hai cần gạt quét kính trước — chậm, ~1,4 giây một nhịp.",
+              "Xoay tiếp sang nấc nhanh.",
+              "Cần gạt quét nhanh hơn — ~0,8 giây một nhịp.",
+              "Xoay núm về OFF — cần gạt dừng ở vị trí nghỉ sát mép dưới kính."
+            ]
+          },
+          {
+            "title": "Rửa kính trước (cần trái trụ lái)",
+            "steps": [
+              "Đẩy cần trái trụ lái về phía trụ lái và giữ ~1 giây.",
+              "Hai vòi dưới chân kính phun nước lên kính; cần gạt tự quét 2 nhịp."
+            ]
+          },
+          {
+            "title": "Gạt kính sau cabin",
+            "steps": [
+              "Cần gạt kính sau ở vị trí nghỉ.",
+              "Cần gạt kính sau cabin quét đi – về 3 nhịp.",
+              "Cần gạt kính sau về lại vị trí nghỉ."
+            ]
+          }
+        ]
       },
       "ghe_lai": {
         "zone": "CABIN",
@@ -366,7 +757,8 @@
           "seatbelt.002",
           "seatbelt.003"
         ],
-        "anchors": [[0.63, 1.4566, 1.5106]]
+        "anchors": [[0.63, 1.4566, 1.5106]],
+        "demos": []
       },
       "guong_ngoai": {
         "zone": "EXTERIOR",
@@ -388,7 +780,8 @@
           [-1.4, 1.28, 2.76],
           [1.4, 1.28, 2.76],
           [-0.939, 1.5117, -2.5281]
-        ]
+        ],
+        "demos": []
       },
       "guong_trong": {
         "zone": "CABIN",
@@ -399,12 +792,34 @@
           "mirror bae bolt",
           "mirror bae bolt.001"
         ],
-        "anchors": [[0.0449, 1.8215, 1.9288]]
+        "anchors": [[0.0449, 1.8215, 1.9288]],
+        "demos": []
       },
       "khoa_dien": {
         "zone": "CABIN",
         "nodes": ["Dash_KeySwitch_Key", "Dash_KeySwitch_Barrel", "key hole base"],
-        "anchors": [[0.2307, 1.024, 1.9066]]
+        "anchors": [[0.2307, 1.024, 1.9066]],
+        "demos": [
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "khoang_dong_co": {
         "zone": "EXTERIOR",
@@ -451,6 +866,19 @@
           [-1.1711, 0.8537, -0.7533],
           [1.1344, 0.8537, -0.7533],
           [-1.1711, 1.3136, -0.5292]
+        ],
+        "demos": [
+          {
+            "title": "Kiểm tra khoang động cơ đầu ca",
+            "steps": [
+              "Động cơ đã tắt, nguội; mở khoá, mở cửa thăm hông phải và nắp trên.",
+              "Quan sát khoang máy DEUTZ TCD2011: kiểm tra rò rỉ dầu, nước làm mát, nhiên liệu.",
+              "Nhớt động cơ (15W40, các-te 10 L): rút que thăm, lau sạch, cắm lại hết hành trình, rút ra đọc.",
+              "Nước làm mát, dầu thuỷ lực (lái / phanh), dầu hộp số (DEXRON III 15 L) trong giới hạn.",
+              "Dây đai không chùng, không nứt; lọc gió không báo tắc; 2 bình ắc-quy 12 V – 90 Ah sạch, chắc.",
+              "Đóng nắp trên, đóng cửa thăm hông và xoay khoá chắc chắn."
+            ]
+          }
         ]
       },
       "khung_xe": {
@@ -513,7 +941,8 @@
           "Back Ladder L",
           "Back Ladder R"
         ],
-        "anchors": [[-1.151, 1.0941, -0.1344]]
+        "anchors": [[-1.151, 1.0941, -0.1344]],
+        "demos": []
       },
       "man_hinh_edm": {
         "zone": "CABIN",
@@ -544,12 +973,73 @@
           "Dash_EDM_Btn_R6",
           "Dash_EDM_Btn_R7"
         ],
-        "anchors": [[0.4324, 1.1072, 2.1258]]
+        "anchors": [[0.4324, 1.1072, 2.1258]],
+        "demos": [
+          {
+            "title": "Mở nắp thùng nhiên liệu",
+            "steps": [
+              "Xoay nắp ngược chiều kim đồng hồ ~90°.",
+              "Nhấc nắp ra.",
+              "Kiểm tra mức nhiên liệu trên màn EDM (đủ ~8 giờ hoạt động khi đầy).",
+              "Đậy nắp, xoay khoá chặt."
+            ]
+          },
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "man_hinh_spicer": {
         "zone": "CABIN",
         "nodes": ["Dash_Spicer_Display", "Dash_Spicer_Plate"],
-        "anchors": [[0.231, 1.148, 2.069]]
+        "anchors": [[0.231, 1.148, 2.069]],
+        "demos": [
+          {
+            "title": "Chuyển số — 4 tiến, 3 lùi",
+            "steps": [
+              "Cần số ở N: SPICER hiện N — chỉ nổ máy được khi ở N. Sơ đồ chữ Z in trên đế CLARK.",
+              "Số tiến: kéo cần xuống (về phía người lái), gạt sang PHẢI, rồi đẩy lên lần lượt số 1 → 2 → 3 → 4. SPICER hiện F1…F4.",
+              "Về N: kéo cần xuống, trả về giữa rồi đẩy lên N.",
+              "Số lùi: kéo cần xuống, gạt sang TRÁI, rồi đẩy lên lần lượt số 1 → 2 → 3. SPICER hiện r1…r3.",
+              "Về N, rồi mới đổi chiều."
+            ]
+          },
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "moc_keo_sau": {
         "zone": "EXTERIOR",
@@ -563,7 +1053,27 @@
           "Lock Back",
           "Plane.012"
         ],
-        "anchors": [[-0.0201, 0.6543, -3.0088]]
+        "anchors": [[-0.0201, 0.6543, -3.0088]],
+        "demos": [
+          {
+            "title": "Nối cần kéo đẩy vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe lùi rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Rút – cắm chốt kéo sau",
+            "steps": [
+              "Rút chốt kéo lên (chốt nối với móc bằng xích, không để rơi).",
+              "Cắm chốt xuống hết hành trình."
+            ]
+          }
+        ]
       },
       "moc_keo_truoc": {
         "zone": "EXTERIOR",
@@ -578,17 +1088,91 @@
           "pCylinder36",
           "Front Tow Hook Lock"
         ],
-        "anchors": [[0.0073, 0.5613, 2.9359]]
+        "anchors": [[0.0073, 0.5613, 2.9359]],
+        "demos": [
+          {
+            "title": "Nối cần kéo đẩy vào móc trước",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe tiến tới rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Rút – cắm chốt kéo trước",
+            "steps": [
+              "Rút chốt kéo lên (chốt nối với móc bằng xích, không để rơi).",
+              "Cắm chốt xuống hết hành trình."
+            ]
+          }
+        ]
       },
       "phanh_tay": {
         "zone": "CABIN",
         "nodes": ["Dash_Knob_ParkBrake", "Dash_Knob_ParkBrake_Base"],
-        "anchors": [[0.2886, 0.9899, 1.991]]
+        "anchors": [[0.2886, 0.9899, 1.991]],
+        "demos": [
+          {
+            "title": "Nối cần kéo đẩy vào móc trước",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe tiến tới rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Nối cần kéo đẩy vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, cần số N, phanh tay ON.",
+              "Ban đêm: bật đèn chiếu sáng chốt kéo.",
+              "Rút chốt kéo lên khỏi họng móc.",
+              "Gạt tay bơm cần kéo nâng vòng móc ngang chốt, rồi đưa vòng móc vào họng móc (xe lùi rất chậm, < 5 km/h).",
+              "Cắm chốt xuống hết, khoá lại; lắc nhẹ cần kéo để kiểm tra.",
+              "Tháo: làm ngược lại — rút chốt, đưa vòng móc cần kéo ra khỏi họng móc, cắm chốt lại. Tháo cần kéo khỏi xe trước, rồi mới tháo khỏi tàu bay (tàu bay đã đỗ, chèn bánh, gài phanh)."
+            ]
+          },
+          {
+            "title": "Đầu ca — khởi động động cơ",
+            "steps": [
+              "Đóng công tắc cắt mát (khóa mát) ở hông phải thân xe: xoay theo chiều kim đồng hồ.",
+              "Kiểm tra: phanh tay ở ON, cần số ở N.",
+              "Xoay khoá điện sang ON: màn hình bật, một số đèn tín hiệu sáng để kiểm tra.",
+              "Xoay tiếp sang START; động cơ nổ thì thả tay (không giữ quá 30 giây).",
+              "Thả tay — chìa tự về ON. Đèn áp suất nhớt và sạc tắt, còn đèn phanh tay.",
+              "An toàn khi khởi động."
+            ]
+          },
+          {
+            "title": "Cuối ca — tắt máy",
+            "steps": [
+              "Dừng xe, trả cần số về N, bật phanh tay sang ON.",
+              "Xoay khoá điện về vị trí tắt (OFF): động cơ dừng, màn EDM và SPICER tắt.",
+              "Ra hông phải thân xe, xoay công tắc cắt mát ngược chiều kim đồng hồ về OFF."
+            ]
+          }
+        ]
       },
       "thung_nhien_lieu": {
         "zone": "EXTERIOR",
         "nodes": ["Fuel Box", "Fuel Cap", "Fuel Base", "Diesel"],
-        "anchors": [[1.1512, 1.2653, -0.6187]]
+        "anchors": [[1.1512, 1.2653, -0.6187]],
+        "demos": [
+          {
+            "title": "Mở nắp thùng nhiên liệu",
+            "steps": [
+              "Xoay nắp ngược chiều kim đồng hồ ~90°.",
+              "Nhấc nắp ra.",
+              "Kiểm tra mức nhiên liệu trên màn EDM (đủ ~8 giờ hoạt động khi đầy).",
+              "Đậy nắp, xoay khoá chặt."
+            ]
+          }
+        ]
       },
       "vo_lang": {
         "zone": "CABIN",
@@ -605,7 +1189,21 @@
           "steering link sup",
           "steering link sup.001"
         ],
-        "anchors": [[0.6543, 1.3413, 1.8149]]
+        "anchors": [[0.6543, 1.3413, 1.8149]],
+        "demos": [
+          {
+            "title": "Chế độ lái: 2 bánh · 4 bánh · cua bò",
+            "steps": [
+              "Chọn chế độ lái bằng 3 phím trên cùng bên phải màn EDM: 2WS, 4WS, CRAB (chỉ đổi khi xe đứng yên).",
+              "LÁI 2 BÁNH: chỉ hai bánh trước quay, hai bánh sau đứng thẳng — chạy đường dài, tốc độ cao.",
+              "Trả lái về giữa.",
+              "LÁI 4 BÁNH: trục sau quay NGƯỢC chiều trục trước — bán kính quay nhỏ, xoay trở trong chỗ hẹp.",
+              "Trả lái về giữa.",
+              "CUA BÒ: hai trục quay CÙNG chiều — xe đi chéo, thân giữ nguyên hướng; dùng khi căn ngang sát vật.",
+              "Trả lái về giữa."
+            ]
+          }
+        ]
       }
     }
   },
@@ -615,17 +1213,82 @@
       "ban_dap_ga": {
         "zone": "CABIN",
         "nodes": ["Interior_Pedal_02"],
-        "anchors": [[0.0886, 0.6947, -0.1966]]
+        "anchors": [[0.0886, 0.6947, -0.1966]],
+        "demos": [
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Phanh",
+            "steps": [
+              "Nhả ga hoàn toàn, chuyển chân phải sang bàn đạp phanh.",
+              "Đạp phanh tăng dần.",
+              "Đèn phanh phía sau sáng đỏ.",
+              "Thả phanh — bàn đạp tự hồi về vị trí cũ, đèn phanh tắt.",
+              "Bàn đạp mềm, không hồi, phanh lệch hoặc yếu → ngừng dùng."
+            ]
+          }
+        ]
       },
       "ban_dap_phanh": {
         "zone": "CABIN",
         "nodes": ["Interior_Pedal_01"],
-        "anchors": [[0.2633, 0.9485, -0.2319]]
+        "anchors": [[0.2633, 0.9485, -0.2319]],
+        "demos": [
+          {
+            "title": "Phanh",
+            "steps": [
+              "Nhả ga hoàn toàn, chuyển chân phải sang bàn đạp phanh.",
+              "Đạp phanh tăng dần.",
+              "Đèn phanh phía sau sáng đỏ.",
+              "Thả phanh — bàn đạp tự hồi về vị trí cũ, đèn phanh tắt.",
+              "Bàn đạp mềm, không hồi, phanh lệch hoặc yếu → ngừng dùng."
+            ]
+          },
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          }
+        ]
       },
       "bang_dong_ho": {
         "zone": "CABIN",
         "nodes": ["Dash_Housing", "Dash_Housing_Inner", "Dash_Panel"],
-        "anchors": [[0.0411, 1.2133, -0.2592]]
+        "anchors": [[0.0411, 1.2133, -0.2592]],
+        "demos": []
       },
       "banh_sau": {
         "zone": "EXTERIOR",
@@ -633,6 +1296,27 @@
         "anchors": [
           [0.6422, 0.2806, -0.9733],
           [-0.6732, 0.2829, -0.9622]
+        ],
+        "demos": [
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          }
         ]
       },
       "banh_truoc": {
@@ -641,6 +1325,17 @@
         "anchors": [
           [0.5512, 0.2557, 0.9811],
           [-0.6135, 0.2612, 0.9602]
+        ],
+        "demos": [
+          {
+            "title": "Đánh lái",
+            "steps": [
+              "Đánh lái sang trái.",
+              "Trả lái về giữa.",
+              "Đánh lái sang phải.",
+              "Vô-lăng điều khiển hai bánh trước qua hệ thống lái trợ lực thủy lực."
+            ]
+          }
         ]
       },
       "binh_cuu_hoa": {
@@ -654,7 +1349,19 @@
           "Equip_FireExtinguisher_Pin",
           "Equip_FireExtinguisher_Bracket"
         ],
-        "anchors": [[-0.4823, 1.077, -1.1716]]
+        "anchors": [[-0.4823, 1.077, -1.1716]],
+        "demos": [
+          {
+            "title": "Dùng bình cứu hoả",
+            "steps": [
+              "Tháo bình khỏi giá.",
+              "Rút chốt an toàn.",
+              "Hướng vòi vào gốc lửa.",
+              "Bóp cò.",
+              "Kiểm tra trước ca: kim đồng hồ ở vùng xanh, còn chốt, còn niêm phong."
+            ]
+          }
+        ]
       },
       "cabin": {
         "zone": "EXTERIOR",
@@ -682,17 +1389,95 @@
           "Decal_Plate_Rear",
           "Decal_Plate_Rear_Backing"
         ],
-        "anchors": [[-0.226, 1.324, 0.1407]]
+        "anchors": [[-0.226, 1.324, 0.1407]],
+        "demos": []
       },
       "can_so": {
         "zone": "CABIN",
         "nodes": ["Interior_GearLever", "Interior_GearLever_Base", "Interior_GearLever_Plate"],
-        "anchors": [[0.0366, 1.0084, -0.5065]]
+        "anchors": [[0.0366, 1.0084, -0.5065]],
+        "demos": [
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Nối dolly vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, về N, gài phanh tay.",
+              "Nhấc tay nắm chốt.",
+              "Đưa khoen càng dolly vào họng móc.",
+              "Hạ chốt xuống hết, lắc nhẹ kiểm tra.",
+              "An toàn khi đấu nối dolly."
+            ]
+          },
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          },
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "can_xi_nhan": {
         "zone": "CABIN",
         "nodes": ["Interior_Stalk_01", "Interior_Stalk_02"],
-        "anchors": [[0.2506, 1.1859, -0.2917]]
+        "anchors": [[0.2506, 1.1859, -0.2917]],
+        "demos": [
+          {
+            "title": "Bật xi-nhan trái / phải",
+            "steps": [
+              "Gạt cần xi-nhan xuống — xi-nhan TRÁI nháy.",
+              "Trả cần về giữa — tắt xi-nhan.",
+              "Gạt cần xi-nhan lên — xi-nhan PHẢI nháy.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          }
+        ]
       },
       "cong_tac_den": {
         "zone": "CABIN",
@@ -706,7 +1491,34 @@
           "Dash_SwitchPanel_01",
           "Dash_Decal_AlarmLamp"
         ],
-        "anchors": [[0.4707, 1.158, -0.2191]]
+        "anchors": [[0.4707, 1.158, -0.2191]],
+        "demos": [
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan và hai đèn báo xi-nhan nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          },
+          {
+            "title": "Bật đèn pha",
+            "steps": [
+              "Bấm công tắc đèn pha.",
+              "Đèn kích thước và đèn hậu sáng; đèn báo kích thước trên bảng đồng hồ sáng.",
+              "Đèn pha trước sáng; đèn báo cốt / pha sáng.",
+              "Tắt đèn."
+            ]
+          },
+          {
+            "title": "Đèn nhận biết",
+            "steps": [
+              "Bấm công tắc đèn nhận biết.",
+              "Đèn nhận biết trên nóc chớp vàng: 4 chớp nhanh rồi nghỉ, lặp lại mỗi giây tới khi tắt công tắc.",
+              "Tắt đèn nhận biết."
+            ]
+          }
+        ]
       },
       "cong_tac_gat_mua": {
         "zone": "CABIN",
@@ -722,12 +1534,64 @@
           "Dash_SwitchPanel_02",
           "Dash_Decal_Wiper"
         ],
-        "anchors": [[0.2047, 1.1629, -0.2199]]
+        "anchors": [[0.2047, 1.1629, -0.2199]],
+        "demos": [
+          {
+            "title": "Phun nước rửa kính",
+            "steps": [
+              "Bấm và giữ công tắc phun nước rửa kính.",
+              "Hai vòi dưới chân kính phun nước lên kính; cần gạt quét 2 nhịp làm sạch.",
+              "Nhả công tắc — ngừng phun, cần gạt về vị trí nghỉ."
+            ]
+          },
+          {
+            "title": "Gạt mưa kính trước & sau",
+            "steps": [
+              "Bật công tắc gạt mưa kính trước.",
+              "Cần gạt kính trước quét đi – về, ~1,2 giây một nhịp, rồi dừng ở vị trí nghỉ.",
+              "Tắt gạt mưa kính trước, bật công tắc gạt mưa kính sau — cần gạt kính sau quét đi – về.",
+              "Tắt công tắc gạt mưa kính sau — hai cần gạt nằm ở vị trí nghỉ sát mép trên kính."
+            ]
+          },
+          {
+            "title": "Bật quạt mát cabin",
+            "steps": [
+              "Bật công tắc quạt mát cabin.",
+              "Quạt tăng tốc, chạy đều rồi giảm tốc dần khi tắt công tắc.",
+              "Quạt dừng hẳn, công tắc quạt ở TẮT."
+            ]
+          }
+        ]
       },
       "cong_tac_nguon": {
         "zone": "CABIN",
         "nodes": ["Dash_MainSwitch", "Dash_Decal_01", "Dash_Decal_02"],
-        "anchors": [[-0.2147, 1.1914, -0.1735]]
+        "anchors": [[-0.2147, 1.1914, -0.1735]],
+        "demos": [
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "den_bao": {
         "zone": "CABIN",
@@ -742,7 +1606,99 @@
           "Dash_Gear_N",
           "Dash_Gear_R"
         ],
-        "anchors": [[0.0139, 1.2069, -0.2044]]
+        "anchors": [[0.0139, 1.2069, -0.2044]],
+        "demos": [
+          {
+            "title": "Nối dolly vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, về N, gài phanh tay.",
+              "Nhấc tay nắm chốt.",
+              "Đưa khoen càng dolly vào họng móc.",
+              "Hạ chốt xuống hết, lắc nhẹ kiểm tra.",
+              "An toàn khi đấu nối dolly."
+            ]
+          },
+          {
+            "title": "Bật đèn pha",
+            "steps": [
+              "Bấm công tắc đèn pha.",
+              "Đèn kích thước và đèn hậu sáng; đèn báo kích thước trên bảng đồng hồ sáng.",
+              "Đèn pha trước sáng; đèn báo cốt / pha sáng.",
+              "Tắt đèn."
+            ]
+          },
+          {
+            "title": "Bật xi-nhan trái / phải",
+            "steps": [
+              "Gạt cần xi-nhan xuống — xi-nhan TRÁI nháy.",
+              "Trả cần về giữa — tắt xi-nhan.",
+              "Gạt cần xi-nhan lên — xi-nhan PHẢI nháy.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          },
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan và hai đèn báo xi-nhan nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          }
+        ]
       },
       "den_canh_bao": {
         "zone": "CABIN",
@@ -759,7 +1715,73 @@
           "Dash_Icon_02",
           "Dash_Icon_03"
         ],
-        "anchors": [[0.0104, 1.2004, -0.2266]]
+        "anchors": [[0.0104, 1.2004, -0.2266]],
+        "demos": [
+          {
+            "title": "Nối dolly vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, về N, gài phanh tay.",
+              "Nhấc tay nắm chốt.",
+              "Đưa khoen càng dolly vào họng móc.",
+              "Hạ chốt xuống hết, lắc nhẹ kiểm tra.",
+              "An toàn khi đấu nối dolly."
+            ]
+          },
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Nhả phanh tay",
+            "steps": [
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Hạ cần xuống hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ tắt.",
+              "Đèn phanh tay vẫn sáng sau khi đã nhả → dừng và kiểm tra hệ thống phanh."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          },
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "den_hau": {
         "zone": "EXTERIOR",
@@ -790,17 +1812,78 @@
         "anchors": [
           [0.4237, 1.1313, -1.3493],
           [-0.4239, 1.1311, -1.3491]
+        ],
+        "demos": [
+          {
+            "title": "Bật đèn pha",
+            "steps": [
+              "Bấm công tắc đèn pha.",
+              "Đèn kích thước và đèn hậu sáng; đèn báo kích thước trên bảng đồng hồ sáng.",
+              "Đèn pha trước sáng; đèn báo cốt / pha sáng.",
+              "Tắt đèn."
+            ]
+          },
+          {
+            "title": "Bật xi-nhan trái / phải",
+            "steps": [
+              "Gạt cần xi-nhan xuống — xi-nhan TRÁI nháy.",
+              "Trả cần về giữa — tắt xi-nhan.",
+              "Gạt cần xi-nhan lên — xi-nhan PHẢI nháy.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Phanh",
+            "steps": [
+              "Nhả ga hoàn toàn, chuyển chân phải sang bàn đạp phanh.",
+              "Đạp phanh tăng dần.",
+              "Đèn phanh phía sau sáng đỏ.",
+              "Thả phanh — bàn đạp tự hồi về vị trí cũ, đèn phanh tắt.",
+              "Bàn đạp mềm, không hồi, phanh lệch hoặc yếu → ngừng dùng."
+            ]
+          },
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan và hai đèn báo xi-nhan nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          }
         ]
       },
       "den_lam_viec": {
         "zone": "EXTERIOR",
         "nodes": ["Light_RearTop_R_Housing", "Light_RearTop_R_Lens"],
-        "anchors": [[-0.6688, 2.0329, -1.1462]]
+        "anchors": [[-0.6688, 2.0329, -1.1462]],
+        "demos": []
       },
       "den_nhan_biet": {
         "zone": "EXTERIOR",
         "nodes": ["Light_Beacon", "Light_Beacon_Base", "Light_Beacon_Reflector"],
-        "anchors": [[-0.017, 2.0801, -0.588]]
+        "anchors": [[-0.017, 2.0801, -0.588]],
+        "demos": [
+          {
+            "title": "Đèn nhận biết",
+            "steps": [
+              "Bấm công tắc đèn nhận biết.",
+              "Đèn nhận biết trên nóc chớp vàng: 4 chớp nhanh rồi nghỉ, lặp lại mỗi giây tới khi tắt công tắc.",
+              "Tắt đèn nhận biết."
+            ]
+          }
+        ]
       },
       "den_truoc": {
         "zone": "EXTERIOR",
@@ -823,6 +1906,34 @@
         "anchors": [
           [0.5237, 0.8629, 1.3102],
           [-0.528, 0.859, 1.3185]
+        ],
+        "demos": [
+          {
+            "title": "Bật đèn pha",
+            "steps": [
+              "Bấm công tắc đèn pha.",
+              "Đèn kích thước và đèn hậu sáng; đèn báo kích thước trên bảng đồng hồ sáng.",
+              "Đèn pha trước sáng; đèn báo cốt / pha sáng.",
+              "Tắt đèn."
+            ]
+          },
+          {
+            "title": "Bật xi-nhan trái / phải",
+            "steps": [
+              "Gạt cần xi-nhan xuống — xi-nhan TRÁI nháy.",
+              "Trả cần về giữa — tắt xi-nhan.",
+              "Gạt cần xi-nhan lên — xi-nhan PHẢI nháy.",
+              "Trả cần về giữa — tắt xi-nhan."
+            ]
+          },
+          {
+            "title": "Đèn khẩn nguy",
+            "steps": [
+              "Bấm công tắc khẩn nguy.",
+              "Tất cả xi-nhan và hai đèn báo xi-nhan nháy cùng nhịp.",
+              "Tắt khẩn nguy."
+            ]
+          }
         ]
       },
       "dong_ho_nhien_lieu": {
@@ -864,7 +1975,32 @@
           "Dash_FuelGauge_Tick_23",
           "Dash_Screen_R"
         ],
-        "anchors": [[-0.0504, 1.2028, -0.2368]]
+        "anchors": [[-0.0504, 1.2028, -0.2368]],
+        "demos": [
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "dong_ho_nhiet_dau": {
         "zone": "CABIN",
@@ -901,7 +2037,32 @@
           "Dash_TempGauge_Tick_20",
           "Dash_Screen_L"
         ],
-        "anchors": [[0.0783, 1.1958, -0.229]]
+        "anchors": [[0.0783, 1.1958, -0.229]],
+        "demos": [
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "gat_mua": {
         "zone": "EXTERIOR",
@@ -916,6 +2077,25 @@
         "anchors": [
           [-0.1273, 1.5321, 0.146],
           [0.0963, 1.5368, -0.9826]
+        ],
+        "demos": [
+          {
+            "title": "Gạt mưa kính trước & sau",
+            "steps": [
+              "Bật công tắc gạt mưa kính trước.",
+              "Cần gạt kính trước quét đi – về, ~1,2 giây một nhịp, rồi dừng ở vị trí nghỉ.",
+              "Tắt gạt mưa kính trước, bật công tắc gạt mưa kính sau — cần gạt kính sau quét đi – về.",
+              "Tắt công tắc gạt mưa kính sau — hai cần gạt nằm ở vị trí nghỉ sát mép trên kính."
+            ]
+          },
+          {
+            "title": "Phun nước rửa kính",
+            "steps": [
+              "Bấm và giữ công tắc phun nước rửa kính.",
+              "Hai vòi dưới chân kính phun nước lên kính; cần gạt quét 2 nhịp làm sạch.",
+              "Nhả công tắc — ngừng phun, cần gạt về vị trí nghỉ."
+            ]
+          }
         ]
       },
       "ghe_lai": {
@@ -924,7 +2104,8 @@
         "anchors": [
           [0.3378, 1.3079, -0.712],
           [0.1852, 1.3079, -0.7118]
-        ]
+        ],
+        "demos": []
       },
       "guong_ngoai": {
         "zone": "EXTERIOR",
@@ -932,17 +2113,44 @@
         "anchors": [
           [0.8769, 1.3705, 0.1346],
           [-0.8776, 1.3802, 0.1366]
-        ]
+        ],
+        "demos": []
       },
       "guong_trong": {
         "zone": "CABIN",
         "nodes": ["Mirror_Interior", "Mirror_Interior_Glass", "Mirror_Interior_Mount"],
-        "anchors": [[-0.0525, 1.7403, -0.1314]]
+        "anchors": [[-0.0525, 1.7403, -0.1314]],
+        "demos": []
       },
       "khoa_dien": {
         "zone": "CABIN",
         "nodes": ["Interior_Ignition", "Interior_Key"],
-        "anchors": [[0.1364, 1.0492, -0.2533]]
+        "anchors": [[0.1364, 1.0492, -0.2533]],
+        "demos": [
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "khoang_dong_co": {
         "zone": "EXTERIOR",
@@ -985,6 +2193,19 @@
         "anchors": [
           [0.0007, 1.26, 1.2413],
           [-0.01, 1.0016, 1.252]
+        ],
+        "demos": [
+          {
+            "title": "Kiểm tra khoang động cơ hằng ngày",
+            "steps": [
+              "Mở nắp máy — hai ty chống khí tự duỗi giữ nắp.",
+              "Rò rỉ chất lỏng?",
+              "Mức nhớt: rút que thăm, lau, cắm lại, rút ra đọc.",
+              "Nước làm mát, dầu trợ lực, dầu phanh trong giới hạn.",
+              "Dây cua-roa không chùng, không nứt.",
+              "Đóng nắp máy, khoá chắc."
+            ]
+          }
         ]
       },
       "khung_xe": {
@@ -1009,17 +2230,64 @@
           "Body_Front_Corner_R",
           "Decal_Rear_BlissFox"
         ],
-        "anchors": [[-0.7463, 0.7823, 0.0151]]
+        "anchors": [[-0.7463, 0.7823, 0.0151]],
+        "demos": []
       },
       "man_hinh": {
         "zone": "CABIN",
         "nodes": ["Dash_LCD_Screen", "Dash_Icon_Display_01", "Dash_Icon_Display_02"],
-        "anchors": [[0.0096, 1.1778, -0.237]]
+        "anchors": [[0.0096, 1.1778, -0.237]],
+        "demos": [
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "moc_keo_sau": {
         "zone": "EXTERIOR",
         "nodes": ["Hitch_Rear_Body", "Hitch_Rear_Handle", "Hitch_Rear_Jaw", "Hitch_Rear_Pin"],
-        "anchors": [[0.0015, 0.6281, -1.4099]]
+        "anchors": [[0.0015, 0.6281, -1.4099]],
+        "demos": [
+          {
+            "title": "Nối dolly vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, về N, gài phanh tay.",
+              "Nhấc tay nắm chốt.",
+              "Đưa khoen càng dolly vào họng móc.",
+              "Hạ chốt xuống hết, lắc nhẹ kiểm tra.",
+              "An toàn khi đấu nối dolly."
+            ]
+          }
+        ]
       },
       "moc_keo_truoc": {
         "zone": "EXTERIOR",
@@ -1031,12 +2299,90 @@
           "Hitch_Front_Pin",
           "Hitch_Front_Handle"
         ],
-        "anchors": [[-0.003, 0.4381, 1.4312]]
+        "anchors": [[-0.003, 0.4381, 1.4312]],
+        "demos": [
+          { "title": "Nhấc – hạ chốt móc trước", "steps": ["Nhấc tay nắm chốt.", "Hạ chốt xuống hết."] }
+        ]
       },
       "phanh_tay": {
         "zone": "CABIN",
         "nodes": ["Interior_HandBrake_Base", "Interior_HandBrake_Button", "Interior_HandBrake_Lever"],
-        "anchors": [[0.0573, 0.9844, -0.6885]]
+        "anchors": [[0.0573, 0.9844, -0.6885]],
+        "demos": [
+          {
+            "title": "Nhả phanh tay",
+            "steps": [
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Hạ cần xuống hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ tắt.",
+              "Đèn phanh tay vẫn sáng sau khi đã nhả → dừng và kiểm tra hệ thống phanh."
+            ]
+          },
+          {
+            "title": "Gài phanh tay",
+            "steps": [
+              "Từ từ đạp phanh chân cho xe dừng hẳn, trả cần số về N.",
+              "Ấn mạnh vào nút bấm trên đầu cần.",
+              "Kéo cần lên hết.",
+              "Thả nút — đèn cảnh báo phanh trên bảng đồng hồ sáng.",
+              "Phanh tay tác động cơ khí lên hai bánh sau, giữ xe đứng yên khi đỗ."
+            ]
+          },
+          {
+            "title": "Nối dolly vào móc sau",
+            "steps": [
+              "Xe đã dừng hẳn, về N, gài phanh tay.",
+              "Nhấc tay nắm chốt.",
+              "Đưa khoen càng dolly vào họng móc.",
+              "Hạ chốt xuống hết, lắc nhẹ kiểm tra.",
+              "An toàn khi đấu nối dolly."
+            ]
+          },
+          {
+            "title": "Ga",
+            "steps": [
+              "Sau khi chọn số, nhả phanh tay và phanh chân.",
+              "Từ từ tác động bàn đạp ga — vòng tua động cơ tăng.",
+              "Cầu sau chủ động: hai bánh sau quay, xe chạy tới (tối đa 27 km/h).",
+              "Nhả ga — xe giảm tốc."
+            ]
+          },
+          {
+            "title": "Chọn số",
+            "steps": [
+              "Đạp phanh chân trước khi chọn số.",
+              "N → D: tiến trên sân bằng.",
+              "L: chỉ dùng khi kéo hàng nặng hoặc lên / xuống dốc.",
+              "R: lùi — đèn lùi phía sau sáng.",
+              "Số lùi: hai cụm đèn lùi trắng phía sau sáng để người xung quanh biết xe sắp lùi.",
+              "Dừng xe: trả về N, rồi gài phanh tay.",
+              "An toàn khi chọn số."
+            ]
+          },
+          {
+            "title": "Khởi động động cơ",
+            "steps": [
+              "Cần số ở N, phanh tay đang gài.",
+              "Bật công tắc nguồn chính.",
+              "Ấn chìa khoá vào hết ổ khoá.",
+              "Xoay chìa ¼ vòng theo chiều kim đồng hồ: một số đèn tín hiệu sáng.",
+              "Chờ đèn xông tắt (động cơ được hâm nóng).",
+              "Xoay tiếp để khởi động (không giữ quá 30 giây).",
+              "Động cơ nổ: thả tay, chìa tự về vị trí ON.",
+              "Kiểm tra các đèn báo và đồng hồ.",
+              "Lưu ý khi khởi động."
+            ]
+          },
+          {
+            "title": "Tắt máy",
+            "steps": [
+              "Dừng xe, đưa cần số về N.",
+              "Kéo phanh tay.",
+              "Xoay chìa khoá về vị trí tắt: màn hình, kim đồng hồ và đèn báo tắt.",
+              "Tắt công tắc nguồn chính."
+            ]
+          }
+        ]
       },
       "quat_cabin": {
         "zone": "CABIN",
@@ -1048,7 +2394,17 @@
           "Equip_Fan_Mount",
           "Equip_Fan_Pole"
         ],
-        "anchors": [[-0.4927, 1.7916, -0.8506]]
+        "anchors": [[-0.4927, 1.7916, -0.8506]],
+        "demos": [
+          {
+            "title": "Bật quạt mát cabin",
+            "steps": [
+              "Bật công tắc quạt mát cabin.",
+              "Quạt tăng tốc, chạy đều rồi giảm tốc dần khi tắt công tắc.",
+              "Quạt dừng hẳn, công tắc quạt ở TẮT."
+            ]
+          }
+        ]
       },
       "tay_nam": {
         "zone": "EXTERIOR",
@@ -1056,7 +2412,8 @@
         "anchors": [
           [0.6372, 1.6353, -0.0941],
           [-0.682, 1.6352, -0.0941]
-        ]
+        ],
+        "demos": []
       },
       "tem_nhan": {
         "zone": "CABIN",
@@ -1070,7 +2427,8 @@
         "anchors": [
           [-0.3245, 1.615, -0.0556],
           [-0.358, 1.1797, -0.2113]
-        ]
+        ],
+        "demos": []
       },
       "vo_lang": {
         "zone": "CABIN",
@@ -1079,7 +2437,18 @@
           "Interior_SteeringColumn_Link",
           "Interior_SteeringColumn_Housing"
         ],
-        "anchors": [[0.3383, 1.3463, -0.5275]]
+        "anchors": [[0.3383, 1.3463, -0.5275]],
+        "demos": [
+          {
+            "title": "Đánh lái",
+            "steps": [
+              "Đánh lái sang trái.",
+              "Trả lái về giữa.",
+              "Đánh lái sang phải.",
+              "Vô-lăng điều khiển hai bánh trước qua hệ thống lái trợ lực thủy lực."
+            ]
+          }
+        ]
       }
     }
   },
@@ -1092,17 +2461,57 @@
         "anchors": [
           [0.4605, -0.4129, -3.0647],
           [-0.452, -0.4132, -3.0659]
+        ],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
       "bom_tay": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Lift_Pump", "Towbar_Lift_PumpHandle"],
-        "anchors": [[0.0006, 0.322, -2.3995]]
+        "anchors": [[0.0006, 0.322, -2.3995]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "can_khoa": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Head_LockLever"],
-        "anchors": [[-0.0006, 0.0925, -4.8988]]
+        "anchors": [[-0.0006, 0.0925, -4.8988]],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu móc càng mũi",
+            "steps": [
+              "Gạt cần khoá lên để mở hai ngàm kẹp trước khi đưa đầu cần vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và đưa đầu móc sát chốt càng mũi: gạt cần khoá về vị trí đóng để hai ngàm ôm chặt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "chot_cat": {
         "zone": "EXTERIOR",
@@ -1110,18 +2519,63 @@
         "anchors": [
           [0.0419, 0.0709, -4.4905],
           [-0.039, 0.0709, -4.4905]
+        ],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
       "chot_du_phong": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_ShearPin_Holder", "Towbar_ShearPin_Spare_01", "Towbar_ShearPin_Spare_02"],
-        "anchors": [[-0.2099, 0.006, -3.606]]
+        "anchors": [[-0.2099, 0.006, -3.606]],
+        "demos": []
       },
-      "dau_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_Head"], "anchors": [[-0.0025, 0.1116, -5.0712]] },
+      "dau_moc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head"],
+        "anchors": [[-0.0025, 0.1116, -5.0712]],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu móc càng mũi",
+            "steps": [
+              "Gạt cần khoá lên để mở hai ngàm kẹp trước khi đưa đầu cần vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và đưa đầu móc sát chốt càng mũi: gạt cần khoá về vị trí đóng để hai ngàm ôm chặt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
+      },
       "khung_banh": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Frame", "Towbar_Axle"],
-        "anchors": [[-0.3706, -0.109, -2.9935]]
+        "anchors": [[-0.3706, -0.109, -2.9935]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "ngam_kep": {
         "zone": "EXTERIOR",
@@ -1129,19 +2583,59 @@
         "anchors": [
           [0.0518, 0.0556, -5.1268],
           [-0.0478, 0.0556, -5.1268]
+        ],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu móc càng mũi",
+            "steps": [
+              "Gạt cần khoá lên để mở hai ngàm kẹp trước khi đưa đầu cần vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và đưa đầu móc sát chốt càng mũi: gạt cần khoá về vị trí đóng để hai ngàm ôm chặt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
       "tay_dat": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_GuideHandle"],
-        "anchors": [[0.0012, 0.1432, -2.4109]]
+        "anchors": [[0.0012, 0.1432, -2.4109]],
+        "demos": []
       },
-      "than_can": { "zone": "EXTERIOR", "nodes": ["Towbar_Body"], "anchors": [[-0.1129, 0.0374, -2.3955]] },
-      "vong_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_TowingEye"], "anchors": [[0, 0.09, 0.1035]] },
+      "than_can": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Body"],
+        "anchors": [[-0.1129, 0.0374, -2.3955]],
+        "demos": []
+      },
+      "vong_moc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_TowingEye"],
+        "anchors": [[0, 0.09, 0.1035]],
+        "demos": []
+      },
       "xy_lanh": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Lift_Cylinder", "Towbar_Lift_Hose"],
-        "anchors": [[-0.0192, 0.3, -2.6521]]
+        "anchors": [[-0.0192, 0.3, -2.6521]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở khoá đầu móc, kéo tay bơm lên để lấy dầu thuỷ lực chuẩn bị nâng cần.",
+              "Gạt tay bơm lên xuống nhiều nhịp: dầu đẩy vào xy lanh, hạ bánh tỳ mặt sân để nâng đầu cần ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe F16D: bơm thu khung bánh lên hết để bánh không chạm đất khi kéo đẩy.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): hạ bánh đỡ chạm đất để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       }
     }
   },
@@ -1154,17 +2648,57 @@
         "anchors": [
           [0.374, -0.3611, -2.6662],
           [-0.374, -0.3611, -2.6662]
+        ],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
       "bom_tay": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Lift_Pump", "Towbar_Lift_PumpHandle"],
-        "anchors": [[-0.019, 0.2677, -1.22]]
+        "anchors": [[-0.019, 0.2677, -1.22]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "can_khoa": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Head_LockLever"],
-        "anchors": [[-0.063, 0.2296, -3.9998]]
+        "anchors": [[-0.063, 0.2296, -3.9998]],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu kẹp càng mũi",
+            "steps": [
+              "Gạt cần khoá cam tay cầm xanh để mở hai ngàm con lăn clevis trước khi đưa đầu kẹp vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và ôm khít chốt càng mũi: gạt cần khoá cam về vị trí đóng để hai ngàm giữ chặt chốt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "chot_cat": {
         "zone": "EXTERIOR",
@@ -1172,18 +2706,63 @@
         "anchors": [
           [-0.052, 0.074, -3.828],
           [0.052, 0.074, -3.828]
+        ],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
       "chot_du_phong": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_ShearPin_Holder", "Towbar_ShearPin_Spare_01", "Towbar_ShearPin_Spare_02"],
-        "anchors": [[-0.076, 0.0301, -3.22]]
+        "anchors": [[-0.076, 0.0301, -3.22]],
+        "demos": []
       },
-      "dau_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_Head"], "anchors": [[0, 0.079, -4.0312]] },
+      "dau_moc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Head"],
+        "anchors": [[0, 0.079, -4.0312]],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu kẹp càng mũi",
+            "steps": [
+              "Gạt cần khoá cam tay cầm xanh để mở hai ngàm con lăn clevis trước khi đưa đầu kẹp vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và ôm khít chốt càng mũi: gạt cần khoá cam về vị trí đóng để hai ngàm giữ chặt chốt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
+      },
       "khung_banh": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Frame", "Towbar_Axle"],
-        "anchors": [[-0.385, 0.002, -2.231]]
+        "anchors": [[-0.385, 0.002, -2.231]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       },
       "ngam_kep": {
         "zone": "EXTERIOR",
@@ -1191,15 +2770,59 @@
         "anchors": [
           [0.0884, 0.032, -4.1943],
           [-0.0884, 0.032, -4.1943]
+        ],
+        "demos": [
+          {
+            "title": "Mở – khoá ngàm đầu kẹp càng mũi",
+            "steps": [
+              "Gạt cần khoá cam tay cầm xanh để mở hai ngàm con lăn clevis trước khi đưa đầu kẹp vào chốt càng mũi.",
+              "Sau khi bơm chỉnh cao độ và ôm khít chốt càng mũi: gạt cần khoá cam về vị trí đóng để hai ngàm giữ chặt chốt."
+            ]
+          },
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
         ]
       },
-      "tay_dat": { "zone": "EXTERIOR", "nodes": ["Towbar_GuideHandle"], "anchors": [[0, 0.086, -1.9821]] },
-      "than_can": { "zone": "EXTERIOR", "nodes": ["Towbar_Body"], "anchors": [[-0.158, 0.0369, -1.96]] },
-      "vong_moc": { "zone": "EXTERIOR", "nodes": ["Towbar_TowingEye"], "anchors": [[0, 0.036, -0.001]] },
+      "tay_dat": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_GuideHandle"],
+        "anchors": [[0, 0.086, -1.9821]],
+        "demos": []
+      },
+      "than_can": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_Body"],
+        "anchors": [[-0.158, 0.0369, -1.96]],
+        "demos": []
+      },
+      "vong_moc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Towbar_TowingEye"],
+        "anchors": [[0, 0.036, -0.001]],
+        "demos": []
+      },
       "xy_lanh": {
         "zone": "EXTERIOR",
         "nodes": ["Towbar_Lift_Cylinder", "Towbar_Lift_Cylinder_Rod", "Towbar_Lift_Hose"],
-        "anchors": [[-0.036, 0.2936, -1.9811]]
+        "anchors": [[-0.036, 0.2936, -1.9811]],
+        "demos": [
+          {
+            "title": "Bơm tay nâng hạ cần kéo khi nối tàu bay",
+            "steps": [
+              "Mở cần khoá cam tay xanh ở đầu kẹp, kéo tay bơm đen lên (−38°) để hút dầu thuỷ lực.",
+              "Gạt tay bơm lên xuống 3 nhịp: dầu đẩy ty piston mạ crôm vươn ra, ép khung bánh tỳ mặt sân để nâng đầu kẹp cao thêm ~19 cm ngang càng mũi tàu bay.",
+              "Sau khi đã nối cả hai đầu vào càng mũi và xe kéo đẩy: bơm thu ty piston (−58 mm) kéo khung chữ A lên +14°, nhấc bổng 2 bánh khỏi mặt sân ~18 cm.",
+              "Khi tháo cần (sau khi tách khỏi xe kéo đẩy trước): xả van hạ khung bánh chạm sàn để đỡ cần kéo an toàn."
+            ]
+          }
+        ]
       }
     }
   },
@@ -1214,14 +2837,21 @@
           [-0.724, -0.1053, -1.29],
           [0.724, -0.1053, -2.6482],
           [-0.724, -0.1053, -2.6482]
-        ]
+        ],
+        "demos": []
       },
       "cang_keo": {
         "zone": "EXTERIOR",
         "nodes": ["Dolly_Drawbar", "Dolly_Drawbar_Eye"],
-        "anchors": [[0, 0.032, -0.4836]]
+        "anchors": [[0, 0.032, -0.4836]],
+        "demos": []
       },
-      "cau_truoc": { "zone": "EXTERIOR", "nodes": ["Dolly_Axle_Front"], "anchors": [[0, -0.0885, -1.1]] },
+      "cau_truoc": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Axle_Front"],
+        "anchors": [[0, -0.0885, -1.1]],
+        "demos": []
+      },
       "chot_an_toan": {
         "zone": "EXTERIOR",
         "nodes": [
@@ -1239,7 +2869,8 @@
           [-0.835, 0.35, -1.95],
           [0.5, 0.35, -2.7704],
           [-0.5, 0.35, -2.7704]
-        ]
+        ],
+        "demos": []
       },
       "con_lan": {
         "zone": "EXTERIOR",
@@ -1260,14 +2891,26 @@
         "anchors": [
           [0.5, 0.218, -1.95],
           [-0.5, 0.218, -1.95]
-        ]
+        ],
+        "demos": []
       },
-      "khung": { "zone": "EXTERIOR", "nodes": ["Dolly_Frame"], "anchors": [[-0.397, -0.0359, -1.949]] },
-      "loi_di": { "zone": "EXTERIOR", "nodes": ["Dolly_Walkway"], "anchors": [[0, 0.1848, -1.95]] },
+      "khung": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Frame"],
+        "anchors": [[-0.397, -0.0359, -1.949]],
+        "demos": []
+      },
+      "loi_di": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Walkway"],
+        "anchors": [[0, 0.1848, -1.95]],
+        "demos": []
+      },
       "moc_sau": {
         "zone": "EXTERIOR",
         "nodes": ["Dolly_RearHitch", "Dolly_RearHitch_Pin"],
-        "anchors": [[0, 0.0794, -3.085]]
+        "anchors": [[0, 0.0794, -3.085]],
+        "demos": []
       },
       "phanh": {
         "zone": "EXTERIOR",
@@ -1276,7 +2919,8 @@
           [0.467, -0.12, -2.57],
           [-0.567, -0.12, -2.57],
           [-0.0845, -0.0526, -1.8524]
-        ]
+        ],
+        "demos": []
       },
       "san_xoay": {
         "zone": "EXTERIOR",
@@ -1284,14 +2928,21 @@
         "anchors": [
           [0, 0.244, -1.73],
           [0.3, 0.1666, -0.8225]
-        ]
+        ],
+        "demos": []
       },
       "tay_nam_cang": {
         "zone": "EXTERIOR",
         "nodes": ["Dolly_Drawbar_Handle"],
-        "anchors": [[0, 0.1352, -0.2197]]
+        "anchors": [[0, 0.1352, -0.2197]],
+        "demos": []
       },
-      "truc_sau": { "zone": "EXTERIOR", "nodes": ["Dolly_Axle_Rear"], "anchors": [[0, -0.108, -2.625]] }
+      "truc_sau": {
+        "zone": "EXTERIOR",
+        "nodes": ["Dolly_Axle_Rear"],
+        "anchors": [[0, -0.108, -2.625]],
+        "demos": []
+      }
     }
   }
 }

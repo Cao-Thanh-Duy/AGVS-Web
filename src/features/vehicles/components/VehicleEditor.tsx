@@ -801,7 +801,7 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
     mode === 'parts'
       ? [partTools, undoTools, viewTools]
       : clipModel
-        ? [actionTools.filter((t) => t.id === 'play'), viewTools]
+        ? [viewTools]
         : [motionTools, undoTools, actionTools, viewTools];
   useShortcuts(modes, ...groups, [
     {
@@ -907,10 +907,9 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               selectedId={selectedId}
               canAdd={!clipModel}
               onOpenAction={(a) => {
-                if (clipModel) {
-                  setSelectedId(a.componentId);
-                  clock.play(a.steps);
-                } else if (a.id !== editing?.id) editAction(a, a.componentId);
+                // Duy 21/12: hoạt cảnh trên Web lỗi / thiếu — model có clip chỉ hiện tên các bước, xem chuyển động trong bản mô phỏng
+                if (clipModel) setSelectedId(a.componentId);
+                else if (a.id !== editing?.id) editAction(a, a.componentId);
               }}
               onSelect={select}
             />
@@ -922,10 +921,9 @@ export function VehicleEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
               actions={null}
               openActionId={editing?.id ?? null}
               onOpenAction={(a) => {
-                if (clipModel) {
-                  setSelectedId(a.componentId);
-                  clock.play(a.steps);
-                } else if (a.id !== editing?.id) editAction(a, a.componentId);
+                // Duy 21/12: hoạt cảnh trên Web lỗi / thiếu — model có clip chỉ hiện tên các bước, xem chuyển động trong bản mô phỏng
+                if (clipModel) setSelectedId(a.componentId);
+                else if (a.id !== editing?.id) editAction(a, a.componentId);
               }}
               naming={naming}
               onNamed={(name) => {

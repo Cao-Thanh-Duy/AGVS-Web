@@ -65,6 +65,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-21 · WEB-HOAT-DONG-XE-CO-SAN · Xe có sẵn liệt kê hoạt động đúng như Unity
+
+**Đã làm** (nhánh `feature/WEB-HOAT-DONG-XE-CO-SAN`; Duy 21/12: tên các bước phải khớp các bước hiện trong Unity, tất cả xe): `explore-parts.json` mỗi bộ phận thêm `demos` (tên hoạt động + tên từng bước, bỏ hoạt động rỗng) đọc từ 5 cảnh Tìm hiểu của Unity — F16D 58, F4D 72, 2 cần kéo 11 / 11, dolly 0 (Unity `BuiltInVehicleExport` xuất thêm, menu chỉ ghi JSON). Màn Quản lý ▸ Bộ phận của xe có sẵn: khung bộ phận có mục gập **Hoạt động N** (`BuiltInDemos`) liệt kê tên hoạt động và các bước, chỉ xem, dòng dẫn sang bản mô phỏng. Xe thêm trên Portal: Unity dùng đúng `title` / `caption` Web lưu nên tự khớp.
+**Kiểm tra**: typecheck, lint, prettier sạch; mọi bộ phận trong dữ liệu xuất có trong file Web, tối đa 9 hoạt động / bộ phận như Unity. Backend local + Postgres (`AGVS.CT-Duy`): F16D ▸ Cụm đèn trước "Hoạt động 4", "Đèn dừng đỗ & đèn cốt" 5 bước đúng chữ Unity.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
+### 2026-12-21 · WEB-HOAT-DONG-CHI-TEN · Model có clip chỉ liệt kê tên các bước, bỏ phát hoạt cảnh trên Web
+
+**Đã làm** (nhánh `feature/WEB-HOAT-DONG-CHI-TEN`, PR #263; Duy 21/12: hoạt cảnh trên Web lỗi và thiếu, chỉ để tên các bước, muốn xem thì vào Unity): chế độ Hoạt động của xe có model kèm clip — bấm hoạt động chỉ chọn bộ phận, không phát; bỏ nút Chạy thử (thanh công cụ, phím Space, cột phải); cột phải liệt kê tên từng bước; cột trái đổi biểu tượng Play thành danh sách. Soạn tay (dòng thời gian) giữ nguyên.
+**Kiểm tra**: typecheck, lint sạch; Backend local (F16E): bấm "Mở và đóng cửa cabin phải" không có thanh phát, cột phải 2 bước.
+**Ảnh hưởng Agent-Rules**: 01 §4; 03.
+
 ### 2026-12-21 · WEB-DUYET-TIM-LOC-XE · W-09 mới nhất trước, tìm và lọc theo xe; "Thùng rác" thành "Lưu trữ"
 
 **Đã làm** (nhánh `feature/WEB-DUYET-TIM-LOC-XE`; Backend `feature/BE-DUYET-TIM-LOC-XE` contract.69; Duy 21/12):

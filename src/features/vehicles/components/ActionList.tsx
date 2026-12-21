@@ -80,10 +80,22 @@ export function ActionList({
                     {actionDuration(a.steps).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} giây
                   </span>
                 </div>
-                <Button size="sm" variant="outline" disabled={!hasModel} onClick={() => onPlay(a)}>
-                  <Play aria-hidden /> Chạy thử
-                </Button>
+                {clipModel ? null : (
+                  <Button size="sm" variant="outline" disabled={!hasModel} onClick={() => onPlay(a)}>
+                    <Play aria-hidden /> Chạy thử
+                  </Button>
+                )}
               </div>
+              {clipModel ? (
+                // Duy 21/12: chỉ hiện tên các bước, không phát hoạt cảnh trên Web
+                <ol className="m-0 grid list-decimal gap-1 pl-5 text-sm marker:text-muted-foreground">
+                  {a.steps.map((s, n) => (
+                    <li key={n} className="break-words">
+                      {s.caption || `Bước ${n + 1}`}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
               <div className="flex gap-1">
                 {clipModel ? null : (
                   <Button size="sm" variant="ghost" disabled={!hasModel} onClick={() => onEdit(a)}>
@@ -127,8 +139,8 @@ export function ActionList({
       ) : null}
       {clipModel ? (
         <p className="text-xs text-muted-foreground">
-          Hoạt động chạy theo clip làm sẵn trong model. Muốn đổi chuyển động thì sửa clip trong Blender rồi
-          tải model lại.
+          Web chỉ liệt kê các bước. Muốn xem chuyển động thì mở bản mô phỏng (Tìm hiểu xe). Hoạt động chạy
+          theo clip làm sẵn trong model: muốn đổi chuyển động thì sửa clip trong Blender rồi tải model lại.
         </p>
       ) : (
         <Button size="sm" className="w-fit" disabled={!hasModel} onClick={onCreate}>

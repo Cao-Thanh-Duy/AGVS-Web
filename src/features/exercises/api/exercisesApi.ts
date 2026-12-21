@@ -98,14 +98,20 @@ export function useSubmitVersion() {
 }
 
 /** W-09: phiên bản PENDING, cũ nhất trước. */
-/** `newestFirst`: bài mới nộp lên đầu (contract.68, Duy 21/12); mặc định cũ nhất trước. */
-export function useReviewQueue(page: number, newestFirst = false) {
+/** Hàng chờ duyệt, bài mới nộp lên đầu (Duy 21/12, contract.68); `q` tìm tên / mã / người soạn, `vehicleId` lọc xe (contract.69). */
+export function useReviewQueue(page: number, filter: { q?: string; vehicleId?: string } = {}) {
   return useQuery({
-    queryKey: [...exercisesKeys.reviews(page), newestFirst ? 'newest' : 'oldest'],
+    queryKey: [...exercisesKeys.reviews(page), filter.q ?? '', filter.vehicleId ?? ''],
     queryFn: async () =>
       (
         await http.get<ExerciseVersionPage>('/exercise-reviews', {
-          params: { page, pageSize: 20, sort: newestFirst ? '-submittedAt' : undefined },
+          params: {
+            page,
+            pageSize: 20,
+            sort: '-submittedAt',
+            q: filter.q || undefined,
+            vehicleId: filter.vehicleId || undefined,
+          },
         })
       ).data,
     placeholderData: keepPreviousData,

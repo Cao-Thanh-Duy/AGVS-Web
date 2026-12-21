@@ -7824,6 +7824,10 @@ export interface operations {
                 pageSize?: components["parameters"]["PageSize"];
                 /** @description contract.68 (Duy 21/12) — `-submittedAt` bài mới nộp lên đầu; mặc định cũ nhất trước */
                 sort?: "submittedAt" | "-submittedAt";
+                /** @description Từ khoá tìm kiếm */
+                q?: components["parameters"]["Q"];
+                /** @description contract.69 (Duy 21/12) — chỉ bài có giai đoạn dùng xe này; `q` tìm theo tên, mã bài hoặc người soạn */
+                vehicleId?: string;
             };
             header?: never;
             path?: never;

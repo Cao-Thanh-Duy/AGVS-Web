@@ -1,4 +1,5 @@
 import {
+  Archive,
   ArrowLeft,
   CircleAlert,
   Info,
@@ -137,7 +138,7 @@ export function VehiclesPage() {
   return (
     <>
       <PageHeader
-        title={trash ? 'Thùng rác' : 'Xe và thiết bị'}
+        title={trash ? 'Lưu trữ' : 'Xe và thiết bị'}
         titleAddon={
           trash ? undefined : (
             <Tabs value={group} onValueChange={(g) => switchGroup(g as VehicleGroup)}>
@@ -167,7 +168,7 @@ export function VehiclesPage() {
           ) : (
             <>
               <Button variant="outline" onClick={() => openTrash(true)}>
-                <Trash2 aria-hidden /> Thùng rác
+                <Archive aria-hidden /> Lưu trữ
                 {trashCount ? (
                   <span className="font-mono text-xs text-muted-foreground">{trashCount}</span>
                 ) : null}
@@ -316,7 +317,7 @@ function TrashList({ onRestored }: { onRestored: (id: string) => void }) {
         getRowId={(v) => v.id}
         loading={trashed.isPending}
         error={trashed.isError ? describeApiError(trashed.error) : null}
-        emptyMessage="Thùng rác trống."
+        emptyMessage="Lưu trữ trống."
       />
       <ConfirmDialog
         open={purgeTarget !== null}
@@ -585,13 +586,13 @@ function VehiclePanel({ id, tab, onTabChange, activeCount, onTrashed }: VehicleP
         open={confirmTrash}
         onOpenChange={setConfirmTrash}
         title={`Xoá ${v.name}?`}
-        description={`${nounOf(v)} chuyển vào thùng rác, model, bộ phận và hoạt động vẫn giữ. Khôi phục được từ Thùng rác, khôi phục xong vẫn ở trạng thái ngừng dùng.`}
-        confirmLabel="Chuyển vào thùng rác"
+        description={`${nounOf(v)} chuyển vào Lưu trữ, model, bộ phận và hoạt động vẫn giữ. Khôi phục được từ Lưu trữ, khôi phục xong vẫn ở trạng thái ngừng dùng.`}
+        confirmLabel="Chuyển vào Lưu trữ"
         destructive
         onConfirm={async () => {
           try {
             await trashVehicle.mutateAsync(v.id);
-            toast.success(`Đã chuyển ${v.name} vào thùng rác.`);
+            toast.success(`Đã chuyển ${v.name} vào Lưu trữ.`);
             onTrashed();
           } catch (error) {
             toast.error(describeApiError(error));

@@ -1,9 +1,11 @@
-import { ArrowRight, ChevronLeft, ChevronRight, ClipboardCheck, LoaderCircle } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, ClipboardCheck, LoaderCircle, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/features/portal';
+import { useVehicles } from '@/features/vehicles';
 import { FilterPills } from '@/shared/components/FilterPills';
 import { ROUTES } from '@/shared/constants/routes';
 import { describeApiError } from '@/shared/utils/apiErrors';
@@ -12,19 +14,25 @@ import { formatDateTime } from '@/shared/utils/format';
 import { useReviewQueue } from '../api/exercisesApi';
 
 /**
- * W-09 Review Queue (SRS 3.6.4): hàng chờ, mặc định bài chờ lâu nhất ở trên, chọn được mới nhất trước. Bấm Xem xét mở P-10 ở màn riêng cùng bố cục xem bài tập
+ * W-09 Review Queue (SRS 3.6.4): hàng chờ, bài mới nộp ở trên, tìm và lọc theo xe (Duy 21/12). Bấm Xem xét mở P-10 ở màn riêng cùng bố cục xem bài tập
  * (sơ đồ giai đoạn, xem trước, tham chiếu giáo trình) — Duy 27/11.
  */
-const ORDER_OPTIONS = [
-  { value: 'oldest', label: 'Cũ nhất trước' },
-  { value: 'newest', label: 'Mới nhất trước' },
-] as const;
-
 export function ReviewsPage() {
   const [page, setPage] = useState(1);
-  // Duy 21/12: chọn được bài mới nộp lên đầu; mặc định vẫn cũ nhất trước (bài chờ lâu được xem trước)
-  const [order, setOrder] = useState<(typeof ORDER_OPTIONS)[number]['value']>('oldest');
-  const queue = useReviewQueue(page, order === 'newest');
+  // Duy 21/12: bài mới nộp lên đầu, tìm theo tên / mã / người soạn, lọc theo xe
+  const [text, setText] = useState('');
+  const [q, setQ] = useState('');
+  const [vehicleId, setVehicleId] = useState('');
+  const vehicles = useVehicles();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setQ(text.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [text]);
+  const queue = useReviewQueue(page, { q, vehicleId });
+  const filtered = Boolean(q || vehicleId);
   const items = queue.data?.items ?? [];
   const pageCount = queue.data ? Math.max(1, Math.ceil(queue.data.total / queue.data.pageSize)) : 1;
 
@@ -45,15 +53,36 @@ export function ReviewsPage() {
               <span className="ml-2 text-sm font-normal text-muted-foreground">{queue.data.total} bài</span>
             ) : null}
           </h2>
-          <FilterPills
-            label="Thứ tự"
-            options={ORDER_OPTIONS}
-            value={order}
-            onChange={(v) => {
-              setOrder(v);
-              setPage(1);
-            }}
-          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <div className="relative min-w-0 flex-1 sm:max-w-sm">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Tìm theo tên, mã bài hoặc người soạn"
+              aria-label="Tìm bài chờ duyệt"
+              className="pl-10"
+            />
+          </div>
+          {(vehicles.data?.length ?? 0) > 1 ? (
+            <FilterPills
+              label="Xe"
+              options={[
+                { value: '', label: 'Mọi xe' },
+                ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.code })),
+              ]}
+              value={vehicleId}
+              onChange={(v) => {
+                setVehicleId(v);
+                setPage(1);
+              }}
+            />
+          ) : null}
         </div>
         {queue.isPending ? (
           <p className="flex items-center gap-2 px-1 py-6 text-sm text-muted-foreground">
@@ -66,7 +95,7 @@ export function ReviewsPage() {
             <span className="grid size-12 place-items-center rounded-full bg-muted">
               <ClipboardCheck className="size-5" aria-hidden />
             </span>
-            Không có bài nào đang chờ duyệt.
+            {filtered ? 'Không có bài chờ duyệt nào khớp tìm kiếm.' : 'Không có bài nào đang chờ duyệt.'}
           </div>
         ) : (
           <ul className="grid gap-2">

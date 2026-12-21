@@ -18,6 +18,7 @@ import { PlaybackClock } from '../utils/actionTimeline';
 
 import type { AnchorTarget } from './AnchorMarker';
 import { ComponentPanel, type ComponentPanelHandle } from './ComponentPanel';
+import type { BuiltInDemo } from './BuiltInDemos';
 import { ComponentTree } from './ComponentTree';
 import { EditorToolbar, ToolButton, type Tool } from './EditorToolbar';
 import { ResizeHandle } from './ResizeHandle';
@@ -31,6 +32,8 @@ interface ExplorePart {
   zone: 'EXTERIOR' | 'CABIN';
   nodes: string[];
   anchors: Vector[];
+  /** Hoạt động như màn Tìm hiểu hiện (Duy 21/12); file xuất trước đó không có thì coi như không có hoạt động. */
+  demos?: BuiltInDemo[];
 }
 
 type ExploreParts = Record<string, { parts: Record<string, ExplorePart> }>;
@@ -315,6 +318,7 @@ export function BuiltInEditor({ vehicle, tabs }: { vehicle: VehicleDetail; tabs?
                 actionCount={0}
                 onOpenActions={() => {}}
                 builtIn
+                builtInDemos={info?.demos}
                 onFocusPiece={(piece) => viewer.current?.focus([piece])}
               />
             ) : (

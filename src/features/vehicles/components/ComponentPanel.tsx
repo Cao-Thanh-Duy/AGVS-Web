@@ -30,6 +30,7 @@ import { ZONE_LABELS, type ComponentZone, type VehicleComponent, type VehicleDet
 import { hiddenBy, isGroup } from '../utils/componentTree';
 
 import { ErrorList } from './FileDrop';
+import { BuiltInDemos, type BuiltInDemo } from './BuiltInDemos';
 
 const text = (n: number) => z.string().max(n, `Tối đa ${n} ký tự.`);
 const required = (label: string, n: number) =>
@@ -90,6 +91,8 @@ interface ComponentPanelProps {
    * động — chỉ chữ, hiện cho học viên và chấm.
    */
   builtIn?: boolean;
+  /** Xe có sẵn: hoạt động của bộ phận đúng như màn Tìm hiểu (chỉ tên + các bước). */
+  builtInDemos?: readonly BuiltInDemo[];
   /** Bấm một mảnh trong danh sách (xe có sẵn): đưa camera tới mảnh đó. */
   onFocusPiece?: (piece: string) => void;
 }
@@ -110,6 +113,7 @@ export function ComponentPanel({
   actionCount,
   onOpenActions,
   builtIn = false,
+  builtInDemos,
   onFocusPiece,
 }: ComponentPanelProps) {
   const update = useUpdateComponent(vehicle.id);
@@ -432,7 +436,9 @@ export function ComponentPanel({
             </div>
           </details>
           {hidden || builtIn ? null : <DemoSwitch vehicleId={vehicle.id} componentId={c.id} />}
-          {builtIn ? null : (
+          {builtIn ? (
+            <BuiltInDemos demos={builtInDemos ?? []} />
+          ) : (
             <button
               type="button"
               onClick={onOpenActions}

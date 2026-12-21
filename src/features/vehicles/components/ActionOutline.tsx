@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Play, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, ListOrdered, Play, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
@@ -132,7 +132,7 @@ export function ActionOutline({
                         )}
                         aria-hidden
                       >
-                        <Play className="size-3.5" />
+                        {canAdd ? <Play className="size-3.5" /> : <ListOrdered className="size-3.5" />}
                       </span>
                       <span className="grid min-w-0 flex-1">
                         <span className={cn('truncate text-sm', retired && 'line-through opacity-60')}>

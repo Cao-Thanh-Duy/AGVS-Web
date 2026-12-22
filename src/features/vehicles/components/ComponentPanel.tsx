@@ -384,11 +384,7 @@ export function ComponentPanel({
                     : 'Chưa gán mảnh nào nên học viên không thấy bộ phận này trên model.'}
                 </p>
               )}
-              {piecesFromModel ? (
-                <p className="text-xs text-muted-foreground">
-                  Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại.
-                </p>
-              ) : (
+              {piecesFromModel ? null : (
                 <Button
                   type="button"
                   variant={picking ? 'default' : 'outline'}

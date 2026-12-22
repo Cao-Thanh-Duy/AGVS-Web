@@ -65,6 +65,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-22 · WEB-BO-DONG-MANH-MODEL · Bỏ dòng nhắc "Mảnh lấy từ model" ở khung bộ phận
+
+**Đã làm** (nhánh `fix/WEB-BO-DONG-MANH-MODEL`; Duy 22/12): khung bộ phận của model theo quy ước bỏ dòng "Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại."; nút Chọn mảnh vẫn ẩn như cũ.
+**Kiểm tra**: typecheck, lint, build sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-21 · WEB-HOAT-DONG-XE-CO-SAN · Xe có sẵn liệt kê hoạt động đúng như Unity
 
 **Đã làm** (nhánh `feature/WEB-HOAT-DONG-XE-CO-SAN`; Duy 21/12: tên các bước phải khớp các bước hiện trong Unity, tất cả xe): `explore-parts.json` mỗi bộ phận thêm `demos` (tên hoạt động + tên từng bước, bỏ hoạt động rỗng) đọc từ 5 cảnh Tìm hiểu của Unity — F16D 58, F4D 72, 2 cần kéo 11 / 11, dolly 0 (Unity `BuiltInVehicleExport` xuất thêm, menu chỉ ghi JSON). Màn Quản lý ▸ Bộ phận của xe có sẵn: khung bộ phận có mục gập **Hoạt động N** (`BuiltInDemos`) liệt kê tên hoạt động và các bước, chỉ xem, dòng dẫn sang bản mô phỏng. Xe thêm trên Portal: Unity dùng đúng `title` / `caption` Web lưu nên tự khớp.

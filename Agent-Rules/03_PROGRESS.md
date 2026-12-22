@@ -65,6 +65,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-22 · WEB-CHAY-THU-TAI-KHOAN · Chạy thử gửi kèm tài khoản đang mở Portal
+
+**Đã làm** (Duy 22/12): đường dẫn `agvs-launcher://test-run` thêm `user=<id tài khoản>` để Launcher so với tài khoản đang đăng nhập, khác thì hỏi đăng xuất. Launcher bản cũ bỏ qua tham số này.
+**Kiểm tra**: typecheck, lint sạch.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-22 · WEB-BO-DONG-MANH-MODEL · Bỏ dòng nhắc "Mảnh lấy từ model" ở khung bộ phận
 
 **Đã làm** (nhánh `fix/WEB-BO-DONG-MANH-MODEL`; Duy 22/12): khung bộ phận của model theo quy ước bỏ dòng "Mảnh lấy từ model. Muốn đổi thì sửa trong Blender rồi tải model lại."; nút Chọn mảnh vẫn ẩn như cũ.

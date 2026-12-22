@@ -665,7 +665,7 @@ function EditorForm({
         return;
       }
     }
-    openLauncherTestRun(target ?? '', 'Vào mô phỏng ▸ Bài Soạn để mở bài này.');
+    openLauncherTestRun(target ?? '', user.id, 'Vào mô phỏng ▸ Bài Soạn để mở bài này.');
   }
 
   async function doSubmit() {
@@ -795,7 +795,7 @@ function EditorForm({
               {reviewDone ? null : (
                 <TestRunButton
                   onClick={() =>
-                    openLauncherTestRun(review.id, 'Vào mô phỏng ▸ Bài chờ duyệt để mở bài này.')
+                    openLauncherTestRun(review.id, user.id, 'Vào mô phỏng ▸ Bài chờ duyệt để mở bài này.')
                   }
                   title="Mở AGVS Launcher để chạy thử bài đang chờ duyệt trong mô phỏng. Lượt chạy thử được chấm nhưng không tính kết quả học viên."
                 />
@@ -1144,10 +1144,11 @@ function OrientationToggle({
 
 /**
  * Mở AGVS Launcher bằng đường dẫn agvs-launcher:// (Launcher đã cài tự lên trước, mở mô phỏng thẳng tới bài). Trình duyệt không cho
- * biết đường dẫn có mở được app hay không, nên luôn kèm lời nhắc tải Launcher.
+ * biết đường dẫn có mở được app hay không, nên luôn kèm lời nhắc tải Launcher. Gửi kèm id tài khoản: Launcher đang đăng nhập tài khoản
+ * khác thì hỏi đăng xuất trước khi chạy thử.
  */
-function openLauncherTestRun(versionId: string, where: string) {
-  window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(versionId)}`;
+function openLauncherTestRun(versionId: string, userId: string, where: string) {
+  window.location.href = `${LAUNCHER_SCHEME}test-run?exercise=${encodeURIComponent(versionId)}&user=${encodeURIComponent(userId)}`;
   toast.info('Đang mở AGVS Launcher…', {
     description: `${where} Máy chưa có Launcher thì tải ở trang giới thiệu.`,
     action: {
